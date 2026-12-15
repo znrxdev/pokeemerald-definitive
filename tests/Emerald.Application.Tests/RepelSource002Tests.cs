@@ -7,7 +7,7 @@ namespace Emerald.Application.Tests;
 
 public sealed class RepelSource002Tests
 {
-    private static void Press(CampaignMenuSession001 menu,CampaignMenuCommand001 command) =>
+    private static void Press(CampaignMenuSession menu,CampaignMenuCommand command) =>
         Assert.True(menu.Handle(menu.Snapshot.Revision,command));
 
     private static TraversalSession Start(ushort count)
@@ -22,18 +22,18 @@ public sealed class RepelSource002Tests
 
     private static void Use(TraversalSession session)
     {
-        var menu=session.Events!.Menus001!;
+        var menu=session.Events!.Menus!;
         menu.OpenField();
-        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(menu,CampaignMenuCommand001.Down);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        for(int tick=0;tick<9;tick++)session.Events.TickFieldMenuFrame005();
+        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(menu,CampaignMenuCommand.Down);
+        Press(menu,CampaignMenuCommand.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
+        for(int tick=0;tick<9;tick++)session.Events.TickFieldMenuFrame();
         Assert.Equal("Notice",menu.Page);
         Assert.Equal("HOENN used the\nRepel.",menu.Snapshot.Details[0]);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        Press(menu,CampaignMenuCommand001.Cancel);
-        Press(menu,CampaignMenuCommand001.Cancel);
+        Press(menu,CampaignMenuCommand.Confirm);
+        Press(menu,CampaignMenuCommand.Cancel);
+        Press(menu,CampaignMenuCommand.Cancel);
         Assert.False(menu.IsOpen);
     }
 
@@ -61,29 +61,29 @@ public sealed class RepelSource002Tests
         sounds.ReadPlayback=()=>new(busy,false);
         owner.Inventory.TryAdd(ItemId.Repel,2);
         var random=owner.RandomState;
-        var menu=session.Events.Menus001!;
+        var menu=session.Events.Menus!;
         menu.OpenField();
-        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(menu,CampaignMenuCommand001.Down);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        for(int tick=0;tick<7;tick++)session.Events.TickFieldMenuFrame005();
+        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(menu,CampaignMenuCommand.Down);
+        Press(menu,CampaignMenuCommand.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
+        for(int tick=0;tick<7;tick++)session.Events.TickFieldMenuFrame();
         Assert.DoesNotContain(sounds.Requests,cue=>cue.Identity=="SE_REPEL");
         Assert.Equal(2,owner.Inventory.Count(ItemId.Repel));
-        session.Events.TickFieldMenuFrame005();
+        session.Events.TickFieldMenuFrame();
         Assert.Single(sounds.Requests,cue=>cue.Identity=="SE_REPEL");
         busy=true;
-        for(int tick=0;tick<10;tick++)session.Events.TickFieldMenuFrame005();
+        for(int tick=0;tick<10;tick++)session.Events.TickFieldMenuFrame();
         Assert.Equal(2,owner.Inventory.Count(ItemId.Repel));
         Assert.Equal(0,session.WorldSnapshot.Vars.GetValueOrDefault("VAR_REPEL_STEP_COUNT"));
-        Assert.False(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand001.Cancel));
+        Assert.False(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand.Cancel));
         busy=false;
-        session.Events.TickFieldMenuFrame005();
+        session.Events.TickFieldMenuFrame();
         Assert.Equal(1,owner.Inventory.Count(ItemId.Repel));
         Assert.Equal(100,session.WorldSnapshot.Vars["VAR_REPEL_STEP_COUNT"]);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
         Assert.Equal("But the effects of a REPEL\nlingered from earlier.",menu.Snapshot.Details[0]);
         Assert.Equal(1,owner.Inventory.Count(ItemId.Repel));
         Assert.Single(sounds.Requests,cue=>cue.Identity=="SE_REPEL");
@@ -178,8 +178,8 @@ public sealed class RepelSource002Tests
         var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,3,ref random);
         var normalOwner=new ApplicationGameState(new(),before);
         var repelOwner=new ApplicationGameState(new(),before);
-        var normal=new LandWildEncounter067(normalOwner);
-        var repel=new LandWildEncounter067(repelOwner);
+        var normal=new LandWildEncounter(normalOwner);
+        var repel=new LandWildEncounter(repelOwner);
         for(int step=0;step<4;step++)
         {
             normal.Step("MAP_ROUTE102",2,lead);
@@ -204,7 +204,7 @@ public sealed class RepelSource002Tests
         var random=new Sfc32Random(7);
         var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref random) with{CurrentHp=0};
         var owner=new ApplicationGameState(new(),before);
-        var field=new LandWildEncounter067(owner);
+        var field=new LandWildEncounter(owner);
         for(int step=0;step<4;step++)Assert.Equal(WildStepStatus.Immunity,field.Step("MAP_ROUTE102",2,lead,repelSteps:100).Status);
         var result=field.Step("MAP_ROUTE102",2,lead,repelSteps:100);
         Assert.Equal(WildStepStatus.NoEncounter,result.Status);

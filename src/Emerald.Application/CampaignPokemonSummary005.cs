@@ -5,30 +5,30 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public sealed record SummaryMoveText005(int Id, string Name, string Description,
+public sealed record SummaryMoveText(int Id, string Name, string Description,
     string ContestCategory, string ContestEffect, string ContestDescription, int Appeal, int Jam);
-public sealed record SummaryAbilityText005(int Id, string Name, string Description);
-public sealed record SummaryNatureText005(int Id, string Name, string Up, string Down);
-public sealed record SummaryMoveView005(int Id, string Name, string Description, byte Pp, byte MaxPp,
+public sealed record SummaryAbilityText(int Id, string Name, string Description);
+public sealed record SummaryNatureText(int Id, string Name, string Up, string Down);
+public sealed record SummaryMoveView(int Id, string Name, string Description, byte Pp, byte MaxPp,
     PokemonType Type, int Power, int Accuracy, string Category, string ContestCategory,
     string ContestDescription, int Appeal, int Jam);
 
 /// <summary>Read-only source Summary data. It never rolls identity, heals, or creates acquisition data.</summary>
-public sealed record CampaignPokemonSummary005(
+public sealed record CampaignPokemonSummary(
     PartyPokemon Member, int Page, int? SelectedMove, int? SwapFrom,
-    string DisplayName, string SpeciesName, int? HoennDex, BattleDisplayGender001 Gender,
-    SummaryNatureText005 Nature, SummaryAbilityText005 Ability,
-    IReadOnlyList<PokemonType> Types, IReadOnlyList<SummaryMoveView005> Moves,
-    DerivedStats Stats, BattleExperienceView001 Experience, int ExperiencePixels,
+    string DisplayName, string SpeciesName, int? HoennDex, BattleDisplayGender Gender,
+    SummaryNatureText Nature, SummaryAbilityText Ability,
+    IReadOnlyList<PokemonType> Types, IReadOnlyList<SummaryMoveView> Moves,
+    DerivedStats Stats, BattleExperienceView Experience, int ExperiencePixels,
     bool? Shiny, bool OwnerMatches, string? MetLocation, string MemoTemplate)
 {
     public bool AcquisitionKnown => Member.Origin005 is not null;
     public bool CanRename { get; init; }
-    public SummaryMoveView005? LearningMove { get; init; }
+    public SummaryMoveView? LearningMove { get; init; }
     public bool LockedMoves { get; init; }
-    public static SummaryMoveView005 MoveView005(MoveId id)
+    public static SummaryMoveView MoveView(MoveId id)
     {
-        var text=CampaignSummaryMetadata005.Instance.Move((int)id);
+        var text=CampaignSummaryMetadata.Instance.Move((int)id);
         if(MoveCatalog.TryGet(id,out var rules))
             return new((int)id,text.Name,text.Description,rules.Pp,rules.Pp,rules.Type,rules.Power,rules.Accuracy,
                 rules.Category.ToString(),text.ContestCategory,text.ContestDescription,text.Appeal,text.Jam);
@@ -43,8 +43,8 @@ public sealed record CampaignPokemonSummary005(
             source.Power,source.Accuracy,category,text.ContestCategory,text.ContestDescription,text.Appeal,text.Jam);
     }
 
-    public static CampaignPokemonSummary005 Create(PartyPokemon member, int page, int? selectedMove,
-        int? swapFrom, PlayerTrainerIdentity001? owner, string? ownerName, PlayerAvatar avatar)
+    public static CampaignPokemonSummary Create(PartyPokemon member, int page, int? selectedMove,
+        int? swapFrom, PlayerTrainerIdentity? owner, string? ownerName, PlayerAvatar avatar)
     {
         member.Validate();
         if (page is < 0 or > 3 || selectedMove is < 0 or > 4 ||
@@ -52,10 +52,10 @@ public sealed record CampaignPokemonSummary005(
             throw new ArgumentOutOfRangeException(nameof(page), "Invalid original Summary navigation state.");
 
         var species = SpeciesCatalog.Get(member.Pokemon.Species);
-        var metadata = CampaignSummaryMetadata005.Instance;
+        var metadata = CampaignSummaryMetadata.Instance;
         var nature = metadata.Nature(member.Pokemon.Nature);
         var ability = metadata.Ability(member.Pokemon.AbilityId);
-        var experience = BattleExperienceView001.From(member.Pokemon);
+        var experience = BattleExperienceView.From(member.Pokemon);
         uint gained = experience.Total - experience.LevelStart;
         int pixels = experience.AtLevelCap ? 0 : checked((int)((ulong)gained * 64 /
             (experience.NextLevelStart - experience.LevelStart)));
@@ -75,13 +75,13 @@ public sealed record CampaignPokemonSummary005(
         {
             var rules = MoveCatalog.Get((MoveId)move.MoveId);
             var text = metadata.Move(move.MoveId);
-            return new SummaryMoveView005(move.MoveId, text.Name, text.Description, move.CurrentPp, move.MaxPp,
+            return new SummaryMoveView(move.MoveId, text.Name, text.Description, move.CurrentPp, move.MaxPp,
                 rules.Type, rules.Power, rules.Accuracy, rules.Category.ToString(), text.ContestCategory,
                 text.ContestDescription, text.Appeal, text.Jam);
         }).ToArray();
         return new(member with { Moves = Array.AsReadOnly(member.Moves.ToArray()) }, page, selectedMove, swapFrom,
             member.Nickname ?? species.Name, species.Name, metadata.Dex(species.Identifier),
-            BattleCardData001.Gender(member.Personality, species.GenderRatio), nature, ability,
+            BattleCardData.Gender(member.Personality, species.GenderRatio), nature, ability,
             species.Types, Array.AsReadOnly(moves), member.Pokemon.CalculateStats(), experience,
             Math.Clamp(pixels, 0, 64), shiny, ownerMatches, location, memo)
         {
@@ -92,19 +92,19 @@ public sealed record CampaignPokemonSummary005(
 }
 
 /// <summary>Projected UI strings and Contest facts, with native ids and effective config recorded in the import receipt.</summary>
-public sealed class CampaignSummaryMetadata005
+public sealed class CampaignSummaryMetadata
 {
-    public static CampaignSummaryMetadata005 Instance { get; } = new();
-    private readonly Dictionary<int, SummaryMoveText005> _moves;
-    private readonly Dictionary<int, SummaryAbilityText005> _abilities;
-    private readonly Dictionary<int, SummaryNatureText005> _natures;
+    public static CampaignSummaryMetadata Instance { get; } = new();
+    private readonly Dictionary<int, SummaryMoveText> _moves;
+    private readonly Dictionary<int, SummaryAbilityText> _abilities;
+    private readonly Dictionary<int, SummaryNatureText> _natures;
     private readonly Dictionary<int, string?> _locations;
     private readonly Dictionary<string, ushort> _locationIds;
     private readonly Dictionary<string, int> _dex;
     private readonly Dictionary<string, string> _text;
     public int MoveCount => _moves.Count;
 
-    private CampaignSummaryMetadata005()
+    private CampaignSummaryMetadata()
     {
         var data = ApplicationData.Read<Document>("summary-metadata.json");
         if (data.SchemaVersion != 1 || data.GameVersion != 3 || data.ShinyOdds != 8 ||
@@ -122,11 +122,11 @@ public sealed class CampaignSummaryMetadata005
         _text = data.Text;
     }
 
-    public SummaryMoveText005 Move(int id) => _moves.TryGetValue(id, out var move) ? move :
+    public SummaryMoveText Move(int id) => _moves.TryGetValue(id, out var move) ? move :
         throw new NotSupportedException($"Original Summary text is not projected for move {id}.");
-    public SummaryAbilityText005 Ability(int id) => _abilities.TryGetValue(id, out var ability) ? ability :
+    public SummaryAbilityText Ability(int id) => _abilities.TryGetValue(id, out var ability) ? ability :
         throw new NotSupportedException($"Original Summary text is not projected for ability {id}.");
-    public SummaryNatureText005 Nature(NatureId id) => _natures[checked((int)id)];
+    public SummaryNatureText Nature(NatureId id) => _natures[checked((int)id)];
     public string? Location(int id) => _locations.GetValueOrDefault(id);
     internal ushort? LocationId(WorldMap? map)
     {
@@ -147,9 +147,9 @@ public sealed class CampaignSummaryMetadata005
         public int SchemaVersion { get; init; }
         public int GameVersion { get; init; }
         public int ShinyOdds { get; init; }
-        public SummaryMoveText005[] Moves { get; init; } = [];
-        public SummaryAbilityText005[] Abilities { get; init; } = [];
-        public SummaryNatureText005[] Natures { get; init; } = [];
+        public SummaryMoveText[] Moves { get; init; } = [];
+        public SummaryAbilityText[] Abilities { get; init; } = [];
+        public SummaryNatureText[] Natures { get; init; } = [];
         public LocationRow[] MapSections { get; init; } = [];
         public Dictionary<string, int> HoennDex { get; init; } = [];
         public Dictionary<string, int> Configuration { get; init; } = [];

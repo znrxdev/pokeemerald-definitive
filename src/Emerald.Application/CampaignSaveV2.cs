@@ -6,7 +6,7 @@ namespace Emerald.Application;
 public sealed record CampaignClockStateV1(bool Configured,int MinutesOfDay);
 public sealed record CampaignStateV1(string RngContract,WorldScenePersistentState Scene,CampaignClockStateV1 Clock,
     SavedItemV1[] PcItems,uint?[] PartyOriginalTrainerIds);
-public sealed record GameSaveStateV2Campaign(GameSaveStateV1 Domain,PlayerTrainerIdentity001 PlayerIdentity,CampaignStateV1 Campaign);
+public sealed record GameSaveStateV2Campaign(GameSaveStateV1 Domain,PlayerTrainerIdentity PlayerIdentity,CampaignStateV1 Campaign);
 public sealed record GameSaveV2Campaign(string Format,int SchemaVersion,string Compatibility,GameSaveStateV2Campaign State,string IntegritySha256);
 
 internal static class CampaignSaveCodec
@@ -18,7 +18,7 @@ internal static class CampaignSaveCodec
         string hash=GameSaveJson.Digest(payload);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV2Campaign(GameSaveJson.Format,2,Compatibility,payload,hash),GameSaveJson.Options);
     }
-    internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes,JsonElement root)
     {
         var state=root.GetProperty("state");GameSaveJson.Shape(state,"domain playerIdentity campaign");GameSaveJson.ValidateShape(state.GetProperty("domain"));
         GameSaveJson.Shape(state.GetProperty("playerIdentity"),"originalTrainerId");
@@ -59,12 +59,12 @@ public sealed partial class TraversalSession
         if(SaveBlockedReason is {} reason)throw new InvalidOperationException(reason);
         var clock=Events?.ClockState??throw new InvalidOperationException("Campaign clock service missing.");
         return new(NewGameSessionFactory.RngContract,_world.CaptureSceneState(),new(clock.Configured,clock.MinutesOfDay),
-            GameState.PcItems001.Snapshot().Select(i=>new SavedItemV1((ushort)i.Item,i.Quantity)).ToArray(),Party.Slots.Select(p=>p?.OriginalTrainerId).ToArray());
+            GameState.PcItems.Snapshot().Select(i=>new SavedItemV1((ushort)i.Item,i.Quantity)).ToArray(),Party.Slots.Select(p=>p?.OriginalTrainerId).ToArray());
     }
     private void RestoreCampaignState(CampaignStateV1 campaign,GameSaveStateV1 domain)
     {
         CampaignSaveCodec.Validate(campaign,domain);_world.RestoreSceneState(campaign.Scene);
-        GameState.PcItems001.RestoreInPlace(campaign.PcItems.Select(i=>new InventoryStack((ItemId)i.Id,i.Count)));
+        GameState.PcItems.RestoreInPlace(campaign.PcItems.Select(i=>new InventoryStack((ItemId)i.Id,i.Count)));
         var clock=Events?.ClockState??throw new InvalidDataException("Campaign scene capabilities absent.");
         clock.Restore(campaign.Clock);
         for(int i=0;i<PartyState.MaxPartySize;i++)if(Party.Slots[i] is {} p)Party.UpdateSlot(i,m=>m with{OriginalTrainerId=campaign.PartyOriginalTrainerIds[i]});

@@ -35,7 +35,7 @@ public sealed partial class TraversalSession
     public void ConfigureFollowerMenu(Func<PartyPokemon, bool> canPresent)
     {
         _canPresentFollower = canPresent;
-        if (Events?.Menus001 is not { } menu) return;
+        if (Events?.Menus is not { } menu) return;
         menu.FollowerAction = member => member.Personality == FollowerPersonality ? "STOP FOLLOW"
             : member is { IsFainted: false } && member.Origin005?.IsEgg != true && canPresent(member) ? "FOLLOW" : null;
         menu.SelectFollower = member => SetFollower(member.Personality == FollowerPersonality ? null : member.Personality);
@@ -59,7 +59,7 @@ public sealed partial class TraversalSession
     private bool CanFollowOnFoot() => FollowerMember is { IsFainted: false } && !FollowerIsSuppressed();
 
     private bool FollowerIsSuppressed() =>
-        IsSurfing002 || SurfOwnsInput002 || EvolutionOwnsInput105 || RecoveryOwnsInput ||
+        IsSurfing || SurfOwnsInput || EvolutionOwnsInput || RecoveryOwnsInput ||
         WildOwnsInput || _world.IsPlayerHidden || _warpTicks > 0 || _warpNeutral ||
         Truck?.Snapshot.InputLocked == true ||
         // A queued map callback never hides the companion on its own. A

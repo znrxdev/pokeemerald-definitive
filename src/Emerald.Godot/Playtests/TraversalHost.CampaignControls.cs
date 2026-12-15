@@ -104,10 +104,10 @@ public partial class TraversalHost
         // Both the legacy minute and the precise timestamp must describe the same instant.
         for (int attempt = 0; attempt < 3; attempt++)
         {
-            var sample = clock.Capture002();
+            var sample = clock.Capture();
             var campaign = session.CaptureCampaignState()
                 ?? throw new InvalidOperationException("Expected a campaign save.");
-            if (sample.HostUtcSeconds == clock.Capture002().HostUtcSeconds)
+            if (sample.HostUtcSeconds == clock.Capture().HostUtcSeconds)
                 return (campaign, sample);
         }
         throw new InvalidOperationException("Could not sample the campaign clock within a single second.");

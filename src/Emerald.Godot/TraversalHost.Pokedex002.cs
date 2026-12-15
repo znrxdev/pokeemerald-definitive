@@ -4,7 +4,7 @@ using Godot;
 
 public partial class TraversalHost
 {
-    private CampaignMenuSession001? _pokedexMenu002;
+    private CampaignMenuSession? _pokedexMenu002;
     private long _pokedexCrySequence002, _pokedexCryStopSequence002;
     private long _pokedexCryVisualTick002;
     private Dictionary<int, DexCry002>? _pokedexCries002;
@@ -13,23 +13,23 @@ public partial class TraversalHost
     private bool _pokedexUpHeld002, _pokedexDownHeld002;
     private sealed record DexCry002(int Rate);
 
-    private void PresentPokedex002(CampaignMenuSession001? menu, PokedexView002? view)
+    private void PresentPokedex002(CampaignMenuSession? menu, PokedexView? view)
     {
         bool open = view is not null;
-        var field = menu?.Snapshot.PokedexFieldTransition002;
-        bool cryPage = view?.Page == PokedexPage002.Cry;
+        var field = menu?.Snapshot.PokedexFieldTransition;
+        bool cryPage = view?.Page == PokedexPage.Cry;
         if (!open && !_pokedexWasOpen002 && field is null) return;
         if (!open)
         {
             _pokedexUpHeld002 = _pokedexDownHeld002 = false;
-            menu?.SetPokedexHeldInput002(false, false);
+            menu?.SetPokedexHeldInput(false, false);
         }
 
         if (!ReferenceEquals(_pokedexMenu002, menu))
         {
             _pokedexMenu002 = menu;
             _pokedexCrySequence002 = _pokedexCryStopSequence002 = 0;
-            if (menu is not null) menu.ReadPokedexCryPlaying002 = () => _cries001?.PokedexCryPlaying002 == true;
+            if (menu is not null) menu.ReadPokedexCryPlaying = () => _cries001?.PokedexCryPlaying002 == true;
         }
         if (_pokedexWasCryPage002 && !cryPage)
         {
@@ -39,7 +39,7 @@ public partial class TraversalHost
         if (!_pokedexWasCryPage002 && cryPage)
         {
             _servicesOverlay001!.BeginPokedexCryVisual002();
-            _pokedexCryVisualTick002 = view!.CryControlTick002;
+            _pokedexCryVisualTick002 = view!.CryControlTick;
 #if DEBUG
             RecordPokedexCryVisual002("Load");
 #endif
@@ -47,23 +47,23 @@ public partial class TraversalHost
         if (_sourceSounds005 is { } sounds)
         {
             sounds.PokedexOpen002 = open || field?.ReduceMusic == true;
-            sounds.PokedexCryPage002 = view?.InfoTransition002 is { Kind: PokedexInfoTransitionKind002.SubPage } move
-                ? move.Destination == PokedexPage002.Cry && move.DestinationLoading
+            sounds.PokedexCryPage002 = view?.InfoTransition is { Kind: PokedexInfoTransitionKind.SubPage } move
+                ? move.Destination == PokedexPage.Cry && move.DestinationLoading
                 : cryPage;
             // The field is paused while the menu owns input. Drain this menu's
             // sound requests here, through the same presenter as other events.
             sounds.Observe(_session, null);
         }
-        if (view is not null && view.CryStopSequence002 > _pokedexCryStopSequence002)
+        if (view is not null && view.CryStopSequence > _pokedexCryStopSequence002)
         {
-            _pokedexCryStopSequence002 = view.CryStopSequence002;
+            _pokedexCryStopSequence002 = view.CryStopSequence;
             _cries001?.StopPokedex002();
         }
         bool playRequested = view is not null && view.CrySequence > _pokedexCrySequence002;
-        bool delayedRestart = playRequested && view!.CrySequence == view.CryDelayedRestartSequence002;
-        if (cryPage && view!.CryControlTick002 > _pokedexCryVisualTick002)
+        bool delayedRestart = playRequested && view!.CrySequence == view.CryDelayedRestartSequence;
+        if (cryPage && view!.CryControlTick > _pokedexCryVisualTick002)
         {
-            _pokedexCryVisualTick002 = view.CryControlTick002;
+            _pokedexCryVisualTick002 = view.CryControlTick;
             bool playing = _cries001?.PokedexCryPlaying002 == true;
             byte[] samples = _cries001?.PokedexVisualSamples002() ?? new byte[16];
             _servicesOverlay001!.PokedexCryVisual002!.Advance(playing, samples, delayedRestart);

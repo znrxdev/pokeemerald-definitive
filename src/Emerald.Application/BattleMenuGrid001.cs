@@ -2,7 +2,7 @@ namespace Emerald.Application;
 
 /// <summary>The source move/action cursor is a bounded two-column grid.
 /// Empty positions do not wrap to another row; PP or move legality is checked on confirmation.</summary>
-public static class BattleMenuGrid001
+public static class BattleMenuGrid
 {
     public static int Navigate(int selected, int count, CampaignBattleCommand command)
     {

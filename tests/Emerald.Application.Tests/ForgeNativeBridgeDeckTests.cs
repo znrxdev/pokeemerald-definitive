@@ -26,12 +26,12 @@ public sealed class ForgeNativeBridgeDeckTests
         Step(game, Facing.Right);
         Assert.Equal(new MapPosition(BridgeMapId, 2, 1), game.WorldSnapshot.Position);
         Assert.Equal(3, game.Snapshot.Elevation);
-        Assert.False(game.IsSurfing002);
+        Assert.False(game.IsSurfing);
 
         var restored = game.CreateGameSaveCandidate(game.CaptureGameSave());
         Assert.Equal(game.WorldSnapshot.Position, restored.WorldSnapshot.Position);
         Assert.Equal(3, restored.Snapshot.Elevation);
-        Assert.False(restored.IsSurfing002);
+        Assert.False(restored.IsSurfing);
         Step(restored, Facing.Right);
         Assert.Equal(new MapPosition(BridgeMapId, 3, 1), restored.WorldSnapshot.Position);
         Step(restored, Facing.Left);

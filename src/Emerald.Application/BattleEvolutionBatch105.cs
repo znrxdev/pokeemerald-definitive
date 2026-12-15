@@ -3,25 +3,25 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record EvolutionEntry105(int Slot, uint Personality, SpeciesId Species, byte Level);
-public sealed record EvolutionProposal105(int Slot, PartyPokemon Before, PartyPokemon After,
+public sealed record EvolutionEntry(int Slot, uint Personality, SpeciesId Species, byte Level);
+public sealed record EvolutionProposal(int Slot, PartyPokemon Before, PartyPokemon After,
     IReadOnlyList<MoveId> EligibleMoves);
-public sealed record EvolutionResult105(int Slot, SpeciesId Before, SpeciesId After, bool Canceled);
-public sealed record EvolutionDeferred107(int Slot, uint Personality, SpeciesId Target, string Reason);
+public sealed record EvolutionResult(int Slot, SpeciesId Before, SpeciesId After, bool Canceled);
+public sealed record EvolutionDeferred(int Slot, uint Personality, SpeciesId Target, string Reason);
 
 /// <summary>Postbattle evolution ownership, independent of scene rendering and audio.</summary>
-public sealed class BattleEvolutionBatch105
+public sealed class BattleEvolutionBatch
 {
     private readonly ApplicationGameState _state;
-    private readonly Queue<EvolutionEntry105> _entry;
-    private readonly List<EvolutionResult105> _results = [];
-    private readonly List<EvolutionDeferred107> _deferred107 = [];
+    private readonly Queue<EvolutionEntry> _entry;
+    private readonly List<EvolutionResult> _results = [];
+    private readonly List<EvolutionDeferred> _deferred = [];
     private PartyPokemon? _owned;
     private Queue<MoveId> _moves = new();
     private PartyMoveLearningSession? _learning;
     private bool _committed;
 
-    public BattleEvolutionBatch105(ApplicationGameState state, IEnumerable<EvolutionEntry105> beforeBattle)
+    public BattleEvolutionBatch(ApplicationGameState state, IEnumerable<EvolutionEntry> beforeBattle)
     {
         _state = state;
         var entries = beforeBattle.OrderBy(entry => entry.Slot).ToArray();
@@ -33,18 +33,18 @@ public sealed class BattleEvolutionBatch105
         Next();
     }
 
-    public static IReadOnlyList<EvolutionEntry105> Capture(PartyState party) => party.Slots
+    public static IReadOnlyList<EvolutionEntry> Capture(PartyState party) => party.Slots
         .Select((member, slot) => member is null ? null
-            : new EvolutionEntry105(slot, member.Personality, member.Pokemon.Species, member.Pokemon.Level))
-        .OfType<EvolutionEntry105>().ToArray();
+            : new EvolutionEntry(slot, member.Personality, member.Pokemon.Species, member.Pokemon.Level))
+        .OfType<EvolutionEntry>().ToArray();
 
-    public EvolutionProposal105? Current { get; private set; }
+    public EvolutionProposal? Current { get; private set; }
     public bool Committed => _committed;
     public bool Complete => Current is null && _entry.Count == 0;
-    public string? Failure => _deferred107.LastOrDefault()?.Reason;
+    public string? Failure => _deferred.LastOrDefault()?.Reason;
     public MoveId? PendingMove => _learning?.PendingMove;
-    public IReadOnlyList<EvolutionResult105> Results => _results.AsReadOnly();
-    public IReadOnlyList<EvolutionDeferred107> Deferred107 => _deferred107.AsReadOnly();
+    public IReadOnlyList<EvolutionResult> Results => _results.AsReadOnly();
+    public IReadOnlyList<EvolutionDeferred> Deferred => _deferred.AsReadOnly();
 
     private void Next()
     {
@@ -63,7 +63,7 @@ public sealed class BattleEvolutionBatch105
             var after = EvolutionRules.PrepareByLevel(before, entry.Level);
             if (after is null)
             {
-                _deferred107.Add(new(entry.Slot, before.Personality, target,
+                _deferred.Add(new(entry.Slot, before.Personality, target,
                     $"Evolution ability slot is unresolved for personality {before.Personality:X8}."));
                 // An unresolved legacy is neither a successful evolution nor a
                 // player cancellation. Preserve it, process other slots and
@@ -73,9 +73,9 @@ public sealed class BattleEvolutionBatch105
             var moves = EvolutionRules.EvolutionMoves(target, after.Pokemon.Level)
                 .Select(move => (MoveId)move.MoveId).Distinct()
                 .Where(move => before.Moves.All(old => old.MoveId != (int)move)).ToArray();
-            if (UnavailableMove107(moves) is { } reason)
+            if (UnavailableMove(moves) is { } reason)
             {
-                _deferred107.Add(new(entry.Slot, before.Personality, target, reason));
+                _deferred.Add(new(entry.Slot, before.Personality, target, reason));
                 continue;
             }
             Current = new(entry.Slot, before, after, moves);
@@ -85,7 +85,7 @@ public sealed class BattleEvolutionBatch105
         }
     }
 
-    private static string? UnavailableMove107(IEnumerable<MoveId> moves)
+    private static string? UnavailableMove(IEnumerable<MoveId> moves)
     {
         foreach (var move in moves)
         {
@@ -113,7 +113,7 @@ public sealed class BattleEvolutionBatch105
         if (_committed) return;
         _state.Party.UpdateSlot(proposal.Slot, _ => proposal.After);
         _owned = proposal.After;
-        _state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterCaught(proposal.After.Pokemon.Species);
+        _state.CampaignServices?.Acquisition?.Pokedex?.RegisterCaught(proposal.After.Pokemon.Species);
         _committed = true;
     }
 

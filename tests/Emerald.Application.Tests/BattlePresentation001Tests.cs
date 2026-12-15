@@ -13,15 +13,15 @@ public sealed class BattlePresentation001Tests
     [Fact]
     public void RegionsReserveBattlersHudAndCommandsAtTheExistingResolution()
     {
-        Assert.Equal(new BattleRect(0,112,240,48),BattleLayout001.Commands);
-        foreach(var r in new[]{BattleLayout001.PlayerArea,BattleLayout001.OpponentArea,BattleLayout001.PlayerHud,BattleLayout001.OpponentHud})
-        {Assert.True(BattleLayout001.Screen.Contains(r));Assert.False(r.Intersects(BattleLayout001.Commands));}
-        Assert.False(BattleLayout001.PlayerArea.Intersects(BattleLayout001.PlayerHud));
-        Assert.False(BattleLayout001.PlayerArea.Intersects(BattleLayout001.OpponentHud));
-        Assert.False(BattleLayout001.OpponentArea.Intersects(BattleLayout001.PlayerHud));
-        Assert.False(BattleLayout001.OpponentArea.Intersects(BattleLayout001.OpponentHud));
-        Assert.True(BattleLayout001.PlayerPlatform.Contains(new(72,117,1,1)));
-        Assert.True(BattleLayout001.OpponentPlatform.Contains(new(182,66,1,1)));
+        Assert.Equal(new BattleRect(0,112,240,48),BattleLayout.Commands);
+        foreach(var r in new[]{BattleLayout.PlayerArea,BattleLayout.OpponentArea,BattleLayout.PlayerHud,BattleLayout.OpponentHud})
+        {Assert.True(BattleLayout.Screen.Contains(r));Assert.False(r.Intersects(BattleLayout.Commands));}
+        Assert.False(BattleLayout.PlayerArea.Intersects(BattleLayout.PlayerHud));
+        Assert.False(BattleLayout.PlayerArea.Intersects(BattleLayout.OpponentHud));
+        Assert.False(BattleLayout.OpponentArea.Intersects(BattleLayout.PlayerHud));
+        Assert.False(BattleLayout.OpponentArea.Intersects(BattleLayout.OpponentHud));
+        Assert.True(BattleLayout.PlayerPlatform.Contains(new(72,117,1,1)));
+        Assert.True(BattleLayout.OpponentPlatform.Contains(new(182,66,1,1)));
     }
     [Theory]
     [InlineData(9,11,48,45,true,48,69)] // original Treecko back; foreground is now native y112
@@ -33,24 +33,24 @@ public sealed class BattlePresentation001Tests
     [InlineData(6,17,53,38,true,46,76)] // unusually large transparent upper margin
     public void IndependentlyMeasuredInkHasExpectedPlacementAndNativeDimensions(int x,int y,int width,int height,bool player,int expectedX,int expectedY)
     {
-        var p=BattleLayout001.Place(new(x,y,width,height),player);
+        var p=BattleLayout.Place(new(x,y,width,height),player);
         Assert.Equal(new BattleRect(expectedX,expectedY,width,height-(player?2:0)),p.Visible);
         Assert.Equal(new BattleRect(expectedX,expectedY,width,height),p.FullInk);
         Assert.Equal(expectedX-x,p.DrawX);Assert.Equal(expectedY-y,p.DrawY);
         Assert.Equal(player?114:64,p.SupportY);
-        if(!player)Assert.Equal(BattleLayout001.OpponentPlatform.X+BattleLayout001.OpponentPlatform.Width/2,p.SupportX);
+        if(!player)Assert.Equal(BattleLayout.OpponentPlatform.X+BattleLayout.OpponentPlatform.Width/2,p.SupportX);
         Assert.Equal(player?2:0,p.HiddenBottomPixels);
         if(player)Assert.Equal(112,p.Visible.Bottom);
-        Assert.False(p.Visible.Intersects(BattleLayout001.Commands));
+        Assert.False(p.Visible.Intersects(BattleLayout.Commands));
     }
     [Fact]
     public void AlphaPaddingNeverChangesTheVisibleSupportOrSilentlyScalesTheSprite()
     {
-        var a=BattleLayout001.Place(new(0,0,48,45),true);var b=BattleLayout001.Place(new(9,11,48,45),true);
+        var a=BattleLayout.Place(new(0,0,48,45),true);var b=BattleLayout.Place(new(9,11,48,45),true);
         Assert.Equal(a.Visible,b.Visible);Assert.Equal(a.SupportX,b.SupportX);Assert.Equal(a.SupportY,b.SupportY);
         Assert.Equal(a.DrawX-9,b.DrawX);Assert.Equal(a.DrawY-11,b.DrawY);
-        Assert.Throws<NotSupportedException>(()=>BattleLayout001.Place(new(0,0,110,70),true));
-        Assert.Throws<ArgumentException>(()=>BattleLayout001.Place(new(0,0,0,20),false));
+        Assert.Throws<NotSupportedException>(()=>BattleLayout.Place(new(0,0,110,70),true));
+        Assert.Throws<ArgumentException>(()=>BattleLayout.Place(new(0,0,0,20),false));
     }
     [Theory]
     [InlineData(73,73,98)]
@@ -60,16 +60,16 @@ public sealed class BattlePresentation001Tests
     [InlineData(0,0,0)]
     [InlineData(1,333,1)] // source keeps one visible pixel for nonzero HP
     public void HpBarUsesLiteralIntegerGeometryWithoutChangingHealth(int hp,int maximum,int expected)
-        =>Assert.Equal(expected,BattleLayout001.HpFill((ushort)hp,(ushort)maximum,98));
+        =>Assert.Equal(expected,BattleLayout.HpFill((ushort)hp,(ushort)maximum,98));
 
     [Fact]
     public void LongTextUsesAnExplicitEllipsisInsteadOfRescalingOrOverflowing()
     {
         static int Monospace(string s)=>s.Length*6;
-        Assert.Equal("Quick Attack",BattleLayout001.Fit("Quick Attack",77,Monospace));
-        Assert.Equal("Double Ir...",BattleLayout001.Fit("Double Iron Bash",77,Monospace));
-        Assert.Equal("",BattleLayout001.Fit("Overflow",12,Monospace));
-        Assert.Throws<ArgumentOutOfRangeException>(()=>BattleLayout001.HpFill(74,73,98));
+        Assert.Equal("Quick Attack",BattleLayout.Fit("Quick Attack",77,Monospace));
+        Assert.Equal("Double Ir...",BattleLayout.Fit("Double Iron Bash",77,Monospace));
+        Assert.Equal("",BattleLayout.Fit("Overflow",12,Monospace));
+        Assert.Throws<ArgumentOutOfRangeException>(()=>BattleLayout.HpFill(74,73,98));
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class BattlePresentation001Tests
         var session=new TraversalSession(new([ImportedWorldAdapter.Adapt(map)]),start.Map,start.X,start.Y,start.Facing,eventContent:content,gameState:state,trainers:start.Configuration());
         Assert.True(session.Interact().Accepted);var dialogue=session.Events!.Snapshot.Dialogue!;
         Assert.True(session.Events.Confirm(dialogue.ExecutionId,dialogue.Revision).Accepted);
-        var menu=new TrainerBattleMenu098(session.Events);string before=JsonSerializer.Serialize(session.Party.Snapshot());var rng=state.RandomState;
+        var menu=new TrainerBattleMenu(session.Events);string before=JsonSerializer.Serialize(session.Party.Snapshot());var rng=state.RandomState;
         var snapshot=menu.Snapshot!;Assert.Equal("WWWWWWWWWWWW",snapshot.PlayerName);Assert.Equal("Wurmple",snapshot.OpponentName);
         Assert.Equal(PrimaryStatusCondition.Paralysis,snapshot.PlayerStatus);Assert.Equal(PrimaryStatusCondition.None,snapshot.OpponentStatus);
         Assert.Equal(new[]{PokemonType.Normal,PokemonType.Normal,PokemonType.Normal,PokemonType.Grass},snapshot.Moves.Select(m=>m.Type!.Value));
@@ -102,8 +102,8 @@ public sealed class BattlePresentation001Tests
     }
     [Fact]public void ActionsHaveOriginalRightWindowAndStableTwoByTwoOrder()
     {
-        var cells=Enumerable.Range(0,4).Select(BattleLayout001.ActionLabel).ToArray();
-        Assert.All(cells,c=>Assert.True(BattleLayout001.ActionMenu.Contains(c)));Assert.Equal(cells[0].Y,cells[1].Y);Assert.Equal(cells[2].Y,cells[3].Y);Assert.Equal(cells[0].X,cells[2].X);Assert.Equal(cells[1].X,cells[3].X);Assert.True(cells[0].Right<=cells[1].X);Assert.Equal(112,BattleLayout001.Commands.Y);
+        var cells=Enumerable.Range(0,4).Select(BattleLayout.ActionLabel).ToArray();
+        Assert.All(cells,c=>Assert.True(BattleLayout.ActionMenu.Contains(c)));Assert.Equal(cells[0].Y,cells[1].Y);Assert.Equal(cells[2].Y,cells[3].Y);Assert.Equal(cells[0].X,cells[2].X);Assert.Equal(cells[1].X,cells[3].X);Assert.True(cells[0].Right<=cells[1].X);Assert.Equal(112,BattleLayout.Commands.Y);
     }
 
 }

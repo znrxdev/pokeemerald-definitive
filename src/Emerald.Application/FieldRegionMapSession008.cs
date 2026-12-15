@@ -2,13 +2,13 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public sealed record FieldRegionMapSnapshot008(string ExecutionId,string Phase,PlayerAvatar Avatar,
+public sealed record FieldRegionMapSnapshot(string ExecutionId,string Phase,PlayerAvatar Avatar,
     int CursorX,int CursorY,int PlayerX,int PlayerY,int CursorFrame,string SectionName,
     int BackgroundFade,int SpriteFade);
 
 /// <summary>Read-only field map modal. Cursor positions are in logical pixels.
 /// It borrows the world location and source names without changing campaign state.</summary>
-internal sealed class FieldRegionMapSession008
+internal sealed class FieldRegionMapSession
 {
     private sealed record SourceData(int Schema,string[][] Grid,Dictionary<string,string> Names,
         Dictionary<string,int[]> Starts,Dictionary<string,string> Sources);
@@ -19,17 +19,17 @@ internal sealed class FieldRegionMapSession008
     private readonly int _playerX,_playerY;
     private readonly bool _frontierVisible,_islandVisible;
     private readonly HashSet<Facing> _held=[];
-    private SourcePaletteFade005? _fade=new(16,0);
+    private SourcePaletteFade? _fade=new(16,0);
     private string _phase="Entering";
     private int _column,_row,_x,_y,_dx,_dy,_remaining,_ticks;
     private bool _movementPending;
 
     public string ExecutionId {get;}
     public bool Complete=>_phase=="Complete";
-    public FieldRegionMapSnapshot008 Snapshot=>new(ExecutionId,_movementPending?"Moving":_phase,_avatar,
+    public FieldRegionMapSnapshot Snapshot=>new(ExecutionId,_movementPending?"Moving":_phase,_avatar,
         _x,_y,_playerX,_playerY,(_ticks/20)%2,SectionName(),_fade?.Background??0,_fade?.Sprites??0);
 
-    public FieldRegionMapSession008(string owner,string section,PlayerAvatar avatar,bool frontierVisible,bool islandVisible)
+    public FieldRegionMapSession(string owner,string section,PlayerAvatar avatar,bool frontierVisible,bool islandVisible)
     {
         if(string.IsNullOrWhiteSpace(owner)||!Enum.IsDefined(avatar)||!Data.Starts.TryGetValue(section,out var start))
             throw new NotSupportedException("Unreviewed Hoenn wall map origin.");

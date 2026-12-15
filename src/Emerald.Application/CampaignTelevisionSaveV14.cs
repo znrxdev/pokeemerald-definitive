@@ -3,12 +3,12 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-internal sealed record SavedTelevision002(string Contract,TvShow?[] Shows);
-internal sealed record GameSaveStateV14Tv(JsonElement BaseSave,SavedTelevision002 Television);
+internal sealed record SavedTelevision(string Contract,TvShow?[] Shows);
+internal sealed record GameSaveStateV14Tv(JsonElement BaseSave,SavedTelevision Television);
 internal sealed record GameSaveV14Tv(string Format,int SchemaVersion,string Compatibility,
     GameSaveStateV14Tv State,string IntegritySha256);
 
-internal static class CampaignTelevisionCodec002
+internal static class CampaignTelevisionCodec
 {
     internal const string Compatibility="canonical-domain-v14-opening-tv-records-v1";
     internal static byte[] Encode(byte[] baseSave,TelevisionState owner)
@@ -19,7 +19,7 @@ internal static class CampaignTelevisionCodec002
         var state=new GameSaveStateV14Tv(document.RootElement,new(TelevisionState.Contract,owner.Shows.ToArray()));
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV14Tv(GameSaveJson.Format,14,Compatibility,state,GameSaveJson.Digest(state)),GameSaveJson.Options);
     }
-    internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes,JsonElement root)
     {
         var state=root.GetProperty("state");GameSaveJson.Shape(state,"baseSave television");
         var baseSave=state.GetProperty("baseSave");
@@ -43,14 +43,14 @@ internal static class CampaignTelevisionCodec002
         if(envelope?.State is not{Television:not null} payload||payload.Television.Contract!=TelevisionState.Contract||
             envelope.IntegritySha256!=GameSaveJson.Digest(payload))throw new InvalidDataException("Missing or invalid V14 TV payload.");
         var owner=TelevisionState.Restore(payload.Television.Shows);
-        var decoded=GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave,GameSaveJson.Options));
-        if(decoded.DailyState002 is null||decoded.Domain.World.Flags.Contains("FLAG_SYS_GAME_CLEAR")||
-            !decoded.Domain.World.Variables.TryGetValue(TraversalSession.TelevisionSteps002,out int steps)||steps is <0 or >0xFFFFFF)
+        var decoded=GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave,GameSaveJson.Options));
+        if(decoded.DailyState is null||decoded.Domain.World.Flags.Contains("FLAG_SYS_GAME_CLEAR")||
+            !decoded.Domain.World.Variables.TryGetValue(TraversalSession.TelevisionSteps,out int steps)||steps is <0 or >0xFFFFFF)
             throw new InvalidDataException("TV records require their explicit opening campaign context and steps.");
         if(owner.Shows.Take(24).OfType<TvShow>().Any(show=>
             show.TrainerId!=unchecked((ushort)decoded.PlayerIdentity!.OriginalTrainerId)||
             show.PlayerName!=decoded.Domain.World.PlayerName))
             throw new InvalidDataException("An unmixed opening TV record must retain the actual player's name and two ID bytes.");
-        return decoded with{SchemaVersion=14,Television002=owner};
+        return decoded with{SchemaVersion=14,Television=owner};
     }
 }

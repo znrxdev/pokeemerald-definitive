@@ -27,33 +27,33 @@ public sealed class FieldRegionMap008Tests
         Assert.True(EventProductCommands.Activate(s).Accepted);
         Assert.Equal("EventScript_RegionMap",events.Snapshot.EventId);
         Assert.Contains("HOENN region map.",events.Snapshot.Dialogue!.Text);
-        for(int i=0;i<180&&events.FieldRegionMap008 is null;i++)
+        for(int i=0;i<180&&events.FieldRegionMap is null;i++)
         {
             if(events.Snapshot.Dialogue is not null)Assert.True(EventProductCommands.Activate(s).Accepted);
             s.Tick(null);
         }
-        var entering=Assert.IsType<FieldRegionMapSnapshot008>(events.FieldRegionMap008);
+        var entering=Assert.IsType<FieldRegionMapSnapshot>(events.FieldRegionMap);
         Assert.Equal("Entering",entering.Phase);Assert.Equal(16,entering.BackgroundFade);Assert.Equal(16,entering.SpriteFade);
         Assert.Equal((originX,originY),(entering.PlayerX,entering.PlayerY));Assert.Equal(originName,entering.SectionName);
-        Assert.NotNull(s.SaveBlockedReason);Assert.False(s.TryCommand(Facing.Up));Assert.False(events.CloseFieldRegionMap008());
+        Assert.NotNull(s.SaveBlockedReason);Assert.False(s.TryCommand(Facing.Up));Assert.False(events.CloseFieldRegionMap());
         for(int i=0;i<22;i++)s.Tick(null);
-        Assert.Equal("Ready",events.FieldRegionMap008!.Phase);
+        Assert.Equal("Ready",events.FieldRegionMap!.Phase);
 
-        events.SetRegionMapHeld008(Facing.Up,true);
+        events.SetRegionMapHeld(Facing.Up,true);
         s.Tick(null);
-        events.SetRegionMapHeld008(Facing.Up,false);
-        Assert.False(events.CloseFieldRegionMap008());
+        events.SetRegionMapHeld(Facing.Up,false);
+        Assert.False(events.CloseFieldRegionMap());
         for(int pixels=2;pixels<=8;pixels+=2)
         {
-            var moving=events.FieldRegionMap008!;
+            var moving=events.FieldRegionMap!;
             Assert.Equal(originY-pixels,moving.CursorY);Assert.Equal(originY,moving.PlayerY);
             Assert.Equal(originName,moving.SectionName);Assert.Equal("Moving",moving.Phase);
             s.Tick(null);
         }
-        Assert.Equal(nextName,events.FieldRegionMap008!.SectionName);
-        Assert.True(events.CloseFieldRegionMap008());
+        Assert.Equal(nextName,events.FieldRegionMap!.SectionName);
+        Assert.True(events.CloseFieldRegionMap());
         for(int i=0;i<90&&(events.IsActive||events.RequiresNeutralInput);i++)s.Tick(null);
-        Assert.Null(events.FieldRegionMap008);Assert.False(events.IsActive);Assert.Null(s.SaveBlockedReason);
+        Assert.Null(events.FieldRegionMap);Assert.False(events.IsActive);Assert.Null(s.SaveBlockedReason);
         Assert.Equal(before,JsonSerializer.Serialize(s.CaptureGameSave()));
     }
 }

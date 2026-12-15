@@ -3,23 +3,23 @@ using Emerald.Core;
 namespace Emerald.Application;
 public sealed record NicknameRequest(string ExecutionId,int Slot,string Current)
 {
-    public PokemonNicknameEditor005 Editor005 { get; init; } = new();
+    public PokemonNicknameEditor Editor { get; init; } = new();
 }
 internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService067 fanfare,GameOptions options,NativeMovementScheduler? movement=null,EventDialogueService? dialogue=null,EventPokemonNicknameSession? pokemonNickname=null):ISourceSpecialService
 {
     private readonly EventPokemonNicknameSession _pokemonNaming = pokemonNickname ?? new(state.Party);
     private NicknameRequest? _waldaNickname;
     public NicknameRequest? Nickname => _waldaNickname ?? _pokemonNaming.Request;
-    public CampaignMenuSession001 Menus001 {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap,world.GetVar)
+    public CampaignMenuSession Menus {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap,world.GetVar)
     {
-        SourceFanfare005=fanfare,SourceSounds005=sounds,SourceOptions005=options,FieldItems002=new(world,state,sounds),
-        PokedexNaturalLight002 = () =>
+        SourceFanfare=fanfare,SourceSounds=sounds,SourceOptions=options,FieldItems=new(world,state,sounds),
+        PokedexNaturalLight = () =>
         {
             using var header = System.Text.Json.JsonDocument.Parse(world.Maps.Find(world.CurrentMap)!.OriginalHeaderJson);
             return header.RootElement.GetProperty("map_type").GetString() is
                 "MAP_TYPE_TOWN" or "MAP_TYPE_CITY" or "MAP_TYPE_ROUTE" or "MAP_TYPE_OCEAN_ROUTE";
         },
-        PokedexPlayerMarker002 = () =>
+        PokedexPlayerMarker = () =>
         {
             var map = world.Maps.Find(world.CurrentMap)!;
             using var header = System.Text.Json.JsonDocument.Parse(map.OriginalHeaderJson);
@@ -28,13 +28,13 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
                 header.RootElement.GetProperty("map_type").GetString() == "MAP_TYPE_INDOOR");
         }
     };
-    private readonly SourcePcScreen001 _pcScreen001=new(world);
+    private readonly SourcePcScreen _pcScreen=new(world);
     private bool _waldaNamingDone;
-    private (string Owner,string Special,int Result)? _completedMenu005;
+    private (string Owner,string Special,int Result)? _completedMenu;
     public int? TakeCompletedResult(string execution,string special)
     {
-        if(_completedMenu005 is not {} result||result.Owner!=execution||result.Special!=special)return null;
-        _completedMenu005=null;return result.Result;
+        if(_completedMenu is not {} result||result.Owner!=execution||result.Special!=special)return null;
+        _completedMenu=null;return result.Result;
     }
     public bool SubmitNickname(string owner,string? name)
     {
@@ -45,7 +45,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
         var services = WaldaOwner();
         string previous = services.Walda.Phrase;
-        if (name is { Length: > WaldaWallpaper005.PhraseLength } || name?.Any(char.IsControl) == true)
+        if (name is { Length: > WaldaWallpaper.PhraseLength } || name?.Any(char.IsControl) == true)
             return false;
         int result = 1;
         if (string.IsNullOrEmpty(name) && previous.Length == 0)
@@ -59,23 +59,23 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             result = 0;
         }
         world.SetTextVariable("STR_VAR_1", services.Walda.Phrase);
-        _completedMenu005 = (owner, "DoWaldaNamingScreen", result);
+        _completedMenu = (owner, "DoWaldaNamingScreen", result);
         _waldaNamingDone = true;
         return true;
     }
     private string? _fadeOwner;private string? _fade;private int _fadeTick;private float _fadeStart;
     public float Darkness{get;private set;}
     public void HoldWhiteoutBlack() => Darkness = 1;
-    private PokemonCenterHealEffect005? _healing;
+    private PokemonCenterHealEffect? _healing;
     private int _healingCues;
-    public PokemonCenterHealSnapshot005? HealingSnapshot005 => _healing?.Snapshot;
+    public PokemonCenterHealSnapshot? HealingSnapshot => _healing?.Snapshot;
 
     public void Tick(long tick)
     {
-        TickEasyChat002();
-        WallyTutorial002.Tick(tick);
-        RegionMap008?.Tick();
-        _pcScreen001.Tick();
+        TickEasyChat();
+        WallyTutorial.Tick(tick);
+        RegionMap?.Tick();
+        _pcScreen.Tick();
         if (_fadeOwner is not null)
         {
             _fadeTick++;
@@ -95,9 +95,9 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
 
     public void ValidateOpeningNurse()
     {
-        if (!SourceWhiteoutRules067.IsStandardCenter(world.Maps.Find(world.CurrentMap)!) || !world.IsFreshNewGame ||
+        if (!SourceWhiteoutRules.IsStandardCenter(world.Maps.Find(world.CurrentMap)!) || !world.IsFreshNewGame ||
             world.HasFlag("FLAG_SYS_POKEDEX_GET") && !(world.GetVar("VAR_BIRCH_LAB_STATE") == 5 &&
-                world.HasFlag("FLAG_ADVENTURE_STARTED") && state.CampaignServices005?.Acquisition006?.GcnLinkFlags == 0x803F) ||
+                world.HasFlag("FLAG_ADVENTURE_STARTED") && state.CampaignServices?.Acquisition?.GcnLinkFlags == 0x803F) ||
             world.GetVar("GAME_STAT_GAME_STAT_ENTERED_HOF") != 0 ||
             state.Party.Count == 0)
             throw new NotSupportedException("The standard Center nurse requires a represented early-campaign party.");
@@ -106,18 +106,18 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     public int Query(string execution, string special)
     {
         if (special is "SourceItemBallId002" or "SourceItemBallAmount002" or "SourceItemBallSpace002" or "SourceItemBallPocket002")
-            return QueryItemBall002(execution,special);
+            return QueryItemBall(execution,special);
         if(special.StartsWith("CheckSourceItem002:",StringComparison.Ordinal) ||
-            special.StartsWith("RemoveSourceItem002:",StringComparison.Ordinal))return SourceBagQuery002(special);
+            special.StartsWith("RemoveSourceItem002:",StringComparison.Ordinal))return SourceBagQuery(special);
         return special switch
         {
-            "GetMartEmployeeObjectEventId" => QuestionnaireClerk002(),
-            "CheckSurfParty002"=>CheckSurfParty002(),
-            "PlayerHasBerries" or "PlayerHasMulch" or "CanWaterBerryPlot"=>QueryBerryPlot002(execution,special),
+            "GetMartEmployeeObjectEventId" => QuestionnaireClerk(),
+            "CheckSurfParty002"=>CheckSurfParty(),
+            "PlayerHasBerries" or "PlayerHasMulch" or "CanWaterBerryPlot"=>QueryBerryPlot(execution,special),
             "GetLastUsedSprayType"=>world.GetVar("VAR_REPEL_STEP_COUNT")<0x8000?114:
                 throw new NotSupportedException("Lures require their verified field encounter contract."),
-            "GetNumberSprayStrength"=>AvailableSprays002().Length,
-            "GetSprayId"=>(ushort)AvailableSprays002().FirstOrDefault(),
+            "GetNumberSprayStrength"=>AvailableSprays().Length,
+            "GetSprayId"=>(ushort)AvailableSprays().FirstOrDefault(),
             "CountPlayerTrainerStars" => OpeningTrainerStars(),
             "PlayerNotAtTrainerHillEntrance" => world.CurrentMap == "MAP_TRAINER_HILL_ENTRANCE" ? 0 : 1,
             // Effective PORTABLE link.c disables the wireless discovery backend.
@@ -131,10 +131,10 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         };
     }
 
-    private CampaignServicesStateOwner005 WaldaOwner()
+    private CampaignServicesStateOwner WaldaOwner()
     {
         if (world.CurrentMap != "MAP_RUSTBORO_CITY_FLAT1_2F" || state.PlayerIdentity is null ||
-            state.CampaignServices005 is not { } services)
+            state.CampaignServices is not { } services)
             throw new InvalidOperationException("Walda's event requires campaign storage and player identity in her home.");
         return services;
     }
@@ -166,17 +166,17 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     public bool Execute(string execution,string special,string argument)
     {
         if (special is "IncrementWatchedTv002" or "GetMomOrDadStringForTVMessage")
-            return ExecuteTelevision002(special);
+            return ExecuteTelevision(special);
         if (special is "ScriptMultichoiceYesNoInfo002" or "ShowEasyChatScreen" or "ShowEasyChatProfile")
-            return ExecuteEasyChat002(execution, special);
-        if(special is "BufferSurfMember002" or "BindSurfMember002" or "UseSurf002")return ExecuteSurf002(execution,special);
-        if(IsBerryPlotSpecial002(special)) return ExecuteBerryPlot002(execution,special,argument);
+            return ExecuteEasyChat(execution, special);
+        if(special is "BufferSurfMember002" or "BindSurfMember002" or "UseSurf002")return ExecuteSurf(execution,special);
+        if(IsBerryPlotSpecial(special)) return ExecuteBerryPlot(execution,special,argument);
         if(special is "SavePlayerParty" or "LoadWallyZigzagoon" or "StartWallyTutorialBattle" or "LoadPlayerParty")
-            return ExecuteWally002(execution,special);
+            return ExecuteWally(execution,special);
         if(special=="InitBirchState"){world.SetVar("VAR_BIRCH_STATE",0);return true;}
         if(special=="InitUnionRoom")
         {
-            if(!SourceWhiteoutRules067.IsStandardCenter(world.Maps.Find(world.CurrentMap)!))
+            if(!SourceWhiteoutRules.IsStandardCenter(world.Maps.Find(world.CurrentMap)!))
                 throw new NotSupportedException("Portable Union Room resume is represented only in standard Centers.");
             // src/link.c ShouldCheckForUnionRoom returns FALSE for PORTABLE.
             // Communication is additionally excluded by the approved maintenance gate.
@@ -186,24 +186,24 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         {
             var args=special.Split(':');
             if(args.Length!=3 || args[1] is not("STR_VAR_1" or "STR_VAR_2" or "STR_VAR_3"))throw new InvalidDataException("Invalid source item-name buffer.");
-            world.SetTextVariable(args[1],CampaignItemServices001.Describe(ResolveSourceItem002(args[2])).Name);
+            world.SetTextVariable(args[1],CampaignItemServices.Describe(ResolveSourceItem(args[2])).Name);
             return true;
         }
-        if(special=="DrawSprayMenu002")return DrawSprayMenu002(execution);
-        if(special=="HandleSprayMenuChoice002"){HandleSprayMenuChoice002();return true;}
-        if(special=="FieldShowRegionMap")return ExecuteFieldRegionMap008(execution);
+        if(special=="DrawSprayMenu002")return DrawSprayMenu(execution);
+        if(special=="HandleSprayMenuChoice002"){HandleSprayMenuChoice();return true;}
+        if(special=="FieldShowRegionMap")return ExecuteFieldRegionMap(execution);
         if (special is "AddSourcePokeBalls006" or "AddSourceGift008")
         {
-            _completedMenu005 = (execution, special, ObtainSourceGift008(special) ? 1 : 0);
+            _completedMenu = (execution, special, ObtainSourceGift(special) ? 1 : 0);
             return true;
         }
-        if (special=="BufferSourceItemBall002") { BufferItemBall002(execution); return true; }
-        if (special=="CommitSourceItemBall002") { CommitItemBall002(execution); return true; }
+        if (special=="BufferSourceItemBall002") { BufferItemBall(execution); return true; }
+        if (special=="CommitSourceItemBall002") { CommitItemBall(execution); return true; }
         if (special == "SetUnlockedPokedexFlags")
         {
             if (world.CurrentMap != "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB" ||
                 !world.IsFreshNewGame || world.GetVar("VAR_BIRCH_LAB_STATE") != 4 ||
-                !world.HasFlag("FLAG_SYS_POKEDEX_GET") || state.CampaignServices005 is null)
+                !world.HasFlag("FLAG_SYS_POKEDEX_GET") || state.CampaignServices is null)
                 throw new NotSupportedException("Pokédex link flags require the original post-rival lab event.");
             CampaignRewards.UnlockPokedex(state, world);
             return true;
@@ -211,13 +211,13 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         if(special is "BedroomPC" or "PlayerPC" or "ScriptMenu_CreatePCMultichoice" or "ShowPokemonStorageSystemPC")
         {
             string service=special switch{"ScriptMenu_CreatePCMultichoice"=>"PCMain","ShowPokemonStorageSystemPC"=>"StorageMenu",_=>special};
-            bool complete=Menus001.Execute(execution,service);
-            if(complete&&special=="ScriptMenu_CreatePCMultichoice")_completedMenu005=(execution,special,Menus001.SourceMenuResult005);
-            if(complete&&special=="BedroomPC")_pcScreen001.TurnOff();
+            bool complete=Menus.Execute(execution,service);
+            if(complete&&special=="ScriptMenu_CreatePCMultichoice")_completedMenu=(execution,special,Menus.SourceMenuResult);
+            if(complete&&special=="BedroomPC")_pcScreen.TurnOff();
             return complete;
         }
-        if(special=="DoPCTurnOnEffect"){_pcScreen001.Start();return true;}
-        if(special=="DoPCTurnOffEffect"){_pcScreen001.TurnOff();return true;}
+        if(special=="DoPCTurnOnEffect"){_pcScreen.Start();return true;}
+        if(special=="DoPCTurnOffEffect"){_pcScreen.TurnOff();return true;}
         const string shopPrefix = "Pokemart:";
         if (special.StartsWith(shopPrefix, StringComparison.Ordinal))
         {
@@ -232,7 +232,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
                 stock = SourceCampaignServiceLowering001.ReadPublishedPokemart(operation)
                     .Select(ItemCatalog.ResolveRuntimeId).ToArray();
             }
-            return Menus001.Execute(execution, "Mart", stock);
+            return Menus.Execute(execution, "Mart", stock);
         }
         if(special.StartsWith("HardwareFade:",StringComparison.Ordinal))special="Fade:"+special[13..];
         if(special=="BufferLeadSpeciesName")
@@ -258,7 +258,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             if (_waldaNickname is null)
             {
                 string phrase = WaldaOwner().Walda.Phrase;
-                _waldaNickname = new(execution, -1, phrase) { Editor005 = new(waldaPhrase: phrase) };
+                _waldaNickname = new(execution, -1, phrase) { Editor = new(waldaPhrase: phrase) };
                 _waldaNamingDone = false;
                 return false;
             }
@@ -303,7 +303,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             if(complete)
             {
                 Darkness=0;
-                if(special=="StartWallClock"){world.SetFlag("FLAG_SYS_CLOCK_SET");world.SetVar("VAR_DAYS",0);world.InitializeBerryTimeOrigin(clockState.MinutesOfDay);clockState.InitializeBerryTime002();}
+                if(special=="StartWallClock"){world.SetFlag("FLAG_SYS_CLOCK_SET");world.SetVar("VAR_DAYS",0);world.InitializeBerryTimeOrigin(clockState.MinutesOfDay);clockState.InitializeBerryTime();}
             }
             return complete;
         }
@@ -329,15 +329,15 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     }
     public void Cancel(string execution)
     {
-        ReleaseItemBall002(execution);
-        CancelEasyChat002(execution);
-        WallyTutorial002.Cancel(execution);
-        if (_completedMenu005?.Owner == execution) _completedMenu005 = null;
+        ReleaseItemBall(execution);
+        CancelEasyChat(execution);
+        WallyTutorial.Cancel(execution);
+        if (_completedMenu?.Owner == execution) _completedMenu = null;
         if (_healing?.ExecutionId == execution)
         {
             _healing.Cancel(execution);
             _healing = null;
         }
-        AbortFieldRegionMap008(execution);
-        Menus001.Abort(execution);if(_waldaNickname?.ExecutionId==execution)_waldaNickname=null;_pokemonNaming.Cancel(execution);clock.Abort(execution);battle.Cancel(execution);if(_fadeOwner==execution)_fadeOwner=null;Darkness=0;}
+        AbortFieldRegionMap(execution);
+        Menus.Abort(execution);if(_waldaNickname?.ExecutionId==execution)_waldaNickname=null;_pokemonNaming.Cancel(execution);clock.Abort(execution);battle.Cancel(execution);if(_fadeOwner==execution)_fadeOwner=null;Darkness=0;}
 }

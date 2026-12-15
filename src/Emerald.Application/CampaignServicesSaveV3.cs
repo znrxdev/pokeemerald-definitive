@@ -4,18 +4,18 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record SavedBoxPokemon005(int Box, int Position, SavedPokemonV1 Pokemon,
+public sealed record SavedBoxPokemon(int Box, int Position, SavedPokemonV1 Pokemon,
     uint? OriginalTrainerId, PokemonOrigin? Origin);
 
-public sealed record CampaignServicesState005(PokemonOrigin?[] PartyOrigins, ushort[] BagOrder,
-    int CurrentBox, string[] BoxNames, byte[] Wallpapers, SavedBoxPokemon005[] BoxPokemon)
+public sealed record CampaignServicesState(PokemonOrigin?[] PartyOrigins, ushort[] BagOrder,
+    int CurrentBox, string[] BoxNames, byte[] Wallpapers, SavedBoxPokemon[] BoxPokemon)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public WaldaWallpaper005? Walda { get; init; }
+    public WaldaWallpaper? Walda { get; init; }
 }
 
-internal sealed record GameSaveStateV3Campaign(GameSaveStateV1 Domain, PlayerTrainerIdentity001 PlayerIdentity,
-    CampaignStateV1 Campaign, CampaignServicesState005 Services);
+internal sealed record GameSaveStateV3Campaign(GameSaveStateV1 Domain, PlayerTrainerIdentity PlayerIdentity,
+    CampaignStateV1 Campaign, CampaignServicesState Services);
 
 internal sealed record GameSaveV3Campaign(string Format, int SchemaVersion, string Compatibility,
     GameSaveStateV3Campaign State, string IntegritySha256);
@@ -30,14 +30,14 @@ internal static class CampaignServicesSaveCodec
         var payload = new GameSaveStateV3Campaign(domain,
             session.GameState.PlayerIdentity ?? throw new InvalidDataException("Campaign requires OTID."),
             session.CaptureCampaignState() ?? throw new InvalidDataException("Missing campaign state."),
-            session.CaptureCampaignServices005());
+            session.CaptureCampaignServices());
         return JsonSerializer.SerializeToUtf8Bytes(
             new GameSaveV3Campaign(GameSaveJson.Format, 3,
                 payload.Services.Walda is null ? Compatibility : WaldaCompatibility, payload, GameSaveJson.Digest(payload)),
             GameSaveJson.Options);
     }
 
-    internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
     {
         var state = root.GetProperty("state");
         GameSaveJson.Shape(state, "domain playerIdentity campaign services");
@@ -73,7 +73,7 @@ internal static class CampaignServicesSaveCodec
 
     }
 
-    internal static void ValidateWalda(CampaignServicesState005 services, PlayerTrainerIdentity001 identity)
+    internal static void ValidateWalda(CampaignServicesState services, PlayerTrainerIdentity identity)
     {
         if (services.Walda is { } wallpaper && (!wallpaper.IsValid ||
             wallpaper.Unlocked && wallpaper.TryPhrase((ushort)identity.OriginalTrainerId) != wallpaper))
@@ -89,19 +89,19 @@ internal static class CampaignServicesSaveCodec
 
 public sealed partial class TraversalSession
 {
-    internal CampaignServicesState005 CaptureCampaignServices005()
+    internal CampaignServicesState CaptureCampaignServices()
     {
-        var services = GameState.CampaignServices005 ?? throw new InvalidDataException("Campaign services unavailable.");
+        var services = GameState.CampaignServices ?? throw new InvalidDataException("Campaign services unavailable.");
         var box = services.Storage.Snapshot();
-        return new CampaignServicesState005(Party.Slots.Select(p => p?.Origin005).ToArray(),
+        return new CampaignServicesState(Party.Slots.Select(p => p?.Origin005).ToArray(),
             GameState.Inventory.Snapshot().Keys.Select(id => (ushort)id).ToArray(),
             box.CurrentBox, services.BoxNames.ToArray(), services.Wallpapers.ToArray(),
-            box.Members.Select(p => new SavedBoxPokemon005(p.Slot.Box, p.Slot.Position,
+            box.Members.Select(p => new SavedBoxPokemon(p.Slot.Box, p.Slot.Position,
                 ToSaved(p.Member)!, p.Member.OriginalTrainerId, p.Member.Origin005)).ToArray())
-        { Walda = services.Walda == WaldaWallpaper005.Initial ? null : services.Walda };
+        { Walda = services.Walda == WaldaWallpaper.Initial ? null : services.Walda };
     }
 
-    private void RestoreCampaignServices005(CampaignServicesState005 saved)
+    private void RestoreCampaignServices(CampaignServicesState saved)
     {
         if (saved.PartyOrigins is not { Length: PartyState.MaxPartySize } || saved.BoxPokemon is null ||
             saved.BoxPokemon.Length > PokemonStorageRules.BoxCount * PokemonStorageRules.BoxSize)
@@ -119,14 +119,14 @@ public sealed partial class TraversalSession
         }
 
         var storage = PokemonStorageState.FromCheckpoint(new(saved.CurrentBox, stored));
-        var services = new CampaignServicesStateOwner005(Party, storage, saved.BoxNames, saved.Wallpapers)
-        { Walda = saved.Walda ?? WaldaWallpaper005.Initial };
+        var services = new CampaignServicesStateOwner(Party, storage, saved.BoxNames, saved.Wallpapers)
+        { Walda = saved.Walda ?? WaldaWallpaper.Initial };
         for (int i = 0; i < PartyState.MaxPartySize; i++)
         {
             if (saved.PartyOrigins[i] is not { } origin) continue;
             if (Party.Slots[i] is null) throw new InvalidDataException("Origin assigned to an empty party slot.");
             Party.UpdateSlot(i, member => member with { Origin005 = origin });
         }
-        GameState.CampaignServices005 = services;
+        GameState.CampaignServices = services;
     }
 }

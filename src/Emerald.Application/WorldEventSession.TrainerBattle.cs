@@ -6,21 +6,21 @@ namespace Emerald.Application;
 
 public sealed partial class WorldEventSession
 {
-    public TrainerCampaignSession098? TrainerBattles { get; }
+    public TrainerCampaignSession? TrainerBattles { get; }
 
-    internal void CompleteTrainerEvolution105()
+    internal void CompleteTrainerEvolution()
     {
         if (!IsActive || _executor?.Context.Phase != WorldEventPhase.SuspendedForBattle ||
-            TrainerBattles?.Phase != TrainerCampaignPhase098.Evolving105)
+            TrainerBattles?.Phase != TrainerCampaignPhase.Evolving)
             throw new InvalidOperationException("The original trainer continuation is unavailable.");
-        TrainerBattles.CompleteEvolutions105();
+        TrainerBattles.CompleteEvolutions();
         Resume(false);
     }
 
-    public TurnResult? SubmitTrainerMove098(string executionId, MoveId move, bool activateForm = false)
-        => SubmitTrainerMove098(executionId, move, activateForm, out _);
+    public TurnResult? SubmitTrainerMove(string executionId, MoveId move, bool activateForm = false)
+        => SubmitTrainerMove(executionId, move, activateForm, out _);
 
-    internal TurnResult? SubmitTrainerMove098(string executionId, MoveId move, bool activateForm, out string? rejectedReason)
+    internal TurnResult? SubmitTrainerMove(string executionId, MoveId move, bool activateForm, out string? rejectedReason)
     {
         rejectedReason = null;
         if (!OwnsTrainerCommand(executionId)) return null;
@@ -28,7 +28,7 @@ public sealed partial class WorldEventSession
         try
         {
             var result = TrainerBattles!.SubmitMove(executionId, move, activateForm);
-            RefreshTrainer098(executionId); return result;
+            RefreshTrainer(executionId); return result;
         }
         catch (Exception ex) when (ex is BattleMoveRejectedException or BattleFormTurnRejected)
         {
@@ -38,38 +38,38 @@ public sealed partial class WorldEventSession
         catch (Exception ex) { Recover(ex); return null; }
     }
 
-    public TrainerItemTurn103 SubmitTrainerItem103(string executionId, ItemId item, int slot, int moveSlot = -1)
+    public TrainerItemTurn103 SubmitTrainerItem(string executionId, ItemId item, int slot, int moveSlot = -1)
     {
         if (!OwnsTrainerCommand(executionId)) return new(false, "Stale trainer event.");
         try
         {
             var result = TrainerBattles!.SubmitItem(executionId, item, slot, moveSlot);
-            RefreshTrainer098(executionId); return result;
+            RefreshTrainer(executionId); return result;
         }
         catch (Exception ex) { return new(false, "Technical trainer failure: " + Recover(ex)); }
     }
 
-    public bool SwitchTrainerPlayer098(string executionId, int slot, bool forced = false)
+    public bool SwitchTrainerPlayer(string executionId, int slot, bool forced = false)
     {
         if (!OwnsTrainerCommand(executionId)) return false;
-        try { TrainerBattles!.SwitchPlayer(executionId, slot, forced); RefreshTrainer098(executionId); return true; }
+        try { TrainerBattles!.SwitchPlayer(executionId, slot, forced); RefreshTrainer(executionId); return true; }
         // Rejected choices/preflight profiles are atomic and leave the live
         // session available. They are not an instruction to cancel the event.
         catch (Exception ex) when(ex is InvalidOperationException or NotSupportedException) { return false; }
         catch (Exception ex) { Recover(ex); return false; }
     }
 
-    public bool ResolveTrainerLearning098(string executionId, int? inactiveSlot, int? replacementSlot, bool decline)
+    public bool ResolveTrainerLearning(string executionId, int? inactiveSlot, int? replacementSlot, bool decline)
     {
         if (!OwnsTrainerCommand(executionId)) return false;
-        try { TrainerBattles!.ResolveLearning(executionId, inactiveSlot, replacementSlot, decline); RefreshTrainer098(executionId); return true; }
+        try { TrainerBattles!.ResolveLearning(executionId, inactiveSlot, replacementSlot, decline); RefreshTrainer(executionId); return true; }
         catch (Exception ex) { Recover(ex); return false; }
     }
 
-    public void RefreshTrainer098(string executionId)
+    public void RefreshTrainer(string executionId)
     {
         if (!IsActive || _executor?.ExecutionId != executionId) return;
-        if (TrainerBattles?.Phase == TrainerCampaignPhase098.Lost)
+        if (TrainerBattles?.Phase == TrainerCampaignPhase.Lost)
         {
             if(_world.IsFreshNewGame)return; // Traversal transfers the same event owner into source home whiteout.
             // A confirmed loss ends this source continuation; no post-victory ops run.
@@ -80,5 +80,5 @@ public sealed partial class WorldEventSession
     }
 
     private bool OwnsTrainerCommand(string executionId) => IsActive && _executor?.ExecutionId == executionId
-        && TrainerBattles?.Phase == TrainerCampaignPhase098.Active;
+        && TrainerBattles?.Phase == TrainerCampaignPhase.Active;
 }

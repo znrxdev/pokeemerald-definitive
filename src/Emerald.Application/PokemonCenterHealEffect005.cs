@@ -1,17 +1,17 @@
 namespace Emerald.Application;
 
-public enum PokemonCenterHealPhase005
+public enum PokemonCenterHealPhase
 {
     PlacingBalls, WaitingBeforeFanfare, FlashingWaves, FlashingTogether,
     WaitingAfterFlash, RemovingBalls, WaitingForFanfare, AwaitingTaskCleanup, Complete, Cancelled
 }
 
-public sealed record PokemonCenterHealBall005(int Slot, int CenterX, int CenterY, int PlacedAtTick);
-public sealed record PokemonCenterHealCue005(long Sequence, string ExecutionId, long SourceTick,
+public sealed record PokemonCenterHealBall(int Slot, int CenterX, int CenterY, int PlacedAtTick);
+public sealed record PokemonCenterHealCue(long Sequence, string ExecutionId, long SourceTick,
     int ElapsedTick, string Identity, bool Fanfare);
-public sealed record PokemonCenterHealSnapshot005(string ExecutionId, string Map, int ElapsedTick,
-    PokemonCenterHealPhase005 Phase, bool Active, bool Complete,
-    IReadOnlyList<PokemonCenterHealBall005> Balls, int PaletteMode, int PaletteCounter,
+public sealed record PokemonCenterHealSnapshot(string ExecutionId, string Map, int ElapsedTick,
+    PokemonCenterHealPhase Phase, bool Active, bool Complete,
+    IReadOnlyList<PokemonCenterHealBall> Balls, int PaletteMode, int PaletteCounter,
     bool MonitorVisible, int MonitorFrame, int MonitorCenterX, int MonitorCenterY)
 {
     public int SourceObjectPriority => 2;
@@ -24,13 +24,13 @@ public sealed record PokemonCenterHealSnapshot005(string ExecutionId, string Map
 /// Sound completion is supplied by SourceFanfareService067, never by render FPS
 /// or an AudioStreamPlayer.finished signal. Inputs are verified non-egg count.
 /// </summary>
-public sealed class PokemonCenterHealEffect005
+public sealed class PokemonCenterHealEffect
 {
     public const int NurseBowHeldDuration = 50;
     private static readonly (int X, int Y)[] BallOffsets = [(0,0),(6,0),(0,4),(6,4),(0,8),(6,8)];
     private static readonly int[] Brightness = [16,12,8,0];
-    private readonly List<PokemonCenterHealBall005> _balls = [];
-    private readonly List<PokemonCenterHealCue005> _cues = [];
+    private readonly List<PokemonCenterHealBall> _balls = [];
+    private readonly List<PokemonCenterHealCue> _cues = [];
     private int _remaining, _state, _taskState, _timer, _counter, _rounds;
     private int _paletteMode, _paletteCounter, _monitorStart = -1, _elapsed;
     private long? _lastTick;
@@ -39,9 +39,9 @@ public sealed class PokemonCenterHealEffect005
     public string Map { get; }
     public bool Complete => _complete;
     public bool Active => !_complete && !_cancelled;
-    public IReadOnlyList<PokemonCenterHealCue005> Cues => _cues.AsReadOnly();
+    public IReadOnlyList<PokemonCenterHealCue> Cues => _cues.AsReadOnly();
 
-    public PokemonCenterHealEffect005(string executionId, string map, int nonEggPartyCount)
+    public PokemonCenterHealEffect(string executionId, string map, int nonEggPartyCount)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(executionId);
         ArgumentException.ThrowIfNullOrWhiteSpace(map);
@@ -51,7 +51,7 @@ public sealed class PokemonCenterHealEffect005
         ExecutionId = executionId; Map = map; _remaining = nonEggPartyCount;
     }
 
-    public PokemonCenterHealSnapshot005 Snapshot
+    public PokemonCenterHealSnapshot Snapshot
     {
         get
         {
@@ -66,9 +66,9 @@ public sealed class PokemonCenterHealEffect005
         }
     }
 
-    private PokemonCenterHealPhase005 Phase => _cancelled ? PokemonCenterHealPhase005.Cancelled
-        : _complete ? PokemonCenterHealPhase005.Complete
-        : (PokemonCenterHealPhase005)_state;
+    private PokemonCenterHealPhase Phase => _cancelled ? PokemonCenterHealPhase.Cancelled
+        : _complete ? PokemonCenterHealPhase.Complete
+        : (PokemonCenterHealPhase)_state;
 
     public void Advance(long sourceTick, bool healFanfareInactive)
     {

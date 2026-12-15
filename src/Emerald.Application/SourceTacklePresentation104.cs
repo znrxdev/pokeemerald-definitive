@@ -1,7 +1,7 @@
 namespace Emerald.Application;
 
 /// <summary>Effective Tackle callbacks; frame zero executes monbg. No rule/RNG state.</summary>
-public static class SourceTacklePresentation104
+public static class SourceTacklePresentation
 {
     public const int SoundTick=11, SplatStart=11, SplatEnd=22, CleanupTick=24;
     // 60Hz source SE track-status model; PCM release tails do not extend the script.
@@ -31,7 +31,7 @@ public static class SourceTacklePresentation104
 }
 
 /// <summary>GBA saturating blend. Coefficients are independent (they need not sum to16).</summary>
-public static class SourceRgb5Blend104
+public static class SourceRgb5Blend
 {
     public static byte Channel(byte first,byte second,int eva,int evb)
     {

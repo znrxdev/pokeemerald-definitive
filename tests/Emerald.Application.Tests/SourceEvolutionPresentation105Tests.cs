@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Xunit;
-using static Emerald.Application.SourceEvolutionPresentation105;
+using static Emerald.Application.SourceEvolutionPresentation;
 
 namespace Emerald.Application.Tests;
 

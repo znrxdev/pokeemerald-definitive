@@ -19,7 +19,7 @@ public partial class TraversalHost
         if (clear && state.Map != _locationTitleMap008)
         {
             _locationTitleMap008 = state.Map;
-            string? sourceName = _session.SourceLocationName008();
+            string? sourceName = _session.SourceLocationName();
             _locationTitleText008 = sourceName is null ? null
                 : CultureInfo.InvariantCulture.TextInfo.ToTitleCase(sourceName.ToLowerInvariant());
             _locationTitleStart008 = state.Tick;

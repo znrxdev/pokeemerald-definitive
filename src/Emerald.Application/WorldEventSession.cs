@@ -32,7 +32,7 @@ public sealed partial class WorldEventSession
     private readonly List<EventLifecycleSignal> _signals = [];
 
     private EventScriptExecutor? _executor;
-    private Func<SurfEligibility002>? _surfCheck;
+    private Func<SurfEligibility>? _surfCheck;
     private long _sequence;
     private long _tick;
     private long _lastEntry = -1;
@@ -60,26 +60,26 @@ public sealed partial class WorldEventSession
     public WorldClock ClockState { get; }
     public WallClockSession Clock { get; }
     public StarterRescueSession? StarterBattle { get; }
-    public PokemonCenterHealSnapshot005? PokemonCenterHeal005 => _specials?.HealingSnapshot005;
+    public PokemonCenterHealSnapshot? PokemonCenterHeal => _specials?.HealingSnapshot;
     public NicknameRequest? Nickname => _specials?.Nickname ?? _pokemonNaming?.Request;
-    public CampaignMenuSession001? Menus001 => _specials?.Menus001;
-    public WallyTutorialSession002? WallyTutorial002 => _specials?.WallyTutorial002;
-    public bool BerryWateringActive002 => _specials?.BerryWateringActive002 == true;
+    public CampaignMenuSession? Menus => _specials?.Menus;
+    public WallyTutorialSession? WallyTutorial => _specials?.WallyTutorial;
+    public bool BerryWateringActive => _specials?.BerryWateringActive == true;
     public IReadOnlyList<SourceEmotePose> Emotes => _effects.Poses;
     public float SceneDarkness => _specials?.Darkness ?? 0;
     internal void HoldWhiteoutBlack() => _specials!.HoldWhiteoutBlack();
-    public FieldRegionMapSnapshot008? FieldRegionMap008 => _specials?.RegionMap008?.Snapshot;
-    public bool CloseFieldRegionMap008() => _specials?.RegionMap008?.Close() == true;
-    public void SetRegionMapHeld008(Facing facing, bool held) => _specials?.RegionMap008?.SetHeld(facing, held);
+    public FieldRegionMapSnapshot? FieldRegionMap => _specials?.RegionMap?.Snapshot;
+    public bool CloseFieldRegionMap() => _specials?.RegionMap?.Close() == true;
+    public void SetRegionMapHeld(Facing facing, bool held) => _specials?.RegionMap?.SetHeld(facing, held);
     public IReadOnlyList<TimedMovementPose> MovementPoses => _movement.Poses;
     public CinematicCameraPoint? CameraPoint(float interpolation = 0) =>
         IsActive ? _camera.Sample(Math.Clamp(interpolation, 0, 1)) : null;
-    internal IReadOnlyList<string> ReferencedMovementActors002 => _executor?.Context.MovementActors002 ?? [];
-    public IReadOnlyCollection<string> RetainedConnectedActors002 => _objects.RetainedConnectedActors002;
+    internal IReadOnlyList<string> ReferencedMovementActors => _executor?.Context.MovementActors002 ?? [];
+    public IReadOnlyCollection<string> RetainedConnectedActors => _objects.RetainedConnectedActors002;
     public IReadOnlyList<ScheduledMovementSignal> MovementSignals => _movement.Signals;
 
     public WorldEventSession(WorldState world, NativeObjectRegistry objects, EventContentCatalog content,
-        ApplicationGameState? state = null, TrainerCampaignConfiguration098? trainers = null,
+        ApplicationGameState? state = null, TrainerCampaignConfiguration? trainers = null,
         SourceDoorCatalog? doors = null, IEventWarpService? warps = null, GameOptions? options = null,
         WorldClock? clockState = null, IEventWildBattles? wildBattles = null)
     {
@@ -96,7 +96,7 @@ public sealed partial class WorldEventSession
 
         if (state is not null && (trainers is not null || content.HasAuthoredTrainers))
             TrainerBattles = new(state, world, _dialogue,
-                trainers ?? TrainerCampaignConfiguration098.SemanticV1(), content.AuthoredTrainer);
+                trainers ?? TrainerCampaignConfiguration.SemanticV1(), content.AuthoredTrainer);
 
         Doors = doors is null ? null : new(world, doors);
         _movement.Doors = Doors;
@@ -128,36 +128,36 @@ public sealed partial class WorldEventSession
             Authored = content.HasAuthoredPrograms ? new AuthoredPartyEvents(state ??
                 throw new InvalidOperationException("Authored events require an Application state owner."), world, _pokemonNaming!) : null
         };
-        BindKeyItemUse002(state);
+        BindKeyItemUse(state);
     }
 
-    internal void BindSurf002(Action<string, int> start, Func<SurfEligibility002> inspect)
+    internal void BindSurf(Action<string, int> start, Func<SurfEligibility> inspect)
     {
         _surfCheck = inspect;
         if (_specials is null)
             return;
 
-        _specials.SurfRequested002 = start;
-        _specials.Menus001.SurfPermission002 = _ => inspect();
-        _specials.Menus001.SurfRequest002 = slot => start("party-surf-" + (++_sequence), slot);
+        _specials.SurfRequested = start;
+        _specials.Menus.SurfPermission = _ => inspect();
+        _specials.Menus.SurfRequest = slot => start("party-surf-" + (++_sequence), slot);
     }
 
-    internal void BindBerryVisuals002(Func<int, bool> sparkling, Action<int> picked)
+    internal void BindBerryVisuals(Func<int, bool> sparkling, Action<int> picked)
     {
         if (_specials is null)
             return;
-        _specials.BerryIsSparkling002 = sparkling;
-        _specials.BerryJustPicked002 = picked;
+        _specials.BerryIsSparkling = sparkling;
+        _specials.BerryJustPicked = picked;
     }
 
-    internal void ApplyFieldOptions008(GameOptions options)
+    internal void ApplyFieldOptions(GameOptions options)
     {
         options.Validate();
         if (IsActive || _dialogue.IsOpen)
             throw new InvalidOperationException("Options cannot replace an active script's presentation.");
-        _dialogue.ApplyOptions008(options);
+        _dialogue.ApplyOptions(options);
         if (_specials is not null)
-            _specials.Menus001.SourceOptions005 = options;
+            _specials.Menus.SourceOptions = options;
     }
 
     public void Tick(long tick, Facing? held)
@@ -182,8 +182,8 @@ public sealed partial class WorldEventSession
         }
 
         _effects.Tick(tick, _movement.Signals);
-        if (Menus001 is { EventOwned: true } eventMenu)
-            eventMenu.TickSourceUi005();
+        if (Menus is { EventOwned: true } eventMenu)
+            eventMenu.TickSourceUi();
         if (!IsActive)
         {
             if (held is null)
@@ -230,12 +230,12 @@ public sealed partial class WorldEventSession
         WorldEventPhase.SuspendedForWildBattle or
         WorldEventPhase.SuspendedForSound;
 
-    public void TickFieldMenuFrame005()
+    public void TickFieldMenuFrame()
     {
-        if (Menus001 is not { IsOpen: true, EventOwned: false } menu)
+        if (Menus is not { IsOpen: true, EventOwned: false } menu)
             return;
         Fanfare?.AdvanceFrame();
-        menu.TickSourceUi005();
+        menu.TickSourceUi();
     }
 
     public void PositionEntered(long stepId)
@@ -302,7 +302,7 @@ public sealed partial class WorldEventSession
                 program.SourcePath == SourceQuestionnaireLowering002.PathInSource)
             {
                 var specials = _specials ?? throw new InvalidOperationException("Questionnaire services unavailable.");
-                specials.BindQuestionnaire002(_objects);
+                specials.BindQuestionnaire(_objects);
             }
             if (selected?.GraphicsId == "OBJ_EVENT_GFX_NURSE" &&
                 program.Operations.Any(op => op is { Code: EventOpCode.Special, Argument: "StartPokemonCenterHeal" }))
@@ -340,13 +340,13 @@ public sealed partial class WorldEventSession
         {
             var specials = _specials ?? throw new InvalidOperationException("Source item-ball service unavailable.");
             var itemBall = selected ?? throw new InvalidOperationException("No selected source item ball.");
-            specials.BindItemBall002(executor.ExecutionId, itemBall, _objects);
+            specials.BindItemBall(executor.ExecutionId, itemBall, _objects);
         }
         if (program.SourcePath == "data/scripts/berry_tree.inc")
         {
             var specials = _specials ?? throw new InvalidOperationException("Berry plot service unavailable.");
             var plot = selected ?? throw new InvalidOperationException("No selected source berry plot.");
-            specials.BindBerryPlot002(executor.ExecutionId, plot);
+            specials.BindBerryPlot(executor.ExecutionId, plot);
         }
 
         var context = executor.Context;
@@ -408,10 +408,10 @@ public sealed partial class WorldEventSession
         return Result(true, "DiagnosticAborted");
     }
 
-    internal void ReleaseTrainerForWhiteout098(string executionId)
+    internal void ReleaseTrainerForWhiteout(string executionId)
     {
         if (!IsActive || _executor?.ExecutionId != executionId ||
-            TrainerBattles is not { Phase: TrainerCampaignPhase098.Lost, Request: { } request } || request.ExecutionId != executionId)
+            TrainerBattles is not { Phase: TrainerCampaignPhase.Lost, Request: { } request } || request.ExecutionId != executionId)
             throw new InvalidOperationException("No lost trainer event owns recovery.");
         _executor.Cancel("Confirmed trainer loss transfers to original whiteout", _services);
         Finish("TrainerWhiteout");
@@ -488,9 +488,9 @@ public sealed partial class WorldEventSession
         else
             _movement.CancelExecution(_executor.ExecutionId);
         Doors?.ClearExecution(_executor.ExecutionId);
-        _specials?.ReleaseBerryPlot002(_executor.ExecutionId);
-        _specials?.ReleaseItemBall002(_executor.ExecutionId);
-        _specials?.ReleaseSurfMember002(_executor.ExecutionId);
+        _specials?.ReleaseBerryPlot(_executor.ExecutionId);
+        _specials?.ReleaseItemBall(_executor.ExecutionId);
+        _specials?.ReleaseSurfMember(_executor.ExecutionId);
         if (_executor.Context.Phase != WorldEventPhase.Completed)
             _effects.Cancel(_executor.ExecutionId);
 

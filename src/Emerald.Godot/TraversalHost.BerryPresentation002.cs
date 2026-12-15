@@ -10,7 +10,7 @@ public partial class TraversalHost
 
     private void BindWateringAvatar002()
     {
-        bool watering=_session.Events?.BerryWateringActive002==true;
+        bool watering=_session.Events?.BerryWateringActive==true;
         var current=_campaignActorDefinitions[_avatar];
         string avatar=_session.PlayerGender==0?"BRENDAN":"MAY";
         string graphics=$"OBJ_EVENT_GFX_{avatar}_{(watering?"WATERING":"NORMAL")}";
@@ -22,7 +22,7 @@ public partial class TraversalHost
     private void PresentBerryPlots002()
     {
         foreach(var sparkle in _berrySparkles002.Values) sparkle.Hide();
-        var plots=_session.ActiveBerryPlots002();
+        var plots=_session.ActiveBerryPlots();
         if(plots.Count==0) return;
         var art=_berryAtlas002??=new();
         foreach(var plot in plots)

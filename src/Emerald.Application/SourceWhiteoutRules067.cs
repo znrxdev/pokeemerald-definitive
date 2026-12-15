@@ -3,16 +3,16 @@ using Emerald.Core;
 using Emerald.World;
 namespace Emerald.Application;
 
-public sealed record HealPosition067(string Map,ushort X,ushort Y);
-public sealed record WhiteoutDestination067(string Id,HealPosition067 SavedLocation,HealPosition067 Arrival,string? Healer)
+public sealed record HealPosition(string Map,ushort X,ushort Y);
+public sealed record WhiteoutDestination(string Id,HealPosition SavedLocation,HealPosition Arrival,string? Healer)
 {
     internal bool IsPokemonCenter => Arrival.Map.EndsWith("_POKEMON_CENTER_1F", StringComparison.Ordinal);
 }
 
 /// <summary>Reviewed GEN9 rules. This catalog does not certify map resources or a recovery scene.</summary>
-public static class SourceWhiteoutRules067
+public static class SourceWhiteoutRules
 {
-    private sealed record Rules(int Schema,uint InitialMoney,uint MaxMoney,string[] BadgeFlags,uint[] BadgeCoefficients,WhiteoutDestination067[] Destinations);
+    private sealed record Rules(int Schema,uint InitialMoney,uint MaxMoney,string[] BadgeFlags,uint[] BadgeCoefficients,WhiteoutDestination[] Destinations);
     private static readonly Rules Data=Load();
     private static Rules Load()
     {
@@ -21,7 +21,7 @@ public static class SourceWhiteoutRules067
         return rules;
     }
     public static uint InitialMoney=>Data.InitialMoney;
-    public static WhiteoutDestination067 Destination(string id)=>Data.Destinations.SingleOrDefault(d=>d.Id==id)??throw new NotSupportedException("Unknown original heal location: "+id);
+    public static WhiteoutDestination Destination(string id)=>Data.Destinations.SingleOrDefault(d=>d.Id==id)??throw new NotSupportedException("Unknown original heal location: "+id);
     internal static bool IsStandardCenter(WorldMap map)
     {
         using var header = JsonDocument.Parse(map.OriginalHeaderJson);

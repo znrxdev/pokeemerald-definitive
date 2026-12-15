@@ -6,16 +6,16 @@ public sealed partial class TraversalSession
 {
     private static readonly ItemId[] DeveloperKeyItems = [ItemId.MegaRing, ItemId.WailmerPail, ItemId.EscapeRope];
 
-    public IReadOnlyList<CampaignItemDefinition001> DeveloperBagItems() => Enum.GetValues<ItemId>()
-        .Where(IsDeveloperBagItem).Select(CampaignItemServices001.Describe)
+    public IReadOnlyList<CampaignItemDefinition> DeveloperBagItems() => Enum.GetValues<ItemId>()
+        .Where(IsDeveloperBagItem).Select(CampaignItemServices.Describe)
         .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToArray();
 
     public static bool CanDeveloperHoldItem(ItemId item)
     {
-        if (!Enum.IsDefined(item) || SourceStorageReleaseRules005.IsMail(item)) return false;
+        if (!Enum.IsDefined(item) || SourceStorageReleaseRules.IsMail(item)) return false;
         try
         {
-            return CampaignItemServices001.Describe(item) is { OrdinaryTransferReviewed: true, Important: false,
+            return CampaignItemServices.Describe(item) is { OrdinaryTransferReviewed: true, Important: false,
                 Pocket: "POCKET_ITEMS" or "POCKET_BERRIES" };
         }
         catch (KeyNotFoundException) { return false; }
@@ -26,7 +26,7 @@ public sealed partial class TraversalSession
         if (!Enum.IsDefined(item)) return false;
         try
         {
-            var definition = CampaignItemServices001.Describe(item);
+            var definition = CampaignItemServices.Describe(item);
             return (definition.Pocket != "POCKET_KEY_ITEMS" || DeveloperKeyItems.Contains(item)) &&
                 GameState.Inventory.CanAdd(item, 0);
         }
@@ -49,8 +49,8 @@ public sealed partial class TraversalSession
         RequireDeveloperField();
         if (!IsDeveloperBagItem(item) || quantity == 0 || !GameState.Inventory.TryRemove(item, quantity))
             throw new InvalidOperationException(DeveloperText.CannotRemoveItem);
-        if (GameState.RegisteredKeyItem002 == item && GameState.Inventory.Count(item) == 0)
-            GameState.RestoreRegisteredKeyItem002((ItemId)0);
+        if (GameState.RegisteredKeyItem == item && GameState.Inventory.Count(item) == 0)
+            GameState.RestoreRegisteredKeyItem((ItemId)0);
     }
 
     public void SetDeveloperMoney(uint amount)

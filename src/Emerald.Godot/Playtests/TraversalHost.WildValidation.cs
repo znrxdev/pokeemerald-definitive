@@ -9,11 +9,11 @@ using File = System.IO.File;
 public partial class TraversalHost
 {
     private string? _wildProbe;
-    private StoryReplay066? _wildOpening;
+    private StoryReplay? _wildOpening;
     private bool _wildRight, _wildFinishing, _wildSeen, _wildCaptured;
     private readonly List<object> _wildProof = [];
     private bool _wildProbeInitialized;
-    private readonly PostRivalLabReplay006 _labReplay = new();
+    private readonly PostRivalLabReplay _labReplay = new();
     private Route103Replay? _routePlan;
     private bool _rivalCaptured;
 
@@ -45,7 +45,7 @@ public partial class TraversalHost
                 Inject(null);
                 return;
             }
-            if (_session.GameState.IdentityOrigin != PlayerIdentityOrigin001.RestoredV2 || _session.Party.Count == 0)
+            if (_session.GameState.IdentityOrigin != PlayerIdentityOrigin.RestoredV2 || _session.Party.Count == 0)
                 throw new InvalidOperationException("Expected a disk campaign, without identity/party injection.");
             FinishWildValidation();
             return;
@@ -55,7 +55,7 @@ public partial class TraversalHost
             if (_labReplay.Complete(_session))
             {
                 if (_session.GameState.Inventory.Count(ItemId.PokeBall) != 5 ||
-                    _session.GameState.CampaignServices005?.Acquisition006?.Pokedex?.Obtained != true)
+                    _session.GameState.CampaignServices?.Acquisition?.Pokedex?.Obtained != true)
                     throw new InvalidOperationException("Missing laboratory rewards.");
                 FinishWildValidation();
                 return;
@@ -141,9 +141,9 @@ public partial class TraversalHost
         var s = _session.Snapshot;
         Facing? direction = s.Map switch
         {
-            "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB" => StoryReplay066.Toward(_session, 6, 12),
-            "MAP_LITTLEROOT_TOWN" => s.Y == 0 && s.X == 11 ? Facing.Up : StoryReplay066.Toward(_session, 11, 0),
-            "MAP_ROUTE101" => StoryReplay066.Toward(_session, _wildRight ? 15 : 14, 12),
+            "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB" => StoryReplay.Toward(_session, 6, 12),
+            "MAP_LITTLEROOT_TOWN" => s.Y == 0 && s.X == 11 ? Facing.Up : StoryReplay.Toward(_session, 11, 0),
+            "MAP_ROUTE101" => StoryReplay.Toward(_session, _wildRight ? 15 : 14, 12),
             _ => throw new NotSupportedException("Unexpected campaign map " + s.Map)
         };
         if (s.Map == "MAP_ROUTE101" && s.X == (_wildRight ? 15 : 14) && s.Y == 12)

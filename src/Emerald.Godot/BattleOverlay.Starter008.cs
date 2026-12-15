@@ -13,7 +13,7 @@ public partial class BattleOverlay066
     private long _starterClock008,_starterBallEpoch008;
     private int _starterReveal008=16,_starterSelected008=-1;
     private string? _starterPhase008;
-    private SourcePaletteFade005? _starterEntry008;
+    private SourcePaletteFade? _starterEntry008;
     public bool StarterBusy008=>_starterEntry008 is not null||_snapshot?.Phase=="ConfirmStarter"&&_starterReveal008<16;
     public StarterRenderFrame008? StarterFrame008=>_snapshot?.Phase is "SelectingStarter" or "ConfirmStarter"
         ?new(_snapshot.Phase,_snapshot.StarterSelection,_starterReveal008,_starterClock008,_starterClock008-_starterBallEpoch008,StarterBusy008,
@@ -84,11 +84,11 @@ public partial class BattleOverlay066
         for (int candidate = 0; candidate < count; candidate++)
         {
             int slot = Slot(candidate);
-            var point = SourceStarterVisual008.Ball(slot);
-            int frame = slot == selected ? SourceStarterVisual008.BallFrame(_starterClock008 - _starterBallEpoch008) : 0;
+            var point = SourceStarterVisual.Ball(slot);
+            int frame = slot == selected ? SourceStarterVisual.BallFrame(_starterClock008 - _starterBallEpoch008) : 0;
             DrawStarterSprite008(balls,new(point.X-16,point.Y-16,32,32),new(0,frame*32,32,32),labelArea);
         }
-        var hand=SourceStarterVisual008.Hand(selected,_starterClock008);
+        var hand=SourceStarterVisual.Hand(selected,_starterClock008);
         DrawStarterSprite008(balls,new(hand.X-16,hand.Y-16,32,32),new(0,96,32,32),labelArea);
         if(labelArea is not null)
         {
@@ -102,7 +102,7 @@ public partial class BattleOverlay066
         }
         if(view.Phase=="ConfirmStarter")
         {
-            var reveal=SourceStarterVisual008.Reveal(selected,_starterReveal008);
+            var reveal=SourceStarterVisual.Reveal(selected,_starterReveal008);
             SpeciesId[] original = [SpeciesId.Treecko, SpeciesId.Torchic, SpeciesId.Mudkip];
             SpeciesId species = authored is null ? original[view.StarterSelection] : (SpeciesId)authored.Candidate.Species;
             var circle=PaletteTexture005(StarterTexture008("starter_circle"),true);
@@ -127,7 +127,7 @@ public partial class BattleOverlay066
             StarterText008("YES",200,73);StarterText008("NO",200,89);Cursor(193,view.Yes?72:88);
         }
         _geometry.Add(new{kind="originalStarterChoose008",Selection=selected,view.Phase,
-            RevealTick=_starterReveal008,InputLocked=StarterBusy008,BallFrame=SourceStarterVisual008.BallFrame(_starterClock008-_starterBallEpoch008)});
+            RevealTick=_starterReveal008,InputLocked=StarterBusy008,BallFrame=SourceStarterVisual.BallFrame(_starterClock008-_starterBallEpoch008)});
         LastStarterRender008=StarterFrame008;
         return true;
     }

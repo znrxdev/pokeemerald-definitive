@@ -20,19 +20,19 @@ public sealed class TypePowerItemsSave002Tests
         session.Party.SelectActive(0);
         Assert.True(state.Inventory.TryAdd(item, 1));
         var expectedRandom = state.RandomState;
-        var row = CampaignItemServices001.Describe(item);
+        var row = CampaignItemServices.Describe(item);
         Assert.Equal(name, row.Name);
         Assert.Equal(3000u, row.Price);
         Assert.EndsWith(descriptionEnding, row.Description);
         Assert.True(row.OrdinaryTransferReviewed);
 
-        var services = new CampaignItemServices001(state);
+        var services = new CampaignItemServices(state);
         Assert.True(services.Deposit(item, 1).Accepted);
-        int pcSlot = state.PcItems001.Snapshot().ToList().FindIndex(stack => stack.Item == item);
+        int pcSlot = state.PcItems.Snapshot().ToList().FindIndex(stack => stack.Item == item);
         Assert.True(pcSlot >= 0);
         Assert.True(services.Withdraw(pcSlot, 1).Accepted);
-        Assert.Equal(1u, state.PcItems001.Count(ItemId.Potion));
-        Assert.True(services.ChangeHeld005(0, null, item).Accepted);
+        Assert.Equal(1u, state.PcItems.Count(ItemId.Potion));
+        Assert.True(services.ChangeHeld(0, null, item).Accepted);
         Assert.Equal(0, state.Inventory.Count(item));
         Assert.Equal(item, session.Party.Active!.HeldItem);
         Assert.Equal(expectedRandom, state.RandomState);
@@ -46,7 +46,7 @@ public sealed class TypePowerItemsSave002Tests
         Assert.Equal(item, restored.Party.Active!.HeldItem);
         Assert.Equal(0, restored.GameState.Inventory.Count(item));
         Assert.Equal(expectedRandom, restored.GameState.RandomState);
-        Assert.True(new CampaignItemServices001(restored.GameState).ChangeHeld005(0, null, null).Accepted);
+        Assert.True(new CampaignItemServices(restored.GameState).ChangeHeld(0, null, null).Accepted);
         Assert.Equal(1, restored.GameState.Inventory.Count(item));
         Assert.Null(restored.Party.Active!.HeldItem);
     }

@@ -37,11 +37,11 @@ public sealed partial class WorldEventSession
         : null;
 
     public bool CanConfirmDialogue =>
-        IsActive && AuthoredChoice is null && _dialogue.IsOpen && !_dialogue.AutoPrinting002 && DialogueAwaitsInput();
+        IsActive && AuthoredChoice is null && _dialogue.IsOpen && !_dialogue.AutoPrinting && DialogueAwaitsInput();
 
     private bool DialogueAwaitsInput() =>
         _executor?.Context.Phase is WorldEventPhase.SuspendedForChoice or WorldEventPhase.SuspendedForText ||
-        TrainerBattles?.Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.DefeatText;
+        TrainerBattles?.Phase is TrainerCampaignPhase.Intro or TrainerCampaignPhase.DefeatText;
 
     public void NavigateChoice()
     {
@@ -91,7 +91,7 @@ public sealed partial class WorldEventSession
             return Result(false, "StaleDialogueAcknowledgement");
         if (AuthoredChoice is not null)
             return Result(false, "ChoiceOwnsInput");
-        if (_dialogue.AutoPrinting002)
+        if (_dialogue.AutoPrinting)
             return Result(false, "SourceAutoPrintingOwnsInput");
         if (_executor.Context.Phase == WorldEventPhase.SuspendedForSound)
             return Result(false, "SoundWaitOwnsInput");
@@ -117,12 +117,12 @@ public sealed partial class WorldEventSession
                 return Result(true, "PageAdvanced");
             }
 
-            if (TrainerBattles is { Phase: TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.DefeatText })
+            if (TrainerBattles is { Phase: TrainerCampaignPhase.Intro or TrainerCampaignPhase.DefeatText })
             {
                 TrainerBattles.ConfirmDialogue(executionId);
-                if (TrainerBattles.Phase == TrainerCampaignPhase098.Active)
+                if (TrainerBattles.Phase == TrainerCampaignPhase.Active)
                     return Result(true, "TrainerBattleActive");
-                if (TrainerBattles.Phase == TrainerCampaignPhase098.Evolving105)
+                if (TrainerBattles.Phase == TrainerCampaignPhase.Evolving)
                     return Result(true, "TrainerEvolutionPending");
                 Resume(acknowledged: false);
             }
@@ -144,7 +144,7 @@ public sealed partial class WorldEventSession
 
 internal sealed class EventDialogueService(EventContentCatalog content, WorldState world, GameOptions options) : IDialogueService
 {
-    internal void ApplyOptions008(GameOptions value)
+    internal void ApplyOptions(GameOptions value)
     {
         value.Validate();
         options = value;
@@ -160,7 +160,7 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
     private readonly SourceTextPlayback _playback = new();
     public string LastText { get; private set; } = "";
     public bool IsOpen => _entry is not null;
-    public bool AutoPrinting002 { get; private set; }
+    public bool AutoPrinting { get; private set; }
     public bool IsFullyPrinted =>
         !IsOpen || _page + 1 == _pages.Length && (!content.SceneServicesEnabled || _playback.Complete);
     public string? CurrentMessage => _entry?.Id;
@@ -195,7 +195,7 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
     public void Show(string id)
         => Begin(content.Dialogue(id), autoPrint: false);
 
-    internal void ShowAutomatically002(SourceDialogueEntry entry)
+    internal void ShowAutomatically(SourceDialogueEntry entry)
     {
         if (!content.SceneServicesEnabled)
             throw new InvalidOperationException("Source scene text is unavailable.");
@@ -209,7 +209,7 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
         if (IsOpen)
             throw new InvalidOperationException("Dialogue already open.");
         _entry = entry;
-        AutoPrinting002 = autoPrint;
+        AutoPrinting = autoPrint;
         string text = content.SceneServicesEnabled && !autoPrint && !content.IsAuthoredDialogue(entry.Id)
             ? SourceTextVariables.Expand(entry.DisplayText, world.TextVariables) : entry.DisplayText;
         LastText = text;
@@ -242,7 +242,7 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
     {
         _entry = null;
         _pages = [];
-        AutoPrinting002 = false;
+        AutoPrinting = false;
         _revision++;
     }
 

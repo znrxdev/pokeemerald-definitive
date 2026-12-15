@@ -1,6 +1,6 @@
 using Emerald.Core;
 using Xunit;
-using static Emerald.Application.CampaignMenuCommand001;
+using static Emerald.Application.CampaignMenuCommand;
 
 namespace Emerald.Application.Tests;
 
@@ -17,7 +17,7 @@ public sealed class PcHeldTransfers005Tests
         s.Party.Add(Mon(1));
         var afterHole=Mon(3);
         s.Party.SetSlot(3,afterHole);
-        var storage=s.GameState.CampaignServices005!.Storage;
+        var storage=s.GameState.CampaignServices!.Storage;
         var held=Mon(2,ItemId.Potion);
         storage.PlaceFromPc(new(0,0),held);
         for(int slot=1;slot<PokemonStorageRules.BoxSize;slot++)
@@ -25,10 +25,10 @@ public sealed class PcHeldTransfers005Tests
         for(int slot=0;slot<PokemonStorageRules.BoxSize;slot++)
             storage.PlaceFromPc(new(1,slot),Mon((uint)(100+slot)));
         var before=s.GameState.RandomState;
-        var menu=s.Events!.Menus001!;
+        var menu=s.Events!.Menus!;
         Assert.False(menu.Execute("hand-transfer","StorageMenu"));
-        void Press(CampaignMenuCommand001 command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
-        void Tick(int n){for(int i=0;i<n;i++)menu.TickSourceUi005();}
+        void Press(CampaignMenuCommand command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+        void Tick(int n){for(int i=0;i<n;i++)menu.TickSourceUi();}
         void ChooseTransfer(){Press();Press(Down);Press(Down);Press();}
         Press();Press();Press();Press(Right);
         var other=storage.Get(new(0,1));
@@ -47,7 +47,7 @@ public sealed class PcHeldTransfers005Tests
         // Take the same member from the box again after a normal deposit,
         // then store it while the cursor is in the party. Its origin is
         // counted as free even when every physical slot is occupied.
-        s.GameState.CampaignServices005.Deposit(1,new(0,0));
+        s.GameState.CampaignServices.Deposit(1,new(0,0));
         Press(Left);Press();Press();
         for(int i=0;i<5;i++)Press(Down);
         Press();
@@ -73,19 +73,19 @@ public sealed class PcHeldTransfers005Tests
         var s=LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(s);
         for(uint i=1;i<=6;i++)s.Party.Add(Mon(i));
-        var storage=s.GameState.CampaignServices005!.Storage;
+        var storage=s.GameState.CampaignServices!.Storage;
         var held=Mon(7,ItemId.Potion);
         storage.PlaceFromPc(new(0,0),held);
         var protectedMember=Mon(8,move:57);
         storage.PlaceFromPc(new(0,1),protectedMember);
         Assert.True(s.GameState.Inventory.TryAdd(ItemId.Potion,999));
         var rng=s.GameState.RandomState;
-        var menu=s.Events!.Menus001!;
+        var menu=s.Events!.Menus!;
         Assert.False(menu.Execute("hand-release","StorageMenu"));
-        void Press(CampaignMenuCommand001 command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+        void Press(CampaignMenuCommand command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
         void Release(){Press();for(int i=0;i<4;i++)Press(Down);Press();}
         Press();Press();Press();Press(Right);Press();Press(Down);Press(Down);Press();
-        Assert.Equal(SourcePcUi005.StorageMessage005("MSG_PARTY_FULL"),menu.Snapshot.Storage!.Notice);
+        Assert.Equal(SourcePcUi.FormatStorageMessage("MSG_PARTY_FULL"),menu.Snapshot.Storage!.Notice);
         Assert.Same(held,menu.Snapshot.Storage.Held);
         Assert.Null(menu.Snapshot.Storage.Withdrawal);
         Press();Release();
@@ -93,13 +93,13 @@ public sealed class PcHeldTransfers005Tests
         Assert.False(menu.Snapshot.Storage.Release.Yes);
         Press();Assert.Same(held,menu.Snapshot.Storage!.Held);
         Release();Press(Up);Press();
-        for(int i=0;i<=SourceStorageReleaseRules005.ShrinkFrames;i++)menu.TickSourceUi005();
+        for(int i=0;i<=SourceStorageReleaseRules.ShrinkFrames;i++)menu.TickSourceUi();
         Assert.Null(storage.Get(new(0,0)));
         Assert.Null(menu.Snapshot.Storage!.Held);
         Assert.Same(protectedMember,storage.Get(new(0,1)));
         Press();Press();Press();Press(); // Bye, close, MOVE menu, pick up the Surf user.
         Release();Press(Up);Press();
-        for(int i=0;i<=SourceStorageReleaseRules005.ShrinkFrames;i++)menu.TickSourceUi005();
+        for(int i=0;i<=SourceStorageReleaseRules.ShrinkFrames;i++)menu.TickSourceUi();
         Assert.Equal("ComeReleased",menu.Snapshot.Storage!.Release!.Phase);
         Assert.Same(protectedMember,menu.Snapshot.Storage.Held);
         Assert.Same(protectedMember,storage.Get(new(0,1)));

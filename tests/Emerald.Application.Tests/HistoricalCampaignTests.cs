@@ -81,7 +81,7 @@ public sealed class HistoricalCampaignTests
         var history = HistoricalCampaign.Load(Read);
         var maps = new WorldMapCatalogue([Map("RustboroCenter.json"), Map("RustboroCity.json")]);
         var centers = ProjectPokemonCenters.Bind(maps, history.CenterBindings, history.Bundles);
-        var maintenance = PokemonCenterMaintenance001.Content();
+        var maintenance = PokemonCenterMaintenance.Content();
         var catalog = history.CreateCatalog(centers.Bundle, maintenance);
         foreach (var entry in centers.Bundle.Events.Concat(maintenance.Events))
             Assert.Equal(entry.Id, catalog.GetExecutable(entry.Id).Label);

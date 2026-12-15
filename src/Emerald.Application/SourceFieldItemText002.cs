@@ -2,7 +2,7 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-internal static class SourceFieldItemText002
+internal static class SourceFieldItemText
 {
     private sealed record Document(int Schema,Dictionary<string,string> Messages,int[] FieldUnavailableItems);
     private static readonly Document Data=Load();

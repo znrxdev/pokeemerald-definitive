@@ -9,11 +9,11 @@ using Godot;
 /// </summary>
 public partial class PokemonCenterHealOverlay005 : Node2D
 {
-    private PokemonCenterHealSnapshot005? _view;
+    private PokemonCenterHealSnapshot? _view;
     private Vector2 _sourceOrigin;
     private readonly Dictionary<string,Texture2D> _textures = [];
     public override void _Ready() => TextureFilter = TextureFilterEnum.Nearest;
-    public void Present(PokemonCenterHealSnapshot005? snapshot, Vector2 sourceScreenOrigin = default)
+    public void Present(PokemonCenterHealSnapshot? snapshot, Vector2 sourceScreenOrigin = default)
     {
         _view = snapshot; _sourceOrigin = sourceScreenOrigin;
         Visible = snapshot is {Active:true}; QueueRedraw();

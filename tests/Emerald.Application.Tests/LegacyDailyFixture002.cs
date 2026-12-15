@@ -13,12 +13,12 @@ internal static class LegacyDailyFixture002
         var domain=session.CaptureGameSave();var variables=new Dictionary<string,int>(domain.World.Variables);
         foreach(string name in DailyCalendarRules.NumberOneThresholds.Keys.Concat(new[]{"VAR_DAYS","VAR_MIRAGE_RND_H",
             "VAR_MIRAGE_RND_L","VAR_POKELOT_RND1","VAR_POKELOT_RND2","VAR_POKELOT_PRIZE_ITEM",
-            "VAR_FRONTIER_MANIAC_FACILITY","VAR_FRONTIER_GAMBLER_CHALLENGE",TraversalSession.TelevisionSteps002}))variables.Remove(name);
+            "VAR_FRONTIER_MANIAC_FACILITY","VAR_FRONTIER_GAMBLER_CHALLENGE",TraversalSession.TelevisionSteps}))variables.Remove(name);
         var rng=trace.AfterIdentity;
         domain=domain with{World=domain.World with{Variables=variables},WorldRandom=new(rng.A,rng.B,rng.C,rng.Counter,rng.Stream)};
-        return session.CreateGameSaveCandidate(domain,session.GameState.PlayerIdentity,services:session.CaptureCampaignServices005(),
-            acquisition:session.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:session.GameState.Inventory.StackSnapshot().ToArray(),
-            campaignBerries002:session.CaptureCampaignStateV2(),advanceBerryTime002:false,
-            pokedexPreferences002:session.GameState.PokedexPreferences002,registeredKeyItem002:session.GameState.RegisteredKeyItem002);
+        return session.CreateGameSaveCandidate(domain,session.GameState.PlayerIdentity,services:session.CaptureCampaignServices(),
+            acquisition:session.GameState.CampaignServices!.Acquisition!.Capture(),stacks:session.GameState.Inventory.StackSnapshot().ToArray(),
+            campaignBerries:session.CaptureCampaignStateV2(),advanceBerryTime:false,
+            pokedexPreferences:session.GameState.PokedexPreferences,registeredKeyItem:session.GameState.RegisteredKeyItem);
     }
 }

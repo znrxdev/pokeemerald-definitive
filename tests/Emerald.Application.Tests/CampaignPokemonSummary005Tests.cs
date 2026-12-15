@@ -15,14 +15,14 @@ public sealed class CampaignPokemonSummary005Tests
         Origin005 = new("HOENN", 0, 5, 16, 3, 1, 50, 0, 0, false, false)
     };
 
-    private static CampaignPokemonSummary005 View(PartyPokemon member, uint owner = 0x12340042,
+    private static CampaignPokemonSummary View(PartyPokemon member, uint owner = 0x12340042,
         string name = "HOENN", PlayerAvatar avatar = PlayerAvatar.Brendan)
-        => CampaignPokemonSummary005.Create(member, 0, null, null, new(owner), name, avatar);
+        => CampaignPokemonSummary.Create(member, 0, null, null, new(owner), name, avatar);
 
     [Fact]
     public void SourceMetadataRetainsAllMovesAndTheEffectiveHoennOrder()
     {
-        var metadata = CampaignSummaryMetadata005.Instance;
+        var metadata = CampaignSummaryMetadata.Instance;
         Assert.Equal(839, metadata.MoveCount);
         Assert.Equal(1, metadata.Dex("SPECIES_TREECKO"));
         Assert.Equal(4, metadata.Dex("SPECIES_TORCHIC"));
@@ -66,7 +66,7 @@ public sealed class CampaignPokemonSummary005Tests
         Assert.Equal("STAT_ATK", view.Nature.Up);
         Assert.Equal("STAT_SPATK", view.Nature.Down);
         Assert.Equal("Overgrow", view.Ability.Name);
-        Assert.Equal(BattleDisplayGender001.Male, view.Gender);
+        Assert.Equal(BattleDisplayGender.Male, view.Gender);
         Assert.Equal(135u, view.Experience.LevelStart);
         Assert.Equal(179u, view.Experience.NextLevelStart);
         Assert.Equal(1, view.ExperiencePixels); // one EXP is below a pixel; source minimum is 1.
@@ -110,30 +110,30 @@ public sealed class CampaignPokemonSummary005Tests
         state.Party.Add(member);
         state.Party.SelectActive(0);
         var random = state.RandomState;
-        var menus = new CampaignMenuSession001(state, () => false, playerName: () => "HOENN");
+        var menus = new CampaignMenuSession(state, () => false, playerName: () => "HOENN");
         menus.OpenField();
-        Press(menus, CampaignMenuCommand001.Confirm); // Pokémon
-        Press(menus, CampaignMenuCommand001.Confirm); // member
-        Press(menus, CampaignMenuCommand001.Confirm); // Summary
-        Press(menus, CampaignMenuCommand001.Left);
+        Press(menus, CampaignMenuCommand.Confirm); // Pokémon
+        Press(menus, CampaignMenuCommand.Confirm); // member
+        Press(menus, CampaignMenuCommand.Confirm); // Summary
+        Press(menus, CampaignMenuCommand.Left);
         Assert.Equal(0, menus.Snapshot.Summary!.Page);
-        Press(menus, CampaignMenuCommand001.Right);
-        Press(menus, CampaignMenuCommand001.Right);
-        Press(menus, CampaignMenuCommand001.Right);
-        Press(menus, CampaignMenuCommand001.Right);
+        Press(menus, CampaignMenuCommand.Right);
+        Press(menus, CampaignMenuCommand.Right);
+        Press(menus, CampaignMenuCommand.Right);
+        Press(menus, CampaignMenuCommand.Right);
         Assert.Equal(3, menus.Snapshot.Summary!.Page);
-        Press(menus, CampaignMenuCommand001.Left);
-        Press(menus, CampaignMenuCommand001.Confirm); // inspect first move
-        Press(menus, CampaignMenuCommand001.Confirm); // start swapping
-        Press(menus, CampaignMenuCommand001.Down);
-        Press(menus, CampaignMenuCommand001.Confirm); // commit swap
+        Press(menus, CampaignMenuCommand.Left);
+        Press(menus, CampaignMenuCommand.Confirm); // inspect first move
+        Press(menus, CampaignMenuCommand.Confirm); // start swapping
+        Press(menus, CampaignMenuCommand.Down);
+        Press(menus, CampaignMenuCommand.Confirm); // commit swap
         Assert.Equal(member.Moves.Reverse(), state.Party.Active!.Moves);
         Assert.Equal(member.Personality, state.Party.Active.Personality);
         Assert.Equal(member.OriginalTrainerId, state.Party.Active.OriginalTrainerId);
         Assert.Equal(member.Origin005, state.Party.Active.Origin005);
         Assert.Equal(random, state.RandomState);
-        Press(menus, CampaignMenuCommand001.Cancel); // close move inspection
-        Press(menus, CampaignMenuCommand001.Cancel); // return to Party
+        Press(menus, CampaignMenuCommand.Cancel); // close move inspection
+        Press(menus, CampaignMenuCommand.Cancel); // return to Party
         Assert.Equal("Party", menus.Page);
         var folder = Path.Combine(Path.GetTempPath(), "Summary005", Guid.NewGuid().ToString("N"));
         var store = new GameSaveStore(folder);
@@ -145,7 +145,7 @@ public sealed class CampaignPokemonSummary005Tests
         Assert.Equal(random, restored.Candidate.GameState.RandomState);
     }
 
-    private static void Press(CampaignMenuSession001 menus, CampaignMenuCommand001 command)
+    private static void Press(CampaignMenuSession menus, CampaignMenuCommand command)
         => Assert.True(menus.Handle(menus.Snapshot.Revision, command));
 
     [Theory]
@@ -167,12 +167,12 @@ public sealed class CampaignPokemonSummary005Tests
         Assert.True(store.Save("identity.json", session).Success);
         var restored = store.Load("identity.json", session);
         Assert.True(restored.Success, restored.Reason);
-        var menus = restored.Candidate!.Events!.Menus001!;
+        var menus = restored.Candidate!.Events!.Menus!;
         Assert.Equal(avatar, menus.Snapshot.Avatar);
         menus.OpenField();
-        Press(menus, CampaignMenuCommand001.Confirm);
-        Press(menus, CampaignMenuCommand001.Confirm);
-        Press(menus, CampaignMenuCommand001.Confirm);
+        Press(menus, CampaignMenuCommand.Confirm);
+        Press(menus, CampaignMenuCommand.Confirm);
+        Press(menus, CampaignMenuCommand.Confirm);
         Assert.True(menus.Snapshot.Summary!.OwnerMatches);
         Assert.Equal("gText_XNatureMetAtYZ", menus.Snapshot.Summary.MemoTemplate);
         Assert.Equal(avatar, menus.Snapshot.Avatar);

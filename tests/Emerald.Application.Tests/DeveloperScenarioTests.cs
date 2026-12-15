@@ -56,20 +56,20 @@ public sealed class DeveloperScenarioTests
         Assert.Equal(first.Party.Slots.Select(member => member?.Personality), second.Party.Slots.Select(member => member?.Personality));
         Assert.Equal(250_000u, first.GameState.Wallet.Money);
         Assert.True(first.GameState.Inventory.Count(ItemId.RareCandy) > 0);
-        Assert.True(first.GameState.CampaignServices005!.Acquisition006!.Pokedex!.Obtained);
-        Assert.True(first.GameState.CampaignServices005!.Storage.Count > 0);
+        Assert.True(first.GameState.CampaignServices!.Acquisition!.Pokedex!.Obtained);
+        Assert.True(first.GameState.CampaignServices!.Storage.Count > 0);
         Assert.Null(first.SaveBlockedReason);
         Assert.DoesNotContain("FLAG_SYS_GAME_CLEAR", first.WorldSnapshot.Flags);
         Assert.Contains("FLAG_SYS_B_DASH", first.WorldSnapshot.Flags);
         foreach (var item in first.GameState.Inventory.Snapshot().Keys)
-            Assert.False(string.IsNullOrWhiteSpace(CampaignItemServices001.Describe(item).Name));
+            Assert.False(string.IsNullOrWhiteSpace(CampaignItemServices.Describe(item).Name));
 
-        var persisted = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(first));
-        var loaded = second.CreateGameSaveCandidate(persisted, advanceBerryTime002: false);
+        var persisted = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(first));
+        var loaded = second.CreateGameSaveCandidate(persisted, advanceBerryTime: false);
         Assert.Equal(first.WorldSnapshot.Position, loaded.WorldSnapshot.Position);
         Assert.Equal(first.GameState.Wallet.Money, loaded.GameState.Wallet.Money);
         Assert.Equal(first.FollowerPersonality, loaded.FollowerPersonality);
-        Assert.Equal(first.GameState.CampaignServices005.Storage.Count, loaded.GameState.CampaignServices005!.Storage.Count);
+        Assert.Equal(first.GameState.CampaignServices.Storage.Count, loaded.GameState.CampaignServices!.Storage.Count);
         Assert.Throws<InvalidOperationException>(() => loaded.SupplyDeveloperParty());
         loaded.BindDeveloperAccess(static () => true);
         loaded.SupplyDeveloperParty();
@@ -87,8 +87,8 @@ public sealed class DeveloperScenarioTests
         Assert.Equal(16, session.Party.Active!.Pokemon.Level);
         Assert.Equal(before.Personality, session.Party.Active.Personality);
         Assert.Equal(before.OriginalTrainerId, session.Party.Active.OriginalTrainerId);
-        Assert.True(session.EvolutionOwnsInput105);
-        var evolution = DeveloperTrainingTests.Advance(session, EvolutionPhase105.FadeIn)!;
+        Assert.True(session.EvolutionOwnsInput);
+        var evolution = DeveloperTrainingTests.Advance(session, EvolutionPhase.FadeIn)!;
         Assert.Contains(session.Party.Active.Moves, move => move.MoveId == (int)MoveId.Pursuit);
         Assert.Equal(SpeciesId.Grovyle, evolution.Proposal.After.Pokemon.Species);
     }

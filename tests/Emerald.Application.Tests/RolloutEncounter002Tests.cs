@@ -18,8 +18,8 @@ public sealed class RolloutEncounter002Tests
         var mudkip = new PersistentPokemon(SpeciesId.Mudkip,58,ExperienceTables.For(GrowthRate.MediumSlow,58),
             NatureId.Hardy,IndividualValues.Max,new(),0);
         var foe = PartyPokemon.Create(2,mudkip,[new((int)MoveId.FocusEnergy,30,30)]);
-        var battle = new EncounterBattleSession067("rollout",state,foe,new(0,0));
-        var menu = new EncounterBattleMenu067(battle);
+        var battle = new EncounterBattleSession("rollout",state,foe,new(0,0));
+        var menu = new EncounterBattleMenu(battle);
 
         bool Send(CampaignBattleCommand command)
         {

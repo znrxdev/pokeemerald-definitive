@@ -1,6 +1,6 @@
 using Emerald.Core;
 using Xunit;
-using static Emerald.Application.CampaignMenuCommand001;
+using static Emerald.Application.CampaignMenuCommand;
 
 namespace Emerald.Application.Tests;
 
@@ -11,7 +11,7 @@ public sealed class PcStorageGroup005Tests
     {
         var session=LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(session);
-        var storage=session.GameState.CampaignServices005!.Storage;
+        var storage=session.GameState.CampaignServices!.Storage;
         PartyPokemon Mon(uint identity) => PartyPokemon.Create(identity,
             new(SpeciesId.Mudkip,5,135,NatureId.Hardy,default,default,67),[new(33,3,56)]);
         var first=Mon(1);var last=Mon(2);var hole=Mon(3);var blocker=Mon(4);
@@ -19,12 +19,12 @@ public sealed class PcStorageGroup005Tests
         storage.PlaceFromPc(new(1,3),hole);storage.PlaceFromPc(new(1,5),blocker);
         var before=storage.Snapshot().Members.ToArray();
         var rng=session.GameState.RandomState;
-        var menu=session.Events!.Menus001!;
+        var menu=session.Events!.Menus!;
         Assert.False(menu.Execute("pc-group","StorageMenu"));
-        void Press(CampaignMenuCommand001 command)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
-        void Tick(int count){for(int i=0;i<count;i++)menu.TickSourceUi005();}
+        void Press(CampaignMenuCommand command)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+        void Tick(int count){for(int i=0;i<count;i++)menu.TickSourceUi();}
         Press(Confirm);Press(Select);Press(Confirm);
-        Assert.True(menu.StorageGroupSelecting005);
+        Assert.True(menu.StorageGroupSelecting);
         Press(Right);Press(Right);
         Assert.Equal(new[]{0,1,2},menu.Snapshot.Storage!.Group!.Highlighted);
         Press(ConfirmReleased);Tick(8);
@@ -39,7 +39,7 @@ public sealed class PcStorageGroup005Tests
         Assert.Equal(new[]{3,5},menu.Snapshot.Storage!.Group!.Icons.Select(icon=>icon.Position));
         Assert.Equal("A campaign menu owns the controls.",session.SaveBlockedReason);
         Press(Left);Tick(6);Press(Confirm);Tick(8);
-        Assert.False(menu.StorageGroupActive005);
+        Assert.False(menu.StorageGroupActive);
         Assert.Same(first,storage.Get(new(1,2)));
         Assert.Same(last,storage.Get(new(1,4)));
         Assert.Same(hole,storage.Get(new(1,3)));
@@ -54,17 +54,17 @@ public sealed class PcStorageGroup005Tests
     {
         var session=LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(session);
-        var storage=session.GameState.CampaignServices005!.Storage;
+        var storage=session.GameState.CampaignServices!.Storage;
         PartyPokemon Mon(uint identity) => PartyPokemon.Create(identity,
             new(SpeciesId.Mudkip,5,135,NatureId.Hardy,default,default,67),[new(33,3,56)]);
         var a=Mon(11);var b=Mon(12);
         storage.PlaceFromPc(new(0,0),a);storage.PlaceFromPc(new(0,1),b);
-        var menu=session.Events!.Menus001!;
+        var menu=session.Events!.Menus!;
         Assert.False(menu.Execute("pc-group-overlap","StorageMenu"));
-        void Press(CampaignMenuCommand001 command)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
-        void Tick(int count){for(int i=0;i<count;i++)menu.TickSourceUi005();}
+        void Press(CampaignMenuCommand command)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+        void Tick(int count){for(int i=0;i<count;i++)menu.TickSourceUi();}
         Press(Confirm);Press(Select);Press(Confirm);Press(ConfirmReleased);
-        Assert.False(menu.StorageGroupActive005);
+        Assert.False(menu.StorageGroupActive);
         Assert.Same(a,menu.Snapshot.Storage!.Held);
         Press(Confirm);
         Assert.Null(menu.Snapshot.Storage!.Held);

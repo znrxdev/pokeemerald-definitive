@@ -34,7 +34,7 @@ public sealed class PlayerIdentityClosure001Tests
     private static void Win(TraversalSession s)
     {
         Assert.True(s.Interact().Accepted);string e=s.Events!.Snapshot.ExecutionId!;Confirm(s);
-        Assert.NotNull(s.Events.SubmitTrainerMove098(e,MoveId.QuickAttack));Assert.NotNull(s.Events.SubmitTrainerMove098(e,MoveId.QuickAttack));
+        Assert.NotNull(s.Events.SubmitTrainerMove(e,MoveId.QuickAttack));Assert.NotNull(s.Events.SubmitTrainerMove(e,MoveId.QuickAttack));
         Confirm(s);while(s.Events.Snapshot.Dialogue is not null)Confirm(s);s.Tick(null);
     }
 
@@ -48,7 +48,7 @@ public sealed class PlayerIdentityClosure001Tests
         for(int i=0;i<v.GetProperty("InterveningDraws").GetInt32();i++)s.Random.Next32();
         Assert.Equal(State(v.GetProperty("BeforeUpper")),s.RandomState);
         var identity=s.CompleteNewGamePlayerIdentity();Assert.Equal(v.GetProperty("OriginalTrainerId").GetUInt32(),identity.OriginalTrainerId);
-        Assert.Equal(PlayerIdentityOrigin001.NewGameBoundary,s.IdentityOrigin);Assert.False(s.IsPlayerIdentityInitializationPending);
+        Assert.Equal(PlayerIdentityOrigin.NewGameBoundary,s.IdentityOrigin);Assert.False(s.IsPlayerIdentityInitializationPending);
         Assert.Equal(State(v.GetProperty("After")),s.RandomState);Assert.Equal(v.GetProperty("NextDraw").GetUInt32(),s.Random.Next32());
     }
 
@@ -70,7 +70,7 @@ public sealed class PlayerIdentityClosure001Tests
     public void ExplicitDiagnosticZeroOtidIsDistinctFromAbsenceAndConsumesNoRng()
     {
         var s=Create(false);var before=s.GameState.RandomState;s.GameState.InitializeExplicitDiagnosticIdentity(0);
-        Assert.Equal(PlayerIdentityOrigin001.ExplicitDiagnostic,s.GameState.IdentityOrigin);Assert.Equal(before,s.GameState.RandomState);
+        Assert.Equal(PlayerIdentityOrigin.ExplicitDiagnostic,s.GameState.IdentityOrigin);Assert.Equal(before,s.GameState.RandomState);
         var store=new GameSaveStore(Fresh());Assert.True(store.Save("zero.json",s).Success);
         var loaded=store.Load("zero.json",Create(false));Assert.True(loaded.Success,loaded.Reason);
         Assert.Equal(0u,loaded.Candidate!.GameState.PlayerIdentity!.OriginalTrainerId);
@@ -91,7 +91,7 @@ public sealed class PlayerIdentityClosure001Tests
         var old=Create(false);byte[] before=GameSaveJson.Encode(old.CaptureGameSave());string dir=Fresh();var store=new GameSaveStore(dir);
         Assert.True(store.Save("old.json",old).Success);Assert.Equal(before,File.ReadAllBytes(Path.Combine(dir,"old.json")));
         var result=store.Load("old.json",Create());Assert.True(result.Success,result.Reason);var loaded=result.Candidate!;
-        Assert.Null(loaded.GameState.PlayerIdentity);Assert.Equal(PlayerIdentityOrigin001.MissingInLegacyV1,loaded.GameState.IdentityOrigin);
+        Assert.Null(loaded.GameState.PlayerIdentity);Assert.Equal(PlayerIdentityOrigin.MissingInLegacyV1,loaded.GameState.IdentityOrigin);
         Assert.Throws<InvalidOperationException>(()=>loaded.GameState.BeginNewGamePlayerIdentity(1));
         Assert.Throws<InvalidOperationException>(()=>loaded.GameState.InitializeExplicitDiagnosticIdentity(55));
         Assert.Throws<InvalidOperationException>(()=>loaded.GameState.RestorePlayerIdentity(new(55)));
@@ -109,7 +109,7 @@ public sealed class PlayerIdentityClosure001Tests
     public void InvalidV2NeverPartiallyReplacesAnExistingOwnerOrIdentity(string mode)
     {
         var s=Create();var before=s.GameState.RandomState;var identity=s.GameState.PlayerIdentity;
-        var root=JsonNode.Parse(GameSaveIdentityCodec001.Encode(s))!.AsObject();var state=root["state"]!.AsObject();
+        var root=JsonNode.Parse(GameSaveIdentityCodec.Encode(s))!.AsObject();var state=root["state"]!.AsObject();
         switch(mode)
         {
             case "compat":root["compatibility"]="canonical-domain-v1";break;
@@ -130,12 +130,12 @@ public sealed class PlayerIdentityClosure001Tests
     [Fact]
     public void V2VersionAndIdentityAreExplicitAndCoveredByTheChecksum()
     {
-        var s=Create();byte[] data=GameSaveIdentityCodec001.Encode(s);using var doc=JsonDocument.Parse(data);var root=doc.RootElement;
+        var s=Create();byte[] data=GameSaveIdentityCodec.Encode(s);using var doc=JsonDocument.Parse(data);var root=doc.RootElement;
         Assert.Equal(2,root.GetProperty("schemaVersion").GetInt32());Assert.Equal("canonical-domain-v2-player-identity-v1",root.GetProperty("compatibility").GetString());
         Assert.Equal(3863703230u,root.GetProperty("state").GetProperty("playerIdentity").GetProperty("originalTrainerId").GetUInt32());
         Assert.Throws<InvalidDataException>(()=>GameSaveJson.Decode(data));
         var bad=Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(data).Replace("3863703230","3863703231"));
-        Assert.Throws<InvalidDataException>(()=>GameSaveIdentityCodec001.Decode(bad));
+        Assert.Throws<InvalidDataException>(()=>GameSaveIdentityCodec.Decode(bad));
     }
 
     [Fact]

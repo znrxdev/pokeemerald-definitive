@@ -15,16 +15,16 @@ public sealed class BreakthroughCampaignTests
   var state=TrainerDevelopmentStart.Read(Corpus("win.json")).CreateState();if(identity){state.BeginNewGamePlayerIdentity(1);state.CompleteNewGamePlayerIdentity();}
   var map=JsonSerializer.Deserialize<ImportedMap>(Corpus("route102.json"))!;
   var events=new EventContentCatalog(JsonSerializer.Deserialize<SourceEventBundle>(Corpus("breakthrough-trainers.json"),EventContentCatalog.JsonOptions)!,trainerBattlesEnabled:true);
-  return new(new([ImportedWorldAdapter.Adapt(map)]),"MAP_ROUTE102",(ushort)x,(ushort)y,Facing.Up,eventContent:events,gameState:state,trainers:TrainerCampaignConfiguration098.SemanticV1());
+  return new(new([ImportedWorldAdapter.Adapt(map)]),"MAP_ROUTE102",(ushort)x,(ushort)y,Facing.Up,eventContent:events,gameState:state,trainers:TrainerCampaignConfiguration.SemanticV1());
  }
  private static void Confirm(TraversalSession s){var d=s.Events!.Snapshot.Dialogue!;Assert.True(s.Events.Confirm(d.ExecutionId,d.Revision).Accepted);}
  [Theory][InlineData(25,16,"TRAINER_RICK",64)][InlineData(19,5,"TRAINER_ALLEN",48)][InlineData(8,8,"TRAINER_TIANA",64)]
  public void OriginalNpcSemanticTeamVictoryAndV2ReloadNeverDuplicateReward(int x,int y,string symbol,uint money)
  {
   var s=Create(x,y);Assert.True(s.Interact().Accepted);Assert.Equal(symbol,s.Events!.TrainerBattles!.Request!.TrainerSymbol);
-  Assert.Equal(TrainerSeedContractV1.Contract,s.Events.TrainerBattles.GenerationTrace!.Contract);while(s.Events.TrainerBattles.Phase==TrainerCampaignPhase098.Intro)Confirm(s);
-  int turns=0;while(s.Events.TrainerBattles.Phase==TrainerCampaignPhase098.Active&&turns++<10)Assert.NotNull(s.Events.SubmitTrainerMove098(s.Events.Snapshot.ExecutionId!,MoveId.QuickAttack));
-  Assert.Equal(TrainerCampaignPhase098.DefeatText,s.Events.TrainerBattles.Phase);Confirm(s);while(s.Events.Snapshot.Dialogue is not null)Confirm(s);
+  Assert.Equal(TrainerSeedContractV1.Contract,s.Events.TrainerBattles.GenerationTrace!.Contract);while(s.Events.TrainerBattles.Phase==TrainerCampaignPhase.Intro)Confirm(s);
+  int turns=0;while(s.Events.TrainerBattles.Phase==TrainerCampaignPhase.Active&&turns++<10)Assert.NotNull(s.Events.SubmitTrainerMove(s.Events.Snapshot.ExecutionId!,MoveId.QuickAttack));
+  Assert.Equal(TrainerCampaignPhase.DefeatText,s.Events.TrainerBattles.Phase);Confirm(s);while(s.Events.Snapshot.Dialogue is not null)Confirm(s);
   Assert.False(s.Events.IsActive);Assert.Equal(money,s.GameState.Wallet.Money);var before=s.GameState.RandomState;
   var store=new GameSaveStore(Fresh());Assert.True(store.Save("v2.json",s).Success);var loaded=store.Load("v2.json",Create(x,y));Assert.True(loaded.Success,loaded.Reason);s=loaded.Candidate!;
   Assert.Equal(3863703230u,s.GameState.PlayerIdentity!.OriginalTrainerId);Assert.True(s.Interact().Accepted);Assert.Null(s.Events!.TrainerBattles!.ActiveSession);

@@ -13,7 +13,7 @@ public partial class BattleOverlay066
     private sealed record DexEntry006(int Number, string Name, string Category,
         string Description, string Height, string Weight);
 
-    private CaptureVisualFrame006? CaptureFrame006 => Visual003?.Event?.Capture006 is {} clip
+    private CaptureVisualFrame? CaptureFrame006 => Visual003?.Event?.CaptureAnimation is {} clip
         ? clip.Frames[Visual003.Tick] : null;
 
     private Texture2D CaptureTexture006(string name)
@@ -36,10 +36,10 @@ public partial class BattleOverlay066
     {
         _captureDex006 ??= JsonSerializer.Deserialize<Dictionary<string, DexEntry006>>(
             Godot.FileAccess.GetFileAsString(CaptureRoot006 + "dex.json"))!;
-        string name = SourceBattleSpecies002.ArtKey(species);
+        string name = SourceBattleSpecies.ArtKey(species);
         var entry = _captureDex006[name];
         DrawTexture(CaptureTexture006((Engine.GetPhysicsFrames() & 16) == 0 ? "dex-alt" : "dex"), Vector2.Zero);
-        bool shiny = _snapshot?.OpponentShiny002 == true;
+        bool shiny = _snapshot?.OpponentShiny == true;
         var portrait = shiny ? SpeciesPortraitTexture.Find(species, _snapshot?.OpponentGender, true)
             : SpeciesPortraitTexture.TryLoad($"res://PokedexOriginal002/species/{entry.Number}.png");
         DrawCaughtSprite008(portrait,48,56);
@@ -65,7 +65,7 @@ public partial class BattleOverlay066
 
     private void DrawCaptureBall006()
     {
-        if (CaptureFrame006 is not {} frame || Visual003?.Event?.Capture006 is not {} clip) return;
+        if (CaptureFrame006 is not {} frame || Visual003?.Event?.CaptureAnimation is not {} clip) return;
         var center = new Vector2(frame.BallX, frame.BallY);
         _geometry.Add(new { kind = "captureBall101", frame.Phase, frame.BallX, frame.BallY,
             frame.BallFrame, frame.Rotation, frame.BallAlpha });
@@ -88,7 +88,7 @@ public partial class BattleOverlay066
             {
                 int t = frame.StarAge + 1;
                 DrawCaptureParticle006(center + new Vector2(star.X * t / 24,
-                    star.Y * t / 24 + CaptureVisual006.Sin(t * (32768 / 24) >> 8, star.Arc)), 3);
+                    star.Y * t / 24 + CaptureVisual.Sin(t * (32768 / 24) >> 8, star.Arc)), 3);
             }
         }
         if (frame.ParticleAge >= 0) DrawCaptureOpenParticles006(center - new Vector2(0, 5), clip.Capture.Ball, frame.ParticleAge);
@@ -120,9 +120,9 @@ public partial class BattleOverlay066
             for (int i = 0; i < 8; i++)
             {
                 int angle = i * 32 + tick * 10;
-                int yRadius = CaptureVisual006.Sin(angle & 63, tick);
-                DrawCaptureParticle006(center + new Vector2(CaptureVisual006.Sin(angle, tick),
-                    CaptureVisual006.Sin(angle + 64, yRadius)), 6 + (tick / 4 & 1));
+                int yRadius = CaptureVisual.Sin(angle & 63, tick);
+                DrawCaptureParticle006(center + new Vector2(CaptureVisual.Sin(angle, tick),
+                    CaptureVisual.Sin(angle + 64, yRadius)), 6 + (tick / 4 & 1));
             }
             return;
         }
@@ -133,8 +133,8 @@ public partial class BattleOverlay066
                 int tick = age - i - 1;
                 if (tick is < 0 or >= 25) continue;
                 int angle = i % 8 * 32, radius = tick * 2;
-                DrawCaptureParticle006(center + new Vector2(CaptureVisual006.Sin(angle, radius),
-                    CaptureVisual006.Sin(angle + 64, radius)), CaptureParticleCycle006[tick % 6], tick % 6 == 3);
+                DrawCaptureParticle006(center + new Vector2(CaptureVisual.Sin(angle, radius),
+                    CaptureVisual.Sin(angle + 64, radius)), CaptureParticleCycle006[tick % 6], tick % 6 == 3);
             }
             return;
         }
@@ -148,8 +148,8 @@ public partial class BattleOverlay066
             for (int i = 0; i < (ball == ItemId.UltraBall ? 10 : 8); i++)
             {
                 int angle = i * (ball == ItemId.UltraBall ? 25 : 32) + tick * step;
-                DrawCaptureParticle006(center + new Vector2(CaptureVisual006.Sin(angle, tick * horizontal),
-                    CaptureVisual006.Sin(angle + 64, tick * vertical)),
+                DrawCaptureParticle006(center + new Vector2(CaptureVisual.Sin(angle, tick * horizontal),
+                    CaptureVisual.Sin(angle + 64, tick * vertical)),
                     ball == ItemId.MasterBall ? 3 : ball == ItemId.UltraBall ? 7 : CaptureParticleCycle006[tick % 6]);
             }
         }

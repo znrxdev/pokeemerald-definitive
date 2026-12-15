@@ -231,8 +231,8 @@ public partial class TraversalHost
             }
             if (!_campaignActorDefinitions.TryGetValue(pair.Value, out var prior) || prior.GraphicsId != symbol)
                 BindCampaignActor(pair.Value, asset);
-            if (definition.LocalId == PokemonCenterMaintenance001.LocalId)
-                pair.Value.ZIndex = (2 - PokemonCenterMaintenance001.SourceVisualPriority(map, definition)) * 10;
+            if (definition.LocalId == PokemonCenterMaintenance.LocalId)
+                pair.Value.ZIndex = (2 - PokemonCenterMaintenance.SourceVisualPriority(map, definition)) * 10;
             var pose = ActorMovementPose008(actor.LocalId);
             bool idle = definition.MovementType.StartsWith("MOVEMENT_TYPE_WALK_IN_PLACE", StringComparison.Ordinal);
             var facing = pose?.Facing ?? actor.Facing;
@@ -241,7 +241,7 @@ public partial class TraversalHost
             PoseCampaignActor(pair.Value, asset, facing, walking, elapsed);
             if (pose?.Command == "nurse_joy_bow" && asset.GraphicsId == "OBJ_EVENT_GFX_NURSE")
             {
-                int frame = PokemonCenterHealEffect005.NurseBowSourceFrame(pose.ElapsedTicks - 1);
+                int frame = PokemonCenterHealEffect.NurseBowSourceFrame(pose.ElapsedTicks - 1);
                 pair.Value.RegionRect = new(frame * asset.Width, 0, asset.Width, asset.Height);
                 pair.Value.FlipH = false;
             }
@@ -281,7 +281,7 @@ public partial class TraversalHost
             if (_drawnCampaignMetatiles.Add(change))
                 ApplySourceMetatile(change.Position.Map, change.Position.X, change.Position.Y, change.MetatileId);
         PresentEmotes(world.Map);
-        var healing = _session.Events?.PokemonCenterHeal005;
+        var healing = _session.Events?.PokemonCenterHeal;
         if (_centerHeal005 is not null)
         {
             // Source effect coordinates use the nurse-counter view, with the
@@ -303,7 +303,7 @@ public partial class TraversalHost
         ?? _campaignRivalMom008?.Find(symbol) ?? _campaignTruck008?.Find(symbol) ?? _installedActorArt?.Find(symbol);
     private bool PendingCampaignTrainerWhiteout008() =>
         _session.IsCampaign &&
-        _session.Events is { IsActive: true, TrainerBattles: { Phase: TrainerCampaignPhase098.Lost, Request: { } request } } &&
+        _session.Events is { IsActive: true, TrainerBattles: { Phase: TrainerCampaignPhase.Lost, Request: { } request } } &&
         _session.Whiteout?.Owner != request.ExecutionId;
 
     private string? CampaignBattleMusic005()
@@ -323,16 +323,16 @@ public partial class TraversalHost
         if (PendingCampaignTrainerWhiteout008())
             return presentation.Busy && trainerMusic is not null ? trainerMusic : "MUS_DUMMY";
         if (_session.Whiteout is { Phase: "Warping" or "Arrival" } &&
-            presentation.Event?.Kind is not BattleVisualKind003.Return)
+            presentation.Event?.Kind is not BattleVisualKind.Return)
             return "MUS_DUMMY";
-        if (trainerMusic is not null && trainerPhase == TrainerCampaignPhase098.DefeatText)
+        if (trainerMusic is not null && trainerPhase == TrainerCampaignPhase.DefeatText)
             return _battleVisual003.Busy ? trainerMusic : "MUS_VICTORY_TRAINER";
         var raw = CurrentBattleSnapshot();
         if ((raw ?? presentation.Snapshot) is not { Player: not null, Opponent: not null } battle)
             return null;
         if (battle.Outcome == "Won" && (!presentation.Busy ||
-            battle.CatchTutorial002 && _session.Events?.WallyTutorial002?.Phase == WallyTutorialPhase002.Experience ||
-            raw is null && presentation.Event?.Kind is BattleVisualKind003.Outcome or BattleVisualKind003.Return))
+            battle.CatchTutorial && _session.Events?.WallyTutorial?.Phase == WallyTutorialPhase.Experience ||
+            raw is null && presentation.Event?.Kind is BattleVisualKind.Outcome or BattleVisualKind.Return))
             return trainerId is not null ? (trainerMusic is null ? null : "MUS_VICTORY_TRAINER") : "MUS_VICTORY_WILD";
         return trainerId is not null ? trainerMusic : "MUS_VS_WILD";
     }

@@ -120,29 +120,29 @@ public sealed class NativeWildBattleTests
         Command(game, CampaignBattleCommand.Confirm);
         Command(game, CampaignBattleCommand.Confirm);
         FinishBattle(game);
-        Assert.True(game.BattleEvolutionOwnsInput105);
+        Assert.True(game.BattleEvolutionOwnsInput);
         game.Tick(null);
         Assert.DoesNotContain(Flag("won"), game.WorldSnapshot.Flags);
 
-        game.StartEvolutionScene105();
+        game.StartEvolutionScene();
         if (abort)
             Assert.True(game.Events!.DiagnosticAbort(game.Events.Snapshot.ExecutionId!).Accepted);
         else
         {
-            for (int tick = 0; tick < 6000 && game.Evolution105 is { } scene; tick++)
+            for (int tick = 0; tick < 6000 && game.CurrentEvolution is { } scene; tick++)
             {
                 if (scene.WaitingForConfirmation)
-                    scene.Handle(CampaignMenuCommand001.Confirm);
-                bool effect = scene.Phase == EvolutionPhase105.Transformation &&
-                    scene.AnimationTick == SourceEvolutionPresentation105.ExpSoundTick;
-                game.TickEvolution105(new(scene.Cues.Count, effect, false));
+                    scene.Handle(CampaignMenuCommand.Confirm);
+                bool effect = scene.Phase == EvolutionPhase.Transformation &&
+                    scene.AnimationTick == SourceEvolutionPresentation.ExpSoundTick;
+                game.TickEvolution(new(scene.Cues.Count, effect, false));
             }
         }
 
-        Assert.False(game.EvolutionOwnsInput105);
-        Assert.False(game.BattleEvolutionOwnsInput105);
-        Assert.Null(game.WildEvolutionResult105);
-        Assert.Null(game.Evolution105);
+        Assert.False(game.EvolutionOwnsInput);
+        Assert.False(game.BattleEvolutionOwnsInput);
+        Assert.Null(game.WildEvolutionResult);
+        Assert.Null(game.CurrentEvolution);
         Assert.Null(game.WildBattle);
         game.Tick(null);
         game.Tick(null);
@@ -316,7 +316,7 @@ public sealed class NativeWildBattleTests
         game.Tick(null);
         Assert.Contains(Flag("won"), game.WorldSnapshot.Flags);
         Assert.Equal(6, game.WorldSnapshot.Vars["VAR_DAILY_WILDS"]);
-        Assert.Null(game.GameState.TelevisionRestriction002);
+        Assert.Null(game.GameState.TelevisionRestriction);
         Assert.Null(game.SaveBlockedReason);
     }
 

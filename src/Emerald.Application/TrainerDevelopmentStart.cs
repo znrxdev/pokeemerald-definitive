@@ -33,7 +33,7 @@ public sealed record TrainerDevelopmentStart(int Schema, string Scope, string Ma
         party.SelectActive(0);
         return new(party, new Sfc32Random(WorldSeed).Capture());
     }
-    public TrainerCampaignConfiguration098 Configuration() => new(symbol => symbol == TrainerSymbol
+    public TrainerCampaignConfiguration Configuration() => new(symbol => symbol == TrainerSymbol
         ? new Sfc32Random(TrainerLocalSeed).Capture()
         : throw new NotSupportedException("No explicitly supplied local team state for " + symbol));
 }

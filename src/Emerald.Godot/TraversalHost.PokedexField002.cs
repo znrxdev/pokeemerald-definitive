@@ -6,10 +6,10 @@ public partial class TraversalHost
     private ShaderMaterial? _dexFieldBackground002, _dexFieldSprites002;
     private readonly Dictionary<CanvasItem, (Material? Material, bool Parent)> _dexFieldMaterials002 = [];
 
-    private void PresentPokedexField002(CampaignMenuView001? view)
+    private void PresentPokedexField002(CampaignMenuView? view)
     {
-        var dex=view?.PokedexFieldTransition002;
-        var item=view?.KeyItemFieldTransition002;
+        var dex=view?.PokedexFieldTransition;
+        var item=view?.KeyItemFieldTransition;
         if (dex is null && item is null)
         {
             RestorePokedexFieldPalette002();

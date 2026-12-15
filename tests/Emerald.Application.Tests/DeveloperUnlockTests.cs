@@ -10,17 +10,17 @@ public sealed class DeveloperUnlockTests
     public void PreferencesIgnoreLegacyUnlockAndPreserveOrdinaryOptionsAndControls()
     {
         string directory = Path.Combine(Path.GetTempPath(), "DeveloperUnlock", Guid.NewGuid().ToString("N"));
-        var store = new FrontendPreferencesStore001(directory);
+        var store = new FrontendPreferencesStore(directory);
         var options = new GameOptions(TextSpeed.Fast, WindowFrame: 6);
-        var bindings = new GameKeyBindings001().Rebind(GameAction001.A, "K");
-        var expected = new FrontendPreferences001(1, options, bindings);
+        var bindings = new GameKeyBindings().Rebind(GameAction.A, "K");
+        var expected = new FrontendPreferences(1, options, bindings);
         store.Save(expected);
         var legacy = JsonNode.Parse(File.ReadAllText(store.Path))!.AsObject();
         legacy["DeveloperModeUnlocked"] = true;
         string original = legacy.ToJsonString();
         File.WriteAllText(store.Path, original);
 
-        var reopened = new FrontendPreferencesStore001(directory);
+        var reopened = new FrontendPreferencesStore(directory);
         var loaded = reopened.Load();
         Assert.Equal(expected, loaded);
         Assert.Equal(original, File.ReadAllText(store.Path));
@@ -66,19 +66,19 @@ public sealed class DeveloperUnlockTests
     [Fact]
     public void PauseAddsDeveloperEntryAfterOptionsAndHandsOffExactlyOnce()
     {
-        var menus = new CampaignMenuSession001(ApplicationGameState.Empty(0), () => true);
+        var menus = new CampaignMenuSession(ApplicationGameState.Empty(0), () => true);
         menus.OpenField();
         Assert.DoesNotContain(DeveloperText.DevOptions, menus.Snapshot.Entries);
         while (menus.Snapshot.Entries[menus.Snapshot.Selection] != "OPTION")
-            menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand001.Down);
-        menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand001.Confirm);
-        menus.ReturnFromFieldOptions008(developerOptionsAvailable: true);
+            menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand.Down);
+        menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand.Confirm);
+        menus.ReturnFromFieldOptions(developerOptionsAvailable: true);
 
         int optionIndex = menus.Snapshot.Selection;
         Assert.Equal("OPTION", menus.Snapshot.Entries[optionIndex]);
         Assert.Equal(DeveloperText.DevOptions, menus.Snapshot.Entries[optionIndex + 1]);
-        menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand001.Down);
-        menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand001.Confirm);
+        menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand.Down);
+        menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand.Confirm);
         Assert.False(menus.IsOpen);
         Assert.True(menus.TakeDeveloperOptionsRequest());
         Assert.False(menus.TakeDeveloperOptionsRequest());

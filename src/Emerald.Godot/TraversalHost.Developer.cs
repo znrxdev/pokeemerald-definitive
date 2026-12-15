@@ -12,7 +12,7 @@ public partial class TraversalHost
     {
         session.PrepareDeveloperScenario(scenario, member => FindFollowerArt(member) is not null,
             scenario.Id == DeveloperScenarioId.Mega ? (_battleForms ??= new()).DeveloperSetup() : null);
-        var review = _saveStore.ReviewSlot008(scenario.SaveSlot, session);
+        var review = _saveStore.ReviewSlot(scenario.SaveSlot, session);
         if (!restore && review.Sha256 is not null)
         {
             _session = session;
@@ -33,7 +33,7 @@ public partial class TraversalHost
 
     private bool CanOpenDeveloperTools => ShowFieldDeveloperOptions && _developerFieldMenu is not null && !_finishing &&
         !_productPause && !_battleVisual003.Busy && _session.SaveBlockedReason is null &&
-        !_session.IsSurfing002 && !_session.IsPlayerHidden;
+        !_session.IsSurfing && !_session.IsPlayerHidden;
 
     private bool HandleDeveloperShortcut(InputEventKey input, Key physical)
     {
@@ -42,11 +42,11 @@ public partial class TraversalHost
         return true;
     }
 
-    private static GameAction001? DeveloperMenuAction(Key physical, Key logical) =>
-        physical == Key.Escape ? GameAction001.B : logical switch
+    private static GameAction? DeveloperMenuAction(Key physical, Key logical) =>
+        physical == Key.Escape ? GameAction.B : logical switch
         {
-            Key.Up => GameAction001.Up, Key.Down => GameAction001.Down, Key.Z => GameAction001.A,
-            Key.X => GameAction001.B, Key.Enter => GameAction001.Start, _ => null
+            Key.Up => GameAction.Up, Key.Down => GameAction.Down, Key.Z => GameAction.A,
+            Key.X => GameAction.B, Key.Enter => GameAction.Start, _ => null
         };
 
     private void ShowDeveloperTools()
@@ -129,7 +129,7 @@ public partial class TraversalHost
     private void ApplyDeveloperTraining(Action training, Action refresh, string feedback)
     {
         TransferFromDeveloperMenu(training);
-        if (_session.EvolutionOwnsInput105) return;
+        if (_session.EvolutionOwnsInput) return;
         refresh();
         _developerFieldMenu!.Status(feedback);
     }
@@ -148,7 +148,7 @@ public partial class TraversalHost
         {
             new(DeveloperText.StartBattle, DeveloperText.StartBattleDetails, ShowDeveloperOpponents),
             new(DeveloperText.BattleSetup, DeveloperText.BattleSetupDetails, () => ChooseDeveloperSpecies(
-                species => ShowDeveloperPokemonEditor(new(species, 15), ShowDeveloperBattle, opponentTerrain: CampaignBattleTerrain002.Grass),
+                species => ShowDeveloperPokemonEditor(new(species, 15), ShowDeveloperBattle, opponentTerrain: CampaignBattleTerrain.Grass),
                 ShowDeveloperBattle))
         };
         if (_battleForms?.Rules.Count > 0)

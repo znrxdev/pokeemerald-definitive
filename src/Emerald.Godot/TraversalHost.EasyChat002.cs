@@ -8,36 +8,36 @@ public partial class TraversalHost
     private bool HandleEasyChatInput002(InputEventKey key, Key logical)
     {
         var events = _session.Events;
-        var menu = events?.Menus001;
-        bool writingMail = menu?.IsWritingMail002 == true;
-        string? owner = events?.EasyChatEditor002?.Owner ?? events?.EasyChatChoice002?.Owner;
+        var menu = events?.Menus;
+        bool writingMail = menu?.IsWritingMail == true;
+        string? owner = events?.EasyChatEditor?.Owner ?? events?.EasyChatChoice?.Owner;
         if (!writingMail && owner is null) return false;
         _held.Clear();
         if (key.Echo) return true;
-        CampaignMenuCommand001? command = logical switch
+        CampaignMenuCommand? command = logical switch
         {
-            Key.Up => CampaignMenuCommand001.Up,
-            Key.Down => CampaignMenuCommand001.Down,
-            Key.Left => CampaignMenuCommand001.Left,
-            Key.Right => CampaignMenuCommand001.Right,
-            Key.Z => CampaignMenuCommand001.Confirm,
-            Key.X => CampaignMenuCommand001.Cancel,
-            Key.Enter => CampaignMenuCommand001.Start,
-            Key.Shift => CampaignMenuCommand001.Select,
+            Key.Up => CampaignMenuCommand.Up,
+            Key.Down => CampaignMenuCommand.Down,
+            Key.Left => CampaignMenuCommand.Left,
+            Key.Right => CampaignMenuCommand.Right,
+            Key.Z => CampaignMenuCommand.Confirm,
+            Key.X => CampaignMenuCommand.Cancel,
+            Key.Enter => CampaignMenuCommand.Start,
+            Key.Shift => CampaignMenuCommand.Select,
             _ => null
         };
         if (command is { } input)
         {
-            if (writingMail) menu!.HandleMailEditor002(input, key.Pressed);
-            else events!.HandleEasyChat002(owner!, input, key.Pressed);
+            if (writingMail) menu!.HandleMailEditor(input, key.Pressed);
+            else events!.HandleEasyChat(owner!, input, key.Pressed);
         }
         return true;
     }
 
     private void UpdateEasyChat002()
     {
-        var choice = _session.Events?.EasyChatChoice002;
-        var editor = _session.Events?.Menus001?.MailEditor002 ?? _session.Events?.EasyChatEditor002;
+        var choice = _session.Events?.EasyChatChoice;
+        var editor = _session.Events?.Menus?.MailEditor ?? _session.Events?.EasyChatEditor;
         if (choice is not null || editor is not null)
         {
             _held.Clear();

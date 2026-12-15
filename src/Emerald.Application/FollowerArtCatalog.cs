@@ -6,7 +6,7 @@ using Emerald.World;
 namespace Emerald.Application;
 
 public readonly record struct FollowerAppearance(
-    SpeciesId Species, string Form, string Variant, BattleDisplayGender001? Gender, bool? Shiny);
+    SpeciesId Species, string Form, string Variant, BattleDisplayGender? Gender, bool? Shiny);
 
 public sealed record FollowerArt(SourceActorDefinition Actor, int AnchorX, int AnchorY)
 {
@@ -37,12 +37,12 @@ public sealed class FollowerArtCatalog
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
-        Converters = { new JsonStringEnumConverter<BattleDisplayGender001>(allowIntegerValues: false) }
+        Converters = { new JsonStringEnumConverter<BattleDisplayGender>(allowIntegerValues: false) }
     };
 
     private sealed record Document(int Schema, Entry[] Entries);
     private sealed record Entry(
-        SpeciesId Species, string Form, string Variant, BattleDisplayGender001? Gender,
+        SpeciesId Species, string Form, string Variant, BattleDisplayGender? Gender,
         [property: JsonRequired] bool? Shiny, string ActorCatalog, string GraphicsId,
         [property: JsonRequired] int AnchorX, [property: JsonRequired] int AnchorY)
     {
@@ -99,7 +99,7 @@ public sealed class FollowerArtCatalog
     public static FollowerAppearance AppearanceOf(PartyPokemon member, string form = BaseForm, string variant = DefaultVariant)
     {
         var species = member.Pokemon.Species;
-        var gender = BattleCardData001.Gender(member.Personality, SpeciesCatalog.Get(species).GenderRatio);
+        var gender = BattleCardData.Gender(member.Personality, SpeciesCatalog.Get(species).GenderRatio);
         return new(species, form, variant, gender, PokemonAppearanceRules.IsShiny(member));
     }
 

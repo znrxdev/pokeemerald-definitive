@@ -3,7 +3,7 @@ using Emerald.Application;
 
 public partial class TraversalHost
 {
-    private TrainerBattleMenu098? _trainerMenu;
+    private TrainerBattleMenu? _trainerMenu;
     private BattleOverlay066? _trainerOverlay;
     private CampaignServicesOverlay001? _battleBagOverlay005;
 

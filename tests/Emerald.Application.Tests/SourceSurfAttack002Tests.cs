@@ -19,8 +19,8 @@ public sealed class SourceSurfAttack002Tests
     public void PlayerTaskPassesRetainTheNativeScrollPaletteAndFade(
         int tick, int x, int y, int top, int bottom, int eva, int rotation, bool visible)
     {
-        var frame = SourceSurfAttack002.Frame(0, tick);
-        Assert.Equal(new SurfAttackFrame002(x, y, top, bottom, eva, 16 - eva, rotation, visible), frame);
+        var frame = SourceSurfAttack.Frame(0, tick);
+        Assert.Equal(new SurfAttackFrame(x, y, top, bottom, eva, 16 - eva, rotation, visible), frame);
     }
 
     [Theory]
@@ -30,19 +30,19 @@ public sealed class SourceSurfAttack002Tests
     [InlineData(112,2,143,112,10)]
     public void OpponentTaskUsesItsOwnTilemapScrollAndGrowingWindow(int tick, int x, int y, int bottom, int eva)
     {
-        var frame = SourceSurfAttack002.Frame(1, tick);
+        var frame = SourceSurfAttack.Frame(1, tick);
         Assert.Equal((x, y, 0, bottom, eva), (frame.X, frame.Y, frame.Top, frame.Bottom, frame.Eva));
     }
 
     [Fact]
     public void SharedPlaybackUsesTheWholeSourceClipAndTheDelayedSound()
     {
-        Assert.Equal(136, MoveVisualRules003.Duration(MoveId.Surf));
-        Assert.Equal("Surf", MoveVisualRules003.Family(MoveId.Surf));
-        Assert.Equal(26, SourceSurfAttack002.SoundTick);
-        Assert.Equal("SE_M_SURF", SourceSurfAttack002.Sound);
-        Assert.Equal(SourceSurfAttack002.Frame(0, 135), SourceSurfAttack002.Frame(0, 500));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SourceSurfAttack002.Frame(2, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => SourceSurfAttack002.Frame(0, -1));
+        Assert.Equal(136, MoveVisualRules.Duration(MoveId.Surf));
+        Assert.Equal("Surf", MoveVisualRules.Family(MoveId.Surf));
+        Assert.Equal(26, SourceSurfAttack.SoundTick);
+        Assert.Equal("SE_M_SURF", SourceSurfAttack.Sound);
+        Assert.Equal(SourceSurfAttack.Frame(0, 135), SourceSurfAttack.Frame(0, 500));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SourceSurfAttack.Frame(2, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => SourceSurfAttack.Frame(0, -1));
     }
 }

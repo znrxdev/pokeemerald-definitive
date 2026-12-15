@@ -70,28 +70,28 @@ public partial class TraversalHost
         if(_worldFixStage==0)
         {
             if(s.Map=="MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB")
-            {Inject(StoryReplay066.Toward(_session,6,12)?.ToString());return;}
+            {Inject(StoryReplay.Toward(_session,6,12)?.ToString());return;}
             if(s.Map!="MAP_LITTLEROOT_TOWN")throw new InvalidOperationException("Expected authentic lab-to-town continuation.");
             _worldFixStage=1;
         }
         if(_worldFixStage==1)
         {
-            if(s.X!=2||s.Y!=15||s.Phase!="Idle"){Inject(StoryReplay066.Toward(_session,2,15)?.ToString());return;}
+            if(s.X!=2||s.Y!=15||s.Phase!="Idle"){Inject(StoryReplay.Toward(_session,2,15)?.ToString());return;}
             Inject(null);CaptureWorldFix001("lab-and-original-border");_worldFixStage=5;return;
         }
         if(_worldFixStage==5)
         {
-            if(s.X!=2||s.Y!=17||s.Phase!="Idle"){Inject(StoryReplay066.Toward(_session,2,17)?.ToString());return;}
+            if(s.X!=2||s.Y!=17||s.Phase!="Idle"){Inject(StoryReplay.Toward(_session,2,17)?.ToString());return;}
             Inject(null);_worldFixStage=6;return;
         }
         if(_worldFixStage==6)
         {
-            if(s.X!=2||s.Y!=15||s.Phase!="Idle"){Inject(StoryReplay066.Toward(_session,2,15)?.ToString());return;}
+            if(s.X!=2||s.Y!=15||s.Phase!="Idle"){Inject(StoryReplay.Toward(_session,2,15)?.ToString());return;}
             Inject(null);_worldFixStage=2;return;
         }
         if(_worldFixStage==2)
         {
-            if(s.X!=11||s.Y!=1||s.Phase!="Idle"){Inject(StoryReplay066.Toward(_session,11,1)?.ToString());return;}
+            if(s.X!=11||s.Y!=1||s.Phase!="Idle"){Inject(StoryReplay.Toward(_session,11,1)?.ToString());return;}
             Inject(null);_worldFixStage=3;
         }
         if(_worldFixStage==3)

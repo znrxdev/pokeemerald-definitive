@@ -12,7 +12,7 @@ public sealed record StoryReplayDecision(
     bool CancelNickname = false);
 
 /// <summary>Reads the opening story and proposes ordinary player inputs for playtests.</summary>
-public sealed class StoryReplay066(
+public sealed class StoryReplay(
     PlayerAvatar avatar, bool rescue = false, bool battle = false, int starter = 2, bool nickname = false)
 {
     private const string BirchLab = "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB";

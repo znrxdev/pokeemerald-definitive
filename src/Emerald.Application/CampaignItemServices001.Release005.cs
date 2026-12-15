@@ -2,9 +2,9 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record PcReleaseReview005(string Outcome, string? Message);
+public sealed record PcReleaseReview(string Outcome, string? Message);
 
-public static class SourceStorageReleaseRules005
+public static class SourceStorageReleaseRules
 {
     private sealed record Restriction(string? Map, int Move);
     private sealed record Profile(int Schema,int Generation,int MinimumOwned,int[] Mail,Restriction[] Restricted,
@@ -28,38 +28,38 @@ public static class SourceStorageReleaseRules005
         .Where(row=>row.Map is null||row.Map==map).Select(row=>row.Move).Distinct().ToArray());
 }
 
-public sealed partial class CampaignItemServices001
+public sealed partial class CampaignItemServices
 {
-    private PartyPokemon ReleaseMember005(int? partySlot,StorageSlot? boxSlot,PartyPokemon expected)
+    private PartyPokemon ReleaseMember(int? partySlot,StorageSlot? boxSlot,PartyPokemon expected)
     {
         if(partySlot.HasValue==boxSlot.HasValue)throw new ArgumentException("Select one Pokémon owner.");
         if(partySlot is <0 or >=PartyState.MaxPartySize)throw new ArgumentOutOfRangeException(nameof(partySlot));
-        var member=partySlot is {} slot?state.Party.Slots[slot]:state.CampaignServices005?.Storage.Get(boxSlot!.Value);
+        var member=partySlot is {} slot?state.Party.Slots[slot]:state.CampaignServices?.Storage.Get(boxSlot!.Value);
         if(member is null||!ReferenceEquals(member,expected))throw new InvalidOperationException("The selected Pokémon changed before release.");
         return member;
     }
-    public PcReleaseReview005 ReviewRelease005(int? partySlot,StorageSlot? boxSlot,PartyPokemon expected,string map)
+    public PcReleaseReview ReviewRelease(int? partySlot,StorageSlot? boxSlot,PartyPokemon expected,string map)
     {
-        if(state.CampaignServices005 is null)throw new InvalidOperationException("This legacy save has no explicit campaign storage owner.");
+        if(state.CampaignServices is null)throw new InvalidOperationException("This legacy save has no explicit campaign storage owner.");
         if(string.IsNullOrWhiteSpace(map)||!map.StartsWith("MAP_",StringComparison.Ordinal))
             throw new ArgumentException("Release requires the actual source map.",nameof(map));
-        var member=ReleaseMember005(partySlot,boxSlot,expected);
+        var member=ReleaseMember(partySlot,boxSlot,expected);
         if(partySlot is {} slot&&!state.Party.UsableSlots().Any(other=>other!=slot))
-            return new("Blocked",SourcePcUi005.StorageMessage005("MSG_LAST_POKE"));
-        if(member.Origin005?.IsEgg==true)return new("Blocked",SourcePcUi005.StorageMessage005("MSG_CANT_RELEASE_EGG"));
-        if(member.HeldItem is {} item&&SourceStorageReleaseRules005.IsMail(item))
-            return new("Blocked",SourcePcUi005.StorageMessage005("MSG_PLEASE_REMOVE_MAIL"));
-        var others=state.Party.Slots.OfType<PartyPokemon>().Concat(state.CampaignServices005!.Storage.Snapshot().Members.Select(row=>row.Member))
+            return new("Blocked",SourcePcUi.FormatStorageMessage("MSG_LAST_POKE"));
+        if(member.Origin005?.IsEgg==true)return new("Blocked",SourcePcUi.FormatStorageMessage("MSG_CANT_RELEASE_EGG"));
+        if(member.HeldItem is {} item&&SourceStorageReleaseRules.IsMail(item))
+            return new("Blocked",SourcePcUi.FormatStorageMessage("MSG_PLEASE_REMOVE_MAIL"));
+        var others=state.Party.Slots.OfType<PartyPokemon>().Concat(state.CampaignServices!.Storage.Snapshot().Members.Select(row=>row.Member))
             .Where(mon=>!ReferenceEquals(mon,member)).ToArray();
-        if(others.Length+1<SourceStorageReleaseRules005.MinimumOwned)return new("CameBack",null);
-        var restricted=SourceStorageReleaseRules005.RestrictedMoves(map).Where(move=>member.Moves.Any(known=>known.MoveId==move));
+        if(others.Length+1<SourceStorageReleaseRules.MinimumOwned)return new("CameBack",null);
+        var restricted=SourceStorageReleaseRules.RestrictedMoves(map).Where(move=>member.Moves.Any(known=>known.MoveId==move));
         if(restricted.Any(move=>!others.Any(mon=>mon.Moves.Any(known=>known.MoveId==move))))return new("CameBack",null);
         return new("Allowed",null);
     }
 
-    public CampaignItemResult001 ReleasePokemon005(int? partySlot,StorageSlot? boxSlot,PartyPokemon expected,string map,bool fromHand=false)
+    public CampaignItemResult ReleasePokemon(int? partySlot,StorageSlot? boxSlot,PartyPokemon expected,string map,bool fromHand=false)
     {
-        var review=ReviewRelease005(partySlot,boxSlot,expected,map);
+        var review=ReviewRelease(partySlot,boxSlot,expected,map);
         if(review.Outcome!="Allowed")return new(false,review.Message??"The Pokémon came back; the native release restriction remains active.");
         // ReleaseMon's MODE_MOVE branch discards the moving record, including
         // its equipped item. Only the stationary branches call AddBagItem.
@@ -73,7 +73,7 @@ public sealed partial class CampaignItemServices001
             if(!state.Inventory.TryAdd(item,1))throw new InvalidOperationException("BAG changed after release preflight.");
         }
         if(partySlot is {} slot)state.Party.RemoveForPc(slot);
-        else state.CampaignServices005!.Storage.Remove(boxSlot!.Value);
-        return new(true,SourcePcUi005.StorageMessage005("MSG_WAS_RELEASED",expected.Nickname??SpeciesCatalog.Get(expected.Pokemon.Species).Name));
+        else state.CampaignServices!.Storage.Remove(boxSlot!.Value);
+        return new(true,SourcePcUi.FormatStorageMessage("MSG_WAS_RELEASED",expected.Nickname??SpeciesCatalog.Get(expected.Pokemon.Species).Name));
     }
 }

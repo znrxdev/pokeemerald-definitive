@@ -8,7 +8,7 @@ using System.Text.Json;
 /// no music substitute, sequencer, domain callbacks or blocking waits.</summary>
 public partial class OriginalCryAudio001 : Node
 {
-    private readonly SourceCryBoundary001 _boundary = new();
+    private readonly SourceCryBoundary _boundary = new();
     private readonly Dictionary<string, AudioStreamWav> _resources = new(StringComparer.Ordinal);
     private readonly List<object> _receipts = [];
     private AudioStreamPlayer? _voice;
@@ -37,19 +37,19 @@ public partial class OriginalCryAudio001 : Node
     public void ObserveStarter(CampaignBattleSnapshot? view, GameOptions? options = null)
     { Play(_boundary.ObserveStarter(view), options ?? new()); }
 
-    public void ObserveSendOut(BattleVisualSample003? sample, GameOptions? options = null)
+    public void ObserveSendOut(BattleVisualSample? sample, GameOptions? options = null)
     { Play(_boundary.ObserveSendOut(sample), options ?? new()); }
 
-    public void ObserveFaint002(BattleVisualSample003? sample, GameOptions? options = null)
+    public void ObserveFaint002(BattleVisualSample? sample, GameOptions? options = null)
     { Play(_boundary.ObserveFaint(sample), options ?? new()); }
 
-    public void ObserveKnockout002(BattleVisualSample003? sample, GameOptions? options = null)
+    public void ObserveKnockout(BattleVisualSample? sample, GameOptions? options = null)
     {
-        foreach (var attempt in _boundary.ObserveKnockout002(sample)) Play(attempt, options ?? new());
+        foreach (var attempt in _boundary.ObserveKnockout(sample)) Play(attempt, options ?? new());
     }
 
-    public void ObserveRegistration008(BattleVisualSample003 sample, GameOptions? options=null)
-    { Play(_boundary.ObserveRegistration008(sample), options??new()); }
+    public void ObserveRegistration(BattleVisualSample sample, GameOptions? options=null)
+    { Play(_boundary.ObserveRegistration(sample), options??new()); }
 
     internal bool PokedexCryPlaying002 => _voice?.Playing == true;
 
@@ -58,7 +58,7 @@ public partial class OriginalCryAudio001 : Node
     internal void PlayPokedex002(SpeciesId species, int national, long sequence, int sampleRate, bool cryPage, GameOptions options)
     {
         string resource = $"res://PokedexOriginal002/cries/{national}.wav";
-        var cue = new SourceCryCue001("pokedex", "POKEDEX_CRY", sequence, species, resource, 0,
+        var cue = new SourceCryCue("pokedex", "POKEDEX_CRY", sequence, species, resource, 0,
             125, "CRY_MODE_NORMAL_NO_DUCKING");
         Play(new("pokedex", cue.Boundary, sequence, species, "REQUESTED", cue), options, sampleRate);
         if (!cryPage || !_resources.TryGetValue(resource, out var stream) || stream.Format != AudioStreamWav.FormatEnum.Format8Bits)
@@ -85,12 +85,12 @@ public partial class OriginalCryAudio001 : Node
 
     internal void PlaySurf002(string owner, SpeciesId species, int national, int sampleRate, GameOptions options)
     {
-        var cue = new SourceCryCue001(owner, "FIELD_MOVE_SURF", 1, species,
+        var cue = new SourceCryCue(owner, "FIELD_MOVE_SURF", 1, species,
             $"res://PokedexOriginal002/cries/{national}.wav", 0, 125, "CRY_MODE_NORMAL_NO_DUCKING");
         Play(new(owner, cue.Boundary, 1, species, "REQUESTED", cue), options, sampleRate);
     }
 
-    private void Play(SourceCryAttempt001? attempt, GameOptions options, int sampleRate = 10512)
+    private void Play(SourceCryAttempt? attempt, GameOptions options, int sampleRate = 10512)
     {
         if (attempt is null) return;
         if (attempt.Cue is not { } cue)

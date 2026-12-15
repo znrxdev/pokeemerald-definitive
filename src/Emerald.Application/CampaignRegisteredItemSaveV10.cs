@@ -7,23 +7,23 @@ internal sealed record GameSaveStateV10RegisteredItem(JsonElement BaseSave,ushor
 internal sealed record GameSaveV10RegisteredItem(string Format,int SchemaVersion,string Compatibility,
     GameSaveStateV10RegisteredItem State,string IntegritySha256);
 
-internal static class CampaignRegisteredItemCodec002
+internal static class CampaignRegisteredItemCodec
 {
     internal const string Compatibility="canonical-domain-v10-registered-key-item-v1";
 
     internal static byte[] Encode(TraversalSession session)
     {
-        var item=session.GameState.RegisteredKeyItem002
+        var item=session.GameState.RegisteredKeyItem
             ??throw new InvalidDataException("V10 cannot infer a historical registered item.");
-        ApplicationGameState.ValidateRegisteredKeyItem002(item);
-        using var baseSave=JsonDocument.Parse(GameSaveIdentityCodec001.EncodeWithoutRegistration002(session));
+        ApplicationGameState.ValidateRegisteredKeyItem(item);
+        using var baseSave=JsonDocument.Parse(GameSaveIdentityCodec.EncodeWithoutRegistration(session));
         ValidateBase(baseSave.RootElement);
         var state=new GameSaveStateV10RegisteredItem(baseSave.RootElement.Clone(),(ushort)item);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV10RegisteredItem(GameSaveJson.Format,10,
             Compatibility,state,GameSaveJson.Digest(state)),GameSaveJson.Options);
     }
 
-    internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes,JsonElement root)
     {
         var state=root.GetProperty("state");
         GameSaveJson.Shape(state,"baseSave registeredItem");
@@ -32,11 +32,11 @@ internal static class CampaignRegisteredItemCodec002
         if(envelope?.State is not {} payload || envelope.IntegritySha256!=GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V10 registered item payload.");
         var item=(ItemId)payload.RegisteredItem;
-        ApplicationGameState.ValidateRegisteredKeyItem002(item);
-        var decoded=GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave,GameSaveJson.Options));
-        if(decoded.CampaignBerries002 is null)
+        ApplicationGameState.ValidateRegisteredKeyItem(item);
+        var decoded=GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave,GameSaveJson.Options));
+        if(decoded.CampaignBerries is null)
             throw new InvalidDataException("V10 requires the existing campaign persistence owner.");
-        return decoded with{SchemaVersion=10,RegisteredKeyItem002=item};
+        return decoded with{SchemaVersion=10,RegisteredKeyItem=item};
     }
 
     private static void ValidateBase(JsonElement value)

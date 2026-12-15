@@ -3,23 +3,24 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-internal sealed record SavedAbilityKnowledge107(uint Personality, byte Mask);
-internal sealed record GameSaveStateV16AbilityKnowledge(JsonElement BaseSave, SavedAbilityKnowledge107[] AbilityKnowledge107);
+internal sealed record SavedAbilityKnowledge(uint Personality, byte Mask);
+internal sealed record GameSaveStateV16AbilityKnowledge(JsonElement BaseSave,
+    [property: System.Text.Json.Serialization.JsonPropertyName("abilityKnowledge107")] SavedAbilityKnowledge[] AbilityKnowledge);
 internal sealed record GameSaveV16AbilityKnowledge(string Format, int SchemaVersion, string Compatibility,
     GameSaveStateV16AbilityKnowledge State, string IntegritySha256);
 
 /// <summary>Prospective ability possibility sets over the unchanged V1–V15 contracts.</summary>
-internal static class CampaignAbilityKnowledgeCodec107
+internal static class CampaignAbilityKnowledgeCodec
 {
     internal const string Compatibility = "canonical-domain-v16-ability-knowledge-v1";
 
-    internal static IReadOnlyList<SavedAbilityKnowledge107> Capture(TraversalSession session) =>
+    internal static IReadOnlyList<SavedAbilityKnowledge> Capture(TraversalSession session) =>
         Array.AsReadOnly(Capture(session.GameState.CaptureOwnedMembers()));
 
-    private static SavedAbilityKnowledge107[] Capture(PartyPokemon[] members) =>
+    private static SavedAbilityKnowledge[] Capture(PartyPokemon[] members) =>
         members.Where(member => member.AbilitySlotMask107.HasValue)
             .OrderBy(member => member.Personality)
-            .Select(member => new SavedAbilityKnowledge107(member.Personality, member.AbilitySlotMask107!.Value)).ToArray();
+            .Select(member => new SavedAbilityKnowledge(member.Personality, member.AbilitySlotMask107!.Value)).ToArray();
 
     internal static byte[] Encode(byte[] baseSave, TraversalSession session) =>
         Encode(baseSave, session.GameState.CaptureOwnedMembers());
@@ -28,9 +29,9 @@ internal static class CampaignAbilityKnowledgeCodec107
     {
         using var document = JsonDocument.Parse(baseSave, new() { MaxDepth = GameSaveJson.Options.MaxDepth });
         ValidateBase(document.RootElement);
-        var decoded = GameSaveIdentityCodec001.Decode(baseSave);
+        var decoded = GameSaveIdentityCodec.Decode(baseSave);
         var rows = Capture(owned);
-        var members = CampaignEvolutionCodec105.SavedOwnedMembers105(decoded);
+        var members = CampaignEvolutionCodec.SavedOwnedMembers(decoded);
         ValidateRows(rows, members);
         foreach (var member in owned.Where(member => member.AbilitySlotMask107.HasValue))
         {
@@ -46,7 +47,7 @@ internal static class CampaignAbilityKnowledgeCodec107
         return result;
     }
 
-    internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
     {
         if (bytes.Length > GameSaveJson.MaximumBytes) throw new InvalidDataException("Save exceeds the supported size limit.");
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
@@ -63,16 +64,16 @@ internal static class CampaignAbilityKnowledgeCodec107
         var envelope = JsonSerializer.Deserialize<GameSaveV16AbilityKnowledge>(bytes, GameSaveJson.Options);
         if (envelope?.State is not { } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid ability-knowledge integrity.");
-        var decoded = GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave, GameSaveJson.Options));
-        ValidateRows(payload.AbilityKnowledge107, CampaignEvolutionCodec105.SavedOwnedMembers105(decoded));
-        return decoded with { SchemaVersion = 16, AbilityKnowledge107 = payload.AbilityKnowledge107 };
+        var decoded = GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave, GameSaveJson.Options));
+        ValidateRows(payload.AbilityKnowledge, CampaignEvolutionCodec.SavedOwnedMembers(decoded));
+        return decoded with { SchemaVersion = 16, AbilityKnowledge = payload.AbilityKnowledge };
     }
 
-    internal static void Restore(TraversalSession session, IReadOnlyList<SavedAbilityKnowledge107> rows)
+    internal static void Restore(TraversalSession session, IReadOnlyList<SavedAbilityKnowledge> rows)
     {
         var party = session.Party.Slots.Select((member, slot) => (Member: member, Slot: slot))
             .Where(entry => entry.Member is not null).ToArray();
-        var storage = session.GameState.CampaignServices005?.Storage;
+        var storage = session.GameState.CampaignServices?.Storage;
         var snapshot = storage?.Snapshot();
         var owned = session.GameState.CaptureOwnedMembers();
         var masks = ValidateRows(rows, owned.ToDictionary(member => member.Personality));
@@ -106,7 +107,7 @@ internal static class CampaignAbilityKnowledgeCodec107
             throw new InvalidDataException("V16 requires one V1–V15 base; recursive knowledge envelopes are invalid.");
     }
 
-    private static Dictionary<uint, byte> ValidateRows(IReadOnlyList<SavedAbilityKnowledge107> rows,
+    private static Dictionary<uint, byte> ValidateRows(IReadOnlyList<SavedAbilityKnowledge> rows,
         IReadOnlyDictionary<uint, PartyPokemon> members)
     {
         if (rows is null || rows.Count == 0 || rows.Count > members.Count ||

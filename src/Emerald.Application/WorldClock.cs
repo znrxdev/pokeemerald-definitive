@@ -12,8 +12,8 @@ public sealed class WorldClock
     private const long Limit=315537897599;
     private const long MinBerryMinute = (-Limit - 59) / 60;
     public bool Configured {get;private set;}
-    public long? LastBerryUpdateMinute002 {get;private set;}
-    public long? LastBerryUpdateSeconds002 {get;private set;}
+    public long? LastBerryUpdateMinute {get;private set;}
+    public long? LastBerryUpdateSeconds {get;private set;}
     public WorldClock(Func<long>? seconds=null)
     { _seconds=seconds??(()=>DateTimeOffset.UtcNow.ToUnixTimeSeconds()); _origin=HostNow(); }
     private long HostNow()
@@ -22,75 +22,75 @@ public sealed class WorldClock
         if(value is <0 or >253402300799) throw new InvalidDataException("Host UTC clock is outside the supported range.");
         return value;
     }
-    internal WorldClock Fork002()=>new(_seconds);
-    internal static long Minute002(long seconds)=>seconds>=0?seconds/60:(seconds-59)/60;
+    internal WorldClock Fork()=>new(_seconds);
+    internal static long Minute(long seconds)=>seconds>=0?seconds/60:(seconds-59)/60;
     public int MinutesOfDay
     {
-        get { long minute=Minute002(Capture002().AbsoluteSeconds); return (int)((minute%1440+1440)%1440); }
+        get { long minute=Minute(Capture().AbsoluteSeconds); return (int)((minute%1440+1440)%1440); }
     }
-    public CampaignClockStateV2 Capture002()
+    public CampaignClockStateV2 Capture()
     {
         long host=HostNow();
-        var state=new CampaignClockStateV2(Configured,checked(_absolute+host-_origin),host,LastBerryUpdateMinute002);
-        Validate002(state); return state;
+        var state=new CampaignClockStateV2(Configured,checked(_absolute+host-_origin),host,LastBerryUpdateMinute);
+        Validate(state); return state;
     }
-    public static void Validate002(CampaignClockStateV2 state)
+    public static void Validate(CampaignClockStateV2 state)
     {
         if(state is null || state.AbsoluteSeconds is < -Limit or >Limit || state.HostUtcSeconds is <0 or >253402300799 ||
             state.LastBerryUpdateMinute is < MinBerryMinute or >Limit/60 || state.Configured!=state.LastBerryUpdateMinute.HasValue)
             throw new InvalidDataException("Invalid absolute campaign clock/cursor.");
         // A cursor ahead of the current coordinate is legal after clock rollback.
     }
-    internal static void ValidateBerryCursor002(CampaignClockStateV2 state, long seconds)
+    internal static void ValidateBerryCursor(CampaignClockStateV2 state, long seconds)
     {
         if (seconds is < -Limit or > Limit || !state.Configured ||
-            state.LastBerryUpdateMinute != Minute002(seconds))
+            state.LastBerryUpdateMinute != Minute(seconds))
             throw new InvalidDataException("Exact berry cursor differs from the campaign clock.");
     }
 
-    public void Restore002(CampaignClockStateV2 state) => Restore002(state, null);
+    public void Restore(CampaignClockStateV2 state) => Restore(state, null);
 
-    internal void Restore002(CampaignClockStateV2 state, long? berryUpdateSeconds)
+    internal void Restore(CampaignClockStateV2 state, long? berryUpdateSeconds)
     {
-        Validate002(state);
-        if (berryUpdateSeconds is { } seconds) ValidateBerryCursor002(state, seconds);
-        Validate002(state with{AbsoluteSeconds=checked(state.AbsoluteSeconds+HostNow()-state.HostUtcSeconds)});
+        Validate(state);
+        if (berryUpdateSeconds is { } seconds) ValidateBerryCursor(state, seconds);
+        Validate(state with{AbsoluteSeconds=checked(state.AbsoluteSeconds+HostNow()-state.HostUtcSeconds)});
         _absolute=state.AbsoluteSeconds; _origin=state.HostUtcSeconds;
-        Configured=state.Configured; LastBerryUpdateMinute002=state.LastBerryUpdateMinute;
-        LastBerryUpdateSeconds002=berryUpdateSeconds;
+        Configured=state.Configured; LastBerryUpdateMinute=state.LastBerryUpdateMinute;
+        LastBerryUpdateSeconds=berryUpdateSeconds;
     }
     public void Restore(CampaignClockStateV1 state)
     {
         if(state is null || state.MinutesOfDay is <0 or >=1440) throw new InvalidDataException("Invalid legacy campaign clock.");
         // Legacy snapshots never recorded offline time. Start a new anchor NOW.
         _origin=HostNow(); _absolute=state.MinutesOfDay*60L; Configured=state.Configured;
-        LastBerryUpdateMinute002=Configured?state.MinutesOfDay:null;
-        LastBerryUpdateSeconds002=null;
+        LastBerryUpdateMinute=Configured?state.MinutesOfDay:null;
+        LastBerryUpdateSeconds=null;
     }
     public void Configure(int hours,int minutes)
     {
         if(hours is <0 or >23 || minutes is <0 or >59) throw new ArgumentOutOfRangeException(nameof(hours));
         _origin=HostNow(); _absolute=(hours*60L+minutes)*60; Configured=true;
-        CommitBerryTime002(_absolute);
+        CommitBerryTime(_absolute);
     }
 
-    internal void InitializeBerryTime002()
+    internal void InitializeBerryTime()
     {
-        if (Configured) CommitBerryTime002(Capture002().AbsoluteSeconds);
+        if (Configured) CommitBerryTime(Capture().AbsoluteSeconds);
     }
 
-    internal long ElapsedBerryMinutes002(long seconds)
+    internal long ElapsedBerryMinutes(long seconds)
     {
-        if (LastBerryUpdateSeconds002 is { } exact)
-            return Minute002(checked(seconds - exact));
+        if (LastBerryUpdateSeconds is { } exact)
+            return Minute(checked(seconds - exact));
         // Earlier saves recorded only the minute. Keep their old calculation
         // until a real update supplies a new cursor with seconds.
-        return LastBerryUpdateMinute002 is { } minute ? Minute002(seconds) - minute : 0;
+        return LastBerryUpdateMinute is { } minute ? Minute(seconds) - minute : 0;
     }
 
-    internal void CommitBerryTime002(long seconds)
+    internal void CommitBerryTime(long seconds)
     {
-        LastBerryUpdateSeconds002=seconds;
-        LastBerryUpdateMinute002=Minute002(seconds);
+        LastBerryUpdateSeconds=seconds;
+        LastBerryUpdateMinute=Minute(seconds);
     }
 }

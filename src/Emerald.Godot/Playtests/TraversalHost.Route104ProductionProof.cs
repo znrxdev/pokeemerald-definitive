@@ -23,7 +23,7 @@ public partial class TraversalHost
         {
             foreach (var direction in crossing.Take(10)) await ForgeStep(direction);
         }
-        if (_session.WorldSnapshot.Position != middle || _session.Snapshot.Elevation != 3 || _session.IsSurfing002)
+        if (_session.WorldSnapshot.Position != middle || _session.Snapshot.Elevation != 3 || _session.IsSurfing)
             throw new InvalidOperationException("The player did not reach or restore the elevated bridge on foot.");
         await CaptureForgeViewport($"{mode}-deck");
         if (!reload) await SaveForgeCampaignProof();

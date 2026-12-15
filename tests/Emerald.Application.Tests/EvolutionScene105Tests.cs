@@ -19,21 +19,21 @@ public sealed class EvolutionScene105Tests
         bool congratulations = false, learned = false;
         for (int tick = 0; tick < 4000 && !scene.Complete; tick++)
         {
-            bool effect = scene.Phase == EvolutionPhase105.Transformation &&
-                scene.AnimationTick == SourceEvolutionPresentation105.ExpSoundTick;
+            bool effect = scene.Phase == EvolutionPhase.Transformation &&
+                scene.AnimationTick == SourceEvolutionPresentation.ExpSoundTick;
             scene.Tick(new(scene.Cues.Count, effect, false));
             if (!batch.Committed && !scene.Complete) Assert.Same(before, state.Party.Slots[0]);
-            if (scene.Phase == EvolutionPhase105.Congratulations)
+            if (scene.Phase == EvolutionPhase.Congratulations)
             {
                 congratulations = true;
                 Assert.Equal((SpeciesId)species, state.Party.Slots[0]!.Pokemon.Species);
             }
-            if (scene.Phase == EvolutionPhase105.Learned)
+            if (scene.Phase == EvolutionPhase.Learned)
             {
                 learned = true;
                 Assert.Contains(state.Party.Slots[0]!.Moves, move => move.MoveId == 106);
             }
-            if (scene.WaitingForConfirmation) scene.Handle(CampaignMenuCommand001.Confirm);
+            if (scene.WaitingForConfirmation) scene.Handle(CampaignMenuCommand.Confirm);
         }
         Assert.True(scene.Complete);
         Assert.True(congratulations);
@@ -57,7 +57,7 @@ public sealed class EvolutionScene105Tests
         {
             scene.Tick(new(scene.Cues.Count, false, false),
                 scene.AnimationTick + 1 == cancelTick);
-            if (scene.WaitingForConfirmation) scene.Handle(CampaignMenuCommand001.Confirm);
+            if (scene.WaitingForConfirmation) scene.Handle(CampaignMenuCommand.Confirm);
         }
         Assert.True(scene.Complete);
         Assert.Same(before, state.Party.Slots[0]);
@@ -73,9 +73,9 @@ public sealed class EvolutionScene105Tests
         var (state, batch, scene) = Fixture(0x00050000);
         scene.Tick(new(0, false, false));
         Assert.Equal(0, scene.PhaseTick);
-        for (int tick = 0; tick < 2000 && scene.Phase != EvolutionPhase105.AfterAnimation; tick++)
+        for (int tick = 0; tick < 2000 && scene.Phase != EvolutionPhase.AfterAnimation; tick++)
             scene.Tick(new(scene.Cues.Count, scene.AnimationTick == 907, false));
-        Assert.Equal(EvolutionPhase105.AfterAnimation, scene.Phase);
+        Assert.Equal(EvolutionPhase.AfterAnimation, scene.Phase);
         scene.Tick(new(scene.Cues.Count, false, true));
         Assert.False(batch.Committed);
         Assert.Equal(SpeciesId.Wurmple, state.Party.Slots[0]!.Pokemon.Species);
@@ -94,34 +94,34 @@ public sealed class EvolutionScene105Tests
         MoveState[] moves = [new(33, 12, 40), new(81, 9, 40), new(40, 2, 35), new(57, 4, 15)];
         var member = PartyPokemon.Create(0x00050000, p, moves) with { AbilitySlot105 = 0 };
         var state = new ApplicationGameState(new([member]), new Sfc32Random(71).Capture());
-        var batch = new BattleEvolutionBatch105(state, [new(0, member.Personality, SpeciesId.Wurmple, 6)]);
-        var scene = new EvolutionScene105(state, batch, new(TextSpeed.Instant), "TEST", PlayerAvatar.Brendan);
-        void AdvanceTo(EvolutionPhase105 phase)
+        var batch = new BattleEvolutionBatch(state, [new(0, member.Personality, SpeciesId.Wurmple, 6)]);
+        var scene = new EvolutionScene(state, batch, new(TextSpeed.Instant), "TEST", PlayerAvatar.Brendan);
+        void AdvanceTo(EvolutionPhase phase)
         {
             for (int tick = 0; tick < 5000 && scene.Phase != phase; tick++)
             {
                 scene.Tick(new(scene.Cues.Count, scene.AnimationTick == 907, false));
-                if (scene.WaitingForConfirmation) scene.Handle(CampaignMenuCommand001.Confirm);
+                if (scene.WaitingForConfirmation) scene.Handle(CampaignMenuCommand.Confirm);
             }
             Assert.Equal(phase, scene.Phase);
         }
-        AdvanceTo(EvolutionPhase105.YesNo);
+        AdvanceTo(EvolutionPhase.YesNo);
         if (replace)
         {
-            scene.Handle(CampaignMenuCommand001.Confirm);
+            scene.Handle(CampaignMenuCommand.Confirm);
             Assert.NotNull(scene.MoveSummary);
-            scene.Handle(CampaignMenuCommand001.Up);
-            scene.Handle(CampaignMenuCommand001.Up);
-            scene.Handle(CampaignMenuCommand001.Confirm);
-            Assert.Equal(EvolutionPhase105.CannotForget, scene.Phase);
-            AdvanceTo(EvolutionPhase105.Summary);
-            scene.Handle(CampaignMenuCommand001.Up);
-            scene.Handle(CampaignMenuCommand001.Up);
-            scene.Handle(CampaignMenuCommand001.Confirm);
-            Assert.Equal(EvolutionPhase105.ForgetCount, scene.Phase);
+            scene.Handle(CampaignMenuCommand.Up);
+            scene.Handle(CampaignMenuCommand.Up);
+            scene.Handle(CampaignMenuCommand.Confirm);
+            Assert.Equal(EvolutionPhase.CannotForget, scene.Phase);
+            AdvanceTo(EvolutionPhase.Summary);
+            scene.Handle(CampaignMenuCommand.Up);
+            scene.Handle(CampaignMenuCommand.Up);
+            scene.Handle(CampaignMenuCommand.Confirm);
+            Assert.Equal(EvolutionPhase.ForgetCount, scene.Phase);
         }
-        else scene.Handle(CampaignMenuCommand001.Cancel);
-        AdvanceTo(EvolutionPhase105.Completed);
+        else scene.Handle(CampaignMenuCommand.Cancel);
+        AdvanceTo(EvolutionPhase.Completed);
         Assert.Equal((SpeciesId)266, state.Party.Slots[0]!.Pokemon.Species);
         Assert.Equal(moves[3], state.Party.Slots[0]!.Moves[3]);
         if (replace)
@@ -133,12 +133,12 @@ public sealed class EvolutionScene105Tests
         else Assert.Equal(moves, state.Party.Slots[0]!.Moves);
     }
 
-    private static (ApplicationGameState, BattleEvolutionBatch105, EvolutionScene105) Fixture(uint pid)
+    private static (ApplicationGameState, BattleEvolutionBatch, EvolutionScene) Fixture(uint pid)
     {
         var p = new PersistentPokemon(SpeciesId.Wurmple, 7, 343, NatureId.Hardy, new(), new(), 19);
         var member = PartyPokemon.Create(pid, p, [new(33, 15, 40), new(81, 10, 40)]) with { AbilitySlot105 = 0 };
         var state = new ApplicationGameState(new([member]), new Sfc32Random(71).Capture());
-        var batch = new BattleEvolutionBatch105(state, [new(0, pid, SpeciesId.Wurmple, 6)]);
+        var batch = new BattleEvolutionBatch(state, [new(0, pid, SpeciesId.Wurmple, 6)]);
         return (state, batch, new(state, batch, new(TextSpeed.Instant), "TEST", PlayerAvatar.Brendan));
     }
 }

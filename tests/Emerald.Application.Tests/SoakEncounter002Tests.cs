@@ -26,18 +26,18 @@ public sealed class SoakEncounter002Tests
             OriginalTrainerId=state.PlayerIdentity.OriginalTrainerId,
             Origin005=new("HOENN",0,2,16,3,1,70,0,0,false,false)
         };
-        var acquisition=state.CampaignServices005!.Acquisition006!;
+        var acquisition=state.CampaignServices!.Acquisition!;
         acquisition.ReceiveSourcePokedex();Assert.True(state.Inventory.TryAdd(ItemId.MasterBall,1));
         // The controlled fixture must keep acquisition and source World flags
         // consistent; the save validator correctly refuses an unpaired gift.
         var domain=world.CaptureGameSave();
         world=world.CreateGameSaveCandidate(domain with
             { World=domain.World with { Flags=domain.World.Flags.Append("FLAG_SYS_POKEDEX_GET").ToArray() } },
-            state.PlayerIdentity,services:world.CaptureCampaignServices005(),
-            acquisition:acquisition.Capture(),stacks008:state.Inventory.StackSnapshot().ToArray(),
-            campaignBerries002:world.CaptureCampaignStateV2(),advanceBerryTime002:false);
+            state.PlayerIdentity,services:world.CaptureCampaignServices(),
+            acquisition:acquisition.Capture(),stacks:state.Inventory.StackSnapshot().ToArray(),
+            campaignBerries:world.CaptureCampaignStateV2(),advanceBerryTime:false);
         state=world.GameState;
-        var session=new EncounterBattleSession067("soak-capture",state,wild,new(0,1),captureAllowed:true);
+        var session=new EncounterBattleSession("soak-capture",state,wild,new(0,1),captureAllowed:true);
         var soaked=session.Submit(new(session.Id,session.Revision,EncounterActionKind.Move,Move:MoveId.Soak));
         Assert.True(soaked.Accepted);Assert.True(soaked.Turn!.Value.Player.SoakApplied);
         Assert.Equal(PokemonType.Water,session.Battle.OpponentTypes.Single());

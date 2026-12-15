@@ -11,13 +11,13 @@ public sealed class SourceTranslationReaction002Tests
         int Complete, Sample[] Samples);
     private sealed record Corpus(int Schema, string SourceSHA256, Case[] Cases);
 
-    private static BattleVisualEvent003 Clip(bool player, ushort species, uint pid)
+    private static BattleVisualEvent Clip(bool player, ushort species, uint pid)
     {
         var view = new CampaignBattleSnapshot("translation-contract", 1, "Message", 0, true, 0, 0, "Tackle!",
             player ? (SpeciesId)species : SpeciesId.Treecko, player ? SpeciesId.Ralts : (SpeciesId)species,
             5, 5, (ushort)(player ? 10 : 0), 20, (ushort)(player ? 0 : 10), 20, [], null, new(11, 22, 33, 44, 1))
-            { PlayerIdentity003 = pid, OpponentIdentity003 = pid };
-        return new(19, BattleVisualKind003.Faint, player ? 1 : 0, 84, view, view);
+            { PlayerIdentity = pid, OpponentIdentity = pid };
+        return new(19, BattleVisualKind.Faint, player ? 1 : 0, 84, view, view);
     }
 
     [Fact]
@@ -32,16 +32,16 @@ public sealed class SourceTranslationReaction002Tests
         foreach (var row in corpus.Cases)
         {
             var clip = Clip(row.Player, row.Species, row.Personality);
-            var reaction = SourceKnockoutReaction002.For(clip)!;
+            var reaction = SourceKnockoutReaction.For(clip)!;
             Assert.Equal(row.Family, reaction.Family);
             Assert.Equal("SOURCE_CALLBACK_AVAILABLE", reaction.AnimationStatus);
             Assert.Equal(row.Complete, reaction.CallbackCompleteTick);
             Assert.Equal(row.Complete + 1, reaction.WaitCompleteTick);
-            if (row.Player) Assert.Equal(row.Duration, new SourceBackMotion002(row.Family, row.Personality).Duration);
+            if (row.Player) Assert.Equal(row.Duration, new SourceBackMotion(row.Family, row.Personality).Duration);
             foreach (var point in row.Samples)
             {
                 var actual = reaction.At(point.Tick);
-                Assert.True(actual == new SourceKnockoutReaction002.Pose(point.X, point.Y, point.Counter, point.Ended),
+                Assert.True(actual == new SourceKnockoutReaction.Pose(point.X, point.Y, point.Counter, point.Ended),
                     $"{row.Family},PID{row.Personality},F{point.Tick}: expected {point}, actual {actual}");
                 Assert.Equal(point.Frame, reaction.GraphicFrameAt(point.Tick));
                 Assert.Equal(point.Tick < 65 || point.GraphicEnded, reaction.GraphicEndedAt(point.Tick));
@@ -59,7 +59,7 @@ public sealed class SourceTranslationReaction002Tests
     [InlineData(313)]
     public void ConvexSourceFamilyIsSharedAcrossAllFourSpecies(ushort species)
     {
-        var reaction = SourceKnockoutReaction002.For(Clip(true, species, 2))!;
+        var reaction = SourceKnockoutReaction.For(Clip(true, species, 2))!;
         Assert.Equal("BACK_ANIM_CONVEX_DOUBLE_ARC", reaction.Family);
         Assert.Equal(169, reaction.CallbackCompleteTick);
         Assert.Equal(new(-16, 0, 2, false), reaction.At(83));
@@ -73,7 +73,7 @@ public sealed class SourceTranslationReaction002Tests
     [InlineData(1)]
     public void FrontMovementCompletionDoesNotFinishTheStillRunningImageTrack(uint pid)
     {
-        var reaction = SourceKnockoutReaction002.For(Clip(false, 263, pid))!;
+        var reaction = SourceKnockoutReaction.For(Clip(false, 263, pid))!;
         Assert.Equal(new(0, 0, 2, false), reaction.At(108));
         Assert.Equal(1, reaction.GraphicFrameAt(108));
         Assert.False(reaction.GraphicEndedAt(111));
@@ -98,7 +98,7 @@ public sealed class SourceTranslationReaction002Tests
         {
             ushort species = row.GetProperty("Species").GetUInt16();
             int complete = row.GetProperty("Complete").GetInt32();
-            var reaction = SourceKnockoutReaction002.For(Clip(false, species, 2))!;
+            var reaction = SourceKnockoutReaction.For(Clip(false, species, 2))!;
             Assert.Equal(row.GetProperty("Family").GetString(), reaction.Family);
             Assert.Equal(complete, reaction.CallbackCompleteTick);
             Assert.Equal(complete + 1, reaction.WaitCompleteTick);
@@ -112,11 +112,11 @@ public sealed class SourceTranslationReaction002Tests
                 Assert.Equal(frame[4].GetBoolean(), reaction.GraphicEndedAt(tick));
             }
         }
-        var duskull = SourceKnockoutReaction002.For(Clip(false, 355, 2))!;
+        var duskull = SourceKnockoutReaction.For(Clip(false, 355, 2))!;
         Assert.Equal(new(-1, -1, 2, false), duskull.At(66));
         Assert.Equal(new(-2, -2, 2, false), duskull.At(67));
         Assert.Equal(new(-1, -1, 0, true), duskull.At(143));
-        var seedot = SourceKnockoutReaction002.For(Clip(false, 273, 2))!;
+        var seedot = SourceKnockoutReaction.For(Clip(false, 273, 2))!;
         Assert.Equal(new(1, 0, 2, false), seedot.At(131));
         Assert.Equal(new(0, 0, 2, false), seedot.At(132));
     }
@@ -124,11 +124,11 @@ public sealed class SourceTranslationReaction002Tests
     [Fact]
     public void AnAffineOrUnreviewedFamilyDoesNotBecomeAnApproximateTranslation()
     {
-        var reaction = SourceKnockoutReaction002.For(Clip(false, 258, 2))!;
+        var reaction = SourceKnockoutReaction.For(Clip(false, 258, 2))!;
         Assert.Equal("ANIM_CIRCULAR_STRETCH_TWICE", reaction.Family);
         Assert.NotNull(reaction.AffineAt(68));
-        Assert.Throws<NotSupportedException>(() => new SourceFrontMotion002(reaction.Family));
-        Assert.Throws<NotSupportedException>(() => new SourceBackMotion002(reaction.Family, 2));
-        Assert.Throws<NotSupportedException>(() => new SourceAffineMotion002("ANIM_CIRCLE_C_CLOCKWISE", 2));
+        Assert.Throws<NotSupportedException>(() => new SourceFrontMotion(reaction.Family));
+        Assert.Throws<NotSupportedException>(() => new SourceBackMotion(reaction.Family, 2));
+        Assert.Throws<NotSupportedException>(() => new SourceAffineMotion("ANIM_CIRCLE_C_CLOCKWISE", 2));
     }
 }

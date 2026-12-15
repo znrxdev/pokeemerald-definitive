@@ -4,7 +4,7 @@ using System.Text.Json;
 
 public partial class OriginalCampaignSound005
 {
-    private EvolutionScene105? _evolution105;
+    private EvolutionScene? _evolution105;
     private long _evolutionCue105;
 
     private void ReadEvolutionCues105()
@@ -18,7 +18,7 @@ public partial class OriginalCampaignSound005
         }
     }
 
-    internal EvolutionAudioFeedback105 ObserveEvolution105(EvolutionScene105 scene)
+    internal EvolutionAudioFeedback ObserveEvolution105(EvolutionScene scene)
     {
         if (!ReferenceEquals(scene, _evolution105))
         {
@@ -52,7 +52,7 @@ public partial class OriginalCampaignSound005
                     // During learning, the field song is valid unless recovery is pending.
                     if (!scene.Complete &&
                         _session?.WildBattle?.Outcome != EncounterOutcome.Lost &&
-                        _session?.Events?.TrainerBattles?.Phase != TrainerCampaignPhase098.Lost)
+                        _session?.Events?.TrainerBattles?.Phase != TrainerCampaignPhase.Lost)
                         SetMusic(_fieldMusic, immediate: true);
                     break;
                 default: throw new InvalidDataException("Unreviewed evolution audio operation.");

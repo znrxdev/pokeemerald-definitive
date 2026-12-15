@@ -2,90 +2,90 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record StorageReleaseView005(string Phase,bool Yes,int ScaleQ8,bool Visible,
+public sealed record StorageReleaseView(string Phase,bool Yes,int ScaleQ8,bool Visible,
     bool Party,int Box,int Position,PartyPokemon Member,bool FromHand);
 
-public sealed partial class CampaignMenuSession001
+public sealed partial class CampaignMenuSession
 {
-    private string? _storageReleasePhase005;
-    private bool _storageReleaseYes005;
-    private bool _storageReleaseFromHand005;
-    private int _storageReleaseFrame005;
-    private StoragePoint005? _storageReleaseTarget005;
-    private PartyPokemon? _storageReleaseMember005;
-    private PcReleaseReview005? _storageReleaseReview005;
-    private string ReleaseMap005=>currentMap?.Invoke()??throw new InvalidOperationException("Release needs the actual World map; no location will be invented.");
-    private StorageReleaseView005? ReleaseView005()=>_storageReleasePhase005 is not {} phase?null:
-        new(phase,_storageReleaseYes005,phase=="Shrink"?SourceStorageReleaseRules005.ShrinkScale(_storageReleaseFrame005):
-            phase=="Return"?SourceStorageReleaseRules005.ReturnScale(_storageReleaseFrame005):256,
+    private string? _storageReleasePhase;
+    private bool _storageReleaseYes;
+    private bool _storageReleaseFromHand;
+    private int _storageReleaseFrame;
+    private StorageLocation? _storageReleaseTarget;
+    private PartyPokemon? _storageReleaseMember;
+    private PcReleaseReview? _storageReleaseReview;
+    private string ReleaseMap=>currentMap?.Invoke()??throw new InvalidOperationException("Release needs the actual World map; no location will be invented.");
+    private StorageReleaseView? ReleaseView()=>_storageReleasePhase is not {} phase?null:
+        new(phase,_storageReleaseYes,phase=="Shrink"?SourceStorageReleaseRules.ShrinkScale(_storageReleaseFrame):
+            phase=="Return"?SourceStorageReleaseRules.ReturnScale(_storageReleaseFrame):256,
             phase is "Confirm" or "Shrink" or "Return" or "CameBack" or "Worried",
-            _storageReleaseTarget005!.Party,_storageReleaseTarget005.Box,_storageReleaseTarget005.Slot,_storageReleaseMember005!,_storageReleaseFromHand005);
-    private void StartRelease005()
+            _storageReleaseTarget!.Party,_storageReleaseTarget.Box,_storageReleaseTarget.Slot,_storageReleaseMember!,_storageReleaseFromHand);
+    private void StartRelease()
     {
-        var target=_storageHeldFrom005??StoragePoint;var member=_storageHeld005??AtStoragePoint005(target)!;
-        var review=_items.ReviewRelease005(target.Party?target.Slot:null,target.Party?null:new(target.Box,target.Slot),member,ReleaseMap005);
+        var target=_storageHeldFrom??StoragePoint;var member=_storageHeld??AtStoragePoint(target)!;
+        var review=_items.ReviewRelease(target.Party?target.Slot:null,target.Party?null:new(target.Box,target.Slot),member,ReleaseMap);
         if(review.Outcome=="Blocked")
-        {SourceSounds005?.Play(_eventOwner??"storage-release","SE_FAILURE");_storageNotice005=review.Message;return;}
-        _storageReleaseTarget005=target;_storageReleaseMember005=member;_storageReleaseReview005=review;
-        _storageReleaseFromHand005=_storageHeld005 is not null;
-        _storageReleasePhase005="Confirm";_storageReleaseYes005=false;
-        _storageNotice005=SourcePcUi005.StorageMessage005("MSG_RELEASE_POKE");
-        SourceSounds005?.Play(_eventOwner??"storage-release","SE_SELECT");
+        {SourceSounds?.Play(_eventOwner??"storage-release","SE_FAILURE");_storageNotice=review.Message;return;}
+        _storageReleaseTarget=target;_storageReleaseMember=member;_storageReleaseReview=review;
+        _storageReleaseFromHand=_storageHeld is not null;
+        _storageReleasePhase="Confirm";_storageReleaseYes=false;
+        _storageNotice=SourcePcUi.FormatStorageMessage("MSG_RELEASE_POKE");
+        SourceSounds?.Play(_eventOwner??"storage-release","SE_SELECT");
     }
-    private void EndRelease005()
+    private void EndRelease()
     {
-        if(_storageReleasePhase005=="Bye"&&_storageReleaseTarget005?.Party==true&&_storageParty005)
+        if(_storageReleasePhase=="Bye"&&_storageReleaseTarget?.Party==true&&_storageParty)
             state.Party.CompactForPc();
-        _storageReleasePhase005=null;_storageReleaseTarget005=null;_storageReleaseMember005=null;
-        _storageReleaseReview005=null;_storageNotice005=null;_storageReleaseFrame005=0;
+        _storageReleasePhase=null;_storageReleaseTarget=null;_storageReleaseMember=null;
+        _storageReleaseReview=null;_storageNotice=null;_storageReleaseFrame=0;
     }
-    private bool HandleStorageRelease005(CampaignMenuCommand001 command)
+    private bool HandleStorageRelease(CampaignMenuCommand command)
     {
-        if(_storageReleasePhase005 is not {} phase)return false;
+        if(_storageReleasePhase is not {} phase)return false;
         if(phase=="Confirm")
         {
-            if(command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
-            {_storageReleaseYes005=command==CampaignMenuCommand001.Up;SourceSounds005?.Play(_eventOwner??"storage-release","SE_SELECT");}
-            else if(command==CampaignMenuCommand001.Cancel||command==CampaignMenuCommand001.Confirm&&!_storageReleaseYes005)EndRelease005();
-            else if(command==CampaignMenuCommand001.Confirm)
-            {_storageNotice005=null;_storageReleasePhase005="Shrink";_storageReleaseFrame005=0;}
+            if(command is CampaignMenuCommand.Up or CampaignMenuCommand.Down)
+            {_storageReleaseYes=command==CampaignMenuCommand.Up;SourceSounds?.Play(_eventOwner??"storage-release","SE_SELECT");}
+            else if(command==CampaignMenuCommand.Cancel||command==CampaignMenuCommand.Confirm&&!_storageReleaseYes)EndRelease();
+            else if(command==CampaignMenuCommand.Confirm)
+            {_storageNotice=null;_storageReleasePhase="Shrink";_storageReleaseFrame=0;}
         }
-        else if(phase is not("Shrink" or "Return")&&command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down or
-            CampaignMenuCommand001.Left or CampaignMenuCommand001.Right or CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)
+        else if(phase is not("Shrink" or "Return")&&command is CampaignMenuCommand.Up or CampaignMenuCommand.Down or
+            CampaignMenuCommand.Left or CampaignMenuCommand.Right or CampaignMenuCommand.Confirm or CampaignMenuCommand.Cancel)
         {
-            string name=_storageReleaseMember005!.Nickname??SpeciesCatalog.Get(_storageReleaseMember005.Pokemon.Species).Name;
+            string name=_storageReleaseMember!.Nickname??SpeciesCatalog.Get(_storageReleaseMember.Pokemon.Species).Name;
             switch(phase)
             {
-                case "Released":_storageReleasePhase005="Bye";_storageNotice005=SourcePcUi005.StorageMessage005("MSG_BYE_BYE",name);break;
-                case "ComeReleased":_storageReleasePhase005="Surprise";_storageNotice005=SourcePcUi005.StorageMessage005("MSG_SURPRISE");break;
-                case "Surprise":_storageReleasePhase005="Return";_storageReleaseFrame005=0;_storageNotice005=null;break;
-                case "CameBack":_storageReleasePhase005="Worried";_storageNotice005=SourcePcUi005.StorageMessage005("MSG_WORRIED");break;
-                default:EndRelease005();break;
+                case "Released":_storageReleasePhase="Bye";_storageNotice=SourcePcUi.FormatStorageMessage("MSG_BYE_BYE",name);break;
+                case "ComeReleased":_storageReleasePhase="Surprise";_storageNotice=SourcePcUi.FormatStorageMessage("MSG_SURPRISE");break;
+                case "Surprise":_storageReleasePhase="Return";_storageReleaseFrame=0;_storageNotice=null;break;
+                case "CameBack":_storageReleasePhase="Worried";_storageNotice=SourcePcUi.FormatStorageMessage("MSG_WORRIED");break;
+                default:EndRelease();break;
             }
         }
         _revision++;return true;
     }
-    private bool TickStorageRelease005()
+    private bool TickStorageRelease()
     {
-        if(_page!="Storage"||_storageReleasePhase005 is not("Shrink" or "Return"))return false;
-        int duration=_storageReleasePhase005=="Shrink"?SourceStorageReleaseRules005.ShrinkFrames:SourceStorageReleaseRules005.ReturnFrames;
-        if(++_storageReleaseFrame005<=duration){_revision++;return true;}
-        string name=_storageReleaseMember005!.Nickname??SpeciesCatalog.Get(_storageReleaseMember005.Pokemon.Species).Name;
-        if(_storageReleasePhase005=="Return")
-        {_storageReleasePhase005="CameBack";_storageNotice005=SourcePcUi005.StorageMessage005("MSG_CAME_BACK",name);}
-        else if(_storageReleaseReview005!.Outcome=="CameBack")
-        {_storageReleasePhase005="ComeReleased";_storageNotice005=SourcePcUi005.StorageMessage005("MSG_WAS_RELEASED",name);}
+        if(_page!="Storage"||_storageReleasePhase is not("Shrink" or "Return"))return false;
+        int duration=_storageReleasePhase=="Shrink"?SourceStorageReleaseRules.ShrinkFrames:SourceStorageReleaseRules.ReturnFrames;
+        if(++_storageReleaseFrame<=duration){_revision++;return true;}
+        string name=_storageReleaseMember!.Nickname??SpeciesCatalog.Get(_storageReleaseMember.Pokemon.Species).Name;
+        if(_storageReleasePhase=="Return")
+        {_storageReleasePhase="CameBack";_storageNotice=SourcePcUi.FormatStorageMessage("MSG_CAME_BACK",name);}
+        else if(_storageReleaseReview!.Outcome=="CameBack")
+        {_storageReleasePhase="ComeReleased";_storageNotice=SourcePcUi.FormatStorageMessage("MSG_WAS_RELEASED",name);}
         else
         {
-            var target=_storageReleaseTarget005!;
-            var result=_items.ReleasePokemon005(target.Party?target.Slot:null,target.Party?null:new(target.Box,target.Slot),
-                _storageReleaseMember005!,ReleaseMap005,_storageReleaseFromHand005);
+            var target=_storageReleaseTarget!;
+            var result=_items.ReleasePokemon(target.Party?target.Slot:null,target.Party?null:new(target.Box,target.Slot),
+                _storageReleaseMember!,ReleaseMap,_storageReleaseFromHand);
             if(result.Accepted)
             {
-                if(_storageReleaseFromHand005){_storageHeld005=null;_storageHeldFrom005=null;}
-                _storageReleasePhase005="Released";_storageNotice005=result.Reason;
+                if(_storageReleaseFromHand){_storageHeld=null;_storageHeldFrom=null;}
+                _storageReleasePhase="Released";_storageNotice=result.Reason;
             }
-            else{EndRelease005();_storageNotice005=result.Reason;}
+            else{EndRelease();_storageNotice=result.Reason;}
         }
         _revision++;return true;
     }

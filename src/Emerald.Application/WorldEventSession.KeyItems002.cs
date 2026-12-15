@@ -5,24 +5,24 @@ namespace Emerald.Application;
 
 public sealed partial class WorldEventSession
 {
-    private const string PailEvent002 = "BerryTree_EventScript_ItemUseWailmerPail";
-    private const string NoRegisteredItemEvent002 = "EventScript_SelectWithoutRegisteredItem";
-    private const string DadsAdviceEvent002 = "ItemUseOnField_DadsAdvice003";
-    private ApplicationGameState? _keyItemState002;
-    private (SourceObjectEvent Object, int Plot, BerryTreeState Before, BerryTreeState Watered)? _preparedPail002;
+    private const string PailEvent = "BerryTree_EventScript_ItemUseWailmerPail";
+    private const string NoRegisteredItemEvent = "EventScript_SelectWithoutRegisteredItem";
+    private const string DadsAdviceEvent = "ItemUseOnField_DadsAdvice003";
+    private ApplicationGameState? _keyItemState;
+    private (SourceObjectEvent Object, int Plot, BerryTreeState Before, BerryTreeState Watered)? _preparedPail;
 
-    private void BindKeyItemUse002(ApplicationGameState? state)
+    private void BindKeyItemUse(ApplicationGameState? state)
     {
-        _keyItemState002 = state;
-        if (Menus001 is not { } menu) return;
-        menu.PrepareKeyItemUse002 = PrepareKeyItemUse002;
-        menu.FinishKeyItemUse002 = FinishKeyItemUse002;
+        _keyItemState = state;
+        if (Menus is not { } menu) return;
+        menu.PrepareKeyItemUse = PrepareKeyItemUse;
+        menu.FinishKeyItemUse = FinishKeyItemUse;
     }
 
-    private EventCommandResult PrepareKeyItemUse002(ItemId item)
+    private EventCommandResult PrepareKeyItemUse(ItemId item)
     {
-        if (IsActive || _preparedPail002 is not null) return Result(false, "KeyItemBusy");
-        if (_keyItemState002 is null || _keyItemState002.Inventory.Count(item) == 0)
+        if (IsActive || _preparedPail is not null) return Result(false, "KeyItemBusy");
+        if (_keyItemState is null || _keyItemState.Inventory.Count(item) == 0)
             return Result(false, "KeyItemNotOwned");
         if (item != ItemId.WailmerPail) return Result(false, "UnsupportedKeyItemFieldUse");
         int x = _world.Position.X + (_world.Facing == Facing.Left ? -1 : _world.Facing == Facing.Right ? 1 : 0);
@@ -34,7 +34,7 @@ public sealed partial class WorldEventSession
             return Result(false, "CannotUseHere");
         if (actor?.Definition.GraphicsId == "OBJ_EVENT_GFX_SUDOWOODO")
             return Result(false, "UnsupportedSudowoodoFieldUse");
-        if (!_world.IsFreshNewGame || !_keyItemState002.Inventory.UsesSourcePockets ||
+        if (!_world.IsFreshNewGame || !_keyItemState.Inventory.UsesSourcePockets ||
             actor is null || actor.Definition.ScriptSymbol != "BerryTreeScript" || definition?.BerryPlotId002 is not { } plot)
             return Result(false, "CannotUseHere");
         var before = _world.BerryPlot002(plot);
@@ -42,17 +42,17 @@ public sealed partial class WorldEventSession
         if (!water.Applied) return Result(false, "CannotUseHere");
         // Validate the complete original callback and its messages before
         // TryToWaterBerryTree's pre-callback mutation.
-        if (CheckKeyItemProgram002(PailEvent002) is { } unsupported) return unsupported;
+        if (CheckKeyItemProgram(PailEvent) is { } unsupported) return unsupported;
         _world.SetBerryPlot002(plot, water.Tree);
-        _preparedPail002 = (actor.Definition, plot, before, water.Tree);
+        _preparedPail = (actor.Definition, plot, before, water.Tree);
         return Result(true, "WailmerPailPrepared");
     }
 
-    private EventCommandResult FinishKeyItemUse002()
+    private EventCommandResult FinishKeyItemUse()
     {
-        var prepared = _preparedPail002 ?? throw new InvalidOperationException("No prepared field item callback.");
-        _preparedPail002 = null;
-        var result = Begin(PailEvent002, prepared.Object, "Berry tree");
+        var prepared = _preparedPail ?? throw new InvalidOperationException("No prepared field item callback.");
+        _preparedPail = null;
+        var result = Begin(PailEvent, prepared.Object, "Berry tree");
         if (!result.Accepted)
         {
             if (_world.BerryPlot002(prepared.Plot) == prepared.Watered)
@@ -61,7 +61,7 @@ public sealed partial class WorldEventSession
         return result;
     }
 
-    private EventCommandResult? CheckKeyItemProgram002(string id)
+    private EventCommandResult? CheckKeyItemProgram(string id)
     {
         try
         {
@@ -75,23 +75,23 @@ public sealed partial class WorldEventSession
         }
     }
 
-    internal EventCommandResult UseRegisteredKeyItem002(bool busy)
+    internal EventCommandResult UseRegisteredKeyItem(bool busy)
     {
-        if (busy || IsActive || Menus001?.IsOpen == true || RequiresNeutralInput)
+        if (busy || IsActive || Menus?.IsOpen == true || RequiresNeutralInput)
             return Result(false, "FieldInputBusy");
-        if (_keyItemState002 is null) return Result(false, "CampaignKeyItemsUnavailable");
-        var item = _keyItemState002.RegisteredKeyItem002;
-        if (item is null || item == 0 || _keyItemState002.Inventory.Count(item.Value) == 0)
+        if (_keyItemState is null) return Result(false, "CampaignKeyItemsUnavailable");
+        var item = _keyItemState.RegisteredKeyItem;
+        if (item is null || item == 0 || _keyItemState.Inventory.Count(item.Value) == 0)
         {
             // Source checks possession at use time. A legacy unknown is not
             // retroactively assigned ITEM_NONE; only a removed known item is.
-            if (CheckKeyItemProgram002(NoRegisteredItemEvent002) is { } unsupported) return unsupported;
-            if (item is not null && item != 0) _keyItemState002.RestoreRegisteredKeyItem002((ItemId)0);
-            return Begin(NoRegisteredItemEvent002, null, "SELECT");
+            if (CheckKeyItemProgram(NoRegisteredItemEvent) is { } unsupported) return unsupported;
+            if (item is not null && item != 0) _keyItemState.RestoreRegisteredKeyItem((ItemId)0);
+            return Begin(NoRegisteredItemEvent, null, "SELECT");
         }
-        var prepared = PrepareKeyItemUse002(item.Value);
+        var prepared = PrepareKeyItemUse(item.Value);
         if (!prepared.Accepted)
-            return prepared.Reason == "CannotUseHere" ? Begin(DadsAdviceEvent002, null, "Item") : prepared;
-        return FinishKeyItemUse002();
+            return prepared.Reason == "CannotUseHere" ? Begin(DadsAdviceEvent, null, "Item") : prepared;
+        return FinishKeyItemUse();
     }
 }

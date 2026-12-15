@@ -43,7 +43,7 @@ public partial class OriginalCampaignSound005
         _summaryChannelPan002.Clear();
     }
 
-    internal void ObservePartySummaryAudio002(BattleVisualSample003 sample, bool mono)
+    internal void ObservePartySummaryAudio002(BattleVisualSample sample, bool mono)
     {
         if (_summarySoundOwner002 != sample.Snapshot?.ExecutionId)
         {
@@ -51,7 +51,7 @@ public partial class OriginalCampaignSound005
             Array.Fill(_summarySoundTicks002,-1);
             Array.Fill(_summaryEntered002,false);
         }
-        if (sample.PartySummary002 is not { } views) return;
+        if (sample.PartySummary is not { } views) return;
         foreach (var view in views)
         {
             int side = view.Player ? 0 : 1;
@@ -68,7 +68,7 @@ public partial class OriginalCampaignSound005
             if (view.ExitTick is not null) continue;
             int last = Math.Min(view.Tick,90);
             for (int tick=_summarySoundTicks002[side]+1;tick<=last;tick++)
-                foreach (var ball in SourcePartySummary002.At(view with { Tick=tick }).Balls)
+                foreach (var ball in SourcePartySummary.At(view with { Tick=tick }).Balls)
                     if (ball.Sound is { } sound)
                     {
                         int sourcePan=view.Player?-64:63;

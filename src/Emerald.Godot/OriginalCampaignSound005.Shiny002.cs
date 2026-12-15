@@ -8,15 +8,15 @@ public partial class OriginalCampaignSound005
     private long _shinySoundEvent002 = -1;
     internal Action<object>? ShinyCueObserved002 { get; set; }
 
-    private void PlayShiny002(BattleVisualEvent003 clip, int tick, bool mono)
+    private void PlayShiny002(BattleVisualEvent clip, int tick, bool mono)
     {
         if (_shinySoundEvent002 == clip.Id) return;
         _shinySoundEvent002 = clip.Id;
-        var (sourcePan, hostPan) = PlayPannedBattleCue002(SourceShinyPresentation002.Sound,clip.Actor,mono);
+        var (sourcePan, hostPan) = PlayPannedBattleCue002(SourceShinyPresentation.Sound,clip.Actor,mono);
         ShinyCueObserved002?.Invoke(new
         {
             clip.Id, clip.Actor, Tick = tick, SourcePan = sourcePan, Mono = mono,
-            HostPan = hostPan, Identity = SourceShinyPresentation002.Sound, Playing = _se1.Playing
+            HostPan = hostPan, Identity = SourceShinyPresentation.Sound, Playing = _se1.Playing
         });
     }
 

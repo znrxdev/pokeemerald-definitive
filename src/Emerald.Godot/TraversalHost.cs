@@ -22,7 +22,7 @@ public partial class TraversalHost : Control
     private readonly HashSet<string> _renderOccupants102 = [];
     private readonly HashSet<string> _departingActorSprites008 = [];
     private readonly HashSet<Key> _held = [];
-    private GameKeyBindings001 _productBindings = new();
+    private GameKeyBindings _productBindings = new();
     private GameOptions? _productOptions;
     private string? _visibleMap;
     private ColorRect _warpShade = null!;
@@ -327,7 +327,7 @@ public partial class TraversalHost : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        if (key.Echo && (_session.Events?.Menus001?.StorageGroupActive005 != true ||
+        if (key.Echo && (_session.Events?.Menus?.StorageGroupActive != true ||
             code is not (Key.Up or Key.Down or Key.Left or Key.Right)))
             return;
         if (key.Pressed && HandleBattleMoveMenuShortcut(physical, code))
@@ -337,7 +337,7 @@ public partial class TraversalHost : Control
         }
         if (HandleBattlePlaybackInput(key, code))
             return;
-        if (_session.Events?.WallyTutorial002 is { Snapshot: not null })
+        if (_session.Events?.WallyTutorial is { Snapshot: not null })
             return;
         if (HandleSourceSave008(code, key.Pressed))
             return;
@@ -413,7 +413,7 @@ public partial class TraversalHost : Control
             if (_productPause)
             {
                 AdvanceSourceSave008();
-                _session.Events?.TickFieldMenuFrame005();
+                _session.Events?.TickFieldMenuFrame();
                 UpdateServicesOverlay001();
                 AnimatePokedexCry002();
                 return;
@@ -560,7 +560,7 @@ public partial class TraversalHost : Control
             if (_departingActorSprites008.Contains(pair.Key))
                 continue;
             bool activeMap = pair.Key.StartsWith(s.Map + ":", StringComparison.Ordinal) ||
-                _session.Events?.RetainedConnectedActors002.Contains(pair.Key) == true;
+                _session.Events?.RetainedConnectedActors.Contains(pair.Key) == true;
             pair.Value.Visible = activeMap && _renderOccupants102.Contains(pair.Key);
             if (!activeMap)
                 continue;
@@ -628,7 +628,7 @@ public partial class TraversalHost : Control
 
     private TimedMovementPose? ActorMovementPose008(string localId) =>
         _session.Events?.MovementPoses.FirstOrDefault(p => p.ObjectId == localId) ??
-        (_session.Events?.IsActive != true ? _session.AmbientActorPose008(localId) : null);
+        (_session.Events?.IsActive != true ? _session.AmbientActorPose(localId) : null);
 
     private void Fail(Exception e)
     {

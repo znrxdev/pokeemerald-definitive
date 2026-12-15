@@ -36,17 +36,17 @@ internal sealed class NativePaletteCache008
         var pixels=(byte[])raw.Pixels.Clone();
         for(int i=0;i<pixels.Length;i+=4)
         {
-            pixels[i]=Emerald.Application.SourcePaletteFade005.BlendChannel(pixels[i],coefficient,red);
-            pixels[i+1]=Emerald.Application.SourcePaletteFade005.BlendChannel(pixels[i+1],coefficient,green);
-            pixels[i+2]=Emerald.Application.SourcePaletteFade005.BlendChannel(pixels[i+2],coefficient,blue);
+            pixels[i]=Emerald.Application.SourcePaletteFade.BlendChannel(pixels[i],coefficient,red);
+            pixels[i+1]=Emerald.Application.SourcePaletteFade.BlendChannel(pixels[i+1],coefficient,green);
+            pixels[i+2]=Emerald.Application.SourcePaletteFade.BlendChannel(pixels[i+2],coefficient,blue);
         }
         using var picture=Image.CreateFromData(raw.Width,raw.Height,false,Image.Format.Rgba8,pixels);
         return _textures[key]=ImageTexture.CreateFromImage(picture);
     }
     public static Color Color(Color color,int coefficient)=>coefficient==0?color:new Color(
-        Emerald.Application.SourcePaletteFade005.BlendChannel((byte)Mathf.RoundToInt(color.R*255),coefficient)/255f,
-        Emerald.Application.SourcePaletteFade005.BlendChannel((byte)Mathf.RoundToInt(color.G*255),coefficient)/255f,
-        Emerald.Application.SourcePaletteFade005.BlendChannel((byte)Mathf.RoundToInt(color.B*255),coefficient)/255f,color.A);
+        Emerald.Application.SourcePaletteFade.BlendChannel((byte)Mathf.RoundToInt(color.R*255),coefficient)/255f,
+        Emerald.Application.SourcePaletteFade.BlendChannel((byte)Mathf.RoundToInt(color.G*255),coefficient)/255f,
+        Emerald.Application.SourcePaletteFade.BlendChannel((byte)Mathf.RoundToInt(color.B*255),coefficient)/255f,color.A);
     public void Clear()
     {
         foreach(var texture in _textures.Values)texture.Dispose();

@@ -1,7 +1,7 @@
 namespace Emerald.Application;
 
 /// <summary>palette.c normal alternating fade, including its five finishing updates.</summary>
-public sealed class SourcePaletteFade005
+public sealed class SourcePaletteFade
 {
     private readonly int _target,_delta;
     private readonly bool _simultaneous;
@@ -12,7 +12,7 @@ public sealed class SourcePaletteFade005
     public int Sprites {get;private set;}
     public int Updates {get;private set;}
 
-    public SourcePaletteFade005(int start,int target,int delay=0,bool simultaneous=false)
+    public SourcePaletteFade(int start,int target,int delay=0,bool simultaneous=false)
     {
         if(start is <0 or >16||target is <0 or >16||delay>0||delay< -2)
             throw new ArgumentOutOfRangeException(nameof(start),"Only the verified zero to -2 palette fades are supported.");

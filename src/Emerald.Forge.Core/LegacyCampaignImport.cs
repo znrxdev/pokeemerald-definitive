@@ -20,7 +20,7 @@ public static partial class LegacyWorkspace
         foreach (var map in source.Project.Maps.Where(map => map.CampaignBase is not null))
         {
             var origin = Open(checkout, map.CampaignBase!);
-            maps.Add(PokemonCenterMaintenance001.Apply(origin.World));
+            maps.Add(PokemonCenterMaintenance.Apply(origin.World));
             var tileset = ForgeWorkspace.Tileset(source.Project, map.Tileset);
             string image = NativeContentFiles.Inside(directory, tileset.Image);
             if (File.Exists(image))

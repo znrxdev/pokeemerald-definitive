@@ -2,185 +2,185 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record StorageItemHand005(ItemId Item, bool Party, int Box, int Slot, bool PutInBag, bool Yes);
-public sealed record StorageItemInfo005(string Description, int Columns);
-public enum StorageItemMotionKind005 { Take, Give, Switch, Bag, PutAway }
-public sealed record StorageItemMotion005(StorageItemMotionKind005 Kind,ItemId Item,ItemId? Incoming,int Frame);
+public sealed record StorageItemHand(ItemId Item, bool Party, int Box, int Slot, bool PutInBag, bool Yes);
+public sealed record StorageItemInfo(string Description, int Columns);
+public enum StorageItemMotionKind { Take, Give, Switch, Bag, PutAway }
+public sealed record StorageItemMotion(StorageItemMotionKind Kind,ItemId Item,ItemId? Incoming,int Frame);
 
-public sealed partial class CampaignMenuSession001
+public sealed partial class CampaignMenuSession
 {
-    private StoragePoint005? _storageItemOrigin005;
-    private PartyPokemon? _storageItemOwner005;
-    private bool _storageItemBagPrompt005, _storageItemYes005;
-    private string? _storageItemDescription005;
-    private int _storageItemColumns005;
-    private bool _storageItemInfoClosing005;
-    private StorageItemMotion005? _storageItemMotion005;
-    private string? _storageItemMotionNotice005;
+    private StorageLocation? _storageItemOrigin;
+    private PartyPokemon? _storageItemOwner;
+    private bool _storageItemBagPrompt, _storageItemYes;
+    private string? _storageItemDescription;
+    private int _storageItemColumns;
+    private bool _storageItemInfoClosing;
+    private StorageItemMotion? _storageItemMotion;
+    private string? _storageItemMotionNotice;
 
-    private void BeginStorageItemMotion005(StorageItemMotionKind005 kind,ItemId item,ItemId? incoming=null,string? notice=null)
+    private void BeginStorageItemMotion(StorageItemMotionKind kind,ItemId item,ItemId? incoming=null,string? notice=null)
     {
-        _storageItemMotion005=new(kind,item,incoming,0);
-        _storageItemMotionNotice005=notice;
-        _storageNotice005=null;
-        PlayBoxSelect005();
+        _storageItemMotion=new(kind,item,incoming,0);
+        _storageItemMotionNotice=notice;
+        _storageNotice=null;
+        PlayBoxSelect();
     }
 
-    private bool TickStorageItemMotion005()
+    private bool TickStorageItemMotion()
     {
-        if(_page!="Storage"||_storageItemMotion005 is not {} motion)return false;
+        if(_page!="Storage"||_storageItemMotion is not {} motion)return false;
         int duration=motion.Kind switch
-        {StorageItemMotionKind005.Bag=>8,StorageItemMotionKind005.PutAway=>16,_=>12};
-        if(motion.Frame+1<duration)_storageItemMotion005=motion with{Frame=motion.Frame+1};
+        {StorageItemMotionKind.Bag=>8,StorageItemMotionKind.PutAway=>16,_=>12};
+        if(motion.Frame+1<duration)_storageItemMotion=motion with{Frame=motion.Frame+1};
         else
         {
-            _storageItemMotion005=null;
-            _storageNotice005=_storageItemMotionNotice005;
-            _storageItemMotionNotice005=null;
+            _storageItemMotion=null;
+            _storageNotice=_storageItemMotionNotice;
+            _storageItemMotionNotice=null;
         }
         _revision++;
         return true;
     }
 
-    private void OpenStorageItemInfo005(ItemId item)
+    private void OpenStorageItemInfo(ItemId item)
     {
-        _storageItemDescription005 = Definition(item).Description;
-        _storageItemColumns005 = 0;
-        _storageItemInfoClosing005 = false;
-        SourceSounds005?.Play(_eventOwner ?? "storage-item-info", "SE_WIN_OPEN");
+        _storageItemDescription = Definition(item).Description;
+        _storageItemColumns = 0;
+        _storageItemInfoClosing = false;
+        SourceSounds?.Play(_eventOwner ?? "storage-item-info", "SE_WIN_OPEN");
     }
 
-    private bool TickStorageItemInfo005()
+    private bool TickStorageItemInfo()
     {
-        if (_storageItemDescription005 is null) return false;
-        if (_storageItemInfoClosing005)
+        if (_storageItemDescription is null) return false;
+        if (_storageItemInfoClosing)
         {
-            if (--_storageItemColumns005 == 0) _storageItemDescription005 = null;
+            if (--_storageItemColumns == 0) _storageItemDescription = null;
         }
-        else if (_storageItemColumns005 < 21) _storageItemColumns005++;
+        else if (_storageItemColumns < 21) _storageItemColumns++;
         else return true;
         _revision++;
         return true;
     }
 
-    private bool HandleStorageItemInfo005(CampaignMenuCommand001 command)
+    private bool HandleStorageItemInfo(CampaignMenuCommand command)
     {
-        if (_storageItemDescription005 is null) return false;
-        if (!_storageItemInfoClosing005 && _storageItemColumns005 == 21 &&
-            command is CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel or
-                CampaignMenuCommand001.Up or CampaignMenuCommand001.Down or CampaignMenuCommand001.Left or CampaignMenuCommand001.Right)
+        if (_storageItemDescription is null) return false;
+        if (!_storageItemInfoClosing && _storageItemColumns == 21 &&
+            command is CampaignMenuCommand.Confirm or CampaignMenuCommand.Cancel or
+                CampaignMenuCommand.Up or CampaignMenuCommand.Down or CampaignMenuCommand.Left or CampaignMenuCommand.Right)
         {
-            _storageItemInfoClosing005 = true;
-            SourceSounds005?.Play(_eventOwner ?? "storage-item-info", "SE_WIN_OPEN");
+            _storageItemInfoClosing = true;
+            SourceSounds?.Play(_eventOwner ?? "storage-item-info", "SE_WIN_OPEN");
             _revision++;
         }
         return true;
     }
 
-    private StorageItemHand005? StorageItemHandView005() => _storageItemOwner005?.HeldItem is { } item
-        ? new(item, _storageItemOrigin005!.Party, _storageItemOrigin005.Box, _storageItemOrigin005.Slot,
-            _storageItemBagPrompt005, _storageItemYes005) : null;
+    private StorageItemHand? StorageItemHandView() => _storageItemOwner?.HeldItem is { } item
+        ? new(item, _storageItemOrigin!.Party, _storageItemOrigin.Box, _storageItemOrigin.Slot,
+            _storageItemBagPrompt, _storageItemYes) : null;
 
-    private void ClearStorageItemHand005()
+    private void ClearStorageItemHand()
     {
-        _storageItemOrigin005 = null;
-        _storageItemOwner005 = null;
-        _storageItemBagPrompt005 = false;
+        _storageItemOrigin = null;
+        _storageItemOwner = null;
+        _storageItemBagPrompt = false;
     }
 
-    private string[] StorageItemActions005(PartyPokemon member)
+    private string[] StorageItemActions(PartyPokemon member)
     {
-        var equipped = _storageItemOrigin005 == StoragePoint ? null : member.HeldItem;
-        if (_storageItemOwner005 is not null)
+        var equipped = _storageItemOrigin == StoragePoint ? null : member.HeldItem;
+        if (_storageItemOwner is not null)
             return equipped is null ? ["GIVE", "CANCEL"] :
-                CanMoveStorageItem005(equipped.Value) ? ["SWITCH", "CANCEL"] : [];
+                CanMoveStorageItem(equipped.Value) ? ["SWITCH", "CANCEL"] : [];
         if (equipped is null) return ["GIVE", "CANCEL"];
-        if (CanMoveStorageItem005(equipped.Value))
+        if (CanMoveStorageItem(equipped.Value))
             return Definition(equipped.Value).Description.Length>0 ? ["TAKE", "BAG", "INFO", "CANCEL"] : ["TAKE", "BAG", "CANCEL"];
         return [];
     }
 
-    private static bool CanMoveStorageItem005(ItemId item)
+    private static bool CanMoveStorageItem(ItemId item)
     {
-        if (SourceStorageReleaseRules005.IsMail(item)) return false;
-        try { return CampaignItemServices001.Describe(item).OrdinaryTransferReviewed; }
+        if (SourceStorageReleaseRules.IsMail(item)) return false;
+        try { return CampaignItemServices.Describe(item).OrdinaryTransferReviewed; }
         catch (KeyNotFoundException) { return false; }
     }
 
-    private void BeginStorageItemHand005()
+    private void BeginStorageItemHand()
     {
         var point = StoragePoint;
-        var member = AtStoragePoint005(point)!;
-        if (member.HeldItem is not { } item || !CanMoveStorageItem005(item))
+        var member = AtStoragePoint(point)!;
+        if (member.HeldItem is not { } item || !CanMoveStorageItem(item))
             throw new InvalidOperationException("This held item is outside the supported PC transfer rules.");
-        _storageItemOrigin005 = point;
-        _storageItemOwner005 = member;
-        BeginStorageItemMotion005(StorageItemMotionKind005.Take,item);
+        _storageItemOrigin = point;
+        _storageItemOwner = member;
+        BeginStorageItemMotion(StorageItemMotionKind.Take,item);
     }
 
-    private void WriteStorageItemOwner005(StoragePoint005 point, PartyPokemon before, PartyPokemon after)
+    private void WriteStorageItemOwner(StorageLocation point, PartyPokemon before, PartyPokemon after)
     {
         if (point.Party) state.Party.UpdateSlot(point.Slot, _ => after);
-        else StorageOwner005.Storage.ReplaceFromPc(new(point.Box, point.Slot), before, after);
+        else StorageOwner.Storage.ReplaceFromPc(new(point.Box, point.Slot), before, after);
     }
 
-    private void MoveStorageItemFromHand005()
+    private void MoveStorageItemFromHand()
     {
-        var origin = _storageItemOrigin005!;
+        var origin = _storageItemOrigin!;
         var target = StoragePoint;
-        var source = _storageItemOwner005!;
-        var destination = AtStoragePoint005(target) ?? throw new InvalidOperationException("Select a POKéMON.");
-        if (!ReferenceEquals(AtStoragePoint005(origin), source))
+        var source = _storageItemOwner!;
+        var destination = AtStoragePoint(target) ?? throw new InvalidOperationException("Select a POKéMON.");
+        if (!ReferenceEquals(AtStoragePoint(origin), source))
             throw new InvalidOperationException("The Pokémon holding the reserved item changed.");
         var item = source.HeldItem!.Value;
         var displaced = origin == target ? null : destination.HeldItem;
-        if (displaced is { } prior && !CanMoveStorageItem005(prior))
+        if (displaced is { } prior && !CanMoveStorageItem(prior))
             throw new InvalidOperationException("The destination item cannot be moved.");
         if (origin != target)
         {
             var updatedSource = (source with { HeldItem = displaced }).Validate();
             var updatedTarget = (destination with { HeldItem = item }).Validate();
-            WriteStorageItemOwner005(origin, source, updatedSource);
-            WriteStorageItemOwner005(target, destination, updatedTarget);
-            if (displaced is not null) _storageItemOwner005 = updatedSource;
+            WriteStorageItemOwner(origin, source, updatedSource);
+            WriteStorageItemOwner(target, destination, updatedTarget);
+            if (displaced is not null) _storageItemOwner = updatedSource;
         }
-        if (displaced is null) ClearStorageItemHand005();
+        if (displaced is null) ClearStorageItemHand();
         string notice = displaced is { } moving
-            ? SourcePcUi005.StorageMessage005("MSG_CHANGED_TO_ITEM", Definition(moving).Name)
-            : SourcePcUi005.StorageMessage005("MSG_ITEM_IS_HELD", Definition(item).Name);
-        BeginStorageItemMotion005(displaced.HasValue?StorageItemMotionKind005.Switch:StorageItemMotionKind005.Give,
+            ? SourcePcUi.FormatStorageMessage("MSG_CHANGED_TO_ITEM", Definition(moving).Name)
+            : SourcePcUi.FormatStorageMessage("MSG_ITEM_IS_HELD", Definition(item).Name);
+        BeginStorageItemMotion(displaced.HasValue?StorageItemMotionKind.Switch:StorageItemMotionKind.Give,
             item,displaced,notice);
     }
 
-    private void BeginStorageItemBagPrompt005()
+    private void BeginStorageItemBagPrompt()
     {
-        _storageItemBagPrompt005 = true;
-        _storageItemYes005 = true;
-        PlayBoxSelect005();
+        _storageItemBagPrompt = true;
+        _storageItemYes = true;
+        PlayBoxSelect();
     }
 
-    private bool HandleStorageItemBagPrompt005(CampaignMenuCommand001 command)
+    private bool HandleStorageItemBagPrompt(CampaignMenuCommand command)
     {
-        if (!_storageItemBagPrompt005) return false;
-        if (command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
-            _storageItemYes005 = command == CampaignMenuCommand001.Up;
-        else if (command == CampaignMenuCommand001.Cancel || command == CampaignMenuCommand001.Confirm && !_storageItemYes005)
-            _storageItemBagPrompt005 = false;
-        else if (command == CampaignMenuCommand001.Confirm)
+        if (!_storageItemBagPrompt) return false;
+        if (command is CampaignMenuCommand.Up or CampaignMenuCommand.Down)
+            _storageItemYes = command == CampaignMenuCommand.Up;
+        else if (command == CampaignMenuCommand.Cancel || command == CampaignMenuCommand.Confirm && !_storageItemYes)
+            _storageItemBagPrompt = false;
+        else if (command == CampaignMenuCommand.Confirm)
         {
-            var origin = _storageItemOrigin005!;
-            if (!ReferenceEquals(AtStoragePoint005(origin), _storageItemOwner005))
+            var origin = _storageItemOrigin!;
+            if (!ReferenceEquals(AtStoragePoint(origin), _storageItemOwner))
                 throw new InvalidOperationException("The Pokémon holding the reserved item changed.");
-            var item=_storageItemOwner005!.HeldItem!.Value;
-            var result = _items.ChangeHeld005(origin.Party ? origin.Slot : null,
+            var item=_storageItemOwner!.HeldItem!.Value;
+            var result = _items.ChangeHeld(origin.Party ? origin.Slot : null,
                 origin.Party ? null : new(origin.Box, origin.Slot), null);
-            _storageItemBagPrompt005 = false;
+            _storageItemBagPrompt = false;
             if (result.Accepted)
             {
-                ClearStorageItemHand005();
-                BeginStorageItemMotion005(StorageItemMotionKind005.PutAway,item);
+                ClearStorageItemHand();
+                BeginStorageItemMotion(StorageItemMotionKind.PutAway,item);
             }
-            else _storageNotice005 = SourcePcUi005.StorageMessage005("MSG_BAG_FULL");
+            else _storageNotice = SourcePcUi.FormatStorageMessage("MSG_BAG_FULL");
         }
         _revision++;
         return true;

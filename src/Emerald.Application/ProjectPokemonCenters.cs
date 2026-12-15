@@ -13,11 +13,11 @@ public static class ProjectPokemonCenters
     // Forge abre los interiores antes de que la campaña vincule los puntos de reaparición.
     public static bool IsRegisteredNurse(string bindings, WorldMap map, WorldObject actor)
     {
-        if (actor.GraphicsId != "OBJ_EVENT_GFX_NURSE" || !SourceWhiteoutRules067.IsStandardCenter(map))
+        if (actor.GraphicsId != "OBJ_EVENT_GFX_NURSE" || !SourceWhiteoutRules.IsStandardCenter(map))
             return false;
         var manifest = JsonSerializer.Deserialize<Manifest>(bindings);
         return manifest is { Schema: 1, HealLocations.Length: > 0 } &&
-            manifest.HealLocations.Select(SourceWhiteoutRules067.Destination)
+            manifest.HealLocations.Select(SourceWhiteoutRules.Destination)
                 .Any(site => site.Arrival.Map == map.Id && site.Healer == actor.LocalId);
     }
 
@@ -40,11 +40,11 @@ public static class ProjectPokemonCenters
         var scripts = new List<SourceMapScriptDefinition>();
         foreach (string location in manifest.HealLocations)
         {
-            var destination = SourceWhiteoutRules067.Destination(location);
+            var destination = SourceWhiteoutRules.Destination(location);
             var arrival = destination.Arrival;
             var exterior = maps.Find(destination.SavedLocation.Map);
             var map = maps.Find(arrival.Map);
-            if (!destination.IsPokemonCenter || map is null || !SourceWhiteoutRules067.IsStandardCenter(map) ||
+            if (!destination.IsPokemonCenter || map is null || !SourceWhiteoutRules.IsStandardCenter(map) ||
                 map.Cell(arrival.X, arrival.Y) is not { Collision: 0 } ||
                 map.Objects.Any(actor => actor.X == arrival.X && actor.Y == arrival.Y) ||
                 exterior is null || !exterior.Warps.Any(warp => warp.DestinationMap == map.Id))

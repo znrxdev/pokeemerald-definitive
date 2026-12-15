@@ -2,11 +2,11 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record BerryVisualState002(byte Berry,BerryStage Stage,int FrameTick,bool Visible,bool Sparkling,int? EffectTick);
+public sealed record BerryVisualState(byte Berry,BerryStage Stage,int FrameTick,bool Visible,bool Sparkling,int? EffectTick);
 
 /// <summary>The source object's animation callback owns its temporary frame
 /// and sparkle flag. Persistent growth stays in WorldState.</summary>
-internal sealed class BerryPlotAnimation002
+internal sealed class BerryPlotAnimation
 {
     private byte _berry;
     private BerryStage _stage;
@@ -14,9 +14,9 @@ internal sealed class BerryPlotAnimation002
     private int? _effectTick;
     private bool _justPicked;
 
-    internal BerryPlotAnimation002(BerryTreeState plot)=>SetGraphics(plot);
+    internal BerryPlotAnimation(BerryTreeState plot)=>SetGraphics(plot);
     internal void JustPicked()=>_justPicked=true;
-    internal BerryVisualState002 Snapshot=>new(_berry,_stage,_frameTick,
+    internal BerryVisualState Snapshot=>new(_berry,_stage,_frameTick,
         _stage!=BerryStage.Empty && (_phase==0 || (_phaseTick&2)==0),_phase!=0,_effectTick);
 
     internal static int CycleTicks(BerryStage stage)=>stage switch

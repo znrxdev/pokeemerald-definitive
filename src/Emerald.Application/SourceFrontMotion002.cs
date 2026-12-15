@@ -1,7 +1,7 @@
 namespace Emerald.Application;
 
 /// <summary>Integer translation callbacks for a stable front sprite after a KO.</summary>
-public sealed class SourceFrontMotion002
+public sealed class SourceFrontMotion
 {
     private static readonly (int X, int Y)[] ZigzagDeltas =
         [(-1,-1), (2,0), (-2,2), (2,0), (-2,-2), (2,0), (-2,2), (2,0), (-1,-1)];
@@ -13,7 +13,7 @@ public sealed class SourceFrontMotion002
         "ANIM_H_SLIDE" or "ANIM_V_SLIDE" or "ANIM_V_SHAKE" or "ANIM_V_JUMPS_SMALL" or "ANIM_V_JUMPS_BIG" or
         "ANIM_V_JUMPS_H_JUMPS" or "ANIM_ZIGZAG_FAST";
 
-    public SourceFrontMotion002(string family)
+    public SourceFrontMotion(string family)
     {
         _family = family;
         Duration = family switch
@@ -34,9 +34,9 @@ public sealed class SourceFrontMotion002
             return _family == "ANIM_ZIGZAG_FAST" ? previousOffset : (0, 0);
         return _family switch
         {
-            "ANIM_H_SLIDE" => SourceBackMotion002.HorizontalSlideAt(age, 40),
-            "ANIM_V_SLIDE" => (0, -CaptureVisual006.Sin(age * 384 / 40 % 256, 6)),
-            "ANIM_V_SHAKE" => (0, CaptureVisual006.Sin(age * 60 % 256, 3)),
+            "ANIM_H_SLIDE" => SourceBackMotion.HorizontalSlideAt(age, 40),
+            "ANIM_V_SLIDE" => (0, -CaptureVisual.Sin(age * 384 / 40 % 256, 6)),
+            "ANIM_V_SHAKE" => (0, CaptureVisual.Sin(age * 60 % 256, 3)),
             "ANIM_V_JUMPS_SMALL" => (0, VerticalJump(age * 12, 3)),
             "ANIM_V_JUMPS_BIG" => (0, VerticalJump(age * 12, 4)),
             "ANIM_V_JUMPS_H_JUMPS" => VerticalAndHorizontalJumps(age * 12),
@@ -46,8 +46,8 @@ public sealed class SourceFrontMotion002
     }
 
     private static int VerticalJump(int phase, int amplitude) => phase < 256
-        ? -CaptureVisual006.Sin(phase % 128, amplitude * 2)
-        : -CaptureVisual006.Sin(phase - 256, amplitude * 3);
+        ? -CaptureVisual.Sin(phase % 128, amplitude * 2)
+        : -CaptureVisual.Sin(phase - 256, amplitude * 3);
 
     private static (int X, int Y) VerticalAndHorizontalJumps(int phase)
     {
@@ -62,7 +62,7 @@ public sealed class SourceFrontMotion002
             6 => 1,
             _ => 0
         };
-        int y = phase / 128 == 2 ? 0 : -CaptureVisual006.Sin(step, 8);
+        int y = phase / 128 == 2 ? 0 : -CaptureVisual.Sin(step, 8);
         return (x, y);
     }
 

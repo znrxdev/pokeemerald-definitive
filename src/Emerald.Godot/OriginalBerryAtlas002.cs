@@ -41,7 +41,7 @@ internal sealed class OriginalBerryAtlas002
     private bool ValidFrames(IEnumerable<int> frames)=>frames.All(i=>i>=0 && i<_frames.Length);
     private static bool ValidSteps(Step[] animation,int frameCount)=>
         animation.Length>0 && animation.All(step=>step.Frame>=0 && step.Frame<frameCount && step.DurationTicks>0);
-    internal Rect2 Tree(BerryVisualState002 visual)=>
+    internal Rect2 Tree(BerryVisualState visual)=>
         Region(_berries[visual.Berry].FrameIds[At(_stages[(int)visual.Stage].Animation,visual.FrameTick)]);
     internal Rect2 Sparkle(int tick)=>Region(_sparkle.FrameIds[At(_sparkle.Animation,tick)]);
     private Rect2 Region(int id)

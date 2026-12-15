@@ -2,17 +2,17 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record BattlePartyDecision005(bool Closed=false,int? SwitchSlot=null);
+public sealed record BattlePartyDecision(bool Closed=false,int? SwitchSlot=null);
 
 /// <summary>Original singles party presentation/navigation. Borrows the party; never resolves a turn or mutates it.</summary>
-public sealed class BattlePartyMenu005
+public sealed class BattlePartyMenu
 {
     private readonly PartyState _party;
     private readonly bool _forced;
-    private readonly PlayerTrainerIdentity001? _owner;
+    private readonly PlayerTrainerIdentity? _owner;
     private readonly string? _name;
     private readonly PlayerAvatar _avatar;
-    private readonly bool _sendToBox006;
+    private readonly bool _sendToBox;
     private readonly int[] _order;
     private int _selected,_right=1,_action,_summaryPage;
     private int? _summaryMove;
@@ -22,9 +22,9 @@ public sealed class BattlePartyMenu005
     public int SelectedPartySlot=>_selected==6?-1:_order[_selected];
     public IReadOnlyList<int> PartyOrder=>Array.AsReadOnly(_order);
 
-    public BattlePartyMenu005(PartyState party,bool forced,PlayerTrainerIdentity001? owner=null,string? name=null,PlayerAvatar avatar=PlayerAvatar.Brendan,bool sendToBox006=false)
+    public BattlePartyMenu(PartyState party,bool forced,PlayerTrainerIdentity? owner=null,string? name=null,PlayerAvatar avatar=PlayerAvatar.Brendan,bool sendToBox=false)
     {
-        _party=party;_forced=forced;_owner=owner;_name=name;_avatar=avatar;_sendToBox006=sendToBox006;
+        _party=party;_forced=forced;_owner=owner;_name=name;_avatar=avatar;_sendToBox=sendToBox;
         if(party.Active is null)throw new InvalidOperationException("Battle party needs its existing active identity.");
         // BufferBattlePartyOrder: active first, remaining field slots ascending.
         _order=Enumerable.Range(0,6).Where(slot=>party.Slots[slot] is not null)
@@ -32,21 +32,21 @@ public sealed class BattlePartyMenu005
     }
 
     private string[] Actions=>_party.Count>1?[_forced?"SEND OUT":"SHIFT","SUMMARY","CANCEL"]:["SUMMARY","CANCEL"];
-    public CampaignMenuView001 Snapshot(long revision)
+    public CampaignMenuView Snapshot(long revision)
     {
         string page=_summary?"Summary":_notice is not null?"PartyNotice":_actions?"PartyAction":"Party";
         var rows=_party.Snapshot().Slots;
-        var summary=_summary?CampaignPokemonSummary005.Create(_party.Slots[SelectedPartySlot]!,_summaryPage,_summaryMove,
+        var summary=_summary?CampaignPokemonSummary.Create(_party.Slots[SelectedPartySlot]!,_summaryPage,_summaryMove,
             null,_owner,_name,_avatar) with{CanRename=false,LockedMoves=true}:null;
         return new(page,"PARTY",_actions?Actions:[],_action,_notice is {} notice?[notice]:[],"",revision)
         {Avatar=_avatar,Party=_order.Select((slot,index)=>rows[slot]! with{Slot=index}).ToArray(),
-            PartySelection=_selected,ParentPage=_sendToBox006?"CaptureParty":"BattleParty",Summary=summary};
+            PartySelection=_selected,ParentPage=_sendToBox?"CaptureParty":"BattleParty",Summary=summary};
     }
 
     public void RejectSwitch(string reason)
     { _actions=false;_notice=reason; }
 
-    public BattlePartyDecision005 Handle(CampaignBattleCommand command)
+    public BattlePartyDecision Handle(CampaignBattleCommand command)
     {
         if(_summary)
         {
@@ -95,7 +95,7 @@ public sealed class BattlePartyMenu005
             return new(Closed:!_forced);
         else if(command==CampaignBattleCommand.Confirm)
         {
-            if(_sendToBox006)
+            if(_sendToBox)
             {
                 if(PokemonStorageRules.CanSwapOut(_party.Slots[SelectedPartySlot]!))
                     return new(SwitchSlot:SelectedPartySlot);

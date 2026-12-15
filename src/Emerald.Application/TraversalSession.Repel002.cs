@@ -2,7 +2,7 @@ namespace Emerald.Application;
 
 public sealed partial class TraversalSession
 {
-    private bool AdvanceRepelOnCompletedStep002(bool coordinateCandidate)
+    private bool AdvanceRepelOnCompletedStep(bool coordinateCandidate)
     {
         if(!IsCampaign || coordinateCandidate || Events?.IsActive==true || Events is null ||
             _lifecycle?.Snapshot.InputLocked==true || _warpTicks!=0 || _warpNeutral)return false;

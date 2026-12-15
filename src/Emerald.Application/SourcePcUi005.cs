@@ -1,10 +1,10 @@
 namespace Emerald.Application;
 
-public sealed record SourceStorageOption005(string Id,string Label,string Description);
-public static partial class SourcePcUi005
+public sealed record SourceStorageOption(string Id,string Label,string Description);
+public static partial class SourcePcUi
 {
     private sealed record Document(int Schema,int PcBehavior,int CancelResult,Dictionary<string,string> Strings,
-        string[] ItemDescriptions,SourceStorageOption005[] StorageMenu);
+        string[] ItemDescriptions,SourceStorageOption[] StorageMenu);
     private static readonly Document Data=Load();
     private static Document Load()
     {
@@ -16,9 +16,9 @@ public static partial class SourcePcUi005
     }
     public static int PcBehavior=>Data.PcBehavior;
     public static int CancelResult=>Data.CancelResult;
-    public static IReadOnlyList<SourceStorageOption005> StorageMenu=>Array.AsReadOnly(Data.StorageMenu);
+    public static IReadOnlyList<SourceStorageOption> StorageMenu=>Array.AsReadOnly(Data.StorageMenu);
     public static string ItemDescription(int selection)=>Data.ItemDescriptions[selection];
     public static string Text(string name)=>Data.Strings[name];
-    public static IReadOnlyList<string> DecorationEntries008=>new[]{Text("gText_Decorate"),Text("gText_PutAway"),Text("gText_Toss2"),Text("gText_Cancel")};
-    public static string DecorationDescription008(int selected)=>Text(new[]{"gText_PutOutSelectedDecorItem","gText_StoreChosenDecorInPC","gText_ThrowAwayUnwantedDecors","gText_GoBackPrevMenu"}[selected]);
+    public static IReadOnlyList<string> DecorationEntries=>new[]{Text("gText_Decorate"),Text("gText_PutAway"),Text("gText_Toss2"),Text("gText_Cancel")};
+    public static string DecorationDescription(int selected)=>Text(new[]{"gText_PutOutSelectedDecorItem","gText_StoreChosenDecorInPC","gText_ThrowAwayUnwantedDecors","gText_GoBackPrevMenu"}[selected]);
 }

@@ -4,7 +4,7 @@ namespace Emerald.Application;
 
 /// <summary>Source field_specials.c PC screen task: five flickers, timer==6
 /// before increment. Nonblocking presentation; no inventory or random state.</summary>
-internal sealed class SourcePcScreen001(WorldState world)
+internal sealed class SourcePcScreen(WorldState world)
 {
     private string? _map;
     private ushort _x,_y;

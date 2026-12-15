@@ -16,7 +16,7 @@ public readonly record struct BattleSpritePlacement(int DrawX, int DrawY, Battle
 /// <summary>One presentation contract at the existing logical 240x160 resolution.
 /// Back sprites intentionally continue behind the command foreground. Front sprites
 /// stand on their platform. Neither treatment edits or scales original pixels.</summary>
-public static class BattleLayout001
+public static class BattleLayout
 {
     public const int Width = 240, Height = 160, CommandHeight = 48;
     public static BattleRect Screen => new(0, 0, Width, Height);
@@ -42,7 +42,7 @@ public static class BattleLayout001
     public static BattleRect OpponentArea => new(128, 4, 104, PlayerHud.Y - 8);
     public static BattleRect PlayerPlatform => new(0, 104, 128, 24);
     public static BattleRect OpponentPlatform => new(112, 49, 128, 31);
-    public static (int X,int Y) CaptureRestingCenter101 =>
+    public static (int X,int Y) CaptureRestingCenter =>
         (OpponentPlatform.X+OpponentPlatform.Width/2,OpponentPlatform.Y+OpponentPlatform.Height/2);
 
     public static BattleSpritePlacement Place(BattleRect ink, bool player)
@@ -70,7 +70,7 @@ public static class BattleLayout001
         return maximum == 0 || hp == 0 || innerWidth == 0 ? 0 : Math.Max(1,(int)((uint)hp * (uint)innerWidth / maximum));
     }
 
-    public static int ExperienceFill(BattleExperienceView001? experience, int innerWidth)
+    public static int ExperienceFill(BattleExperienceView? experience, int innerWidth)
     {
         if(innerWidth < 0)throw new ArgumentOutOfRangeException(nameof(innerWidth));
         if(experience is null || experience.AtLevelCap || innerWidth == 0)return 0;

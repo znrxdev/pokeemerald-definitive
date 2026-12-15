@@ -1,14 +1,14 @@
 
 namespace Emerald.Application;
 
-public sealed record WaterIntroFrame002(int X,int Y,int Top,int Bottom,int Displacement,
+public sealed record WaterIntroFrame(int X,int Y,int Top,int Bottom,int Displacement,
     int Eva,int Evb,bool Bg1Visible,bool SpritesReleased);
 
 /// <summary>Ordinary water opening tasks reconstructed from frozen source.
 /// The presentation clock is independent of Battle RNG and message confirmation.</summary>
-public static class SourceWaterIntro002
+public static class SourceWaterIntro
 {
-    private sealed record Profile(int Schema,Dictionary<string,WaterIntroFrame002[]> Frames,
+    private sealed record Profile(int Schema,Dictionary<string,WaterIntroFrame[]> Frames,
         Dictionary<string,string> SourceHashes,string R22ManifestSha256);
     private static readonly Profile Data=Load();
     public const int SpriteReleaseTick=33, NativeWildSlideTicks=120, LastTick=154;
@@ -23,19 +23,19 @@ public static class SourceWaterIntro002
         return d;
     }
     public static bool Applies(CampaignBattleSnapshot view)
-        => !view.CatchTutorial002&&view.Terrain002 is CampaignBattleTerrain002.Pond or CampaignBattleTerrain002.Water;
+        => !view.CatchTutorial&&view.Terrain is CampaignBattleTerrain.Pond or CampaignBattleTerrain.Water;
     // BGCNT_TXT256x512: only the first 32x32 screen block is loaded.
     // The lower block remains tile zero after CB2_InitBattleInternal clears VRAM.
-    public static int ForegroundSourceRow002(int screenY, WaterIntroFrame002 frame)
+    public static int ForegroundSourceRow(int screenY, WaterIntroFrame frame)
     {
         if (screenY is < 0 or >= 160) throw new ArgumentOutOfRangeException(nameof(screenY));
         return (screenY + frame.Y) & 511;
     }
-    public static WaterIntroFrame002 Frame(CampaignBattleTerrain002 terrain,int tick)
+    public static WaterIntroFrame Frame(CampaignBattleTerrain terrain,int tick)
     {
         if(tick<0)throw new ArgumentOutOfRangeException(nameof(tick));
-        if(terrain is not(CampaignBattleTerrain002.Pond or CampaignBattleTerrain002.Water))
+        if(terrain is not(CampaignBattleTerrain.Pond or CampaignBattleTerrain.Water))
             throw new NotSupportedException("This intro projection only covers ordinary Pond and Water.");
-        return Data.Frames[terrain==CampaignBattleTerrain002.Pond?"Pond":"Water"][Math.Min(tick,LastTick)];
+        return Data.Frames[terrain==CampaignBattleTerrain.Pond?"Pond":"Water"][Math.Min(tick,LastTick)];
     }
 }

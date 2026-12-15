@@ -17,9 +17,9 @@ public sealed class EncounterRuleTests
         var party = new PartyState([lead, reserve]);
         party.SelectActive(0);
         var state = new ApplicationGameState(party, random.Capture());
-        var battle = new EncounterBattleSession067("test", state, opponent, new(0, 0),
+        var battle = new EncounterBattleSession("test", state, opponent, new(0, 0),
             runAllowed: false, allowBag: false, allowPartySwitch: false, fleeOnLowPlayerHp: true);
-        var menu = new EncounterBattleMenu067(battle);
+        var menu = new EncounterBattleMenu(battle);
         var before = battle.RandomState;
         Assert.False(battle.Submit(new(battle.Id, 0, EncounterActionKind.Switch, Slot: 1)).Accepted);
         Assert.False(battle.Submit(new(battle.Id, 0, EncounterActionKind.Item, Item: ItemId.Potion)).Accepted);
@@ -62,7 +62,7 @@ public sealed class EncounterRuleTests
         var lead = CampaignBattleRules066.Create(species, 5, ref random);
         var opponent = CampaignBattleRules066.Create(SpeciesId.Zigzagoon, 2, ref random);
         var state = new ApplicationGameState(Party(), random.Capture());
-        var encounter = new EncounterBattleSession067("test", state, opponent, new(0, 0),
+        var encounter = new EncounterBattleSession("test", state, opponent, new(0, 0),
             firstBattle: true, fleeOnLowPlayerHp: true);
         var previous = new PartyBattleSession(Party(), opponent.Pokemon, opponent.Moves.Select(m => (MoveId)m.MoveId),
             deferVictoryRewards: true, criticalOptions: new(FirstBattle: true));

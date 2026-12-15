@@ -6,14 +6,14 @@ namespace Emerald.Application.Tests;
 
 public sealed class SourceFrontSquish002Tests
 {
-    private static SourceKnockoutReaction002 Reaction(ushort species, uint pid)
+    private static SourceKnockoutReaction Reaction(ushort species, uint pid)
     {
         var view = new CampaignBattleSnapshot("front-squish", 1, "Message", 0, true, 0, 0, "Tackle!",
             SpeciesId.Ralts, (SpeciesId)species, 5, 5, 0, 20, 1, 20, [], null, new(11, 22, 33, 44, 1))
         {
-            OpponentIdentity003 = pid
+            OpponentIdentity = pid
         };
-        return SourceKnockoutReaction002.For(new(1, BattleVisualKind003.Faint, 0, 82, view, view))!;
+        return SourceKnockoutReaction.For(new(1, BattleVisualKind.Faint, 0, 82, view, view))!;
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class SourceFrontSquish002Tests
                 {
                     int tick = frame[0].GetInt32();
                     int y = frame[1].GetInt32();
-                    var expected = new SourceAffinePose002(0, y, frame[2].GetInt32(), frame[3].GetInt32(),
+                    var expected = new SourceAffinePose(0, y, frame[2].GetInt32(), frame[3].GetInt32(),
                         frame[4].GetBoolean());
                     Assert.Equal(expected, reaction.AffineAt(tick));
                     Assert.Equal(frame[5].GetInt32(), reaction.GraphicFrameAt(tick));
@@ -67,7 +67,7 @@ public sealed class SourceFrontSquish002Tests
             {
                 int tick = sample[0].GetInt32();
                 int x = sample[1].GetInt32(), y = sample[2].GetInt32();
-                var matrix = new SourceAffinePose002(x, y, sample[3].GetInt32(), sample[6].GetInt32(),
+                var matrix = new SourceAffinePose(x, y, sample[3].GetInt32(), sample[6].GetInt32(),
                     sample[7].GetBoolean()) { PB = sample[4].GetInt32(), PC = sample[5].GetInt32() };
                 Assert.Equal(matrix, reaction.AffineAt(tick));
                 Assert.Equal(sample[8].GetInt32(), reaction.GraphicFrameAt(tick));
@@ -78,7 +78,7 @@ public sealed class SourceFrontSquish002Tests
         var mudkip = Reaction(258, 5);
         Assert.Equal(256, mudkip.AffineAt(67)!.Value.PD);
         Assert.Equal(288, mudkip.AffineAt(107)!.Value.PD);
-        Assert.Equal(SourceAffinePose002.Identity, mudkip.AffineAt(108));
+        Assert.Equal(SourceAffinePose.Identity, mudkip.AffineAt(108));
         var goldeen = Reaction(118, 5);
         Assert.EndsWith("118-female-shiny-1.png", goldeen.FrameResourceAt(82, true, true));
         Assert.EndsWith("118-normal-1.png", goldeen.FrameResourceAt(82, false));

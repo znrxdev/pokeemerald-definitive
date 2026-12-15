@@ -6,10 +6,10 @@ public partial class BattleOverlay066
 {
     private readonly Dictionary<(int Actor, int Rotation), Texture2D> _surfAttackTextures002 = [];
 
-    private bool DrawSurfAttack002(BattleVisualEvent003 clip, int tick)
+    private bool DrawSurfAttack002(BattleVisualEvent clip, int tick)
     {
-        if (clip is not { Kind: BattleVisualKind003.Move, Move: MoveId.Surf }) return false;
-        var frame = SourceSurfAttack002.Frame(clip.Actor, tick);
+        if (clip is not { Kind: BattleVisualKind.Move, Move: MoveId.Surf }) return false;
+        var frame = SourceSurfAttack.Frame(clip.Actor, tick);
         if (!frame.Visible || frame.Eva == 0) return true;
         var key = (clip.Actor, frame.Rotation);
         if (!_surfAttackTextures002.TryGetValue(key, out var texture))

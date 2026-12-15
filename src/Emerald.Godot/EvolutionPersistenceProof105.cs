@@ -37,9 +37,9 @@ public partial class EvolutionPersistenceProof105 : Node
                         with { AbilitySlot105 = 0, Nickname = pid == 0x00040000 ? "MOON" : null });
                 }
                 state.Party.SelectActive(0);
-                var batch = new BattleEvolutionBatch105(state, state.Party.Slots
-                    .Select((member, slot) => member is null ? null : new EvolutionEntry105(slot, member.Personality, SpeciesId.Wurmple, 6))
-                    .OfType<EvolutionEntry105>());
+                var batch = new BattleEvolutionBatch(state, state.Party.Slots
+                    .Select((member, slot) => member is null ? null : new EvolutionEntry(slot, member.Personality, SpeciesId.Wurmple, 6))
+                    .OfType<EvolutionEntry>());
                 while (!batch.Complete)
                 {
                     batch.Commit();

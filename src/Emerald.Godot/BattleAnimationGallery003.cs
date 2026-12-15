@@ -23,7 +23,7 @@ public partial class BattleAnimationGallery003 : Control
     private MoveId _openingMove002;
     private readonly HashSet<string> _introCaptures002=[];
     private BattleOverlay066 _overlay=null!;
-    private readonly BattleVisualPlayback003 _playback=new();
+    private readonly BattleVisualPlayback _playback=new();
     private readonly List<object> _results=[];
     private int _case,_tick;private bool _finishing;
     private readonly HashSet<long> _captured=[];
@@ -73,15 +73,15 @@ public partial class BattleAnimationGallery003 : Control
         var member=PartyPokemon.Create(100,mon,[new((int)playerMove,MoveCatalog.Get(playerMove).Pp,MoveCatalog.Get(playerMove).Pp)],currentHp:move is MoveId.Absorb or MoveId.Recover?(ushort)20:null);
         battle.SwitchPlayer(member);
         CampaignBattleSnapshot Snapshot()=>new("gallery:"+move,1,"Actions",0,true,0,0,"Choose an action.",mon.Species,foe.Species,mon.Level,foe.Level,battle.PlayerHp,mon.CalculateStats().Hp,battle.OpponentHp,foe.CalculateStats().Hp,[new(playerMove,MoveCatalog.Get(playerMove).Name,battle.PlayerPp[playerMove],MoveCatalog.Get(playerMove).Pp)],null,_rng.Capture())
-            {PlayerIdentity003=100,OpponentIdentity003=200,PlayerName="MUDKIP",OpponentName="TREECKO",
-                PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
-                Terrain002=WaterMechanics002?move==MoveId.Soak?CampaignBattleTerrain002.Pond:CampaignBattleTerrain002.Water:CampaignBattleTerrain002.Grass};
+            {PlayerIdentity=100,OpponentIdentity=200,PlayerName="MUDKIP",OpponentName="TREECKO",
+                PlayerAirborne=battle.PlayerAirborne002,OpponentAirborne=battle.OpponentAirborne002,
+                Terrain=WaterMechanics002?move==MoveId.Soak?CampaignBattleTerrain.Pond:CampaignBattleTerrain.Water:CampaignBattleTerrain.Grass};
         _rng=new(3);var before=Snapshot();_playback.Observe(before,false);
         if(WaterMechanics002)
         {
             _openingBattle002=battle;_openingSnapshot002=Snapshot;_openingMove002=move;
             _after=before;_confirmed=_rng.Capture();
-            _results.Add(new{Kind="SOURCE_WATER_INTRO_DIRECTED_PRIVATE_SPECIES",Terrain=before.Terrain002,
+            _results.Add(new{Kind="SOURCE_WATER_INTRO_DIRECTED_PRIVATE_SPECIES",Terrain=before.Terrain,
                 Random=_confirmed,Events=_playback.Pending.ToArray()});Render();return;
         }
         _playback.CompleteForTest();ResolveCase002(battle,move,Snapshot);
@@ -91,7 +91,7 @@ public partial class BattleAnimationGallery003 : Control
         var before=snapshot();var turn=battle.ResolveTurn(SurfOpponent002 ? MoveId.Withdraw : move,ref _rng,SurfOpponent002 ? move : MoveId.Withdraw);
         _after=snapshot() with{Revision=2};_confirmed=_rng.Capture();_playback.Commit(before,_after,turn);
         _twoTurnBattle002=move==MoveId.Bounce?battle:null;
-        _results.Add(new{Move=move,Kind="REAL_BATTLE_RESULT_DIRECTED_PRIVATE_INPUTS",Family=MoveVisualRules003.Family(move),
+        _results.Add(new{Move=move,Kind="REAL_BATTLE_RESULT_DIRECTED_PRIVATE_INPUTS",Family=MoveVisualRules.Family(move),
             SourceVisualParity=move switch
             {
                 MoveId.Bounce => "SOURCE_BOUNCE_CALLBACKS_NO_NATIVE_RASTER_PARITY",
@@ -107,10 +107,10 @@ public partial class BattleAnimationGallery003 : Control
         var before=_after;
         var turn=battle.ResolveTurn(MoveId.Bounce,ref _rng,MoveId.Withdraw);
         _after=before with{Revision=before.Revision+1,PlayerHp=battle.PlayerHp,OpponentHp=battle.OpponentHp,
-            PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
+            PlayerAirborne=battle.PlayerAirborne002,OpponentAirborne=battle.OpponentAirborne002,
             PlayerStatus=battle.PlayerStatus.Condition,OpponentStatus=battle.OpponentStatus.Condition,RandomState=_rng.Capture(),
             Moves=[new(MoveId.Bounce,"Bounce",battle.PlayerPp[MoveId.Bounce],5)]};
-        if(_after.PlayerAirborne002||battle.PlayerPp[MoveId.Bounce]!=4)
+        if(_after.PlayerAirborne||battle.PlayerPp[MoveId.Bounce]!=4)
             throw new InvalidOperationException("Bounce release failed its independent visibility/PP contract.");
         _bounceStrike002=true;_confirmed=_rng.Capture();_playback.Commit(before,_after,turn);
         _results.Add(new{Move=MoveId.Bounce,Kind="REAL_TWO_TURN_CONTINUATION_PRIVATE_INPUTS",
@@ -128,7 +128,7 @@ public partial class BattleAnimationGallery003 : Control
         var (projection,trace)=TrainerSeedContractV1.Generate(trainer,0x12345678,ref _rng);
         var session=new TrainerBattleSession(party,trainer,projection,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove|TrainerAiFlags.TryToFaint|TrainerAiFlags.ForceSetupFirstTurn,sourceTryToFaintV3:true));
         session.PrepareEntryEvents109(ref _rng);var b=session.Battle;
-        CampaignBattleSnapshot Snapshot()=>new("source-ai003",1,"Actions",0,true,0,0,"Source Torchic team.",b.Player.Species,b.Opponent.Species,b.Player.Level,b.Opponent.Level,b.PlayerHp,b.Player.CalculateStats().Hp,b.OpponentHp,b.Opponent.CalculateStats().Hp,[new(MoveId.Leer,"Leer",b.PlayerPp[MoveId.Leer],30)],null,_rng.Capture()){PlayerIdentity003=123,OpponentIdentity003=session.TrainerParty.Active!.Personality,PlayerName="TREECKO",OpponentName="TORCHIC"};
+        CampaignBattleSnapshot Snapshot()=>new("source-ai003",1,"Actions",0,true,0,0,"Source Torchic team.",b.Player.Species,b.Opponent.Species,b.Player.Level,b.Opponent.Level,b.PlayerHp,b.Player.CalculateStats().Hp,b.OpponentHp,b.Opponent.CalculateStats().Hp,[new(MoveId.Leer,"Leer",b.PlayerPp[MoveId.Leer],30)],null,_rng.Capture()){PlayerIdentity=123,OpponentIdentity=session.TrainerParty.Active!.Personality,PlayerName="TREECKO",OpponentName="TORCHIC"};
         var before=Snapshot();_playback.Observe(before,true,trainer);_playback.CompleteForTest();
         var turn=session.ResolveTurn(MoveId.Leer,ref _rng);_after=Snapshot()with{Revision=2};_confirmed=_rng.Capture();
         if(session.LastTrainerDecision is not{Move:MoveId.Ember,Score:104} decision)throw new InvalidOperationException("Independent source Torchic slow-KO vector failed.");
@@ -144,9 +144,9 @@ public partial class BattleAnimationGallery003 : Control
             _tick++;if(_rng.Capture()!=_confirmed)throw new InvalidOperationException("Visual gallery changed battle RNG.");
             if (_overlay.GetChildCount() != 0)
                 throw new InvalidOperationException("Transient visual nodes accumulated in the overlay.");
-            _playback.AdvanceSceneClock002();
+            _playback.AdvanceSceneClock();
             var sample=_playback.Sample;
-            if (_surfProbe002 && sample.Event is { Kind: BattleVisualKind003.Move, Move: MoveId.Surf } &&
+            if (_surfProbe002 && sample.Event is { Kind: BattleVisualKind.Move, Move: MoveId.Surf } &&
                 sample.Tick is 0 or 1 or 4 or 12 or 25 or 48 or 108 or 109 or 132 or 133 or 134 or 135 &&
                 _surfCaptures002.Add(CaseName003 + ":" + sample.Tick))
             {
@@ -156,7 +156,7 @@ public partial class BattleAnimationGallery003 : Control
                 frame.SavePng(Path.Combine(Output, $"{CaseName003}-native-{sample.Tick:D3}.png"));
                 _finishing = false;
             }
-            if (_waveProbe002 && sample is { Transition: BattleTransition003.Wave, Event.Kind: BattleVisualKind003.Transition }
+            if (_waveProbe002 && sample is { Transition: BattleTransition.Wave, Event.Kind: BattleVisualKind.Transition }
                 && sample.Tick is 0 or 7 or 47 or 48 or 64 or 81 or 82 or 83)
             {
                 _finishing = true;
@@ -165,7 +165,7 @@ public partial class BattleAnimationGallery003 : Control
                 frame.SavePng(Path.Combine(Output, $"{CaseName003}-wave-{sample.Tick:D3}.png"));
                 _finishing = false;
             }
-            if(WaterMechanics002&&sample.WaterIntroTick002 is {} intro
+            if(WaterMechanics002&&sample.WaterIntroTick is {} intro
                 &&new[]{0,16,32,33,65,66,90,125,126,153,154}.Contains(intro)
                 &&_introCaptures002.Add(_case+":"+intro))
             {
@@ -180,9 +180,9 @@ public partial class BattleAnimationGallery003 : Control
                 if(clip.RequiresConfirmation)_playback.ConfirmMessage();
             }
             _waterCry002?.ObserveSendOut(sample);
-            if (_surfProbe002 && sample.Event is { Kind: BattleVisualKind003.Move, Move: MoveId.Surf } surf &&
-                sample.Tick == SourceSurfAttack002.SoundTick)
-                _results.Add(new { Kind = "SOURCE_SURF_SOUND_BOUNDARY", surf.Actor, sample.Tick, Sound = SourceSurfAttack002.Sound });
+            if (_surfProbe002 && sample.Event is { Kind: BattleVisualKind.Move, Move: MoveId.Surf } surf &&
+                sample.Tick == SourceSurfAttack.SoundTick)
+                _results.Add(new { Kind = "SOURCE_SURF_SOUND_BOUNDARY", surf.Actor, sample.Tick, Sound = SourceSurfAttack.Sound });
             _waterSound002?.ObserveBattleMove008(sample,1);
             _playback.Advance();Render();
             if(_playback.Busy)return;

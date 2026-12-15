@@ -13,7 +13,7 @@ public partial class CampaignServicesOverlay001
             ? asset : throw new InvalidDataException("Original cry visualization graphics are invalid.");
     private ImageTexture? _cryWaveTexture002;
     private readonly Dictionary<int, Texture2D> _cryNeedleTextures002 = [];
-    internal SourcePokedexCryVisual002? PokedexCryVisual002 { get; private set; }
+    internal SourcePokedexCryVisual? PokedexCryVisual002 { get; private set; }
 #if DEBUG
     internal object? PokedexCryRenderedFrame002 { get; private set; }
 #endif

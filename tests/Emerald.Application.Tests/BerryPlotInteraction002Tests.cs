@@ -23,7 +23,7 @@ public sealed class BerryPlotInteraction002Tests
             Dialogues=Source.Dialogues.Concat(keyItems.Dialogues).DistinctBy(d=>d.Id).ToArray()},
             movementEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);
         var shell=new TraversalSession(catalogue,Route,x,y,facing,eventContent:content,options:new(TextSpeed.Instant),
-            clockState:original.Events!.ClockState.Fork002());
+            clockState:original.Events!.ClockState.Fork());
         if(berry is {} item) Assert.True(original.GameState.Inventory.TryAdd(item,1));
         if(pail) Assert.True(original.GameState.Inventory.TryAdd(ItemId.WailmerPail,1));
         var before=original.CaptureGameSave();
@@ -32,8 +32,8 @@ public sealed class BerryPlotInteraction002Tests
         var campaign=original.CaptureCampaignStateV2();
         if(plantingPlot is {} id) campaign.Scene.BerryPlots[id]=new(3,stage,180,0,0,0,false,100,0);
         return shell.CreateGameSaveCandidate(before with{World=world,Actors=location.Actors},original.GameState.PlayerIdentity,
-            services:original.CaptureCampaignServices005(),acquisition:original.GameState.CampaignServices005!.Acquisition006!.Capture(),
-            stacks008:original.GameState.Inventory.StackSnapshot().ToArray(),campaignBerries002:campaign);
+            services:original.CaptureCampaignServices(),acquisition:original.GameState.CampaignServices!.Acquisition!.Capture(),
+            stacks:original.GameState.Inventory.StackSnapshot().ToArray(),campaignBerries:campaign);
     }
 
     private static IReadOnlyList<string> Drive(TraversalSession session,bool answer=true,bool cancelBag=false,int selectDown=0)
@@ -44,14 +44,14 @@ public sealed class BerryPlotInteraction002Tests
         {
             if(events.Snapshot.Dialogue is {} visible && !text.Contains(visible.Text))
                 text.Add(visible.Text);
-            if(events.Menus001 is {IsOpen:true} menu)
+            if(events.Menus is {IsOpen:true} menu)
             {
                 Assert.Equal("BerryPlantBag002",menu.Page);
                 Assert.Equal(3,menu.Snapshot.Pocket);
-                Assert.False(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand001.Right));
-                Assert.False(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand001.Select));
-                if(selectDown>0){selectDown--;Assert.True(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand001.Down));}
-                else Assert.True(menu.Handle(menu.Snapshot.Revision,cancelBag?CampaignMenuCommand001.Cancel:CampaignMenuCommand001.Confirm));
+                Assert.False(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand.Right));
+                Assert.False(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand.Select));
+                if(selectDown>0){selectDown--;Assert.True(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand.Down));}
+                else Assert.True(menu.Handle(menu.Snapshot.Revision,cancelBag?CampaignMenuCommand.Cancel:CampaignMenuCommand.Confirm));
             }
             else if(events.Choice is {} choice &&
                 (events.Snapshot.Dialogue is null || events.Snapshot.Dialogue is {TextComplete:true} prompt && prompt.Page==prompt.PageCount))
@@ -77,21 +77,21 @@ public sealed class BerryPlotInteraction002Tests
         var s=AtPlots();
         var bag=s.GameState.Inventory;
         var rng=s.GameState.RandomState;
-        Assert.Equal((1,2), (s.ActiveBerryPlots002().Single(p=>p.X==25).PlotId,s.ActiveBerryPlots002().Single(p=>p.X==24).PlotId));
+        Assert.Equal((1,2), (s.ActiveBerryPlots().Single(p=>p.X==25).PlotId,s.ActiveBerryPlots().Single(p=>p.X==24).PlotId));
         Assert.True(s.Events!.Interact(false).Accepted);
         Assert.NotNull(s.SaveBlockedReason);
         var harvest=Drive(s);
         Assert.Contains(harvest,t=>t.Contains("2 Pecha Berries",StringComparison.Ordinal));
         Assert.Equal(2,bag.Count(Pecha));
-        Assert.Equal(BerryTreeState.Empty,s.BerryPlots002[1]);
+        Assert.Equal(BerryTreeState.Empty,s.BerryPlots[1]);
         Assert.Equal((int)Pecha,s.WorldSnapshot.Vars["VAR_DAILY_PICKED_BERRIES"]);
-        Assert.Equal(2,s.BerryPlots002[2].Yield);
+        Assert.Equal(2,s.BerryPlots[2].Yield);
         Assert.Equal("MUS_OBTAIN_BERRY",s.Events.Fanfare!.Snapshot!.Identity);
         Assert.True(s.Events.Interact(false).Accepted);
         var planted=Drive(s);
         Assert.Contains(planted,t=>t.Contains("planted one Pecha Berry",StringComparison.Ordinal));
         Assert.Equal(1,bag.Count(Pecha));
-        Assert.Equal(new BerryTreeState(3,BerryStage.Planted,180,0,0,0,false,100,0),s.BerryPlots002[1]);
+        Assert.Equal(new BerryTreeState(3,BerryStage.Planted,180,0,0,0,false,100,0),s.BerryPlots[1]);
         Assert.Equal(1,s.WorldSnapshot.Vars["VAR_DAILY_PLANTED_BERRIES"]);
         Assert.Equal(1,s.WorldSnapshot.Vars["GAME_STAT_GAME_STAT_PLANTED_BERRIES"]);
         Assert.Equal(rng,s.GameState.RandomState);
@@ -99,7 +99,7 @@ public sealed class BerryPlotInteraction002Tests
         Assert.True(store.Save("plot.json",s).Success);
         var result=store.Load("plot.json",s);
         Assert.True(result.Success,result.Reason);
-        Assert.Equal(s.BerryPlots002,result.Candidate!.BerryPlots002);
+        Assert.Equal(s.BerryPlots,result.Candidate!.BerryPlots);
         Assert.Equal(bag.StackSnapshot(),result.Candidate.GameState.Inventory.StackSnapshot());
     }
 
@@ -110,13 +110,13 @@ public sealed class BerryPlotInteraction002Tests
         Assert.True(s.Events!.Interact(false).Accepted);
         var no=Drive(s,answer:false);
         Assert.Contains(no,t=>t.Contains("unpicked",StringComparison.Ordinal));
-        Assert.Equal(2,s.BerryPlots002[1].Yield);
+        Assert.Equal(2,s.BerryPlots[1].Yield);
         Assert.Equal(0,s.GameState.Inventory.Count(Pecha));
         Assert.True(s.Events.Interact(false).Accepted); Drive(s);
         var piles=s.GameState.Inventory.StackSnapshot();
         Assert.True(s.Events.Interact(false).Accepted); Drive(s,cancelBag:true);
         Assert.Equal(piles,s.GameState.Inventory.StackSnapshot());
-        Assert.Equal(BerryTreeState.Empty,s.BerryPlots002[1]);
+        Assert.Equal(BerryTreeState.Empty,s.BerryPlots[1]);
         Assert.Equal(0,s.WorldSnapshot.Vars.GetValueOrDefault("VAR_DAILY_PLANTED_BERRIES"));
     }
 
@@ -138,7 +138,7 @@ public sealed class BerryPlotInteraction002Tests
         var text=Drive(s);
         Assert.Contains(text,t=>t.Contains("BERRIES POCKET is full",StringComparison.Ordinal));
         Assert.Equal(before,bag.StackSnapshot());
-        Assert.Equal(2,s.BerryPlots002[1].Yield);
+        Assert.Equal(2,s.BerryPlots[1].Yield);
         Assert.Equal(0,s.WorldSnapshot.Vars.GetValueOrDefault("VAR_DAILY_PICKED_BERRIES"));
         Assert.Null(s.Events.Fanfare!.Snapshot);
     }
@@ -152,7 +152,7 @@ public sealed class BerryPlotInteraction002Tests
         Assert.True(s.Events!.Interact(false).Accepted);
         var text=Drive(s);
         Assert.Contains(text,t=>t.Contains("One Pecha Berry was planted here.",StringComparison.Ordinal));
-        Assert.Equal(pail,(s.BerryPlots002[1].Watered&1)!=0);
+        Assert.Equal(pail,(s.BerryPlots[1].Watered&1)!=0);
         Assert.Equal(pail?11:0,s.Events.MovementSignals.Count(r=>r.Kind=="StepStarted" && r.Command=="walk_in_place_normal_up"));
         Assert.Equal(pail?1:0,s.GameState.Inventory.Count(ItemId.WailmerPail));
         if(pail) Assert.Contains(text,t=>t.Contains("delighted",StringComparison.Ordinal));
@@ -163,14 +163,14 @@ public sealed class BerryPlotInteraction002Tests
     {
         var s=AtPlots(x:16,y:3,facing:Facing.Right);
         s.Tick(null);
-        Assert.True(s.BerryPlots002[1].StopGrowth);
-        Assert.True(s.BerryPlots002[2].StopGrowth);
+        Assert.True(s.BerryPlots[1].StopGrowth);
+        Assert.True(s.BerryPlots[2].StopGrowth);
         for(int i=0;i<17;i++)s.Tick(Facing.Right);
-        Assert.True(s.BerryPlots002[1].StopGrowth);
-        Assert.False(s.BerryPlots002[2].StopGrowth);
+        Assert.True(s.BerryPlots[1].StopGrowth);
+        Assert.False(s.BerryPlots[2].StopGrowth);
         for(int i=0;i<16;i++)s.Tick(Facing.Right);
-        Assert.False(s.BerryPlots002[1].StopGrowth);
-        Assert.False(s.BerryPlots002[2].StopGrowth);
-        Assert.True(s.BerryPlots002[5].StopGrowth);
+        Assert.False(s.BerryPlots[1].StopGrowth);
+        Assert.False(s.BerryPlots[2].StopGrowth);
+        Assert.True(s.BerryPlots[5].StopGrowth);
     }
 }

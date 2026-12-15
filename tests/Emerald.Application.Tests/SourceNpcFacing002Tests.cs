@@ -150,9 +150,9 @@ public sealed class SourceNpcFacing002Tests
             Path.Combine(AppContext.BaseDirectory,"Corpus/route102-trainers002.json")),EventContentCatalog.JsonOptions)!,
             movementEnabled:true,trainerBattlesEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true):content.Events;
         var shell=new TraversalSession(content.Maps,"MAP_ROUTE102",x,y,gameState:game,
-            eventContent:events,trainers:trainers?TrainerCampaignConfiguration098.SemanticV1():null);
+            eventContent:events,trainers:trainers?TrainerCampaignConfiguration.SemanticV1():null);
         return shell.CreateGameSaveCandidate(shell.CaptureGameSave(),legal.GameState.PlayerIdentity,
-            campaign:legal.CaptureCampaignState(),services:legal.CaptureCampaignServices005());
+            campaign:legal.CaptureCampaignState(),services:legal.CaptureCampaignServices());
     }
 
     [Theory]
@@ -167,8 +167,8 @@ public sealed class SourceNpcFacing002Tests
         Assert.Equal(facing,s.Actors.Single(a=>a.LocalId=="LOCALID_4").Facing);
         Assert.Contains(s.Events.Signals,p=>p.Kind=="TrainerSight");
         Assert.DoesNotContain(s.Signals,p=>p.Kind=="StepStarted");
-        for(int i=0;i<200&&s.Events.TrainerBattles!.Phase!=TrainerCampaignPhase098.Intro;i++)s.Tick(null);
-        Assert.Equal(TrainerCampaignPhase098.Intro,s.Events.TrainerBattles!.Phase);
+        for(int i=0;i<200&&s.Events.TrainerBattles!.Phase!=TrainerCampaignPhase.Intro;i++)s.Tick(null);
+        Assert.Equal(TrainerCampaignPhase.Intro,s.Events.TrainerBattles!.Phase);
         Assert.Equal(facing,s.Actors.Single(a=>a.LocalId=="LOCALID_4").Facing);
     }
 
@@ -178,10 +178,10 @@ public sealed class SourceNpcFacing002Tests
         var s=Campaign();Assert.Equal(Facing.Down,Assert.Single(s.Actors,a=>a.LocalId=="LOCALID_4").Facing);
         var expected=s.GameState.RandomState;int pause=new[]{32,48,64,80}[Reference16(ref expected)%4];
         s.Tick(null);Assert.Equal(expected,s.GameState.RandomState);
-        var menu=s.Events!.Menus001!;menu.OpenField();
+        var menu=s.Events!.Menus!;menu.OpenField();
         for(int i=0;i<200;i++)s.Tick(null);
         Assert.Equal(expected,s.GameState.RandomState);
-        Assert.True(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand001.Cancel));
+        Assert.True(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand.Cancel));
         for(int i=0;i<pause-1;i++)s.Tick(null);
         Assert.Equal(expected,s.GameState.RandomState);
         var direction=(Reference16(ref expected)&1)==0?Facing.Down:Facing.Right;_=Reference16(ref expected);
@@ -194,9 +194,9 @@ public sealed class SourceNpcFacing002Tests
     {
         var s=Campaign();for(int i=0;i<400&&s.Actors.Single(a=>a.LocalId=="LOCALID_4").Facing!=Facing.Right;i++)s.Tick(null);
         Assert.Equal(Facing.Right,s.Actors.Single(a=>a.LocalId=="LOCALID_4").Facing);
-        var before=s.GameState.RandomState;var encoded=GameSaveIdentityCodec001.Encode(s);
+        var before=s.GameState.RandomState;var encoded=GameSaveIdentityCodec.Encode(s);
         Assert.Equal(before,s.GameState.RandomState);
-        var copy=s.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(encoded),advanceBerryTime002:false);
+        var copy=s.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(encoded),advanceBerryTime:false);
         Assert.Equal(before,copy.GameState.RandomState);Assert.Equal(Facing.Right,copy.Actors.Single(a=>a.LocalId=="LOCALID_4").Facing);
         var actor=copy.CaptureGameSave().Actors.Active.Single(a=>a.Key.EndsWith(":LOCALID_4",StringComparison.Ordinal));
         Assert.Equal((0,0),(actor.Cycle,actor.AcceptedMoves));

@@ -13,7 +13,7 @@ public partial class BattleOverlay066 : INativePaletteCanvas005
         _statTexture002?.Dispose();_statTexture002=null;
         _worldBefore003?.Dispose();_worldBefore003=null;
     }
-    private CaptureDexFrame008? DexFrame008=>Visual003?.Event?.Dex008 is {} clip?clip.Frames[Visual003.Tick]:null;
+    private CaptureDexFrame? DexFrame008=>Visual003?.Event?.DexTransition is {} clip?clip.Frames[Visual003.Tick]:null;
     public Texture2D PaletteTexture005(Texture2D texture,bool sprite=false)=>
         _capturePalette008.Texture(texture,DexFrame008 is {} frame?sprite?frame.Sprites:frame.Background:
             _starterEntry008 is {} entry?sprite?entry.Sprites:entry.Background:0);

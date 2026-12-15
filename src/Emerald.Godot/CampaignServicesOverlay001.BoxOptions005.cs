@@ -8,7 +8,7 @@ public partial class CampaignServicesOverlay001
     private bool _boxArrowsBouncing005;
     private long _boxArrowStarted005;
 
-    private void DrawBoxArrows005(StorageView005 model)
+    private void DrawBoxArrows005(StorageView model)
     {
         bool bounce = model.Area == "Title" && model.BoxOptions is null && !model.WallpaperChanging;
         if (bounce && !_boxArrowsBouncing005) _boxArrowStarted005 = _sourceTicks;
@@ -33,7 +33,7 @@ public partial class CampaignServicesOverlay001
             : (movesLeft ? 248 : 72) + (frame - reentry) * direction;
     }
 
-    private void DrawBoxScrollLayer005(string name,int wallpaper,WaldaWallpaper005? walda,
+    private void DrawBoxScrollLayer005(string name,int wallpaper,WaldaWallpaper? walda,
         IReadOnlyList<Emerald.Core.StoredPokemon> members,int offset,uint? held)
     {
         DrawClippedBoxTexture005(BoxWallpaper005(wallpaper,walda),80+offset,16,160,144);
@@ -67,7 +67,7 @@ public partial class CampaignServicesOverlay001
         return new(rgb[0].GetInt32()/255f, rgb[1].GetInt32()/255f, rgb[2].GetInt32()/255f);
     }
 
-    private void DrawStorageBoxOptions005(StorageBoxOptions005 view, string? notice)
+    private void DrawStorageBoxOptions005(StorageBoxOptions view, string? notice)
     {
         if (view.Chooser is { } chooser)
         {

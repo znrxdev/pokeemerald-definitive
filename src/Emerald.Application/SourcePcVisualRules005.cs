@@ -1,14 +1,14 @@
 namespace Emerald.Application;
 
-public sealed record PcScreenWindow005(int Left, int Top, int Right, int Bottom, bool White);
+public sealed record PcScreenWindow(int Left, int Top, int Right, int Bottom, bool White);
 
 /// <summary>fldeff_misc.c computer window registers at increment 20.</summary>
-public static partial class SourcePcVisualRules005
+public static partial class SourcePcVisualRules
 {
     public const int ScreenEffectTicks = 13;
     public const int PortraitMosaicTicks = 10;
 
-    public static PcScreenWindow005 ScreenWindow(bool opening, int tick)
+    public static PcScreenWindow ScreenWindow(bool opening, int tick)
     {
         tick = Math.Clamp(tick, 0, ScreenEffectTicks - 1);
         if (opening)

@@ -12,21 +12,21 @@ public sealed class CampaignItemServices001Tests
 
     private static string Fingerprint(ApplicationGameState state) => JsonSerializer.Serialize(new
     {
-        state.RandomState, state.Wallet.Money, Bag = state.Inventory.Snapshot(), Pc = state.PcItems001.Snapshot()
+        state.RandomState, state.Wallet.Money, Bag = state.Inventory.Snapshot(), Pc = state.PcItems.Snapshot()
     });
 
     [Fact]
     public void PcOwnerStartsEmptyUntilLegalFactoryAppliesItsSourceInitialization()
     {
         var state = State();
-        Assert.Empty(state.PcItems001.Snapshot());
-        Assert.True(state.PcItems001.TryAdd(ItemId.Potion, 1));
-        var owner = state.PcItems001;
+        Assert.Empty(state.PcItems.Snapshot());
+        Assert.True(state.PcItems.TryAdd(ItemId.Potion, 1));
+        var owner = state.PcItems;
         var bag = state.Inventory;
         var random = state.RandomState;
-        var result = new CampaignItemServices001(state).Withdraw(0, 1);
+        var result = new CampaignItemServices(state).Withdraw(0, 1);
         Assert.True(result.Accepted);
-        Assert.Same(owner, state.PcItems001);
+        Assert.Same(owner, state.PcItems);
         Assert.Same(bag, state.Inventory);
         Assert.Equal((ushort)1, bag.Count(ItemId.Potion));
         Assert.Empty(owner.Snapshot());
@@ -68,19 +68,19 @@ public sealed class CampaignItemServices001Tests
     {
         var state = State();
         Assert.True(state.Inventory.TryAdd(ItemId.Potion, 4));
-        var service = new CampaignItemServices001(state);
+        var service = new CampaignItemServices(state);
         var random = state.RandomState;
         Assert.True(service.Deposit(ItemId.Potion, 3).Accepted);
         Assert.Equal((ushort)1, state.Inventory.Count(ItemId.Potion));
-        Assert.Equal((uint)3, state.PcItems001.Count(ItemId.Potion));
+        Assert.Equal((uint)3, state.PcItems.Count(ItemId.Potion));
         string before = Fingerprint(state);
         Assert.False(service.Toss(0, 2, false).Accepted);
         Assert.Equal(before, Fingerprint(state));
         Assert.True(service.Withdraw(0, 2).Accepted);
         Assert.Equal((ushort)3, state.Inventory.Count(ItemId.Potion));
-        Assert.Equal((uint)1, state.PcItems001.Count(ItemId.Potion));
+        Assert.Equal((uint)1, state.PcItems.Count(ItemId.Potion));
         Assert.True(service.Toss(0, 1, true).Accepted);
-        Assert.Empty(state.PcItems001.Snapshot());
+        Assert.Empty(state.PcItems.Snapshot());
         Assert.Equal(random, state.RandomState);
     }
 
@@ -89,9 +89,9 @@ public sealed class CampaignItemServices001Tests
     {
         var state = State();
         Assert.True(state.Inventory.TryAdd(ItemId.Potion, 1));
-        Assert.True(state.PcItems001.TryAdd(ItemId.Potion, 49950));
+        Assert.True(state.PcItems.TryAdd(ItemId.Potion, 49950));
         string before = Fingerprint(state);
-        Assert.False(new CampaignItemServices001(state).Deposit(ItemId.Potion, 1).Accepted);
+        Assert.False(new CampaignItemServices(state).Deposit(ItemId.Potion, 1).Accepted);
         Assert.Equal(before, Fingerprint(state));
     }
 
@@ -101,9 +101,9 @@ public sealed class CampaignItemServices001Tests
         var bag = new InventoryState(1);
         Assert.True(bag.TryAdd(ItemId.Potion, 1));
         var state = State(bag: bag);
-        Assert.True(state.PcItems001.TryAdd(ItemId.ParalyzeHeal, 1));
+        Assert.True(state.PcItems.TryAdd(ItemId.ParalyzeHeal, 1));
         string before = Fingerprint(state);
-        Assert.False(new CampaignItemServices001(state).Withdraw(0, 1).Accepted);
+        Assert.False(new CampaignItemServices(state).Withdraw(0, 1).Accepted);
         Assert.Equal(before, Fingerprint(state));
     }
 
@@ -112,12 +112,12 @@ public sealed class CampaignItemServices001Tests
     {
         var state = State();
         Assert.True(state.Inventory.TryAdd(ItemId.Potion, 999));
-        Assert.True(state.PcItems001.TryAdd(ItemId.Potion, 1));
+        Assert.True(state.PcItems.TryAdd(ItemId.Potion, 1));
         var rng = state.RandomState;
-        Assert.True(new CampaignItemServices001(state).Withdraw(0, 1).Accepted);
+        Assert.True(new CampaignItemServices(state).Withdraw(0, 1).Accepted);
         Assert.Equal(new[] {new InventoryStack(ItemId.Potion,999),new(ItemId.Potion,1)},
             state.Inventory.PocketStacks("POCKET_ITEMS"));
-        Assert.Empty(state.PcItems001.Snapshot());
+        Assert.Empty(state.PcItems.Snapshot());
         Assert.Equal(rng,state.RandomState);
     }
 
@@ -126,12 +126,12 @@ public sealed class CampaignItemServices001Tests
     {
         // Independent static oracle from OldaleTown_Mart/scripts.inc and the
         // effective GEN9 branches of src/data/items.h, not service output.
-        Assert.Equal(new ushort[] { 28, 43, 44, 47 }, CampaignItemServices001.StockOldale(false).Select(row => (ushort)row.Item));
-        Assert.Equal(new ushort[] { 1, 28, 43, 44, 47 }, CampaignItemServices001.StockOldale(true).Select(row => (ushort)row.Item));
-        Assert.All(CampaignItemServices001.StockOldale(false), row => Assert.Equal(200u, row.Price));
+        Assert.Equal(new ushort[] { 28, 43, 44, 47 }, CampaignItemServices.StockOldale(false).Select(row => (ushort)row.Item));
+        Assert.Equal(new ushort[] { 1, 28, 43, 44, 47 }, CampaignItemServices.StockOldale(true).Select(row => (ushort)row.Item));
+        Assert.All(CampaignItemServices.StockOldale(false), row => Assert.Equal(200u, row.Price));
         var state = State();
         var random = state.RandomState;
-        var service = new CampaignItemServices001(state);
+        var service = new CampaignItemServices(state);
         Assert.True(service.BuyOldale(ItemId.Potion, 2, false).Accepted);
         Assert.Equal(2600u, state.Wallet.Money);
         Assert.Equal((ushort)2, state.Inventory.Count(ItemId.Potion));
@@ -149,14 +149,14 @@ public sealed class CampaignItemServices001Tests
     {
         var state = State();
         ItemId item = (ItemId)id;
-        var service = new CampaignItemServices001(state);
+        var service = new CampaignItemServices(state);
         Assert.True(service.BuyOldale(item, 1, false).Accepted);
         Assert.True(service.Deposit(item, 1).Accepted);
         Assert.Equal((ushort)0, state.Inventory.Count(item));
         Assert.True(service.Withdraw(0, 1).Accepted);
         Assert.True(service.Sell(item, 1).Accepted);
         Assert.Equal(2850u, state.Wallet.Money);
-        Assert.Empty(state.PcItems001.Snapshot());
+        Assert.Empty(state.PcItems.Snapshot());
         Assert.Equal((ushort)0, state.Inventory.Count(item));
     }
 
@@ -164,7 +164,7 @@ public sealed class CampaignItemServices001Tests
     public void InvalidPurchasesAndSalesDoNotChangeAnyOwnedState()
     {
         var state = State(199);
-        var service = new CampaignItemServices001(state);
+        var service = new CampaignItemServices(state);
         string before = Fingerprint(state);
         Assert.False(service.BuyOldale(ItemId.Potion, 1, false).Accepted);
         Assert.False(service.BuyOldale(ItemId.PokeBall, 1, false).Accepted);
@@ -182,7 +182,7 @@ public sealed class CampaignItemServices001Tests
         var bag = new InventoryState(1);
         Assert.True(bag.TryAdd(ItemId.Potion, 1));
         var state = State(bag: bag);
-        var service = new CampaignItemServices001(state);
+        var service = new CampaignItemServices(state);
         string before = Fingerprint(state);
         Assert.False(service.BuyOldale(ItemId.ParalyzeHeal, 1, false).Accepted);
         Assert.False(service.BuyOldale(ItemId.PokeBall, 10, true).Accepted);
@@ -201,7 +201,7 @@ public sealed class CampaignItemServices001Tests
         foreach (var id in Enumerable.Range(2, 16).Where(id => id != 5).Take(initial > 0 ? 14 : 15))
             Assert.True(bag.TryAdd((ItemId)id, 1));
         var state = State(5000, bag);
-        var service = new CampaignItemServices001(state);
+        var service = new CampaignItemServices(state);
         var purchase = service.BuyOldale(ItemId.PokeBall, 20, true);
         Assert.True(purchase.Accepted, purchase.Reason);
         Assert.Equal(2, purchase.PendingPremierBonus);
@@ -216,7 +216,7 @@ public sealed class CampaignItemServices001Tests
     {
         var state = State(5000);
         Assert.True(state.Inventory.TryAdd(ItemId.PremierBall, 998));
-        var service = new CampaignItemServices001(state);
+        var service = new CampaignItemServices(state);
         var result = service.BuyOldale(ItemId.PokeBall, 20, true);
         Assert.True(result.Accepted,result.Reason);
         Assert.Equal(1000u,state.Wallet.Money);
@@ -231,7 +231,7 @@ public sealed class CampaignItemServices001Tests
         var bag = InventoryState.CreateSourcePockets();
         foreach (var id in Enumerable.Range(2, 16).Where(id => id != 5))
             Assert.True(bag.TryAdd((ItemId)id, 1));
-        var service = new CampaignItemServices001(State(3000, bag));
+        var service = new CampaignItemServices(State(3000, bag));
         Assert.Equal(999, bag.FreeSpaceForItem(ItemId.PremierBall));
         var purchase = service.BuyOldale(ItemId.PokeBall, 10, true);
         Assert.True(purchase.Accepted, purchase.Reason);
@@ -244,7 +244,7 @@ public sealed class CampaignItemServices001Tests
     {
         var state = State(WalletState.MaxMoney - 10);
         Assert.True(state.Inventory.TryAdd(ItemId.Potion, 2));
-        var result = new CampaignItemServices001(state).Sell(ItemId.Potion, 2);
+        var result = new CampaignItemServices(state).Sell(ItemId.Potion, 2);
         Assert.True(result.Accepted);
         Assert.Equal(10u, result.MoneyChanged);
         Assert.Equal(WalletState.MaxMoney, state.Wallet.Money);

@@ -152,10 +152,10 @@ public partial class TraversalHost
             throw new InvalidOperationException("The guide's authored flag was not set.");
         await ForgeDialogue(gameArtwork ? "Keep east for the orchard." : "The terrace is east of here.", "forge-guide-repeat");
         await ForgePauseEntry("BAG");
-        await WaitForge(() => _session.Events!.Menus001!.Page == "Bag", "open the campaign Bag");
+        await WaitForge(() => _session.Events!.Menus!.Page == "Bag", "open the campaign Bag");
         await CaptureForgeViewport("forge-campaign-bag");
         TrainerProofKey(Key.X);
-        if (_session.Events!.Menus001!.IsOpen) TrainerProofKey(Key.X);
+        if (_session.Events!.Menus!.IsOpen) TrainerProofKey(Key.X);
         await WaitForge(() => !_productPause, "return from the campaign Bag");
         TrainerProofKey(Key.F10);
         await WaitForge(() => _developerFieldMenu?.Visible == true, "open DEV OPTIONS on the active authored map");
@@ -255,7 +255,7 @@ public partial class TraversalHost
 
     private async Task ForgePauseEntry(string entry)
     {
-        var menus = _session.Events!.Menus001!;
+        var menus = _session.Events!.Menus!;
         TrainerProofKey(Key.Enter);
         await WaitForge(() => menus.Page == "Pause", "open the campaign pause menu");
         for (int step = 0; step < menus.Snapshot.Entries.Count; step++)

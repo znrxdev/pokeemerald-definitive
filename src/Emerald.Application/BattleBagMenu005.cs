@@ -4,10 +4,10 @@ using Emerald.Core;
 namespace Emerald.Application;
 
 /// <summary>The source BAG list and USE/CANCEL context for both battle owners.</summary>
-internal sealed class BattleBagMenu005
+internal sealed class BattleBagMenu
 {
-    private readonly int[] _selection = new int[CampaignMenuSession001.Pockets.Length];
-    private readonly int[] _scroll = new int[CampaignMenuSession001.Pockets.Length];
+    private readonly int[] _selection = new int[CampaignMenuSession.Pockets.Length];
+    private readonly int[] _scroll = new int[CampaignMenuSession.Pockets.Length];
     private int _pocket;
     private int? _context;
     private string? _notice;
@@ -17,9 +17,9 @@ internal sealed class BattleBagMenu005
     private static bool CanUse(ItemId item) => BattleItemEffects.StatBoost(item) is not null ||
         BattleItemEffects.IsBagMedicine(item) || CaptureMechanics.IsActiveBall(item);
 
-    private CampaignMenuItemView001[] Items(InventoryState inventory) => inventory.PocketStacks(CampaignMenuSession001.Pockets[_pocket])
-        .Select(row => (Definition: CampaignItemServices001.Describe(row.Item), Quantity: row.Quantity))
-        .Select(row => new CampaignMenuItemView001(row.Definition.Item, row.Definition.Name, row.Quantity, row.Definition.Description))
+    private CampaignMenuItemView[] Items(InventoryState inventory) => inventory.PocketStacks(CampaignMenuSession.Pockets[_pocket])
+        .Select(row => (Definition: CampaignItemServices.Describe(row.Item), Quantity: row.Quantity))
+        .Select(row => new CampaignMenuItemView(row.Definition.Item, row.Definition.Name, row.Quantity, row.Definition.Description))
         .ToArray();
 
     private int Selection(int count)
@@ -30,20 +30,20 @@ internal sealed class BattleBagMenu005
         return _selection[_pocket];
     }
 
-    public CampaignMenuView001 View(InventoryState inventory, ItemId? registeredKeyItem = null)
+    public CampaignMenuView View(InventoryState inventory, ItemId? registeredKeyItem = null)
     {
         var items = Items(inventory);
         int selection = Selection(items.Length);
         string[] context = _context.HasValue && selection < items.Length && CanUse(items[selection].Id)
             ? ["USE", "CANCEL"] : ["CANCEL"];
-        var view = new CampaignMenuView001(_context.HasValue ? "BattleBagAction" : "Bag", "BAG",
+        var view = new CampaignMenuView(_context.HasValue ? "BattleBagAction" : "Bag", "BAG",
             _context.HasValue ? context : items.Select(item => item.Name).Append("CLOSE BAG").ToArray(),
             _context ?? selection, [], "", 0, _pocket)
         {
             Items = items,
             BagSelection = selection,
             BagScroll = _scroll[_pocket],
-            RegisteredKeyItem002 = registeredKeyItem
+            RegisteredKeyItem = registeredKeyItem
         };
         return _notice is { } message ? view with { Page = "Notice", ParentPage = "Bag", Details = [message] } : view;
     }
@@ -81,7 +81,7 @@ internal sealed class BattleBagMenu005
             case CampaignBattleCommand.Up:
             case CampaignBattleCommand.Down:
                 (_selection[_pocket], _scroll[_pocket]) =
-                    CampaignSourceUi001.BagListStep(selection, _scroll[_pocket], items.Length + 1, command == CampaignBattleCommand.Down);
+                    CampaignSourceUi.BagListStep(selection, _scroll[_pocket], items.Length + 1, command == CampaignBattleCommand.Down);
                 break;
             case CampaignBattleCommand.Left:
             case CampaignBattleCommand.Right:

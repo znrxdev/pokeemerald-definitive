@@ -59,7 +59,7 @@ public partial class TraversalHost
                 $"{mode}-confrontation", settle: false);
             await AcknowledgeForgeDialogue("The Grunt turns toward you and challenges you to stand aside.",
                 $"{mode}-challenge", settle: false);
-            await WaitForge(() => events.TrainerBattles?.Phase == TrainerCampaignPhase098.Active, "start the Aqua battle");
+            await WaitForge(() => events.TrainerBattles?.Phase == TrainerCampaignPhase.Active, "start the Aqua battle");
             await WinForgeTrainerBattle(events, MoveId.MegaDrain, "The Grunt admits this was not an easy fight.", mode);
 
             await AcknowledgeForgeDialogue("The defeated Grunt retreats into the trees.", $"{mode}-retreat", settle: false);

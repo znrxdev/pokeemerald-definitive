@@ -38,7 +38,7 @@ public sealed class Route102TrainerSight002Tests
             EventContentCatalog.JsonOptions)!;
         var content = new EventContentCatalog(bundle, movementEnabled: true, trainerBattlesEnabled: true,
             sourceObjectsEnabled: true, sceneServicesEnabled: true);
-        var events = new WorldEventSession(world, objects, content, state, TrainerCampaignConfiguration098.SemanticV1(),
+        var events = new WorldEventSession(world, objects, content, state, TrainerCampaignConfiguration.SemanticV1(),
             options: new(TextSpeed.Instant));
         return (world, objects, events, state);
     }
@@ -62,17 +62,17 @@ public sealed class Route102TrainerSight002Tests
         var wallet = state.Wallet.Money;
         var definition = Assert.Single(Map.Objects, definition => definition.LocalId == id);
         Assert.Equal(Math.Abs(npcX - actor.X) + Math.Abs(npcY - actor.Y) + 1,
-            WorldEventSession.TrainerSightDistance002(world, objects, definition, actor));
+            WorldEventSession.TrainerSightDistance(world, objects, definition, actor));
         events.ValidateProgram(symbol);
-        Assert.True(events.TryTrainerSight002(), events.Snapshot.LastResult);
+        Assert.True(events.TryTrainerSight(), events.Snapshot.LastResult);
         Assert.Equal(symbol, events.Snapshot.EventId);
         Assert.True(events.Snapshot.InputLocked);
         Assert.Equal(before, state.RandomState);
         Assert.Equal("MUS_ENCOUNTER_" + cue, Assert.Single(events.Sounds!.Requests).Identity);
         long tick = 0;
-        while (++tick <= 160 && events.TrainerBattles!.Phase != TrainerCampaignPhase098.Intro)
+        while (++tick <= 160 && events.TrainerBattles!.Phase != TrainerCampaignPhase.Intro)
             events.Tick(tick, null);
-        Assert.True(events.TrainerBattles!.Phase == TrainerCampaignPhase098.Intro,
+        Assert.True(events.TrainerBattles!.Phase == TrainerCampaignPhase.Intro,
             $"{events.Snapshot.LastResult} phase={events.Snapshot.Phase} pc={events.ProgramCounter}");
         Assert.Equal((npcX, npcY, facing), (actor.X, actor.Y, actor.Facing));
         Assert.Equal("MOVEMENT_TYPE_FACE_"+facing.ToString().ToUpperInvariant(),actor.MovementType);
@@ -85,15 +85,15 @@ public sealed class Route102TrainerSight002Tests
             Assert.True(events.Confirm(dialogue.ExecutionId, dialogue.Revision).Accepted);
             events.Tick(++tick, null);
         }
-        while (tick < 300 && events.TrainerBattles.Phase == TrainerCampaignPhase098.Intro) Confirm();
-        for (int i = 0; i < 16 && events.TrainerBattles.Phase == TrainerCampaignPhase098.Active; i++)
+        while (tick < 300 && events.TrainerBattles.Phase == TrainerCampaignPhase.Intro) Confirm();
+        for (int i = 0; i < 16 && events.TrainerBattles.Phase == TrainerCampaignPhase.Active; i++)
             events.TrainerBattles.SubmitMove(events.Snapshot.ExecutionId!, MoveId.Tackle);
-        Assert.Equal(TrainerCampaignPhase098.DefeatText, events.TrainerBattles.Phase);
+        Assert.Equal(TrainerCampaignPhase.DefeatText, events.TrainerBattles.Phase);
         while (tick < 500 && events.IsActive) Confirm();
         Assert.False(events.IsActive);
         Assert.Equal(wallet + money, state.Wallet.Money);
         Assert.True(world.HasFlag($"FLAG_NATIVE_BIT_{flag}"));
-        Assert.False(events.TryTrainerSight002());
+        Assert.False(events.TryTrainerSight());
         Assert.Equal(1, events.Snapshot.ReleaseCount);
 
         var settled = state.RandomState;
@@ -114,7 +114,7 @@ public sealed class Route102TrainerSight002Tests
     {
         var (_, _, events, state) = Create(x, y);
         var before = state.RandomState;
-        Assert.False(events.TryTrainerSight002());
+        Assert.False(events.TryTrainerSight());
         Assert.False(events.IsActive);
         Assert.Equal(before, state.RandomState);
         Assert.Empty(events.Sounds!.Requests);
@@ -127,7 +127,7 @@ public sealed class Route102TrainerSight002Tests
         objects.Find("LOCALID_3")!.SetPosition(33, 16);
         world.SetDynamicObjectPosition(Map.Id + ":LOCALID_3", Map.Id, 33, 16);
         var before = state.RandomState;
-        Assert.False(events.TryTrainerSight002());
+        Assert.False(events.TryTrainerSight());
         Assert.Equal(before, state.RandomState);
     }
 }

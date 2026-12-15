@@ -16,8 +16,8 @@ public sealed class WaterSummaryReminder002Tests
     {
         var member = Marill();
         Assert.True(BattleState.HasPrimaryHandler(MoveId.HelpingHand));
-        Assert.Equal(new[] { 33, 270, 39 }, CampaignMenuSession001.EligibleReminders005(member).Select(id => (int)id));
-        var view = CampaignPokemonSummary005.MoveView005((MoveId)270);
+        Assert.Equal(new[] { 33, 270, 39 }, CampaignMenuSession.EligibleReminders(member).Select(id => (int)id));
+        var view = CampaignPokemonSummary.MoveView((MoveId)270);
         Assert.Equal("Helping Hand", view.Name);
         Assert.Equal("Boosts the power of an\nally's move.", view.Description);
         Assert.Equal((byte)20, view.Pp);
@@ -25,7 +25,7 @@ public sealed class WaterSummaryReminder002Tests
         Assert.Equal(("SMART", 4, 0), (view.ContestCategory, view.Appeal, view.Jam));
         Assert.Equal(MoveId.HelpingHand, MoveLearningSession.ForReminder(
             member.Moves.Select(m => (MoveId)m.MoveId), MoveId.HelpingHand).PendingMove);
-        Assert.Throws<NotSupportedException>(() => CampaignPokemonSummary005.MoveView005((MoveId)65535));
+        Assert.Throws<NotSupportedException>(() => CampaignPokemonSummary.MoveView((MoveId)65535));
     }
 
     [Fact]
@@ -42,18 +42,18 @@ public sealed class WaterSummaryReminder002Tests
         session.Party.Add(member);
         session.Party.SelectActive(0);
         var before = session.GameState.RandomState;
-        var menu = session.Events!.Menus001!;
+        var menu = session.Events!.Menus!;
         menu.OpenField();
-        void Press(CampaignMenuCommand001 command = CampaignMenuCommand001.Confirm) =>
+        void Press(CampaignMenuCommand command = CampaignMenuCommand.Confirm) =>
             Assert.True(menu.Handle(menu.Snapshot.Revision, command));
         Press(); Press(); Press();
-        Press(CampaignMenuCommand001.Right); Press(CampaignMenuCommand001.Right);
+        Press(CampaignMenuCommand.Right); Press(CampaignMenuCommand.Right);
         Assert.Equal("Zigzagoon", menu.Snapshot.Summary!.SpeciesName);
-        Press(CampaignMenuCommand001.Start);
+        Press(CampaignMenuCommand.Start);
         Assert.Equal("Relearn", menu.Page);
         Assert.Contains(menu.Snapshot.Relearner!.Moves, move => move.Id == 343 && move.Name == "Covet");
         for (int i = 0; i < menu.Snapshot.Relearner!.Moves.Count && menu.Snapshot.Relearner!.Moves[menu.Snapshot.Relearner.Selection].Id != 343; i++)
-            Press(CampaignMenuCommand001.Down);
+            Press(CampaignMenuCommand.Down);
         int selected=menu.Snapshot.Relearner!.Selection;
         Assert.Equal(343,menu.Snapshot.Relearner.Moves[selected].Id);
         Press();

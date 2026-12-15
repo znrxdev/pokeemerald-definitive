@@ -17,7 +17,7 @@ public sealed class AbilityPresentation106Tests
     [InlineData(114, -136, 81, false, true)]
     [InlineData(115, -136, 81, false, false)]
     public void OriginalPlayerCallbackSamples(int tick, int x, int y, bool sound, bool visible) =>
-        Assert.Equal(new(visible, x, y, sound), SourceAbilityPopup106.At(0, tick));
+        Assert.Equal(new(visible, x, y, sound), SourceAbilityPopup.At(0, tick));
 
     [Theory]
     [InlineData(0, 270)]
@@ -27,7 +27,7 @@ public sealed class AbilityPresentation106Tests
     [InlineData(82, 150)]
     [InlineData(113, 274)]
     public void OriginalOpponentCallbackUsesSpriteCenterRatherThanTopLeft(int tick, int x) =>
-        Assert.Equal(x, SourceAbilityPopup106.At(1, tick).X);
+        Assert.Equal(x, SourceAbilityPopup.At(1, tick).X);
 
     [Theory]
     [InlineData(0, 64)]
@@ -35,14 +35,14 @@ public sealed class AbilityPresentation106Tests
     [InlineData(2, 81)]
     [InlineData(3, 20)]
     public void DoublesSharesTheSameCallbackWithOriginalCoordinates(int actor, int top) =>
-        Assert.Equal(top, SourceAbilityPopup106.At(actor, 31, doubles: true).Y);
+        Assert.Equal(top, SourceAbilityPopup.At(actor, 31, doubles: true).Y);
 
     [Theory]
     [InlineData("Silcoon", "Silcoon's")]
     [InlineData("SILKS", "SILKS'")]
     [InlineData("Atlas", "Atlas'")]
     public void PossessiveUsesOriginalFinalSRule(string name, string expected) =>
-        Assert.Equal(expected, SourceAbilityPopup106.Possessive(name));
+        Assert.Equal(expected, SourceAbilityPopup.Possessive(name));
 
     private static EndTurnAbility106 Cure(int actor = 0)
     {
@@ -54,7 +54,7 @@ public sealed class AbilityPresentation106Tests
     private static CampaignBattleSnapshot View() => new("ability106", 1, "Actions", 0, true, 0, 0,
         "Choose an action.", (SpeciesId)266, (SpeciesId)268, 20, 20, 40, 40, 40, 40,
         [new(MoveId.Harden, "Harden", 30, 30)], null, new Sfc32Random(2).Capture())
-        { PlayerIdentity003 = 1, OpponentIdentity003 = 2, PlayerName = "Silcoon", OpponentName = "Cascoon",
+        { PlayerIdentity = 1, OpponentIdentity = 2, PlayerName = "Silcoon", OpponentName = "Cascoon",
             PlayerStatus = PrimaryStatusCondition.Poison, OpponentStatus = PrimaryStatusCondition.Poison };
 
     [Fact]
@@ -62,16 +62,16 @@ public sealed class AbilityPresentation106Tests
     {
         var before = View();
         var after = before with { Revision = 2, PlayerStatus = PrimaryStatusCondition.None };
-        var playback = new BattleVisualPlayback003 { TextOptions106 = new(TextSpeed.Instant) };
+        var playback = new BattleVisualPlayback { TextOptions = new(TextSpeed.Instant) };
         playback.Observe(before, false);
         playback.CompleteForTest();
         var random = new Sfc32Random(2).Capture();
         var turn = new TurnResult(new(false, false, null, null, null), new(false, false, null, null, null),
             BattleStatus.AwaitingAction, 40, 40, (random.A, random.B, random.C, random.Counter)) { EndTurnAbilities106 = [Cure()] };
         playback.Commit(before, after, turn);
-        var scene = Assert.IsType<AbilityCurePresentation106>(playback.Sample.Event!.AbilityCure106);
+        var scene = Assert.IsType<AbilityCurePresentation>(playback.Sample.Event!.AbilityCure);
         Assert.Equal("SE_BALL_TRAY_ENTER", playback.Sample.Event!.Sound.Cue);
-        Assert.Equal(BattleSoundAvailability003.SourceMidiRendered, playback.Sample.Event.Sound.Availability);
+        Assert.Equal(BattleSoundAvailability.SourceMidiRendered, playback.Sample.Event.Sound.Availability);
         Assert.Equal(1, scene.PrintTicks);
         Assert.Equal(97, scene.IconTick);
         Assert.False(playback.WaitingForConfirmation);
@@ -88,10 +88,10 @@ public sealed class AbilityPresentation106Tests
         Assert.Equal(PrimaryStatusCondition.None, playback.Sample.Snapshot!.PlayerStatus);
         playback.Advance();
         Assert.False(playback.Busy);
-        var tail = Assert.Single(playback.Sample.AbilityPopups106!);
+        var tail = Assert.Single(playback.Sample.AbilityPopups!);
         Assert.Equal(98, tail.Tick);
-        playback.AdvanceSceneClock002(17);
-        Assert.Null(playback.Sample.AbilityPopups106);
+        playback.AdvanceSceneClock(17);
+        Assert.Null(playback.Sample.AbilityPopups);
         Assert.Equal(PrimaryStatusCondition.None, playback.Sample.Snapshot!.PlayerStatus);
     }
 
@@ -102,7 +102,7 @@ public sealed class AbilityPresentation106Tests
     public void MessageTimeoutBeginsAfterTheConfiguredTextCompletes(TextSpeed speed)
     {
         var options = new GameOptions(speed);
-        var scene = new AbilityCurePresentation106(Cure(), "Silcoon", "", options);
+        var scene = new AbilityCurePresentation(Cure(), "Silcoon", "", options);
         Assert.Equal(scene.Message.Length * options.CharacterDelay, scene.PrintTicks);
         Assert.Equal(32 + scene.PrintTicks + 64, scene.IconTick);
         Assert.Equal(scene.Message, scene.TextAt(32 + scene.PrintTicks, "old"));
@@ -115,7 +115,7 @@ public sealed class AbilityPresentation106Tests
         var rng = new Sfc32Random(1).Capture();
         var cure = new EndTurnAbility106(1, BattleState.HydrationAbility067,
             new(new(PrimaryStatusCondition.Paralysis, 0, 0), default, null, true, rng, rng));
-        var scene = new AbilityCurePresentation106(cure, "Wingull", "Wild ", new());
+        var scene = new AbilityCurePresentation(cure, "Wingull", "Wild ", new());
         Assert.Equal("Hydration", scene.Ability);
         Assert.Equal(SourceShedSkinRules106.CureMessage(PrimaryStatusCondition.Paralysis, "Wild Wingull"), scene.Message);
         Assert.Equal(scene.Message, scene.TextAt(scene.IconTick, ""));
@@ -129,8 +129,8 @@ public sealed class AbilityPresentation106Tests
             new(PrimaryStatusCondition.Poison, 0, 0), ref random)!);
         Assert.False(result.Check.Cured);
         var state = random.Capture();
-        Assert.Throws<ArgumentException>(() => new AbilityCurePresentation106(result, "Silcoon", "", new()));
-        for (int tick = 0; tick < 200; tick++) _ = SourceAbilityPopup106.At(0, tick);
+        Assert.Throws<ArgumentException>(() => new AbilityCurePresentation(result, "Silcoon", "", new()));
+        for (int tick = 0; tick < 200; tick++) _ = SourceAbilityPopup.At(0, tick);
         Assert.Equal(state, random.Capture());
     }
 }

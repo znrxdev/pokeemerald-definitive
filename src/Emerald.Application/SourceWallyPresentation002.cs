@@ -3,7 +3,7 @@ namespace Emerald.Application;
 
 /// <summary>Original tutorial back, text controls and local controller constants.
 /// This presentation contract does not own the native scheduler or battle RNG.</summary>
-public static partial class SourceWallyPresentation002
+public static partial class SourceWallyPresentation
 {
     private sealed record Profile(int Schema,string TrainerSymbol,string Resource,string ResourceSha256,
         int Width,int Height,int Frames,int Idle,int[] ThrowFrames,int[] ThrowTicks,
@@ -52,7 +52,7 @@ public static partial class SourceWallyPresentation002
     private static RecallFrame[] BuildRecall()
     {
         var frames = new List<RecallFrame>();
-        var fade = new SourcePaletteFade005(0,16);
+        var fade = new SourcePaletteFade(0,16);
         for (int tick = 0; ; tick++)
         {
             if (tick != 0) fade.Tick();
@@ -60,7 +60,7 @@ public static partial class SourceWallyPresentation002
             frames.Add(new(matrix,Math.Min(16,tick),fade.Background));
             if (fade.Active) continue;
             if (fade.Background == 0) return frames.ToArray();
-            fade = new SourcePaletteFade005(16,0);
+            fade = new SourcePaletteFade(16,0);
         }
     }
 

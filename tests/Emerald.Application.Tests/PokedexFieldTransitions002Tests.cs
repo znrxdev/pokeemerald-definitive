@@ -30,61 +30,61 @@ public sealed class PokedexFieldTransitions002Tests
     {
         var session = PokedexPreferencesSave002Tests.WithDex();
         var before = JsonSerializer.Serialize(session.CaptureGameSave());
-        var menu = new CampaignMenuSession001(session.GameState, () => true)
-            { PokedexNaturalLight002 = () => naturalLight };
+        var menu = new CampaignMenuSession(session.GameState, () => true)
+            { PokedexNaturalLight = () => naturalLight };
         menu.OpenField();
-        Assert.True(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand001.Confirm));
+        Assert.True(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand.Confirm));
         Assert.Equal("Pause", menu.Page);
 
         for (int tick = 1; tick <= 52; tick++)
         {
-            var frame = Assert.IsType<PokedexFieldTransitionView002>(menu.Snapshot.PokedexFieldTransition002);
+            var frame = Assert.IsType<PokedexFieldTransitionView>(menu.Snapshot.PokedexFieldTransition);
             Assert.Equal(tick, frame.Tick);
-            Assert.Equal(tick < 22 ? PokedexFieldPhase002.FieldOut :
-                tick < 32 ? PokedexFieldPhase002.LoadingDex : PokedexFieldPhase002.DexIn, frame.Phase);
+            Assert.Equal(tick < 22 ? PokedexFieldPhase.FieldOut :
+                tick < 32 ? PokedexFieldPhase.LoadingDex : PokedexFieldPhase.DexIn, frame.Phase);
             int bg = tick < 22 ? Math.Min(16, tick / 2 * 2) : tick < 32 ? 16 :
                 Math.Max(0, 16 - (tick - 30) / 2 * 2);
             int obj = tick < 32 ? bg : Math.Max(0, 16 - (tick - 31) / 2 * 2);
             Assert.Equal((bg, obj), (frame.BackgroundFade, frame.SpriteFade));
             Assert.Equal(tick >= 26, frame.ReduceMusic);
-            foreach (var command in Enum.GetValues<CampaignMenuCommand001>())
+            foreach (var command in Enum.GetValues<CampaignMenuCommand>())
                 Assert.False(menu.Handle(menu.Snapshot.Revision, command));
-            menu.TickSourceUi005();
+            menu.TickSourceUi();
         }
-        Assert.Null(menu.Snapshot.PokedexFieldTransition002);
-        Assert.Equal(PokedexPage002.List, menu.Snapshot.Pokedex!.Page);
+        Assert.Null(menu.Snapshot.PokedexFieldTransition);
+        Assert.Equal(PokedexPage.List, menu.Snapshot.Pokedex!.Page);
         Assert.Equal(before, JsonSerializer.Serialize(session.CaptureGameSave()));
-        Assert.True(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand001.Cancel));
+        Assert.True(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand.Cancel));
         for (int tick = 1; tick <= 22; tick++)
         {
-            Assert.Equal(PokedexInfoTransitionKind002.Close, menu.Snapshot.Pokedex!.InfoTransition002!.Kind);
-            Assert.False(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand001.Confirm));
-            menu.TickSourceUi005();
+            Assert.Equal(PokedexInfoTransitionKind.Close, menu.Snapshot.Pokedex!.InfoTransition!.Kind);
+            Assert.False(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand.Confirm));
+            menu.TickSourceUi();
         }
         Assert.Equal("Pause", menu.Page);
         int untilField = 6 + (menu.Snapshot.Entries.Count + 1) / 2;
         for (int tick = 1; tick < untilField; tick++)
         {
-            Assert.Equal(PokedexFieldPhase002.RestoringField, menu.Snapshot.PokedexFieldTransition002!.Phase);
-            Assert.False(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand001.Cancel));
-            menu.TickSourceUi005();
+            Assert.Equal(PokedexFieldPhase.RestoringField, menu.Snapshot.PokedexFieldTransition!.Phase);
+            Assert.False(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand.Cancel));
+            menu.TickSourceUi();
         }
         int duration = naturalLight ? 21 : 22;
         for (int tick = 1; tick <= duration; tick++)
         {
-            var frame = menu.Snapshot.PokedexFieldTransition002!;
-            Assert.Equal(PokedexFieldPhase002.FieldIn, frame.Phase);
+            var frame = menu.Snapshot.PokedexFieldTransition!;
+            Assert.Equal(PokedexFieldPhase.FieldIn, frame.Phase);
             int bg = Math.Max(0, 16 - tick / 2 * 2);
             int obj = naturalLight ? bg : Math.Max(0, 16 - (tick - 1) / 2 * 2);
             Assert.Equal((bg, obj), (frame.BackgroundFade, frame.SpriteFade));
             Assert.False(frame.ReduceMusic);
-            Assert.False(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand001.Cancel));
-            menu.TickSourceUi005();
+            Assert.False(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand.Cancel));
+            menu.TickSourceUi();
         }
-        Assert.Null(menu.Snapshot.PokedexFieldTransition002);
+        Assert.Null(menu.Snapshot.PokedexFieldTransition);
         Assert.Equal("POKéDEX", menu.Snapshot.Entries[menu.Snapshot.Selection]);
         Assert.Equal(before, JsonSerializer.Serialize(session.CaptureGameSave()));
-        Assert.True(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand001.Cancel));
+        Assert.True(menu.Handle(menu.Snapshot.Revision, CampaignMenuCommand.Cancel));
         Assert.False(menu.IsOpen);
     }
 
@@ -93,7 +93,7 @@ public sealed class PokedexFieldTransitions002Tests
     [InlineData(16, 0)]
     public void SimultaneousPaletteFadeRetainsItsInitialSkipAndFinishingCallbacks(int start, int target)
     {
-        var fade = new SourcePaletteFade005(start, target, simultaneous: true);
+        var fade = new SourcePaletteFade(start, target, simultaneous: true);
         for (int tick = 1; tick <= 21; tick++)
         {
             Assert.True(fade.Tick());

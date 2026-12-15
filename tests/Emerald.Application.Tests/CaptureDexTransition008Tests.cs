@@ -19,7 +19,7 @@ public sealed class CaptureDexTransition008Tests
     [InlineData(44,true,0,0)]
     public void EntryUsesBothBanksAndCriesOnlyAfterTheReturningPalette(int tick,bool dex,int bg,int obj)
     {
-        var transition=new CaptureDexTransition008(true);
+        var transition=new CaptureDexTransition(true);
         Assert.Equal(45,transition.Frames.Count);
         var frame=transition.Frames[tick];
         Assert.Equal((dex,bg,obj,48,56,tick==44),
@@ -34,7 +34,7 @@ public sealed class CaptureDexTransition008Tests
     [InlineData(43,false,0,120,80)]
     public void ExitFadesOnlyBackgroundAndKeepsSlidingTheOriginalSprite(int tick,bool dex,int bg,int x,int y)
     {
-        var transition=new CaptureDexTransition008(false);
+        var transition=new CaptureDexTransition(false);
         Assert.Equal(44,transition.Frames.Count);
         var frame=transition.Frames[tick];
         Assert.Equal((dex,bg,0,x,y,false),(frame.Dex,frame.Background,frame.Sprites,frame.X,frame.Y,frame.Cry));
@@ -47,9 +47,9 @@ public sealed class CaptureDexTransition008Tests
     [Fact]
     public void ExistingPlaybackSwitchesScreensAtBlackAndOwnsNoDomainState()
     {
-        var before=View();var after=before with{CaptureDex006=SpeciesId.Zigzagoon,Phase="CaptureDex"};
-        var visual=new BattleVisualPlayback003();visual.Observe(before,false);visual.CompleteForTest();
-        visual.CommitCaptureDexFade006(before,after);
+        var before=View();var after=before with{CaptureDex=SpeciesId.Zigzagoon,Phase="CaptureDex"};
+        var visual=new BattleVisualPlayback();visual.Observe(before,false);visual.CompleteForTest();
+        visual.CommitCaptureDexFade(before,after);
         for(int tick=0;tick<45;tick++)
         {
             Assert.Equal(tick<22?before:after,visual.Sample.Snapshot);
@@ -57,8 +57,8 @@ public sealed class CaptureDexTransition008Tests
             Assert.True(visual.Busy);visual.Advance();
         }
         Assert.False(visual.Busy);Assert.Equal(after,visual.Sample.Snapshot);
-        var question=before with{Phase="CaptureNameQuestion",CaptureDisplay008=SpeciesId.Zigzagoon};
-        visual.CommitCaptureDexFade006(after,question);
+        var question=before with{Phase="CaptureNameQuestion",CaptureDisplay=SpeciesId.Zigzagoon};
+        visual.CommitCaptureDexFade(after,question);
         visual.CompleteForTest();
         Assert.Equal(question,visual.Sample.Snapshot);
     }
@@ -66,16 +66,16 @@ public sealed class CaptureDexTransition008Tests
     [Fact]
     public void CryIsDeduplicatedByPresentationIdentityAndNotReplayedOnExit()
     {
-        var before=View();var after=before with{CaptureDex006=SpeciesId.Zigzagoon};
-        var visual=new BattleVisualPlayback003();visual.Observe(before,false);visual.CompleteForTest();
-        visual.CommitCaptureDexFade006(before,after);
-        var boundary=new SourceCryBoundary001();
-        Assert.Null(boundary.ObserveRegistration008(visual.Sample));
+        var before=View();var after=before with{CaptureDex=SpeciesId.Zigzagoon};
+        var visual=new BattleVisualPlayback();visual.Observe(before,false);visual.CompleteForTest();
+        visual.CommitCaptureDexFade(before,after);
+        var boundary=new SourceCryBoundary();
+        Assert.Null(boundary.ObserveRegistration(visual.Sample));
         visual.Advance(44);
-        var cue=boundary.ObserveRegistration008(visual.Sample)!.Cue!;
+        var cue=boundary.ObserveRegistration(visual.Sample)!.Cue!;
         Assert.Equal((SpeciesId.Zigzagoon,0,"caught-dex-registration"),(cue.Species,cue.SourcePan,cue.Boundary));
-        Assert.Null(boundary.ObserveRegistration008(visual.Sample));
-        visual.CompleteForTest();visual.CommitCaptureDexFade006(after,before);
-        Assert.Null(boundary.ObserveRegistration008(visual.Sample with{Tick=43}));
+        Assert.Null(boundary.ObserveRegistration(visual.Sample));
+        visual.CompleteForTest();visual.CommitCaptureDexFade(after,before);
+        Assert.Null(boundary.ObserveRegistration(visual.Sample with{Tick=43}));
     }
 }

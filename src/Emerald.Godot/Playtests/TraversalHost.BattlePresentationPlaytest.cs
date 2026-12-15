@@ -36,8 +36,8 @@ public partial class TraversalHost
                 100, 84, hp, maximum, 91, 133, moves, null, _session.GameState.RandomState)
             {
                 PlayerExperience = new(1000000, 1000000, 1000000, true),
-                PlayerGender = BattleDisplayGender001.Male,
-                OpponentGender = BattleDisplayGender001.Female
+                PlayerGender = BattleDisplayGender.Male,
+                OpponentGender = BattleDisplayGender.Female
             };
             var first = Sample(SpeciesId.Treecko, SpeciesId.Wurmple, 73, 73, 0) with
             {
@@ -52,24 +52,24 @@ public partial class TraversalHost
                 ("treecko-wurmple-high", first),
                 ("tall-marshtomp-wide-wingull-mid", Sample(SpeciesId.Marshtomp,SpeciesId.Wingull,120,240,1) with { PlayerLevel=30,PlayerExperience=new(24293,21760,24294,false),PlayerStatus=PrimaryStatusCondition.Paralysis,PlayerName="WWWWWWWWWWWW" }),
                 ("wide-carvanha-large-marshtomp-critical", Sample(SpeciesId.Carvanha,SpeciesId.Marshtomp,9,333,2) with { PlayerLevel=30,PlayerExperience=new(21761,21760,24294,false),PlayerStatus=PrimaryStatusCondition.Poison,OpponentStatus=PrimaryStatusCondition.Burn }),
-                ("transparent-padding-actions",Sample(SpeciesId.Shroomish,SpeciesId.Duskull,60,60,3) with { Phase="Actions",ActionSelection=2,OpponentGender=BattleDisplayGender001.Genderless }),
+                ("transparent-padding-actions",Sample(SpeciesId.Shroomish,SpeciesId.Duskull,60,60,3) with { Phase="Actions",ActionSelection=2,OpponentGender=BattleDisplayGender.Genderless }),
                 ("four-real-choice-labels",first with { Phase="Party",Choices=new[]{"Marshtomp 140/210","Carvanha 9/333","Shroomish 60/60","Wingull 91/133"},ChoiceSelection=3 }),
                 ("dynamic-message",first with { Phase="Message",Message="The turn has resolved. Choose your next action." }),
                 ("saved-name-glyph-fallback",first with { PlayerName="ÁrbolΩ",PlayerStatus=PrimaryStatusCondition.Burn }),
                 ("original-reference-card-12-of-36",first with { PlayerLevel=13,PlayerHp=12,PlayerMaxHp=36,PlayerExperience=new(1524,1261,1612,false) }),
                 ("rival-treecko-centered",Sample(SpeciesId.Mudkip,SpeciesId.Treecko,28,28,0) with { Phase="Actions",PlayerLevel=9,OpponentLevel=5,OpponentHp=19,OpponentMaxHp=19 }),
-                ("source-pond-field",first with { Terrain002=CampaignBattleTerrain002.Pond,Player=SpeciesId.Mudkip,Opponent=SpeciesId.Wingull }),
-                ("source-water-field",first with { Terrain002=CampaignBattleTerrain002.Water,Player=SpeciesId.Mudkip,Opponent=SpeciesId.Wingull }),
-                ("source-tentacool-marill",first with { Terrain002=CampaignBattleTerrain002.Water,Player=(SpeciesId)183,Opponent=(SpeciesId)72 }),
-                ("source-pelipper-goldeen-male",first with { Terrain002=CampaignBattleTerrain002.Pond,Player=(SpeciesId)279,Opponent=(SpeciesId)118,OpponentGender=BattleDisplayGender001.Male }),
-                ("source-pelipper-goldeen-female",first with { Terrain002=CampaignBattleTerrain002.Pond,Player=(SpeciesId)279,Opponent=(SpeciesId)118 }),
-                ("source-goldeen-female-back",first with { Terrain002=CampaignBattleTerrain002.Pond,Player=(SpeciesId)118,PlayerGender=BattleDisplayGender001.Female,Opponent=(SpeciesId)279 })
+                ("source-pond-field",first with { Terrain=CampaignBattleTerrain.Pond,Player=SpeciesId.Mudkip,Opponent=SpeciesId.Wingull }),
+                ("source-water-field",first with { Terrain=CampaignBattleTerrain.Water,Player=SpeciesId.Mudkip,Opponent=SpeciesId.Wingull }),
+                ("source-tentacool-marill",first with { Terrain=CampaignBattleTerrain.Water,Player=(SpeciesId)183,Opponent=(SpeciesId)72 }),
+                ("source-pelipper-goldeen-male",first with { Terrain=CampaignBattleTerrain.Pond,Player=(SpeciesId)279,Opponent=(SpeciesId)118,OpponentGender=BattleDisplayGender.Male }),
+                ("source-pelipper-goldeen-female",first with { Terrain=CampaignBattleTerrain.Pond,Player=(SpeciesId)279,Opponent=(SpeciesId)118 }),
+                ("source-goldeen-female-back",first with { Terrain=CampaignBattleTerrain.Pond,Player=(SpeciesId)118,PlayerGender=BattleDisplayGender.Female,Opponent=(SpeciesId)279 })
             }.Concat(new ushort[] { 72, 118, 183, 279 }.Select(id =>
                 ($"source-capture-dex-{id}", first with
                 {
-                    Terrain002 = CampaignBattleTerrain002.Water,
+                    Terrain = CampaignBattleTerrain.Water,
                     Opponent = (SpeciesId)id,
-                    CaptureDex006 = (SpeciesId)id
+                    CaptureDex = (SpeciesId)id
                 })))
                 .ToArray();
             // Warm up and sample actual rendered frames, rather than labelling a cap as measured FPS.
@@ -157,9 +157,9 @@ public partial class TraversalHost
             "text" => Flag("withinScreen") && Number("measured") <= Number("budget"),
             "hud" => Number("measuredName") <= Number("nameWidth"),
             "action" => Flag("withinActionWindow") && Number("index") is >= 0 and <= 3,
-            "actionWindows" => BattleLayout001.Commands.Contains(row.GetProperty("prompt").Deserialize<BattleRect>())
-                && BattleLayout001.Commands.Contains(row.GetProperty("options").Deserialize<BattleRect>())
-                && row.GetProperty("options").GetProperty("X").GetInt32() == BattleLayout001.ActionMenu.X,
+            "actionWindows" => BattleLayout.Commands.Contains(row.GetProperty("prompt").Deserialize<BattleRect>())
+                && BattleLayout.Commands.Contains(row.GetProperty("options").Deserialize<BattleRect>())
+                && row.GetProperty("options").GetProperty("X").GetInt32() == BattleLayout.ActionMenu.X,
             "moveCell" => Flag("withinWindow") && Number("index") is >= 0 and <= 3
                 && (!Flag("selected") || Flag("occupied")),
             "moveInfoHint" => MoveInfoKeyFits(row, menuArt),
@@ -186,6 +186,6 @@ public partial class TraversalHost
         var ink = new BattleRect(row.GetProperty("keyLeft").GetInt32(),
             row.GetProperty("keyTop").GetInt32() + blankRows, width, inkHeight);
         return bounds == new BattleRect(6, 78, 14, 7) && bounds.Contains(ink) && width > 0
-            && label == BattleLayout001.Fit(key.ToUpperInvariant(), bounds.Width - 1, text => menuArt.Measure(text, "small"));
+            && label == BattleLayout.Fit(key.ToUpperInvariant(), bounds.Width - 1, text => menuArt.Measure(text, "small"));
     }
 }

@@ -42,7 +42,7 @@ public partial class AbilityPersistenceProof106 : Node
                     state.Party.Add(Member(1, 266, true, true));
                     state.Party.Add(Member(2, 268, true, false));
                     state.Party.SelectActive(0);
-                    var encounter = new EncounterBattleSession067("ability-save106", state,
+                    var encounter = new EncounterBattleSession("ability-save106", state,
                         Member(3, 266, false, true), new(0, 0));
                     var result = encounter.Submit(new(encounter.Id, encounter.Revision, EncounterActionKind.Move, MoveId.Harden));
                     if (!result.Accepted) throw new InvalidDataException(result.Reason);

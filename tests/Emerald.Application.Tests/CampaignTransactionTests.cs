@@ -11,7 +11,7 @@ public sealed class CampaignTransactionTests
         var session = LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(session);
         var state = session.GameState;
-        var items = new CampaignItemServices001(state);
+        var items = new CampaignItemServices(state);
         var bag = state.Inventory;
         Assert.True(bag.TryAdd(ItemId.Potion, 1000));
         Assert.True(bag.TryAdd(ItemId.Repel, 1));

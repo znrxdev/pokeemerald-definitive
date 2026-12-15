@@ -11,9 +11,9 @@ public sealed class OpeningAcceptance001Tests
     internal static TraversalSession New(PlayerAvatar avatar=PlayerAvatar.Brendan,int seed=1)
     {
         var baseContent=LegalNewGameTests.Content();
-        var maps=new WorldMapCatalogue(baseContent.Maps.Maps.Select(m=>PokemonCenterMaintenance001.Apply(m)));
+        var maps=new WorldMapCatalogue(baseContent.Maps.Maps.Select(m=>PokemonCenterMaintenance.Apply(m)));
         string[] names=["source-events.json","interior-events-054.json","movement-events-057.json","new-game-events-065.json","town-transition-events-065.json","mother-events-066.json","clock-events-066.json","story-events-066.json","rescue-events-066.json","lab-start-events-001.json","whiteout-events-067.json","route103-events-001.json","mom-heal-001.json","campaign-services-001.json","oldale-healing-005.json","pc-opening-005-r3.json","opening-accessible008.json","oldale-employee008.json","opening-source-npcs008.json","opening-boundaries008.json","opening-furniture008.json","opening-region-map008.json"];
-        var bundles=names.Append("center-resume-002.json").Select(n=>JsonSerializer.Deserialize<SourceEventBundle>(File.ReadAllText(Path.Combine(LegalNewGameTests.Root,"Events",n)),EventContentCatalog.JsonOptions)!).Append(PokemonCenterMaintenance001.Content()).ToArray();
+        var bundles=names.Append("center-resume-002.json").Select(n=>JsonSerializer.Deserialize<SourceEventBundle>(File.ReadAllText(Path.Combine(LegalNewGameTests.Root,"Events",n)),EventContentCatalog.JsonOptions)!).Append(PokemonCenterMaintenance.Content()).ToArray();
         var content=new EventContentCatalog(new(1,bundles.SelectMany(b=>b.Events).GroupBy(e=>e.Id).Select(g=>g.Last()).ToArray(),bundles.SelectMany(b=>b.Dialogues).GroupBy(e=>e.Id).Select(g=>g.Last()).ToArray(),bundles[0].MacroSourceSha256),movementEnabled:true,trainerBattlesEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);
         return NewGameSessionFactory.Create(maps,content,new("HOENN",avatar),baseContent.Reset,baseContent.Scripts,baseContent.Doors,_=>WarpResourceStatus.Available,new(TextSpeed.Instant),(uint)seed);
     }
@@ -22,7 +22,7 @@ public sealed class OpeningAcceptance001Tests
     [InlineData(PlayerAvatar.May,0)][InlineData(PlayerAvatar.May,1)][InlineData(PlayerAvatar.May,2)]
     public void LegalStoryPcMenusTradeInteriorsMaintenanceAndRivalUseOnlyOrdinaryActions(PlayerAvatar avatar,int starter)
     {
-        var s=New(avatar);var plan=new OpeningAcceptanceReplay001(avatar,starter);var trainer=new TrainerBattleMenu098(s.Events!);
+        var s=New(avatar);var plan=new OpeningAcceptanceReplay001(avatar,starter);var trainer=new TrainerBattleMenu(s.Events!);
         int usedPotions=0;
         int twinPageSounds=0;
         bool sawBedroomPc=false;
@@ -33,7 +33,7 @@ public sealed class OpeningAcceptance001Tests
         for(int tick=0;tick<180000&&!plan.Complete(s);tick++)
         {
             if(s.Snapshot.Map=="MAP_OLDALE_TOWN"&&!probeStarted){probeStarted=true;gateRandom=s.GameState.RandomState;}
-            var d=probeStarted&&!gate.Complete?new OpeningAcceptanceDecision001(gate.Decide(s)):plan.Decide(s,trainer.Snapshot);seen.Add(plan.Stage);var e=s.Events!;var menus=e.Menus001!;
+            var d=probeStarted&&!gate.Complete?new OpeningAcceptanceDecision001(gate.Decide(s)):plan.Decide(s,trainer.Snapshot);seen.Add(plan.Stage);var e=s.Events!;var menus=e.Menus!;
             if(probeStarted&&!gate.Complete)Assert.Equal(gateRandom,s.GameState.RandomState);
             if(d.Menu is {} menu)Assert.True(menus.Handle(menus.Snapshot.Revision,menu));
             else if(d.OpenMenu){Assert.Null(s.SaveBlockedReason);menus.OpenField();}
@@ -84,7 +84,7 @@ public sealed class OpeningAcceptance001Tests
             {
                 var twin=Assert.Single(s.Actors,a=>a.LocalId=="LOCALID_LITTLEROOT_TWIN");
                 Assert.InRange(twin.Y,(ushort)8,(ushort)12);
-                Assert.Equal("LITTLEROOT TOWN",s.SourceLocationName008());
+                Assert.Equal("LITTLEROOT TOWN",s.SourceLocationName());
                 sawGuideAfterRescue=true;
             }
             if(s.Party.Active is{} mon){identity??=mon.Personality;Assert.Equal(identity,mon.Personality);}
@@ -106,7 +106,7 @@ public sealed class OpeningAcceptance001Tests
             Assert.Null(s.WildFailure);Assert.NotEqual("Blocked",s.Lifecycle?.Phase);
             Assert.False(e.Snapshot.LastResult.StartsWith("EventFailed",StringComparison.Ordinal),plan.Stage+" "+e.Snapshot.LastResult);
         }
-        Assert.True(plan.Complete(s),plan.Stage+" "+JsonSerializer.Serialize(new{s.Snapshot,Events=s.Events!.Snapshot,Menu=s.Events.Menus001!.Snapshot}));
+        Assert.True(plan.Complete(s),plan.Stage+" "+JsonSerializer.Serialize(new{s.Snapshot,Events=s.Events!.Snapshot,Menu=s.Events.Menus!.Snapshot}));
         Assert.Contains("HomePC",seen);Assert.Contains("FieldMenus",seen);Assert.Contains("Mart",seen);Assert.Contains("Visit",seen);
         Assert.True(sawBedroomPc);
         Assert.Equal(new[]{"Route103_EventScript_Boy","Route103_EventScript_RouteSign"},plan.ObservedOpeningEvents008);
@@ -123,7 +123,7 @@ public sealed class OpeningAcceptance001Tests
             s.ResolveSourceGraphics("OBJ_EVENT_GFX_VAR_0"));
         Assert.Equal("OBJ_EVENT_GFX_WOMAN_4",s.ResolveSourceGraphics("OBJ_EVENT_GFX_WOMAN_4"));
         Assert.True(gate.Complete);Assert.DoesNotContain("FLAG_ADVENTURE_STARTED",s.WorldSnapshot.Flags);Assert.Contains("FLAG_VISITED_OLDALE_TOWN",s.WorldSnapshot.Flags);
-        Assert.Equal(3150u,s.GameState.Wallet.Money);Assert.Empty(s.GameState.PcItems001.Snapshot());Assert.Equal(2-usedPotions,s.GameState.Inventory.Count(ItemId.Potion));
+        Assert.Equal(3150u,s.GameState.Wallet.Money);Assert.Empty(s.GameState.PcItems.Snapshot());Assert.Equal(2-usedPotions,s.GameState.Inventory.Count(ItemId.Potion));
         Assert.Contains("FLAG_RECEIVED_POTION_OLDALE",s.WorldSnapshot.Flags);
         Assert.Contains("story:oldale-potion",s.CaptureGameSave().World.ItemLedger);
         Assert.Equal(s.GameState.PlayerIdentity!.OriginalTrainerId,s.Party.Active!.OriginalTrainerId);

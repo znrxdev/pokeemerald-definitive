@@ -13,11 +13,11 @@ public sealed class BattleEvolutionBatch105Tests
         LegalNewGameTests.SettleTruck(session);
         var state = session.GameState;
         state.Party.SetSlot(0, Member(0x00050000, 6));
-        var before = BattleEvolutionBatch105.Capture(state.Party);
+        var before = BattleEvolutionBatch.Capture(state.Party);
         var leveled = Member(0x00050000, 7) with { Nickname = "SPARK", Pokerus = 0 };
         state.Party.SetSlot(0, leveled);
         var rng = state.RandomState;
-        var batch = new BattleEvolutionBatch105(state, before);
+        var batch = new BattleEvolutionBatch(state, before);
         Assert.Same(leveled, state.Party.Slots[0]);
         Assert.False(batch.Committed);
         Assert.Throws<InvalidOperationException>(() => batch.BeginNextMove());
@@ -27,7 +27,7 @@ public sealed class BattleEvolutionBatch105Tests
         Assert.Equal(61, evolved.Pokemon.AbilityId);
         Assert.Equal("SPARK", evolved.Nickname);
         Assert.Equal(leveled.Moves, evolved.Moves);
-        Assert.Contains((SpeciesId)266, state.CampaignServices005!.Acquisition006!.Pokedex!.Caught);
+        Assert.Contains((SpeciesId)266, state.CampaignServices!.Acquisition!.Pokedex!.Caught);
         batch.Commit();
         Assert.Same(evolved, state.Party.Slots[0]);
         Assert.Equal(MoveId.Harden, batch.BeginNextMove());
@@ -46,16 +46,16 @@ public sealed class BattleEvolutionBatch105Tests
     {
         var member = Member(0x00040000, 7);
         var state = new ApplicationGameState(new([member]), new Sfc32Random(23).Capture());
-        var entry = new EvolutionEntry105(0, member.Personality, SpeciesId.Wurmple, 6);
-        var batch = new BattleEvolutionBatch105(state, [entry]);
+        var entry = new EvolutionEntry(0, member.Personality, SpeciesId.Wurmple, 6);
+        var batch = new BattleEvolutionBatch(state, [entry]);
         batch.Finish(canceled: true);
         Assert.True(batch.Complete);
         Assert.Same(member, state.Party.Slots[0]);
         Assert.True(Assert.Single(batch.Results).Canceled);
-        Assert.True(new BattleEvolutionBatch105(state, BattleEvolutionBatch105.Capture(state.Party)).Complete);
-        var later = BattleEvolutionBatch105.Capture(state.Party);
+        Assert.True(new BattleEvolutionBatch(state, BattleEvolutionBatch.Capture(state.Party)).Complete);
+        var later = BattleEvolutionBatch.Capture(state.Party);
         state.Party.SetSlot(0, Member(member.Personality, 8));
-        var retry = new BattleEvolutionBatch105(state, later);
+        var retry = new BattleEvolutionBatch(state, later);
         Assert.Equal((SpeciesId)268, retry.Current!.After.Pokemon.Species);
     }
 
@@ -67,7 +67,7 @@ public sealed class BattleEvolutionBatch105Tests
             Moves = [new(33, 13, 56), new(81, 9, 40), new(40, 2, 35), new(57, 4, 15)]
         };
         var state = new ApplicationGameState(new([member]), new Sfc32Random(3).Capture());
-        var batch = new BattleEvolutionBatch105(state, [new(0, member.Personality, SpeciesId.Wurmple, 6)]);
+        var batch = new BattleEvolutionBatch(state, [new(0, member.Personality, SpeciesId.Wurmple, 6)]);
         batch.Commit();
         batch.BeginNextMove();
         batch.ResolveMove();
@@ -84,7 +84,7 @@ public sealed class BattleEvolutionBatch105Tests
     {
         var original = Member(0x00040000, 7);
         var state = new ApplicationGameState(new([original]), new Sfc32Random(9).Capture());
-        var batch = new BattleEvolutionBatch105(state, [new(0, original.Personality, SpeciesId.Wurmple, 6)]);
+        var batch = new BattleEvolutionBatch(state, [new(0, original.Personality, SpeciesId.Wurmple, 6)]);
         batch.Commit();
         batch.BeginNextMove();
         batch.ResolveMove(decline: true);
@@ -94,7 +94,7 @@ public sealed class BattleEvolutionBatch105Tests
         Assert.Equal(268, (ushort)state.Party.Slots[0]!.Pokemon.Species);
         Assert.DoesNotContain(state.Party.Slots[0]!.Moves, move => move.MoveId == 106);
         state.Party.SetSlot(0, Member(1234, 10));
-        Assert.True(new BattleEvolutionBatch105(state, [new(0, original.Personality, SpeciesId.Wurmple, 6)]).Complete);
+        Assert.True(new BattleEvolutionBatch(state, [new(0, original.Personality, SpeciesId.Wurmple, 6)]).Complete);
     }
 
     [Fact]
@@ -102,16 +102,16 @@ public sealed class BattleEvolutionBatch105Tests
     {
         var member = Member(0x00050000, 7);
         var state = new ApplicationGameState(new([member]), new Sfc32Random(3).Capture());
-        var entry = new EvolutionEntry105(0, member.Personality, SpeciesId.Wurmple, 6);
-        var batch = new BattleEvolutionBatch105(state, [entry]);
+        var entry = new EvolutionEntry(0, member.Personality, SpeciesId.Wurmple, 6);
+        var batch = new BattleEvolutionBatch(state, [entry]);
         state.Party.SetSlot(0, member with { Nickname = "CHANGED" });
         Assert.Throws<InvalidOperationException>(() => batch.Commit());
         var legacy = member with { Pokemon = member.Pokemon with { AbilityId = 0 } };
         state.Party.SetSlot(0, legacy);
-        var blocked = new BattleEvolutionBatch105(state, [entry]);
+        var blocked = new BattleEvolutionBatch(state, [entry]);
         Assert.NotNull(blocked.Failure);
         Assert.True(blocked.Complete);
-        Assert.Single(blocked.Deferred107);
+        Assert.Single(blocked.Deferred);
         Assert.Empty(blocked.Results);
         Assert.Same(legacy, state.Party.Slots[0]);
     }

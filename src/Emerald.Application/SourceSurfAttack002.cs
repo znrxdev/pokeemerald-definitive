@@ -1,19 +1,19 @@
 
 namespace Emerald.Application;
 
-public sealed record SurfAttackFrame002(int X, int Y, int Top, int Bottom, int Eva, int Evb, int Rotation, bool Visible);
+public sealed record SurfAttackFrame(int X, int Y, int Top, int Bottom, int Eva, int Evb, int Rotation, bool Visible);
 
 /// <summary>Original Surf BG1 and scanline task passes, with palette cycle and script sound.</summary>
-public static class SourceSurfAttack002
+public static class SourceSurfAttack
 {
     private sealed record Profile(int Schema, int Move, string Sound, int SoundTick,
-        Dictionary<string, SurfAttackFrame002[]> Frames, string SourcePlanSha256, Dictionary<string, string> SourceHashes);
+        Dictionary<string, SurfAttackFrame[]> Frames, string SourcePlanSha256, Dictionary<string, string> SourceHashes);
     private static readonly Profile Data = Load();
     public const int Duration = 136;
     public static string Sound => Data.Sound;
     public static int SoundTick => Data.SoundTick;
 
-    public static SurfAttackFrame002 Frame(int actor, int tick)
+    public static SurfAttackFrame Frame(int actor, int tick)
     {
         if (actor is not (0 or 1)) throw new ArgumentOutOfRangeException(nameof(actor));
         if (tick < 0) throw new ArgumentOutOfRangeException(nameof(tick));

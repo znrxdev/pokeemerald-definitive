@@ -5,7 +5,7 @@ namespace Emerald.Application;
 
 internal sealed partial class SourceSceneSpecials
 {
-    private ItemId ResolveSourceItem002(string operand)
+    private ItemId ResolveSourceItem(string operand)
     {
         if(operand.StartsWith("VAR_",StringComparison.Ordinal))
             return (ItemId)checked((ushort)world.GetVar(operand));
@@ -13,12 +13,12 @@ internal sealed partial class SourceSceneSpecials
         return ItemCatalog.ResolveRuntimeId(operand);
     }
 
-    private int SourceBagQuery002(string operation)
+    private int SourceBagQuery(string operation)
     {
         var args=operation.Split(':');
         if(args.Length!=3 || !ushort.TryParse(args[2],out var count) || count==0)
             throw new InvalidDataException("Invalid source item query.");
-        ItemId item=ResolveSourceItem002(args[1]);
+        ItemId item=ResolveSourceItem(args[1]);
         return args[0] switch
         {
             "CheckSourceItem002"=>state.Inventory.Count(item)>=count?1:0,
@@ -27,7 +27,7 @@ internal sealed partial class SourceSceneSpecials
         };
     }
 
-    private ItemId[] AvailableSprays002()
+    private ItemId[] AvailableSprays()
     {
         if(world.GetVar("VAR_REPEL_STEP_COUNT") is <0 or >=0x8000)
             throw new NotSupportedException("Lure state requires its own verified field encounter contract.");
@@ -35,21 +35,21 @@ internal sealed partial class SourceSceneSpecials
             .Where(item=>state.Inventory.Count(item)>0).ToArray();
     }
 
-    private bool DrawSprayMenu002(string execution)
+    private bool DrawSprayMenu(string execution)
     {
-        var items=AvailableSprays002();
+        var items=AvailableSprays();
         if(items.Length<2)throw new InvalidOperationException("No source multiple-spray choice is pending.");
-        if(!Menus001.EventOwned)
+        if(!Menus.EventOwned)
         {
             world.SetVar("VAR_0x8003",items.Length);
             for(int index=0;index<items.Length;index++)world.SetVar($"VAR_0x{0x8004+index:X4}",(ushort)items[index]);
         }
-        bool complete=Menus001.Execute(execution,"Sprays",items);
-        if(complete)_completedMenu005=(execution,"DrawSprayMenu002",Menus001.SourceMenuResult005);
+        bool complete=Menus.Execute(execution,"Sprays",items);
+        if(complete)_completedMenu=(execution,"DrawSprayMenu002",Menus.SourceMenuResult);
         return complete;
     }
 
-    private void HandleSprayMenuChoice002()
+    private void HandleSprayMenuChoice()
     {
         int choice=world.GetVar("VAR_RESULT");
         if(choice is <0 or >2)throw new InvalidDataException("Invalid source spray selection.");

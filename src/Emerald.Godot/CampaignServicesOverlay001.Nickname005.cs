@@ -11,7 +11,7 @@ public partial class CampaignServicesOverlay001
     private JsonDocument? _nicknameText005;
     private readonly Dictionary<string,Texture2D> _nicknameTextures005=[];
     private readonly List<ImageTexture> _staticPartyIcons = [];
-    private PokemonNicknameView005? _nicknameView005;
+    private PokemonNicknameView? _nicknameView005;
     private SourceActorDefinition? _waldaDad005;
     private Texture2D? _waldaDadTexture005;
 
@@ -19,7 +19,7 @@ public partial class CampaignServicesOverlay001
     {
         if (_nicknameTextures005.TryGetValue(name, out var texture)) return texture;
         if (name.StartsWith("icon-", StringComparison.Ordinal) && ushort.TryParse(name[5..], out var species))
-            texture = SpeciesPortraitTexture.TryLoad(SourceEvolutionResources105.IconResource((SpeciesId)species))
+            texture = SpeciesPortraitTexture.TryLoad(SourceEvolutionResources.IconResource((SpeciesId)species))
                 ?? CreateStaticPartyIcon((SpeciesId)species);
         else
             texture = GD.Load<Texture2D>(NicknameRoot005 + name + ".png")
@@ -52,7 +52,7 @@ public partial class CampaignServicesOverlay001
         return new(row[0].GetInt32()/255f,row[1].GetInt32()/255f,row[2].GetInt32()/255f);
     }
 
-    private bool DrawSourceNickname005(PokemonNicknameView005? nickname)
+    private bool DrawSourceNickname005(PokemonNicknameView? nickname)
     {
         if(nickname is not {} view)return false;
         _nicknamePalette005??=JsonDocument.Parse(Godot.FileAccess.GetFileAsString(NicknameRoot005+"palette.json"));
@@ -94,15 +94,15 @@ public partial class CampaignServicesOverlay001
         }
         int baseX=view.WaldaPhrase?77:view.BoxName?94:78;
         DrawObjTexture005(NicknameTexture005("input_arrow"),new(baseX-9,52));
-        for(int i=0;i<(view.WaldaPhrase?WaldaWallpaper005.PhraseLength:view.BoxName?8:12);i++)
+        for(int i=0;i<(view.WaldaPhrase?WaldaWallpaper.PhraseLength:view.BoxName?8:12);i++)
         {
             DrawObjTexture005(NicknameTexture005("underscore"),new(baseX-1+i*8,56));
             if(i<view.Text.Length)_source.Text(this,view.Text[i].ToString(),baseX+i*8,49,"normal",foreground,shadow);
         }
-        if(view.Gender!=BattleDisplayGender001.Genderless)
+        if(view.Gender!=BattleDisplayGender.Genderless)
         {
-            _source.Text(this,view.Gender==BattleDisplayGender001.Male?"♂":"♀",176,49,"normal",
-                NicknameColor005(view.Gender==BattleDisplayGender001.Male?9:5),NicknameColor005(view.Gender==BattleDisplayGender001.Male?8:4));
+            _source.Text(this,view.Gender==BattleDisplayGender.Male?"♂":"♀",176,49,"normal",
+                NicknameColor005(view.Gender==BattleDisplayGender.Male?9:5),NicknameColor005(view.Gender==BattleDisplayGender.Male?8:4));
         }
         if(!keyboard)
         {
@@ -113,10 +113,10 @@ public partial class CampaignServicesOverlay001
             return true;
         }
         _nicknameText005??=JsonDocument.Parse(Godot.FileAccess.GetFileAsString(NicknameRoot005+"keyboard-text.json"));
-        int columns=PokemonNicknameEditor005.Columns[view.Page].Length;
+        int columns=PokemonNicknameEditor.Columns[view.Page].Length;
         if(view.Column<columns)
         {
-            int x=30+PokemonNicknameEditor005.Columns[view.Page][view.Column],y=80+view.Row*16;
+            int x=30+PokemonNicknameEditor.Columns[view.Page][view.Column],y=80+view.Row*16;
             DrawObjRegion005(NicknameTexture005("cursor"),new(x,y,16,16),new(0,0,16,16));
         }
         for(int row=0;row<4;row++)foreach(var glyph in _nicknameText005.RootElement[view.Page][row].EnumerateArray())

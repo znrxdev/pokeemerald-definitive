@@ -20,7 +20,7 @@ public sealed class BattleTransition003Tests
     public void OrdinaryExteriorSelectionUsesEncounterKindAndStrictLevelComparison(
         bool trainer,byte playerLevel,byte enemyLevel,string expected)
     {
-        Assert.Equal(expected,BattleTransitionRules003.Select(trainer,playerLevel,enemyLevel).ToString());
+        Assert.Equal(expected,BattleTransitionRules.Select(trainer,playerLevel,enemyLevel).ToString());
     }
 
     [Theory]
@@ -35,7 +35,7 @@ public sealed class BattleTransition003Tests
     public void LegalLevelBoundariesDoNotReverseTheComparisonOrTreatEqualityAsLower(
         bool trainer,byte playerLevel,byte enemyLevel,string expected)
     {
-        Assert.Equal(expected,BattleTransitionRules003.Select(trainer,playerLevel,enemyLevel).ToString());
+        Assert.Equal(expected,BattleTransitionRules.Select(trainer,playerLevel,enemyLevel).ToString());
     }
 
     [Theory]
@@ -48,6 +48,6 @@ public sealed class BattleTransition003Tests
     public void ByteComparisonDoesNotOverflowOrBecomeSigned(
         bool trainer,byte playerLevel,byte enemyLevel,string expected)
     {
-        Assert.Equal(expected,BattleTransitionRules003.Select(trainer,playerLevel,enemyLevel).ToString());
+        Assert.Equal(expected,BattleTransitionRules.Select(trainer,playerLevel,enemyLevel).ToString());
     }
 }

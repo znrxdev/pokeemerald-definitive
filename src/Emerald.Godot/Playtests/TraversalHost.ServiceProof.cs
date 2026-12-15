@@ -13,13 +13,13 @@ public partial class TraversalHost
         var events = _session.Events!;
         await WaitForge(() => events.Snapshot.Dialogue is { TextComplete: true }, "meet the clerk through the counter", 500);
         await CaptureForgeViewport(mode + "-clerk");
-        for (int i = 0; i < 300 && !events.Menus001!.IsOpen; i++)
+        for (int i = 0; i < 300 && !events.Menus!.IsOpen; i++)
         {
             if (i % 8 == 0 && events.CanConfirmDialogue)
                 TrainerProofKey(Key.Z);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         }
-        if (!events.Menus001!.IsOpen)
+        if (!events.Menus!.IsOpen)
             throw new InvalidOperationException($"{_session.Snapshot.Map} clerk did not open the shop: {events.Snapshot.LastResult}.");
         await CaptureForgeViewport(mode + "-mart");
         if (trade)
@@ -45,7 +45,7 @@ public partial class TraversalHost
 
     private async Task CheckShopTrade(bool edited, string location)
     {
-        var menu = _session.Events!.Menus001!;
+        var menu = _session.Events!.Menus!;
         var state = _session.GameState;
         var before = state.Wallet.Money;
         var potions = state.Inventory.Count(ItemId.Potion);
@@ -142,7 +142,7 @@ public partial class TraversalHost
         for (int frame = 0; frame < 1400 && events.IsActive; frame++)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (!flashing && events.PokemonCenterHeal005 is { MonitorVisible: true })
+            if (!flashing && events.PokemonCenterHeal is { MonitorVisible: true })
             {
                 flashing = true;
                 await CaptureForgeViewport(location + "-healing");
@@ -178,7 +178,7 @@ public partial class TraversalHost
         {
             if (_session.Snapshot.X == x && _session.Snapshot.Y == y)
                 return;
-            var direction = StoryReplay066.Toward(_session, x, y)
+            var direction = StoryReplay.Toward(_session, x, y)
                 ?? throw new InvalidOperationException($"No direction towards ({x},{y}).");
             await ForgeStep(direction);
         }
@@ -232,7 +232,7 @@ public partial class TraversalHost
             if (view.RemainingTicks == 0)
             {
                 var direction = view.X == x && view.Y == y && crossing is not null
-                    ? crossing : StoryReplay066.Toward(_session, x, y);
+                    ? crossing : StoryReplay.Toward(_session, x, y);
                 Inject(direction?.ToString());
             }
         }

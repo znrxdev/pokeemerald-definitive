@@ -3,7 +3,7 @@ using Emerald.Core;
 namespace Emerald.Application;
 
 /// <summary>Keyboard/menu state only. Transactions and every battle rule remain in the shared session/domain.</summary>
-public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 battle,PlayerTrainerIdentity001? ownerIdentity=null,string? playerName=null,PlayerAvatar avatar=PlayerAvatar.Brendan)
+public sealed partial class EncounterBattleMenu(EncounterBattleSession battle,PlayerTrainerIdentity? ownerIdentity=null,string? playerName=null,PlayerAvatar avatar=PlayerAvatar.Brendan)
 {
     private string _phase="Actions",_message=$"Wild {SpeciesCatalog.Get(battle.Battle.Opponent.Species).Name} appeared!";
     private int _selection,_action,_move;
@@ -18,8 +18,8 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
     public string? Diagnostic {get;private set;}
     public string Phase=>_phase;
     public IReadOnlyList<EncounterActionResult> Results=>_results.AsReadOnly();
-    private readonly BattleBagMenu005 _bag = new();
-    private BattlePartyMenu005? _partyMenu005;
+    private readonly BattleBagMenu _bag = new();
+    private BattlePartyMenu? _partyMenu;
     private int[] PartySlots=>Enumerable.Range(0,PartyState.MaxPartySize).Where(slot=>battle.Party.Slots[slot] is not null).ToArray();
     private string[] Labels=>_phase switch
     {
@@ -34,36 +34,36 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
     {
         get
         {
-            if(_phase is "Party" or "Forced"&&(_partyMenu005 is null||_partyMenu005.Forced!=(_phase=="Forced")))
-                _partyMenu005=new(battle.Party,_phase=="Forced",ownerIdentity,playerName,avatar);
+            if(_phase is "Party" or "Forced"&&(_partyMenu is null||_partyMenu.Forced!=(_phase=="Forced")))
+                _partyMenu=new(battle.Party,_phase=="Forced",ownerIdentity,playerName,avatar);
             var state=battle.Battle;var labels=Labels;
             var moves=battle.Session.Phase==PartyBattlePhase.Captured?[]:state.PlayerActionMoves.Select(id=>new CampaignMoveView(id,MoveCatalog.Get(id).Name,id==MoveId.Struggle?(byte)1:state.PlayerPp[id],
                 id==MoveId.Struggle?(byte)1:battle.Party.Active!.Moves.First(move=>move.MoveId==(int)id).MaxPp){Type=MoveCatalog.Get(id).Type}).ToArray();
-            string message=CaptureMessage006()??(_phase=="Placement"?"Add the caught POKéMON to your party?":_phase=="BoxParty"?"Choose a POKéMON to send to the PC.":_phase=="Result"?battle.Outcome switch{EncounterOutcome.Won=>"You won the battle!",EncounterOutcome.Captured=>battle.CapturedBoxSlot is{} box?$"The POKéMON was sent to Box {box.Box+1}!":"The POKéMON joined your party!",EncounterOutcome.Escaped=>"Got away safely!",EncounterOutcome.Lost=>"You are out of usable POKéMON!",_=>"The battle has ended."}:_message);
+            string message=CaptureMessage()??(_phase=="Placement"?"Add the caught POKéMON to your party?":_phase=="BoxParty"?"Choose a POKéMON to send to the PC.":_phase=="Result"?battle.Outcome switch{EncounterOutcome.Won=>"You won the battle!",EncounterOutcome.Captured=>battle.CapturedBoxSlot is{} box?$"The POKéMON was sent to Box {box.Box+1}!":"The POKéMON joined your party!",EncounterOutcome.Escaped=>"Got away safely!",EncounterOutcome.Lost=>"You are out of usable POKéMON!",_=>"The battle has ended."}:_message);
             string phase = _phase == "Actions" && state.RequiredMove(true) is not null ? "LockedMove" : _phase;
             bool megaAvailable = phase == "Moves" && battle.CanChooseBattleForm;
             return new(battle.Id,_revision,phase,0,true,_action,_move,message,state.Player.Species,state.Opponent.Species,state.Player.Level,state.Opponent.Level,state.PlayerHp,state.Player.CalculateStats().Hp,state.OpponentHp,state.Opponent.CalculateStats().Hp,moves,battle.Outcome.ToString(),battle.RandomState,
                 labels.Length==0?null:labels.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
             {
-                Terrain002=battle.Terrain002,MegaAvailable=megaAvailable,MegaSelected=megaAvailable && _megaSelected,
-                PlayerAirborne002=state.PlayerAirborne002,OpponentAirborne002=state.OpponentAirborne002,
-                PlayerIdentity003=battle.Party.Active!.Personality,OpponentIdentity003=battle.OpponentPersonality,
-                PlayerShiny002=PokemonAppearanceRules.IsShiny(battle.Party.Active!),OpponentShiny002=battle.OpponentShiny002,
-                PlayerBall002=(ItemId?)battle.Party.Active!.Origin005?.BallId,
+                Terrain=battle.Terrain,MegaAvailable=megaAvailable,MegaSelected=megaAvailable && _megaSelected,
+                PlayerAirborne=state.PlayerAirborne002,OpponentAirborne=state.OpponentAirborne002,
+                PlayerIdentity=battle.Party.Active!.Personality,OpponentIdentity=battle.OpponentPersonality,
+                PlayerShiny=PokemonAppearanceRules.IsShiny(battle.Party.Active!),OpponentShiny=battle.OpponentShiny,
+                PlayerBall=(ItemId?)battle.Party.Active!.Origin005?.BallId,
                 PlayerName=battle.Party.Active!.Nickname??state.Player.GetSpeciesFacts().Name,
                 OpponentName=state.Opponent.GetSpeciesFacts().Name,
-                PlayerExperience=BattleExperienceView001.From(battle.Party.Active.Pokemon),
+                PlayerExperience=BattleExperienceView.From(battle.Party.Active.Pokemon),
                 PlayerStatus=state.PlayerPersistentStatus.Condition,OpponentStatus=state.OpponentPersistentStatus.Condition,
-                PlayerGender=BattleCardData001.Gender(battle.Party.Active.Personality,state.Player.GetSpeciesFacts().GenderRatio),
-                OpponentGender=BattleCardData001.Gender(battle.OpponentPersonality,state.Opponent.GetSpeciesFacts().GenderRatio),
-                Bag005=_phase=="Bag"?_bag.View(battle.Inventory,battle.RegisteredKeyItem002):null,
-                ItemTargetSlot005=_phase=="Target"?PartySlots[_selection]:null,
-                Party005=_phase is "Party" or "Forced"?_partyMenu005!.Snapshot(_revision):_phase=="CaptureParty"?_captureParty006!.Snapshot(_revision):null,
-                CaptureDex006=_phase=="CaptureDex"?_capture006?.Species:null,
-                CaptureDisplay008=_captureCallbacksStarted006&&_phase is not "CaptureDexNotice"?_capture006?.Species:null,
-                CaptureYesNo006=_phase is "CaptureNameQuestion" or "CapturePlacement",
-                CaptureChoice006=_selection,
-                CaptureNickname006=_phase=="CaptureNaming"?NicknameEditor006!.Snapshot(battle.CaughtPokemon006!):null
+                PlayerGender=BattleCardData.Gender(battle.Party.Active.Personality,state.Player.GetSpeciesFacts().GenderRatio),
+                OpponentGender=BattleCardData.Gender(battle.OpponentPersonality,state.Opponent.GetSpeciesFacts().GenderRatio),
+                BattleBag=_phase=="Bag"?_bag.View(battle.Inventory,battle.RegisteredKeyItem):null,
+                ItemTargetSlot=_phase=="Target"?PartySlots[_selection]:null,
+                Party=_phase is "Party" or "Forced"?_partyMenu!.Snapshot(_revision):_phase=="CaptureParty"?_captureParty!.Snapshot(_revision):null,
+                CaptureDex=_phase=="CaptureDex"?_capture?.Species:null,
+                CaptureDisplay=_captureCallbacksStarted&&_phase is not "CaptureDexNotice"?_capture?.Species:null,
+                CaptureYesNo=_phase is "CaptureNameQuestion" or "CapturePlacement",
+                CaptureChoice=_selection,
+                CaptureNickname=_phase=="CaptureNaming"?CaptureNicknameEditor!.Snapshot(battle.CaughtPokemon!):null
             };
         }
     }
@@ -77,12 +77,12 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
             _revision++;
             return true;
         }
-        if (HandleCapture006(command) is {} captureHandled) { if(captureHandled)_revision++; return captureHandled; }
+        if (HandleCapture(command) is {} captureHandled) { if(captureHandled)_revision++; return captureHandled; }
         if(_phase=="Message")
         {
             if(command!=CampaignBattleCommand.Confirm)return false;
             if (ShowProgressionMessage()) { _revision++; return true; }
-            if(_capture006 is {Result.Success:true} && battle.Outcome!=EncounterOutcome.AwaitingMoveLearning) BeginCaptureCallbacks006();
+            if(_capture is {Result.Success:true} && battle.Outcome!=EncounterOutcome.AwaitingMoveLearning) BeginCaptureCallbacks();
             else {_phase=battle.Outcome switch{EncounterOutcome.Active=>"Actions",EncounterOutcome.AwaitingForcedSwitch=>"Forced",EncounterOutcome.AwaitingMoveLearning=>"Learn",EncounterOutcome.AwaitingCapturePlacement=>"Placement",_=>"Result"};_selection=0;}
         }
         else if(_phase=="Result")
@@ -99,7 +99,7 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
                 _revision++;
                 return true;
             }
-            _action=BattleMenuGrid001.Navigate(_action,4,command);
+            _action=BattleMenuGrid.Navigate(_action,4,command);
             if(command==CampaignBattleCommand.Confirm)
             {
                 _selection=0;
@@ -115,7 +115,7 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
                     _message = "Switching is not allowed in this battle.";
                 }
                 else if(_action==1)_phase="Bag";
-                else if(_action==2){_phase="Party";_partyMenu005=new(battle.Party,false,ownerIdentity,playerName,avatar);}
+                else if(_action==2){_phase="Party";_partyMenu=new(battle.Party,false,ownerIdentity,playerName,avatar);}
                 else Execute(EncounterActionKind.Run);
             }
         }
@@ -144,20 +144,20 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
         else if(_phase=="Moves")
         {
             int count=battle.Battle.PlayerActionMoves.Count;
-            _move=BattleMenuGrid001.Navigate(_move,count,command);
+            _move=BattleMenuGrid.Navigate(_move,count,command);
             if(command==CampaignBattleCommand.Cancel)_phase="Actions";
             if(command==CampaignBattleCommand.Confirm)Execute(EncounterActionKind.Move,move:battle.Battle.PlayerActionMoves[_move],activateForm:_megaSelected);
         }
         else if(_phase is "Party" or "Forced")
         {
-            _partyMenu005??=new(battle.Party,_phase=="Forced",ownerIdentity,playerName,avatar);
-            var decision=_partyMenu005.Handle(command);
-            if(decision.Closed){_phase="Actions";_partyMenu005=null;}
+            _partyMenu??=new(battle.Party,_phase=="Forced",ownerIdentity,playerName,avatar);
+            var decision=_partyMenu.Handle(command);
+            if(decision.Closed){_phase="Actions";_partyMenu=null;}
             else if(decision.SwitchSlot is {} slot)
             {
-                var menu=_partyMenu005;
+                var menu=_partyMenu;
                 Execute(_phase=="Forced"?EncounterActionKind.ForcedSwitch:EncounterActionKind.Switch,slot:slot);
-                if(_results.LastOrDefault() is {Accepted:true})_partyMenu005=null;
+                if(_results.LastOrDefault() is {Accepted:true})_partyMenu=null;
                 else
                 {
                     _phase=menu.Forced?"Forced":"Party";
@@ -228,9 +228,9 @@ public sealed partial class EncounterBattleMenu067(EncounterBattleSession067 bat
         {
             var result=battle.Submit(new(battle.Id,_battleRevision,kind,move,slot,item,moveSlot){ActivateForm=activateForm});
             _results.Add(result);_battleRevision=result.Revision;_megaSelected=false;
-            if(result.Accepted&&result.Presentation006 is {} presentation)_capture006=presentation;
+            if(result.Accepted&&result.Presentation is {} presentation)_capture=presentation;
             string name = battle.Party.Active?.Nickname ?? battle.Battle.Player.GetSpeciesFacts().Name;
-            _message=!result.Accepted?result.Reason:result.Capture is {} capture?CaptureOutcomeMessage006(capture):result.Escape is {} escape?escape.Success?"Got away safely!":"Can't escape!":kind==EncounterActionKind.Move?$"{name} used {MoveCatalog.Get(result.Turn?.Player.Move??move).Name}!":kind==EncounterActionKind.Item?"Used the item!":kind is EncounterActionKind.LearnMove or EncounterActionKind.DeclineMove?"Move learning completed.":"Go, "+name+"!";
+            _message=!result.Accepted?result.Reason:result.Capture is {} capture?CaptureOutcomeMessage(capture):result.Escape is {} escape?escape.Success?"Got away safely!":"Can't escape!":kind==EncounterActionKind.Move?$"{name} used {MoveCatalog.Get(result.Turn?.Player.Move??move).Name}!":kind==EncounterActionKind.Item?"Used the item!":kind is EncounterActionKind.LearnMove or EncounterActionKind.DeclineMove?"Move learning completed.":"Go, "+name+"!";
             if (result is { Accepted: true, Outcome: EncounterOutcome.OpponentEscaped })
                 _message = result.Reason;
             if(result.Accepted&&result.Turn is {} turn&&kind==EncounterActionKind.Move&&!turn.Player.Executed)

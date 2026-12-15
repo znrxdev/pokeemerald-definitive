@@ -161,7 +161,7 @@ public partial class OriginalCampaignSound005 : Node
             // across the scripted escort, while explicit script music still
             // wins below. It does not suppress Battle or a new save session.
             if(!changedMap || !session.WorldSnapshot.Flags.Contains("FLAG_DONT_TRANSITION_MUSIC"))
-                _fieldMusic = session.SourceMapMusic005;
+                _fieldMusic = session.SourceMapMusic;
         }
 
         var sounds = session.Events?.Sounds;
@@ -212,7 +212,7 @@ public partial class OriginalCampaignSound005 : Node
         }
         if (battleMusic is null) _captureMusicStopped006 = _captureMusicReady006 = false;
         if (_captureMusicStopped006 && !_se2.Playing) _captureMusicReady006 = true;
-        if (session.Evolution105 is { } evolution)
+        if (session.CurrentEvolution is { } evolution)
         {
             ObserveEvolution105(evolution);
             return;

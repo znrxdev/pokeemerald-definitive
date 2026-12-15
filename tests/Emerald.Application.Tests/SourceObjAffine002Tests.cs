@@ -25,7 +25,7 @@ public sealed class SourceObjAffine002Tests
     [InlineData(272,209,0,40,32,64)]
     public void NativeCoefficientAndBoundaryVectorsMatchTheIndependentSourceContract(
         int pa,int pd,int dx,int dy,int x,int y)
-        => Assert.Equal((x,y),SourceObjAffine002.Sample(dx,dy,pa,pd,64,64));
+        => Assert.Equal((x,y),SourceObjAffine.Sample(dx,dy,pa,pd,64,64));
 
     [Theory]
     [InlineData(173,95)]
@@ -33,17 +33,17 @@ public sealed class SourceObjAffine002Tests
     [InlineData(209,79)]
     public void DoubleCanvasPreservesTheSourceRowsThatARegularCanvasWouldClip(int pd,int expected)
     {
-        int rows=Enumerable.Range(-64,128).Count(y=>SourceObjAffine002.Sample(0,y,272,pd,64,64).Y is >=0 and <64);
+        int rows=Enumerable.Range(-64,128).Count(y=>SourceObjAffine.Sample(0,y,272,pd,64,64).Y is >=0 and <64);
         Assert.Equal(expected,rows);
     }
 
     [Fact]
     public void ThePcCallerSuppliesTheReciprocalOnceButNativeCoefficientsStayDirect()
     {
-        Assert.Equal((0,0),SourceObjAffine002.Sample(-8,-8,512,512,32,32));
-        Assert.Equal((30,30),SourceObjAffine002.Sample(7,7,512,512,32,32));
-        Assert.Equal((32,16),SourceObjAffine002.Sample(8,0,512,512,32,32));
-        Assert.Equal((0,32),SourceObjAffine002.Sample(-30,0,272,173,64,64));
+        Assert.Equal((0,0),SourceObjAffine.Sample(-8,-8,512,512,32,32));
+        Assert.Equal((30,30),SourceObjAffine.Sample(7,7,512,512,32,32));
+        Assert.Equal((32,16),SourceObjAffine.Sample(8,0,512,512,32,32));
+        Assert.Equal((0,32),SourceObjAffine.Sample(-30,0,272,173,64,64));
     }
 
     [Theory]
@@ -56,5 +56,5 @@ public sealed class SourceObjAffine002Tests
     [InlineData(251,50,-50,251,32,32,69,57)]
     public void BiosQ14CrossTermsRetainSignedArithmeticAndTheSourcePixelBoundary(
         int pa,int pb,int pc,int pd,int dx,int dy,int x,int y)
-        => Assert.Equal((x,y),SourceObjAffine002.Sample(dx,dy,pa,pb,pc,pd,64,64));
+        => Assert.Equal((x,y),SourceObjAffine.Sample(dx,dy,pa,pb,pc,pd,64,64));
 }

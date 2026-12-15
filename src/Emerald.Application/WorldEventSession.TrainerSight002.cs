@@ -9,7 +9,7 @@ public sealed partial class WorldEventSession
     private readonly HashSet<string> _attemptedAuthoredSight = new(StringComparer.Ordinal);
     private string? _lastTrainerSightMap;
 
-    internal bool TryTrainerSight002(Predicate<string>? ambientActorWalking = null)
+    internal bool TryTrainerSight(Predicate<string>? ambientActorWalking = null)
     {
         if (IsActive || RequiresNeutralInput || TrainerBattles is null)
             return false;
@@ -31,7 +31,7 @@ public sealed partial class WorldEventSession
             }
             // The actor's logical destination is reserved before its field animation settles.
             if (authored && ambientActorWalking?.Invoke(definition.LocalId) == true) continue;
-            int distance = TrainerSightDistance002(_world, _objects, definition, actor);
+            int distance = TrainerSightDistance(_world, _objects, definition, actor);
             if (distance == 0)
             {
                 if (authored) _attemptedAuthoredSight.Remove(definition.LocalId);
@@ -47,12 +47,12 @@ public sealed partial class WorldEventSession
                 // the ray and try again instead of starting every field tick.
                 if (!_attemptedAuthoredSight.Add(definition.LocalId)) continue;
                 var cue = Sounds is null ? (EventOperation?)null : new(EventOpCode.PlaySe, "SE_PIN");
-                prelude = TrainerApproach002(actor, distance, cue, authored: true);
+                prelude = TrainerApproach(actor, distance, cue, authored: true);
             }
             else
             {
                 if (SourceTrainerEncounterCue(id) is not { } cue) continue;
-                prelude = TrainerApproach002(actor, distance, cue, authored: false);
+                prelude = TrainerApproach(actor, distance, cue, authored: false);
             }
             var result = Begin(id, actor.Definition, actor.Definition.LocalId, prelude: prelude);
             if (!result.Accepted) return false;
@@ -79,7 +79,7 @@ public sealed partial class WorldEventSession
         return operations[1].Argument == defeated && !_world.HasFlag(defeated) ? operations[2] : null;
     }
 
-    internal static int TrainerSightDistance002(WorldState world, NativeObjectRegistry objects, WorldObject definition, NativeNpcState actor)
+    internal static int TrainerSightDistance(WorldState world, NativeObjectRegistry objects, WorldObject definition, NativeNpcState actor)
     {
         if (!TerrainRules.ElevationsMeet(world.Elevation, definition.Elevation)) return 0;
         var (dx, dy) = actor.Facing switch
@@ -104,7 +104,7 @@ public sealed partial class WorldEventSession
         return distance;
     }
 
-    private static EventOperation[] TrainerApproach002(NativeNpcState actor, int distance, EventOperation? cue, bool authored)
+    private static EventOperation[] TrainerApproach(NativeNpcState actor, int distance, EventOperation? cue, bool authored)
     {
         string walk = "walk_" + actor.Facing.ToString().ToLowerInvariant();
         string id = actor.Definition.LocalId;

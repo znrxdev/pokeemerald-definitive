@@ -20,7 +20,7 @@ public partial class BattleOverlay066
 
     private Texture2D StatBattlerTexture002(Texture2D battler, int actor, Vector2 position)
     {
-        if (Visual003 is not { Event: { Actor: var target, StatChange002: { } effect } clip, Tick: var tick }
+        if (Visual003 is not { Event: { Actor: var target, StatChange: { } effect } clip, Tick: var tick }
             || actor != target)
             return battler;
         var (scrollX, scrollY, alpha) = effect.At(tick);
@@ -60,7 +60,7 @@ public partial class BattleOverlay066
                 int color = (backgroundRow + ((screenX + x + scrollX) & 255)) * 4;
                 if (_statBase002[pixel + 3] == 0 || background[color + 3] == 0) continue;
                 for (int channel = 0; channel < 3; channel++)
-                    _statPixels002[pixel + channel] = SourceStatItemPresentation002.BlendChannel(
+                    _statPixels002[pixel + channel] = SourceStatItemPresentation.BlendChannel(
                         background[color + channel], _statBase002[pixel + channel], alpha);
             }
         }

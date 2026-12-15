@@ -2,9 +2,9 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public static partial class SourceWallyPresentation002
+public static partial class SourceWallyPresentation
 {
-    private static readonly SourceBallRelease002 BallRelease=new(Data.SendOutDelay,24,68,72,118);
+    private static readonly SourceBallRelease BallRelease=new(Data.SendOutDelay,24,68,72,118);
     public static int SendOutOpenTick=>BallRelease.OpenTick;
     public static int BallReleaseCompleteTick=>BallRelease.CryTick;
     public static int SendOutCryTick=>BallRelease.CryTick;
@@ -18,7 +18,7 @@ public static partial class SourceWallyPresentation002
     /// healthbox. Ordinary intros use a separate controller gate.</summary>
     public sealed class SendOut
     {
-        private readonly SourceTriangleDown002 _motion;
+        private readonly SourceTriangleDown _motion;
         public int HealthboxStart {get;}
         public int Duration=>HealthboxStart+Data.HealthboxSlideSteps;
 

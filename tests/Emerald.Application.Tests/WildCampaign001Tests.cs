@@ -15,7 +15,7 @@ public sealed class WildCampaign001Tests
         int checkedVectors=0,encounters=0;var leadRng=new Sfc32Random(1);var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref leadRng);
         foreach(var vector in doc.RootElement.GetProperty("vectors").EnumerateArray())
         {
-            var state=new ApplicationGameState(new(),new Sfc32Random(vector.GetProperty("seed").GetUInt32()).Capture());var engine=new LandWildEncounter067(state);
+            var state=new ApplicationGameState(new(),new Sfc32Random(vector.GetProperty("seed").GetUInt32()).Capture());var engine=new LandWildEncounter(state);
             foreach(var expected in vector.GetProperty("steps").EnumerateArray())
             {
                 var actual=engine.Step("MAP_ROUTE101",expected.GetProperty("behavior").GetInt32(),lead);Assert.Equal(expected.GetProperty("status").GetString(),actual.Status.ToString());Assert.Equal(State(expected.GetProperty("before")),actual.Before);
@@ -35,7 +35,7 @@ public sealed class WildCampaign001Tests
     }
     [Fact]public void UnsupportedModifierIsAtomicAndMapEntryResetsFourTransientChecksWithoutRng()
     {
-        var r=new Sfc32Random(4);var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref r);var state=ApplicationGameState.Empty(1);var field=new LandWildEncounter067(state);var before=state.RandomState;
+        var r=new Sfc32Random(4);var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref r);var state=ApplicationGameState.Empty(1);var field=new LandWildEncounter(state);var before=state.RandomState;
         Assert.Equal(WildStepStatus.Unsupported,field.Step("MAP_ROUTE101",2,lead with{HeldItem=ItemId.WhiteHerb}).Status);Assert.Equal(before,state.RandomState);
         for(int i=0;i<4;i++)Assert.Equal(WildStepStatus.Immunity,field.Step("MAP_ROUTE101",0,lead).Status);
         Assert.Equal(before,state.RandomState);field.ResetOnEntry();for(int i=0;i<4;i++)Assert.Equal(WildStepStatus.Immunity,field.Step("MAP_ROUTE103",2,lead).Status);Assert.Equal(before,state.RandomState);
@@ -63,7 +63,7 @@ public sealed class WildCampaign001Tests
             if(s.WildMenu is {} menu)
             {
                 seen=true;var b=s.WildBattle!;encounter=b.Id;Assert.False(b.CaptureAllowed);Assert.NotNull(s.SaveBlockedReason);Assert.False(s.TryCommand(Facing.Up));var v=menu.Snapshot;
-                var cmd=CampaignBattleCommand.Confirm;if(v.Phase=="Moves"&&v.MoveSelection!=(lose?1:0))cmd=BattleMenuGrid001.Toward(v.MoveSelection,lose?1:0);
+                var cmd=CampaignBattleCommand.Confirm;if(v.Phase=="Moves"&&v.MoveSelection!=(lose?1:0))cmd=BattleMenuGrid.Toward(v.MoveSelection,lose?1:0);
                 Assert.True(s.SubmitWildCommand(v.ExecutionId,v.Revision,cmd));s.Tick(null);continue;
             }
             if(seen&&s.SaveBlockedReason is null)break;
@@ -71,9 +71,9 @@ public sealed class WildCampaign001Tests
             if(s.RecoveryOwnsInput||s.Events.IsActive||s.Snapshot.Phase!="Idle"||s.WarpSnapshot.InputLocked||s.WarpSnapshot.RequiresNeutralInput||s.Events.RequiresNeutralInput){s.Tick(null);continue;}
             Facing? direction=s.Snapshot.Map switch
             {
-                "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB"=>StoryReplay066.Toward(s,6,12),
-                "MAP_LITTLEROOT_TOWN"=>s.Snapshot.Y==0&&s.Snapshot.X==11?Facing.Up:StoryReplay066.Toward(s,11,0),
-                "MAP_ROUTE101"=>StoryReplay066.Toward(s,right?15:14,12),_=>throw new InvalidOperationException(s.Snapshot.Map)
+                "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB"=>StoryReplay.Toward(s,6,12),
+                "MAP_LITTLEROOT_TOWN"=>s.Snapshot.Y==0&&s.Snapshot.X==11?Facing.Up:StoryReplay.Toward(s,11,0),
+                "MAP_ROUTE101"=>StoryReplay.Toward(s,right?15:14,12),_=>throw new InvalidOperationException(s.Snapshot.Map)
             };
             if(s.Snapshot.Map=="MAP_ROUTE101"&&s.Snapshot.X==(right?15:14)&&s.Snapshot.Y==12){right=!right;direction=right?Facing.Right:Facing.Left;}
             s.Tick(direction);
@@ -87,7 +87,7 @@ public sealed class WildCampaign001Tests
     [Fact]public void CaptureWithoutPersistentCampaignStorageIsRejectedBeforeAnyMutation()
     {
         var r=new Sfc32Random(1);var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref r);var party=new PartyState();party.Add(lead);party.SelectActive(0);var state=new ApplicationGameState(party,new Sfc32Random(12).Capture());state.Inventory.TryAdd(ItemId.PokeBall,1);var target=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Wurmple,2,ref r);var before=state.RandomState;
-        Assert.Throws<NotSupportedException>(()=>new EncounterBattleSession067("capture",state,target,new(0,0),captureAllowed:true));Assert.Equal(before,state.RandomState);Assert.Equal(1,state.Inventory.Count(ItemId.PokeBall));Assert.Equal(lead,state.Party.Active);
+        Assert.Throws<NotSupportedException>(()=>new EncounterBattleSession("capture",state,target,new(0,0),captureAllowed:true));Assert.Equal(before,state.RandomState);Assert.Equal(1,state.Inventory.Count(ItemId.PokeBall));Assert.Equal(lead,state.Party.Active);
     }
 
 }

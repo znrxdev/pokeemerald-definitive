@@ -50,7 +50,7 @@ public partial class TraversalHost
             resolved.DrainHealHp != Math.Min(12, Math.Max(1, (opponentHp - turn.Value.OpponentHp) / 2)) ||
             turn.Value.PlayerHp != beforeHp + resolved.DrainHealHp ||
             battle.PlayerPp[MoveId.MegaDrain] != beforePp - 1 || trainer.Phase == TrainerBattlePhase.Won ||
-            campaign.Phase != TrainerCampaignPhase098.Active || beforeRandom == campaign.RandomState)
+            campaign.Phase != TrainerCampaignPhase.Active || beforeRandom == campaign.RandomState)
             throw new InvalidOperationException($"Mega Drain did not resolve through Ivan's battle. {events.Snapshot.LastResult}");
 
         await WaitForge(FightReady, "send out the next Magikarp", 1800);
@@ -88,7 +88,7 @@ public partial class TraversalHost
         bool FightReady()
         {
             if (_battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
-            return events.TrainerBattles?.Phase == TrainerCampaignPhase098.Active &&
+            return events.TrainerBattles?.Phase == TrainerCampaignPhase.Active &&
                 !_battleVisual003.Busy && _trainerMenu?.Snapshot?.Phase == "Actions";
         }
     }

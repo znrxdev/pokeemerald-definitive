@@ -6,12 +6,12 @@ namespace Emerald.Application;
 
 public sealed record CampaignStateV2(string RngContract,WorldScenePersistentStateV2 Scene,CampaignClockStateV2 Clock,
     SavedItemV1[] PcItems,uint?[] PartyOriginalTrainerIds);
-internal sealed record GameSaveStateV6Berries(GameSaveStateV1 Domain,PlayerTrainerIdentity001 PlayerIdentity,
-    CampaignStateV2 Campaign,CampaignServicesState005? Services,CampaignAcquisitionCheckpoint006? Acquisition,
+internal sealed record GameSaveStateV6Berries(GameSaveStateV1 Domain,PlayerTrainerIdentity PlayerIdentity,
+    CampaignStateV2 Campaign,CampaignServicesState? Services,CampaignAcquisitionCheckpoint? Acquisition,
     InventoryStack[]? BagStacks);
 internal sealed record GameSaveV6Berries(string Format,int SchemaVersion,string Compatibility,GameSaveStateV6Berries State,string IntegritySha256);
 
-internal static class CampaignBerrySaveCodec002
+internal static class CampaignBerrySaveCodec
 {
     internal const string Compatibility="canonical-domain-v6-campaign-berries-rtc-v1";
     internal static byte[] Encode(TraversalSession session)
@@ -25,17 +25,17 @@ internal static class CampaignBerrySaveCodec002
         var clock=session.Events?.ClockState??throw new InvalidDataException("Campaign clock absent.");
         // Sample once: update plots and RNG before capturing the Domain. The
         // same sample anchors the scene, RNG and clock snapshot coherently.
-        var sampled=clock.Capture002(); session.ProcessBerryTime002(sampled);
-        var campaign=session.CaptureCampaignStateV2(sampled with{LastBerryUpdateMinute=clock.LastBerryUpdateMinute002});
+        var sampled=clock.Capture(); session.ProcessBerryTime(sampled);
+        var campaign=session.CaptureCampaignStateV2(sampled with{LastBerryUpdateMinute=clock.LastBerryUpdateMinute});
         var payload=new GameSaveStateV6Berries(session.CaptureGameSave(),
             session.GameState.PlayerIdentity??throw new InvalidDataException("Campaign identity absent."),campaign,
-            session.GameState.CampaignServices005 is {} services?session.CaptureCampaignServices005() with{Walda=services.Walda}:null,
-            session.GameState.CampaignServices005?.Acquisition006?.Capture(),
+            session.GameState.CampaignServices is {} services?session.CaptureCampaignServices() with{Walda=services.Walda}:null,
+            session.GameState.CampaignServices?.Acquisition?.Capture(),
             session.GameState.Inventory.UsesSourcePockets?session.GameState.Inventory.StackSnapshot().ToArray():null);
         Validate(payload);
         return payload;
     }
-    internal static DecodedGameSave001 Decode(byte[] bytes,JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes,JsonElement root)
     {
         var state=root.GetProperty("state");
         ValidateShape(state);
@@ -44,7 +44,7 @@ internal static class CampaignBerrySaveCodec002
             throw new InvalidDataException("Missing or invalid V6 berry/RTC payload.");
         Validate(payload);
         return new(payload.Domain,payload.PlayerIdentity,6,Services:payload.Services,Acquisition:payload.Acquisition)
-        {BagStacks008=payload.BagStacks,CampaignBerries002=payload.Campaign};
+        {BagStacks=payload.BagStacks,CampaignBerries=payload.Campaign};
     }
     internal static void ValidateShape(JsonElement state)
     {
@@ -90,16 +90,16 @@ internal static class CampaignBerrySaveCodec002
         if(payload.Acquisition is {} history)
         {
             if(payload.Services is null) throw new InvalidDataException("Acquisition requires its services owner.");
-            _=CampaignAcquisitionState006.FromCheckpoint(history,payload.Domain.World.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
+            _=CampaignAcquisitionState.FromCheckpoint(history,payload.Domain.World.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
         }
     }
     internal static void ValidateCampaign(CampaignStateV2 state,GameSaveStateV1 domain)
     {
         if(state is not {Scene:not null,Clock:not null}) throw new InvalidDataException("Campaign scene/clock missing.");
-        WorldClock.Validate002(state.Clock);
+        WorldClock.Validate(state.Clock);
         if(state.Scene.BerryPlots is not {Length:BerryCatalog.PlotCount}) throw new InvalidDataException("V6 requires 128 indexed plots.");
         foreach(var plot in state.Scene.BerryPlots) BerryGrowthRules.Validate(plot);
-        int minute=(int)((WorldClock.Minute002(state.Clock.AbsoluteSeconds)%1440+1440)%1440);
+        int minute=(int)((WorldClock.Minute(state.Clock.AbsoluteSeconds)%1440+1440)%1440);
         // Existing RNG/PC/identity invariants are shared, not copied into a
         // second validator. No legacy berry representation is serialized.
         CampaignSaveCodec.Validate(new(state.RngContract,
@@ -110,22 +110,22 @@ internal static class CampaignBerrySaveCodec002
 
 public sealed partial class TraversalSession
 {
-    public IReadOnlyList<BerryTreeState> BerryPlots002=>_world.BerryPlots002;
-    public CampaignStateV2 CaptureCampaignStateV2()=>CaptureCampaignStateV2(Events?.ClockState.Capture002()
+    public IReadOnlyList<BerryTreeState> BerryPlots=>_world.BerryPlots002;
+    public CampaignStateV2 CaptureCampaignStateV2()=>CaptureCampaignStateV2(Events?.ClockState.Capture()
         ??throw new InvalidOperationException("Campaign clock missing."));
     internal CampaignStateV2 CaptureCampaignStateV2(CampaignClockStateV2 clock)
     {
         if(!IsCampaign) throw new InvalidOperationException("Not a campaign session.");
         if(SaveBlockedReason is {} reason) throw new InvalidOperationException(reason);
         return new(NewGameSessionFactory.RngContract,_world.CaptureSceneStateV2(),clock,
-            GameState.PcItems001.Snapshot().Select(i=>new SavedItemV1((ushort)i.Item,i.Quantity)).ToArray(),
+            GameState.PcItems.Snapshot().Select(i=>new SavedItemV1((ushort)i.Item,i.Quantity)).ToArray(),
             Party.Slots.Select(p=>p?.OriginalTrainerId).ToArray());
     }
-    private void RestoreCampaignStateV2(CampaignStateV2 saved,GameSaveStateV1 domain,long? lastBerryUpdateSeconds002)
+    private void RestoreCampaignStateV2(CampaignStateV2 saved,GameSaveStateV1 domain,long? lastBerryUpdateSeconds)
     {
-        CampaignBerrySaveCodec002.ValidateCampaign(saved,domain); _world.RestoreSceneStateV2(saved.Scene);
-        GameState.PcItems001.RestoreInPlace(saved.PcItems.Select(i=>new InventoryStack((ItemId)i.Id,i.Count)));
-        (Events?.ClockState??throw new InvalidDataException("Campaign clock service missing.")).Restore002(saved.Clock,lastBerryUpdateSeconds002);
+        CampaignBerrySaveCodec.ValidateCampaign(saved,domain); _world.RestoreSceneStateV2(saved.Scene);
+        GameState.PcItems.RestoreInPlace(saved.PcItems.Select(i=>new InventoryStack((ItemId)i.Id,i.Count)));
+        (Events?.ClockState??throw new InvalidDataException("Campaign clock service missing.")).Restore(saved.Clock,lastBerryUpdateSeconds);
         for(int i=0;i<PartyState.MaxPartySize;i++) if(Party.Slots[i] is not null)
             Party.UpdateSlot(i,p=>p with{OriginalTrainerId=saved.PartyOriginalTrainerIds[i]});
     }

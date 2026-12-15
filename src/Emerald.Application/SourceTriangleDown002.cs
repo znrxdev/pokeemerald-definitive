@@ -2,7 +2,7 @@ namespace Emerald.Application;
 
 /// <summary>The existing source TRIANGLE_DOWN back callback, shared by release
 /// and post-KO presentation. Nature selects its speed and repetition count.</summary>
-public sealed class SourceTriangleDown002
+public sealed class SourceTriangleDown
 {
     public int Step { get; }
     private readonly int _cycles;
@@ -10,9 +10,9 @@ public sealed class SourceTriangleDown002
     private int TriangleLength => 3 * SideSteps;
     public int Duration => _cycles == 0 ? 0 : _cycles * (TriangleLength + 1) + 1;
 
-    public SourceTriangleDown002(uint personality, bool enabled = true)
+    public SourceTriangleDown(uint personality, bool enabled = true)
     {
-        int variant = SourceBackMotion002.NatureVariant(personality);
+        int variant = SourceBackMotion.NatureVariant(personality);
         Step = variant == 2 ? 1 : 2;
         _cycles = !enabled ? 0 : variant == 0 ? 2 : 1;
     }

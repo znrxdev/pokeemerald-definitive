@@ -60,7 +60,7 @@ internal static class PartyAcquisition
     public static PartyPokemon Prepare(ApplicationGameState state, WorldState world, SpeciesId species,
         byte level, ref Sfc32Random random)
     {
-        var storage = state.CampaignServices005?.Storage;
+        var storage = state.CampaignServices?.Storage;
         PartyPokemon member;
         do
         {
@@ -71,7 +71,7 @@ internal static class PartyAcquisition
 
         if (world.IsFreshNewGame && state.PlayerIdentity is { } owner)
         {
-            ushort location = CampaignSummaryMetadata005.Instance.LocationId(world.Maps.Find(world.CurrentMap)) ?? ushort.MaxValue;
+            ushort location = CampaignSummaryMetadata.Instance.LocationId(world.Maps.Find(world.CurrentMap)) ?? ushort.MaxValue;
             member = (member with
             {
                 OriginalTrainerId = owner.OriginalTrainerId,
@@ -89,6 +89,6 @@ internal static class PartyAcquisition
         int slot = state.Party.Add(member);
         if (state.Party.ActiveSlot < 0)
             state.Party.SelectActive(slot);
-        state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterCaught(member.Pokemon.Species);
+        state.CampaignServices?.Acquisition?.Pokedex?.RegisterCaught(member.Pokemon.Species);
     }
 }

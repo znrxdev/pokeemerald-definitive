@@ -24,7 +24,7 @@ public sealed class SourcePokedexCryVisual002Tests
             [140] = (0, 27, 170, 61, "5932893AEADCCD5F65B4CF11F1F5DCDC1C1119A147C48493AEC167AD84173F12")
         };
         byte[] samples = [0, 16, 48, 96, 120, 127, 128, 140, 170, 200, 220, 240, 254, 255, 64, 1];
-        var visual = new SourcePokedexCryVisual002(Background());
+        var visual = new SourcePokedexCryVisual(Background());
         visual.StartPlayback();
         for (int tick = 1; tick <= 140; tick++)
         {
@@ -43,9 +43,9 @@ public sealed class SourcePokedexCryVisual002Tests
     [Fact]
     public void PublicationPrecedesWritesAndInvalidInputsLeaveStateUntouched()
     {
-        Assert.Throws<ArgumentException>(() => new SourcePokedexCryVisual002(new byte[63]));
-        Assert.Throws<ArgumentException>(() => new SourcePokedexCryVisual002(Enumerable.Repeat((byte)16, 64).ToArray()));
-        var visual = new SourcePokedexCryVisual002(Background());
+        Assert.Throws<ArgumentException>(() => new SourcePokedexCryVisual(new byte[63]));
+        Assert.Throws<ArgumentException>(() => new SourcePokedexCryVisual(Enumerable.Repeat((byte)16, 64).ToArray()));
+        var visual = new SourcePokedexCryVisual(Background());
         byte[] loaded = visual.Pixels.ToArray();
         visual.StartPlayback();
         Assert.Throws<ArgumentException>(() => visual.Advance(true, new byte[15]));

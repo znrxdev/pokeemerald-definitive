@@ -11,35 +11,35 @@ public sealed class MoveRelearner005Tests
         new(SpeciesId.Mudkip,9,ExperienceTables.For(GrowthRate.MediumSlow,9),NatureId.Hardy,default,default,67),
         moves.Select(id=>new MoveState((int)id,1,MoveCatalog.Get(id).Pp)));
 
-    private static (TraversalSession Session,CampaignMenuSession001 Menus) Open(PartyPokemon member)
+    private static (TraversalSession Session,CampaignMenuSession Menus) Open(PartyPokemon member)
     {
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);
         session.Party.Add(member);session.Party.SelectActive(0);
-        var menus=session.Events!.Menus001!;menus.OpenField();
-        Press(menus,CampaignMenuCommand001.Confirm);Press(menus,CampaignMenuCommand001.Confirm);Press(menus,CampaignMenuCommand001.Confirm);
-        Press(menus,CampaignMenuCommand001.Right);Press(menus,CampaignMenuCommand001.Right);Press(menus,CampaignMenuCommand001.Start);
+        var menus=session.Events!.Menus!;menus.OpenField();
+        Press(menus,CampaignMenuCommand.Confirm);Press(menus,CampaignMenuCommand.Confirm);Press(menus,CampaignMenuCommand.Confirm);
+        Press(menus,CampaignMenuCommand.Right);Press(menus,CampaignMenuCommand.Right);Press(menus,CampaignMenuCommand.Start);
         return(session,menus);
     }
-    private static void Press(CampaignMenuSession001 menus,CampaignMenuCommand001 command=CampaignMenuCommand001.Confirm)
+    private static void Press(CampaignMenuSession menus,CampaignMenuCommand command=CampaignMenuCommand.Confirm)
         =>Assert.True(menus.Handle(menus.Snapshot.Revision,command));
     private static void Until(TraversalSession session,Func<bool> condition)
     {
-        for(int frame=0;frame<6000&&!condition();frame++)session.Events!.TickFieldMenuFrame005();
+        for(int frame=0;frame<6000&&!condition();frame++)session.Events!.TickFieldMenuFrame();
         Assert.True(condition());
     }
     private static void FinishText(TraversalSession session)
     {
-        Until(session,()=>session.Events!.Menus001!.Snapshot.Relearner!.TextComplete);
-        var menu=session.Events!.Menus001!;
+        Until(session,()=>session.Events!.Menus!.Snapshot.Relearner!.TextComplete);
+        var menu=session.Events!.Menus!;
         if(menu.Snapshot.Relearner!.State=="Message")Press(menu);
     }
-    private static void Question(TraversalSession session)=>Until(session,()=>session.Events!.Menus001!.Snapshot.Relearner!.State=="YesNo");
+    private static void Question(TraversalSession session)=>Until(session,()=>session.Events!.Menus!.Snapshot.Relearner!.State=="YesNo");
 
     [Fact]
     public void EligibilityUsesEmeraldStarterOrderCurrentLevelAndKnownMovesOnly()
     {
-        Assert.Equal(new[]{MoveId.MudSlap},CampaignMenuSession001.EligibleReminders005(Mudkip(MoveId.Tackle,MoveId.Growl,MoveId.WaterGun)));
-        Assert.Empty(CampaignMenuSession001.EligibleReminders005(Mudkip(MoveId.Tackle,MoveId.Growl) with
+        Assert.Equal(new[]{MoveId.MudSlap},CampaignMenuSession.EligibleReminders(Mudkip(MoveId.Tackle,MoveId.Growl,MoveId.WaterGun)));
+        Assert.Empty(CampaignMenuSession.EligibleReminders(Mudkip(MoveId.Tackle,MoveId.Growl) with
         {Pokemon=Mudkip(MoveId.Tackle).Pokemon with {Level=1,Experience=0}}));
     }
 
@@ -56,15 +56,15 @@ public sealed class MoveRelearner005Tests
         Assert.Equal("WaitFanfare",menus.Snapshot.Relearner!.State);
         Assert.Equal("MUS_LEVEL_UP",session.Events!.Fanfare!.Snapshot!.Identity);
         Assert.Equal(80,session.Events.Fanfare.Snapshot.RemainingTicks);
-        for(int i=0;i<80;i++)session.Events.TickFieldMenuFrame005();
+        for(int i=0;i<80;i++)session.Events.TickFieldMenuFrame();
         Assert.Equal("WaitFanfare",menus.Snapshot.Relearner!.State);
-        session.Events.TickFieldMenuFrame005();Assert.Equal("List",menus.Snapshot.Relearner!.State);
+        session.Events.TickFieldMenuFrame();Assert.Equal("List",menus.Snapshot.Relearner!.State);
         Assert.Equal(member.Personality,session.Party.Active.Personality);Assert.Equal(random,session.GameState.RandomState);
         Assert.Equal(worldTick,session.Snapshot.Tick);
         // Advancing a menu task must not move the World guard ahead of the paused World clock.
         session.Events.Fanfare.Play("later-event","MUS_LEVEL_UP");session.Events.Fanfare.Tick(worldTick+1);
         Assert.Equal(79,session.Events.Fanfare.Snapshot.RemainingTicks);
-        Assert.False(menus.Handle(menus.Snapshot.Revision-1,CampaignMenuCommand001.Confirm));
+        Assert.False(menus.Handle(menus.Snapshot.Revision-1,CampaignMenuCommand.Confirm));
     }
 
     [Fact]
@@ -76,14 +76,14 @@ public sealed class MoveRelearner005Tests
         FinishText(session);FinishText(session);Question(session);Press(menus);FinishText(session);
         Assert.Equal("SummaryRelearnPick",menus.Page);
         Press(menus);Assert.Equal("HM moves can't be\nforgotten now.",menus.Snapshot.Relearner!.PickerNotice);
-        Assert.Same(member,session.Party.Active);Press(menus,CampaignMenuCommand001.Cancel);
-        Press(menus,CampaignMenuCommand001.Down);Press(menus);
+        Assert.Same(member,session.Party.Active);Press(menus,CampaignMenuCommand.Cancel);
+        Press(menus,CampaignMenuCommand.Down);Press(menus);
         Assert.Same(member,session.Party.Active); // no early replacement during Poof pages
         var sounds=session.Events!.Sounds!;
         for(int i=0;i<5;i++)
         {
             Press(menus);Assert.Same(member,session.Party.Active);
-            for(int frame=0;frame<15;frame++)session.Events.TickFieldMenuFrame005();
+            for(int frame=0;frame<15;frame++)session.Events.TickFieldMenuFrame();
         }
         FinishText(session);Assert.Single(sounds.Requests,r=>r.Identity=="SE_BALL_BOUNCE_1");
         FinishText(session);FinishText(session);
@@ -99,10 +99,10 @@ public sealed class MoveRelearner005Tests
     public void CancellingTeachOrLeavingDoesNotMutateDomainOrLearnTwice()
     {
         var member=Mudkip(MoveId.Tackle);var (session,menus)=Open(member);var random=session.GameState.RandomState;
-        Press(menus);Question(session);Press(menus,CampaignMenuCommand001.Cancel);
+        Press(menus);Question(session);Press(menus,CampaignMenuCommand.Cancel);
         Assert.Equal("List",menus.Snapshot.Relearner!.State);Assert.Same(member,session.Party.Active);
-        Press(menus,CampaignMenuCommand001.Cancel);Question(session);Press(menus,CampaignMenuCommand001.Cancel);
-        Assert.Equal("Relearn",menus.Page);Press(menus,CampaignMenuCommand001.Cancel);Question(session);Press(menus);
+        Press(menus,CampaignMenuCommand.Cancel);Question(session);Press(menus,CampaignMenuCommand.Cancel);
+        Assert.Equal("Relearn",menus.Page);Press(menus,CampaignMenuCommand.Cancel);Question(session);Press(menus);
         Assert.Equal("Summary",menus.Page);Assert.Same(member,session.Party.Active);Assert.Equal(random,session.GameState.RandomState);
     }
 
@@ -115,7 +115,7 @@ public sealed class MoveRelearner005Tests
                 .Select(move => new MoveState((int)move, 2, MoveCatalog.Get(move).Pp)));
         var (session, menus) = Open(member);
         var rng = session.GameState.RandomState;
-        Press(menus, CampaignMenuCommand001.Down);
+        Press(menus, CampaignMenuCommand.Down);
         Assert.Equal(270, menus.Snapshot.Relearner!.Moves[menus.Snapshot.Relearner.Selection].Id);
         Press(menus); Question(session); Press(menus);
         FinishText(session); FinishText(session); Question(session); Press(menus); FinishText(session);

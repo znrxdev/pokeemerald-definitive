@@ -4,9 +4,9 @@ using Godot;
 
 public partial class TraversalHost
 {
-    private readonly GrassFieldEffect001 _grassFieldClock001 = new();
+    private readonly GrassFieldEffect _grassFieldClock001 = new();
     private readonly Dictionary<string, Sprite2D> _grassFieldSprites001 = new(StringComparer.Ordinal);
-    public IReadOnlyList<GrassFieldPose001> GrassFieldPoses001 { get; private set; } = [];
+    public IReadOnlyList<GrassFieldPose> GrassFieldPoses001 { get; private set; } = [];
 
     // Called after the normal actor poses in UpdateCampaignPresentation.
     // This adapter observes the same logical tick at any render rate.
@@ -16,7 +16,7 @@ public partial class TraversalHost
         var world = _session.Snapshot;
         var motion = _session.Events?.MovementPoses.FirstOrDefault(p => p.ObjectId == "PLAYER");
         var playerCell = motion?.To ?? new MapPosition(world.Map, (ushort)world.X, (ushort)world.Y);
-        var samples = new List<GrassActorSample001>
+        var samples = new List<GrassActorSample>
         {
             new("PLAYER", playerCell.ToPersistentCoordinates(), !_session.IsPlayerHidden,
                 motion?.Command.StartsWith("walk", StringComparison.Ordinal) == true || world.Phase is "Walking" or "Transition")
@@ -44,7 +44,7 @@ public partial class TraversalHost
         {
             if (!_grassFieldSprites001.TryGetValue(pose.Id, out var sprite))
             {
-                string name = pose.Kind == SourceGrassKind001.Tall ? "tall-grass" : "long-grass";
+                string name = pose.Kind == SourceGrassKind.Tall ? "tall-grass" : "long-grass";
                 sprite = new Sprite2D
                 {
                     Name = "GrassFieldEffect001", Texture = GD.Load<Texture2D>("res://GrassFieldEffects001/" + name + ".png"),

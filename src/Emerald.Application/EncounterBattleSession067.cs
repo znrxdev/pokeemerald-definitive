@@ -12,62 +12,66 @@ public sealed record EncounterAction(string Owner,long Revision,EncounterActionK
 }
 public sealed record EncounterActionResult(bool Accepted,string Reason,long Revision,EncounterOutcome Outcome,TurnResult? Turn=null,ActiveCaptureResult? Capture=null,EscapeAttempt? Escape=null)
 {
-    public CapturePresentation006? Presentation006 { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("Presentation006")]
+    public CapturePresentation? Presentation { get; init; }
 }
 public sealed record UnavailableEncounterMove(string MemberName, MoveId Move);
-public sealed record CapturePresentation006(ItemId Ball, ActiveCaptureResult Result, SpeciesId Species,
+public sealed record CapturePresentation(ItemId Ball, ActiveCaptureResult Result, SpeciesId Species,
     uint Personality, bool PreviouslyCaught)
 {
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public CaptureThrowOrigin002? ThrowOrigin002 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("ThrowOrigin002")]
+    public CaptureThrowOrigin? ThrowOrigin {get;init;}
 }
-public sealed record CaptureThrowOrigin002(int X,int Y,int PreparationTicks);
+public sealed record CaptureThrowOrigin(int X,int Y,int PreparationTicks);
 
 /// <summary>Application transaction boundary for ordinary wild singles. The same BattleState resolves every move/response.
 /// It borrows the session's Party/Inventory/Pokedex and borrows Application's one SFC32 stream; rendering never advances it.</summary>
-public sealed partial class EncounterBattleSession067
+public sealed partial class EncounterBattleSession
 {
     private readonly ApplicationGameState _state;
     private readonly ushort? _regionMapSection;
     private ref Sfc32Random _random=>ref _state.Random;
-    private readonly bool _sourcePokerusExit123;
+    private readonly bool _sourcePokerusExit;
     public PostBattlePokerusResult? PokerusExit {get;private set;}
     private readonly PartyPokemon _opponent;
     public uint OpponentPersonality=>_opponent.Personality;
-    public bool? OpponentShiny002=>PokemonAppearanceRules.IsShiny(_opponent);
+    public bool? OpponentShiny=>PokemonAppearanceRules.IsShiny(_opponent);
     private readonly CaptureContext _captureContext;
     private readonly HashSet<int> _participants=[];
     private readonly Dictionary<int,MoveLearningSession> _learning=[];
     private bool _rewardsSettled;
     private PartyPokemon? _pendingCaught;
-    internal Action? CaptureCommitProbe006 { get; set; }
-    public string? FatalFailure006 { get; private set; }
+    internal Action? CaptureCommitProbe { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("FatalFailure006")]
+    public string? FatalFailure { get; private set; }
     public bool CapturePlacementPending=>_pendingCaught is not null;
     public StorageSlot? CapturedBoxSlot {get;private set;}
     public int? CapturedPartySlot {get;private set;}
-    public PartyPokemon? CaughtPokemon006 => _pendingCaught ?? (CapturedPartySlot is {} slot ? Party.Slots[slot] :
+    public PartyPokemon? CaughtPokemon => _pendingCaught ?? (CapturedPartySlot is {} slot ? Party.Slots[slot] :
         CapturedBoxSlot is {} box?Storage.Get(box):null);
-    private bool _captureNamed006;
-    public bool RenameCaptured006(string owner, long revision, string? nickname)
+    private bool _captureNamed;
+    public bool RenameCaptured(string owner, long revision, string? nickname)
     {
-        if (owner != Id || revision != Revision || _captureNamed006 || CaughtPokemon006 is not {} caught ||
+        if (owner != Id || revision != Revision || _captureNamed || CaughtPokemon is not {} caught ||
             Session.Phase != PartyBattlePhase.Captured || _learning.Count != 0) return false;
         if (nickname is not null) NicknameRules.Validate(nickname);
         if (_pendingCaught is not null) _pendingCaught = caught with { Nickname = nickname };
         else Party.UpdateSlot(CapturedPartySlot!.Value, member => member with { Nickname = nickname });
-        _captureNamed006 = true; Revision++; return true;
+        _captureNamed = true; Revision++; return true;
     }
     public string Id {get;}
     public long Revision {get;private set;}
     public int EscapeAttempts {get;private set;}
     public PartyState Party {get;}
     public InventoryState Inventory {get;}
-    internal ItemId? RegisteredKeyItem002 => _state.RegisteredKeyItem002;
+    internal ItemId? RegisteredKeyItem => _state.RegisteredKeyItem;
     public PokedexState Pokedex {get;}
     public PokemonStorageState Storage {get;}
     public PartyBattleSession Session {get;}
     public BattleState Battle=>Session.Battle;
-    public CampaignBattleTerrain002 Terrain002 {get;}
+    [System.Text.Json.Serialization.JsonPropertyName("Terrain002")]
+    public CampaignBattleTerrain Terrain {get;}
     public bool CaptureAllowed {get;}
     public bool RunAllowed {get;}
     public bool BagAllowed { get; }
@@ -76,36 +80,37 @@ public sealed partial class EncounterBattleSession067
     private readonly bool _fleeOnLowPlayerHp;
     public bool CanChooseBattleForm => Outcome == EncounterOutcome.Active && _state.AvailableBattleForm(Battle) is not null;
     public Sfc32State RandomState=>_random.Capture();
-    public IReadOnlyList<EvolutionEntry105> EvolutionEntry105 { get; }
-    public bool RewardsPending=>FatalFailure006 is null&&((!_rewardsSettled&&Session.Phase is PartyBattlePhase.Won or PartyBattlePhase.Captured)||_learning.Count>0||CapturePlacementPending);
+    [System.Text.Json.Serialization.JsonPropertyName("EvolutionEntry105")]
+    public IReadOnlyList<EvolutionEntry> EvolutionEntry { get; }
+    public bool RewardsPending=>FatalFailure is null&&((!_rewardsSettled&&Session.Phase is PartyBattlePhase.Won or PartyBattlePhase.Captured)||_learning.Count>0||CapturePlacementPending);
     public string? ProgressionGap {get;private set;}
     public IReadOnlyList<UnavailableEncounterMove> UnavailableLevelUpMoves { get; private set; } = [];
     public int? PendingLearnerSlot=>_learning.Count==0?null:_learning.Keys.Min();
     public MoveId? PendingLearnedMove=>PendingLearnerSlot is {} slot?_learning[slot].PendingMove:null;
-    public EncounterOutcome Outcome=>FatalFailure006 is not null?EncounterOutcome.Interrupted:_learning.Count>0?EncounterOutcome.AwaitingMoveLearning:CapturePlacementPending?EncounterOutcome.AwaitingCapturePlacement:Session.Phase switch
+    public EncounterOutcome Outcome=>FatalFailure is not null?EncounterOutcome.Interrupted:_learning.Count>0?EncounterOutcome.AwaitingMoveLearning:CapturePlacementPending?EncounterOutcome.AwaitingCapturePlacement:Session.Phase switch
     {
         PartyBattlePhase.Active=>EncounterOutcome.Active,PartyBattlePhase.AwaitingForcedSwitch=>EncounterOutcome.AwaitingForcedSwitch,
         PartyBattlePhase.Won=>EncounterOutcome.Won,PartyBattlePhase.Lost=>EncounterOutcome.Lost,
         PartyBattlePhase.Escaped=>EncounterOutcome.Escaped,PartyBattlePhase.OpponentFled=>EncounterOutcome.OpponentEscaped,
         PartyBattlePhase.Captured=>EncounterOutcome.Captured,_=>EncounterOutcome.Interrupted
     };
-    public EncounterBattleSession067(string id,ApplicationGameState state,PartyPokemon opponent,CaptureContext context,
-        bool captureAllowed=false,bool runAllowed=true,CampaignBattleTerrain002 terrain=CampaignBattleTerrain002.Grass,
+    public EncounterBattleSession(string id,ApplicationGameState state,PartyPokemon opponent,CaptureContext context,
+        bool captureAllowed=false,bool runAllowed=true,CampaignBattleTerrain terrain=CampaignBattleTerrain.Grass,
         ushort? regionMapSection=null, bool allowBag = true, bool allowPartySwitch = true,
         bool firstBattle = false, bool fleeOnLowPlayerHp = false)
     {
         if(!Enum.IsDefined(terrain))throw new ArgumentOutOfRangeException(nameof(terrain));
-        Terrain002=terrain;
+        Terrain=terrain;
         _regionMapSection=regionMapSection;
         _state=state;var party=state.Party;var inventory=state.Inventory;
-        var services=state.CampaignServices005;
-        var pokedex=services?.Acquisition006?.Pokedex??new PokedexState();bool sourcePokerusExit123=false;
-        if(captureAllowed && (services?.Acquisition006?.Pokedex is not { Obtained:true } ||
+        var services=state.CampaignServices;
+        var pokedex=services?.Acquisition?.Pokedex??new PokedexState();bool sourcePokerusExit=false;
+        if(captureAllowed && (services?.Acquisition?.Pokedex is not { Obtained:true } ||
             state.PlayerIdentity is null || opponent.Origin005 is null ||
             opponent.OriginalTrainerId != state.PlayerIdentity.OriginalTrainerId))
             throw new NotSupportedException("Capture requires known persistent Pokédex history, campaign PC and source acquisition data; nothing consumed.");
         if(string.IsNullOrWhiteSpace(id))throw new ArgumentException("Encounter identity is required.",nameof(id));
-        if(sourcePokerusExit123)
+        if(sourcePokerusExit)
         {
             PostBattlePokerus.ValidateParty(party);
             if(captureAllowed&&!opponent.Pokerus.HasValue)throw new NotSupportedException("A capturable opponent requires an explicit persistent Pokerus byte.");
@@ -113,20 +118,20 @@ public sealed partial class EncounterBattleSession067
         context.Validate();opponent.Validate();
         if(opponent.IsFainted)throw new ArgumentException("Encounter target is fainted.",nameof(opponent));
         Id=id;Party=party;Inventory=inventory;Pokedex=pokedex;Storage=services?.Storage??new();_opponent=opponent;_captureContext=context;
-        EvolutionEntry105 = BattleEvolutionBatch105.Capture(party);
+        EvolutionEntry = BattleEvolutionBatch.Capture(party);
         BagAllowed = allowBag;
         PartySwitchAllowed = allowPartySwitch;
         _firstBattle = firstBattle;
         _fleeOnLowPlayerHp = fleeOnLowPlayerHp;
-        CaptureAllowed=captureAllowed && allowBag;RunAllowed=runAllowed;_sourcePokerusExit123=sourcePokerusExit123;
+        CaptureAllowed=captureAllowed && allowBag;RunAllowed=runAllowed;_sourcePokerusExit=sourcePokerusExit;
         Session=new(party,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,
             criticalOptions: new(FirstBattle: firstBattle));
         Battle.SwitchOpponent(opponent);Session.ResolveEntryEvents067(ref _random);Pokedex.RegisterSeen(opponent.Pokemon.Species);_participants.Add(party.ActiveSlot);
     }
 
-    public PostBattlePokerusResult? CompleteNormalReturn123()
+    public PostBattlePokerusResult? CompleteNormalReturn()
     {
-        if(!_sourcePokerusExit123||Outcome==EncounterOutcome.Interrupted)return null;
+        if(!_sourcePokerusExit||Outcome==EncounterOutcome.Interrupted)return null;
         if(PokerusExit is not null)return PokerusExit;
         if(RewardsPending||Outcome is EncounterOutcome.Active or EncounterOutcome.AwaitingForcedSwitch or EncounterOutcome.AwaitingMoveLearning or EncounterOutcome.AwaitingCapturePlacement)
             throw new InvalidOperationException("Settle the encounter and all capture/progression ownership before returning.");
@@ -189,7 +194,7 @@ public sealed partial class EncounterBattleSession067
         if (Battle.RequiredMove(true) is not null && action.Kind is not(EncounterActionKind.Move or EncounterActionKind.Interrupt))
             return Reject("The current move must finish.");
         TurnResult? turn=null;ActiveCaptureResult? capture=null;EscapeAttempt? escape=null;string reason;
-        CapturePresentation006? presentation006 = null;
+        CapturePresentation? presentation = null;
         switch(action.Kind)
         {
             case EncounterActionKind.Move:
@@ -224,7 +229,7 @@ public sealed partial class EncounterBattleSession067
                 if(CaptureMechanics.IsActiveBall(action.Item))
                 {
                     if(Inventory.Count(action.Item)==0)return Reject("Item is not in the owned inventory");
-                    if(!CaptureAllowed)return Reject(_state.CampaignServices005?.Acquisition006?.Pokedex is null
+                    if(!CaptureAllowed)return Reject(_state.CampaignServices?.Acquisition?.Pokedex is null
                         ? "This legacy save has no recorded Pokédex history; capture cannot use an invented caught count."
                         : "Capture prohibited by encounter");
                     if (Battle.OpponentAirborne002) return Reject("Cannot throw a ball! There's no Pokémon in sight!");
@@ -242,22 +247,22 @@ public sealed partial class EncounterBattleSession067
                         Moves=Battle.OpponentPp.Select(pair=>new MoveState((int)pair.Key,pair.Value,_opponent.Moves.First(m=>m.MoveId==(int)pair.Key).MaxPp)).ToArray(),
                         Origin005=_opponent.Origin005! with { BallId=checked((byte)action.Item) }};
                     captured.Validate();
-                    bool previouslyCaught006 = Pokedex.Caught.Contains(captured.Pokemon.Species);
+                    bool previouslyCaught = Pokedex.Caught.Contains(captured.Pokemon.Species);
                     var beforeCapture=_state.CaptureBattleRollback();
                     try
                     {
                         if(!Inventory.TryRemove(action.Item,1))return Reject("Item became unavailable before confirmation");
-                        CaptureCommitProbe006?.Invoke();
+                        CaptureCommitProbe?.Invoke();
                         turn=Session.CommitCaptureTurn(prepared,ref _random);
-                        RecordCaptureAttemptTv002(action.Item);
+                        RecordCaptureAttemptTv(action.Item);
                         if(capture.Value.Success)
                         {
                             if(Party.Count<PartyState.MaxPartySize)CapturedPartySlot=Party.Add(captured);
                             else _pendingCaught=captured;
                             Pokedex.RegisterCaught(captured.Pokemon.Species);
                         }
-                        presentation006 = new(action.Item, capture.Value, captured.Pokemon.Species,
-                            captured.Personality, previouslyCaught006);
+                        presentation = new(action.Item, capture.Value, captured.Pokemon.Species,
+                            captured.Personality, previouslyCaught);
                     }
                     catch(Exception ex) when(ex is NotSupportedException or InvalidOperationException or InvalidDataException or ArgumentException or KeyNotFoundException)
                     {
@@ -265,7 +270,7 @@ public sealed partial class EncounterBattleSession067
                         // Restore shared owners in place, retire this encounter and expose
                         // the technical failure instead of keeping a partially mutated turn.
                         _state.RestoreBattleRollback(beforeCapture);_pendingCaught=null;CapturedPartySlot=null;
-                        FatalFailure006=ex.Message;Revision++;
+                        FatalFailure=ex.Message;Revision++;
                         return new(false,"Capture could not complete; item, party, PC, Pokédex and RNG were restored.",Revision,Outcome);
                     }
                     reason=capture.Value.Reason;
@@ -295,7 +300,7 @@ public sealed partial class EncounterBattleSession067
             default:return Reject("Action is not legal in this phase");
         }
         Session.Snapshot();SettleRewards();Revision++;return new(true,reason,Revision,Outcome,turn,capture,escape)
-        { Presentation006 = presentation006 };
+        { Presentation = presentation };
     }
 
     private MoveId ChooseOpponentMove(ref Sfc32Random random)

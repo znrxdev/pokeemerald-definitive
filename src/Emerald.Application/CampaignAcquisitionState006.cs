@@ -2,21 +2,21 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record CampaignAcquisitionCheckpoint006(PokedexCheckpoint? Pokedex, ushort GcnLinkFlags);
+public sealed record CampaignAcquisitionCheckpoint(PokedexCheckpoint? Pokedex, ushort GcnLinkFlags);
 
 /// <summary>Application owns acquisition history; null Pokédex means unknown legacy
 /// history, never an invented empty count. The source link special has a separate owner.</summary>
-public sealed class CampaignAcquisitionState006
+public sealed class CampaignAcquisitionState
 {
     public const ushort EmeraldUnlockedLinkFlags = 0x803F;
     public PokedexState? Pokedex { get; }
     public ushort GcnLinkFlags { get; private set; }
 
-    private CampaignAcquisitionState006(PokedexState? pokedex, ushort flags)
+    private CampaignAcquisitionState(PokedexState? pokedex, ushort flags)
     { Pokedex = pokedex; GcnLinkFlags = flags; }
 
-    internal static CampaignAcquisitionState006 Fresh() => new(new(), 0);
-    internal static CampaignAcquisitionState006 LegacyAtPokedexGift() => new(null, EmeraldUnlockedLinkFlags);
+    internal static CampaignAcquisitionState Fresh() => new(new(), 0);
+    internal static CampaignAcquisitionState LegacyAtPokedexGift() => new(null, EmeraldUnlockedLinkFlags);
 
     internal void ReceiveSourcePokedex()
     {
@@ -24,9 +24,9 @@ public sealed class CampaignAcquisitionState006
         GcnLinkFlags |= EmeraldUnlockedLinkFlags;
     }
 
-    public CampaignAcquisitionCheckpoint006 Capture() => new(Pokedex?.CaptureCheckpoint(), GcnLinkFlags);
+    public CampaignAcquisitionCheckpoint Capture() => new(Pokedex?.CaptureCheckpoint(), GcnLinkFlags);
 
-    internal static CampaignAcquisitionState006 FromCheckpoint(CampaignAcquisitionCheckpoint006 value, bool worldObtained)
+    internal static CampaignAcquisitionState FromCheckpoint(CampaignAcquisitionCheckpoint value, bool worldObtained)
     {
         if (value is null || value.GcnLinkFlags is not (0 or EmeraldUnlockedLinkFlags) ||
             value.Pokedex is null && value.GcnLinkFlags != EmeraldUnlockedLinkFlags ||
@@ -36,7 +36,7 @@ public sealed class CampaignAcquisitionState006
         return new(value.Pokedex is null ? null : PokedexState.FromCheckpoint(value.Pokedex), value.GcnLinkFlags);
     }
 
-    internal void RestoreInPlace(CampaignAcquisitionCheckpoint006 value)
+    internal void RestoreInPlace(CampaignAcquisitionCheckpoint value)
     {
         if ((value.Pokedex is null) != (Pokedex is null))
             throw new InvalidOperationException("Acquisition history ownership changed during Battle.");

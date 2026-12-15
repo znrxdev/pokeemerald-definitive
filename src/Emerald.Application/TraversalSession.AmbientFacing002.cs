@@ -4,9 +4,9 @@ namespace Emerald.Application;
 
 public sealed partial class TraversalSession
 {
-    private readonly HashSet<string> _ambientFacingInView002 = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _ambientFacingInView = new(StringComparer.Ordinal);
 
-    private void AdvanceAmbientFacing002(WorldMap map)
+    private void AdvanceAmbientFacing(WorldMap map)
     {
         // Existing World has a logical focus rather than the original pixel
         // camera's delayed tile crossing. Do not claim native global RNG timing
@@ -21,11 +21,11 @@ public sealed partial class TraversalSession
                 SourceNpcFacing002.InView(actor.Definition.X, actor.Definition.Y, _world.Position.X, _world.Position.Y);
             if (!visible)
             {
-                if (_ambientFacingInView002.Remove(definition.LocalId))
+                if (_ambientFacingInView.Remove(definition.LocalId))
                     actor.ResetFacingForRespawn002();
                 continue;
             }
-            _ambientFacingInView002.Add(definition.LocalId);
+            _ambientFacingInView.Add(definition.LocalId);
             if (actor.TickFacing002(ref GameState.Random, _world.Position, IsRunningStep, definition.NormalTrainerSightRange))
                 _signals.Add(new(_tick, _step, "AmbientFacingChanged", map.Id, actor.X, actor.Y,
                     $"{definition.LocalId}:{actor.Facing}:{actor.MovementType}"));

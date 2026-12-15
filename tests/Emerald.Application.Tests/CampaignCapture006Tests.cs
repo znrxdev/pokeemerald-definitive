@@ -20,8 +20,8 @@ public sealed class CampaignCapture006Tests
             state.Party.Add(mon);
         }
         state.Party.SelectActive(0);
-        state.CampaignServices005!.Acquisition006!.Pokedex!.RegisterCaught(SpeciesId.Mudkip);
-        if(obtained)state.CampaignServices005.Acquisition006.ReceiveSourcePokedex();
+        state.CampaignServices!.Acquisition!.Pokedex!.RegisterCaught(SpeciesId.Mudkip);
+        if(obtained)state.CampaignServices.Acquisition.ReceiveSourcePokedex();
         var wild=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Zigzagoon,2,ref random) with
         {Personality=999,OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId,
             Origin005=new("HOENN",0,2,16,3,1,70,0,0,false,false)};
@@ -40,15 +40,15 @@ public sealed class CampaignCapture006Tests
     public void CaptureBorrowsPersistentOwnersConsumesOnceAndAddsTheExactAcquiredPokemon(ItemId ball)
     {
         var (state,wild)=Fixture(); state.Inventory.TryAdd(ball,2);
-        var session=new EncounterBattleSession067("unit",state,wild,new(0,1),captureAllowed:true);
+        var session=new EncounterBattleSession("unit",state,wild,new(0,1),captureAllowed:true);
         var originalPlayer=state.Party.Active!;
         var before=state.RandomState;var expected=before;_=Next(ref expected);_=Next(ref expected);
         var result=session.Submit(new("unit",0,EncounterActionKind.Item,Item:ball));
         Assert.True(result.Accepted,result.Reason);Assert.True(result.Capture!.Value.Success);
         Assert.Equal(before.Counter+2,state.RandomState.Counter);Assert.Equal(expected,state.RandomState);
         Assert.Equal(EncounterOutcome.Captured,result.Outcome);Assert.Equal(1,state.Inventory.Count(ball));
-        Assert.Same(state.CampaignServices005!.Storage,session.Storage);
-        Assert.Same(state.CampaignServices005.Acquisition006!.Pokedex,session.Pokedex);
+        Assert.Same(state.CampaignServices!.Storage,session.Storage);
+        Assert.Same(state.CampaignServices.Acquisition!.Pokedex,session.Pokedex);
         var caught=state.Party.Slots[1]!;
         Assert.Equal(wild.Pokemon,caught.Pokemon);Assert.Equal(wild.Personality,caught.Personality);
         Assert.Equal(wild.CurrentHp,caught.CurrentHp);Assert.Equal(wild.Status,caught.Status);
@@ -74,7 +74,7 @@ public sealed class CampaignCapture006Tests
         };
         state.Inventory.TryAdd(ItemId.MasterBall, 1);
         var before = state.RandomState;
-        var session = new EncounterBattleSession067("trace-capture", state, wild, new(0, 1), captureAllowed: true);
+        var session = new EncounterBattleSession("trace-capture", state, wild, new(0, 1), captureAllowed: true);
         Assert.Equal(67, session.Battle.Opponent.AbilityId);
         Assert.Equal(before, state.RandomState);
         var capture = session.Submit(new(session.Id, session.Revision, EncounterActionKind.Item, Item: ItemId.MasterBall));
@@ -89,7 +89,7 @@ public sealed class CampaignCapture006Tests
     {
         var (state,wild)=Fixture(6);state.Inventory.TryAdd(ItemId.PokeBall,1);
         wild=wild with{Moves=wild.Moves.Select(m=>m with{CurrentPp=1}).ToArray()};
-        var session=new EncounterBattleSession067("unit",state,wild,new(0,1),captureAllowed:true);
+        var session=new EncounterBattleSession("unit",state,wild,new(0,1),captureAllowed:true);
         var caught=session.Submit(new("unit",0,EncounterActionKind.Item,Item:ItemId.PokeBall));
         Assert.True(caught.Capture!.Value.Success);Assert.Equal(EncounterOutcome.AwaitingCapturePlacement,session.Outcome);
         Assert.Equal(6,state.Party.Count);Assert.Equal(0,session.Storage.Count);Assert.True(session.RewardsPending);
@@ -99,7 +99,7 @@ public sealed class CampaignCapture006Tests
         var placed=session.Submit(new("unit",session.Revision,swap?EncounterActionKind.SwapCapturedIntoParty:EncounterActionKind.SendCapturedToPc,Slot:1));
         Assert.True(placed.Accepted,placed.Reason);Assert.Equal(EncounterOutcome.Captured,session.Outcome);
         Assert.Equal(random,state.RandomState);Assert.Equal(1,session.Storage.Count);Assert.False(session.RewardsPending);
-        var boxed=state.CampaignServices005!.Storage.Get(new(0,0))!;
+        var boxed=state.CampaignServices!.Storage.Get(new(0,0))!;
         Assert.Equal(swap?chosen.Personality:wild.Personality,boxed.Personality);
         Assert.All(boxed.Moves,m=>Assert.Equal(m.MaxPp,m.CurrentPp));
         if(swap){Assert.Equal(wild.Personality,state.Party.Slots[1]!.Personality);Assert.All(state.Party.Slots[1]!.Moves,m=>Assert.Equal(1,m.CurrentPp));}
@@ -113,16 +113,16 @@ public sealed class CampaignCapture006Tests
     {
         var (state, wild) = Fixture(6);
         state.Inventory.TryAdd(ItemId.MasterBall, 1);
-        var session = new EncounterBattleSession067("capture-menu", state, wild, new(0, 1), captureAllowed: true);
+        var session = new EncounterBattleSession("capture-menu", state, wild, new(0, 1), captureAllowed: true);
         if (alreadyCaught) session.Pokedex.RegisterCaught(wild.Pokemon.Species);
-        var menu = new EncounterBattleMenu067(session);
+        var menu = new EncounterBattleMenu(session);
         void Press(CampaignBattleCommand command) => Assert.True(menu.Handle(session.Id, menu.Snapshot.Revision, command));
         Press(CampaignBattleCommand.Right);   // BAG
         Press(CampaignBattleCommand.Confirm);
         Press(CampaignBattleCommand.Right);   // Poké Balls
         Press(CampaignBattleCommand.Confirm);
         Press(CampaignBattleCommand.Confirm); // USE
-        var presentation = Assert.Single(menu.Results).Presentation006!;
+        var presentation = Assert.Single(menu.Results).Presentation!;
         Assert.Equal(alreadyCaught, presentation.PreviouslyCaught);
         Assert.Equal(wild.Personality, presentation.Personality);
         Assert.Equal(ItemId.MasterBall, presentation.Ball);
@@ -133,23 +133,23 @@ public sealed class CampaignCapture006Tests
         {
             Assert.Equal("CaptureDexNotice", menu.Phase);
             Press(CampaignBattleCommand.Confirm);
-            Assert.Equal(SpeciesId.Zigzagoon, menu.Snapshot.CaptureDex006);
+            Assert.Equal(SpeciesId.Zigzagoon, menu.Snapshot.CaptureDex);
             Press(CampaignBattleCommand.Cancel);
         }
         Assert.Equal("CaptureNameQuestion", menu.Phase);
         Press(CampaignBattleCommand.Confirm);
-        var editor = menu.NicknameEditor006!;
+        var editor = menu.CaptureNicknameEditor!;
         foreach (char letter in "Scout") Assert.True(editor.Type(letter));
         editor.Submit();
-        Assert.False(menu.SubmitCaptureNickname006(session.Id, menu.Snapshot.Revision - 1));
-        Assert.True(menu.SubmitCaptureNickname006(session.Id, menu.Snapshot.Revision));
+        Assert.False(menu.SubmitCaptureNickname(session.Id, menu.Snapshot.Revision - 1));
+        Assert.True(menu.SubmitCaptureNickname(session.Id, menu.Snapshot.Revision));
         Assert.Equal("CapturePlacement", menu.Phase);
         Assert.True(session.RewardsPending);
         Assert.Equal(0, session.Storage.Count);
         if (swap)
         {
             Press(CampaignBattleCommand.Confirm);
-            Assert.Equal("Party", menu.Snapshot.Party005?.Page);
+            Assert.Equal("Party", menu.Snapshot.Party?.Page);
             Press(CampaignBattleCommand.Down);
             Press(CampaignBattleCommand.Confirm);
             Assert.Equal("Scout", state.Party.Slots[1]!.Nickname);
@@ -176,7 +176,7 @@ public sealed class CampaignCapture006Tests
     {
         var result = new ActiveCaptureResult(true, success, checks, 255, 0, critical,
             success && critical, default, default, "contract");
-        var clip = CaptureVisual006.Build(new(ItemId.PokeBall, result, SpeciesId.Poochyena, 7, false));
+        var clip = CaptureVisual.Build(new(ItemId.PokeBall, result, SpeciesId.Poochyena, 7, false));
         Assert.Equal(controllerTicks, clip.ControllerTicks);
         Assert.Equal(visibleShakes, clip.Frames.Count(frame => frame.Phase == "NextShake"));
         Assert.Equal(new[] { "SE_BALL_BOUNCE_1", "SE_BALL_BOUNCE_2", "SE_BALL_BOUNCE_3", "SE_BALL_BOUNCE_4" },
@@ -192,11 +192,11 @@ public sealed class CampaignCapture006Tests
     public void MissingPersistentCaptureContractsRejectBeforeEntryOrRng(string mutation)
     {
         var (state,wild)=Fixture(obtained:mutation!="unobtained");
-        if(mutation=="unknown-history")state.CampaignServices005!.Acquisition006=null;
+        if(mutation=="unknown-history")state.CampaignServices!.Acquisition=null;
         if(mutation=="origin")wild=wild with{Origin005=null};
         if(mutation=="otid")wild=wild with{OriginalTrainerId=123};
         var rng=state.RandomState;
-        Assert.Throws<NotSupportedException>(()=>new EncounterBattleSession067("unit",state,wild,new(0,1),captureAllowed:true));
+        Assert.Throws<NotSupportedException>(()=>new EncounterBattleSession("unit",state,wild,new(0,1),captureAllowed:true));
         Assert.Equal(rng,state.RandomState);Assert.Equal(1,state.Party.Count);
     }
 
@@ -207,8 +207,8 @@ public sealed class CampaignCapture006Tests
         if(failure!="empty")state.Inventory.TryAdd(ItemId.PokeBall,1);
         if(failure=="duplicate")wild=wild with{Personality=100};
         if(failure=="full")for(int box=0;box<14;box++)for(int pos=0;pos<30;pos++)
-            state.CampaignServices005!.Storage.Deposit(new(box,pos),wild with{Personality=(uint)(10000+box*30+pos)});
-        var session=new EncounterBattleSession067("unit",state,wild,new(0,1),captureAllowed:true);
+            state.CampaignServices!.Storage.Deposit(new(box,pos),wild with{Personality=(uint)(10000+box*30+pos)});
+        var session=new EncounterBattleSession("unit",state,wild,new(0,1),captureAllowed:true);
         var before=state.CaptureBattleRollback();
         var result=session.Submit(new("unit",0,EncounterActionKind.Item,Item:ItemId.PokeBall));
         Assert.False(result.Accepted);Assert.Equal(0,session.Revision);Assert.Equal(before.Random,state.RandomState);
@@ -219,9 +219,9 @@ public sealed class CampaignCapture006Tests
     public void FailureAfterBallRemovalRestoresAllOwnersAndRetiresUnusableBattle()
     {
         var (state,wild)=Fixture();state.Inventory.TryAdd(ItemId.PokeBall,1);
-        var session=new EncounterBattleSession067("unit",state,wild,new(0,1),captureAllowed:true);
+        var session=new EncounterBattleSession("unit",state,wild,new(0,1),captureAllowed:true);
         var before=state.CaptureBattleRollback();var dex=session.Pokedex;var pc=session.Storage;
-        session.CaptureCommitProbe006=()=>
+        session.CaptureCommitProbe=()=>
         {
             dex.RegisterCaught(SpeciesId.Poochyena);
             pc.Deposit(new(0,0),wild with{Personality=12345});
@@ -232,7 +232,7 @@ public sealed class CampaignCapture006Tests
         var result=session.Submit(new("unit",0,EncounterActionKind.Item,Item:ItemId.PokeBall));
         Assert.False(result.Accepted);Assert.Equal(EncounterOutcome.Interrupted,session.Outcome);
         Assert.Equal(JsonSerializer.Serialize(before),JsonSerializer.Serialize(state.CaptureBattleRollback()));
-        Assert.Same(dex,state.CampaignServices005!.Acquisition006!.Pokedex);Assert.Same(pc,state.CampaignServices005.Storage);
+        Assert.Same(dex,state.CampaignServices!.Acquisition!.Pokedex);Assert.Same(pc,state.CampaignServices.Storage);
         Assert.False(session.RewardsPending);Assert.False(session.Submit(new("unit",session.Revision,EncounterActionKind.Item,Item:ItemId.PokeBall)).Accepted);
     }
 
@@ -257,7 +257,7 @@ public sealed class CampaignCapture006Tests
             for(int i=0;i<4;i++)if(Next(ref expected)>=threshold){success=false;break;}else passed++;
             if(success)continue;
             exercised=true;var afterShake=expected;_=Next(ref expected); // next turn tie, Work Up has no other RNG
-            var session=new EncounterBattleSession067("unit",state,wild,new(8,1),captureAllowed:true);
+            var session=new EncounterBattleSession("unit",state,wild,new(8,1),captureAllowed:true);
             var hp=state.Party.Active!.CurrentHp;
             var result=session.Submit(new("unit",0,EncounterActionKind.Item,Item:ItemId.PokeBall));
             Assert.True(result.Accepted);Assert.False(result.Capture!.Value.Success);

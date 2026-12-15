@@ -38,11 +38,11 @@ public sealed class NativeBadgeAwardsTests
         Assert.DoesNotContain(canonicalFlag, game.WorldSnapshot.Flags);
         Confirm(game, "The trial starts here.");
         var battle = events.TrainerBattles!;
-        Wait(game, () => battle.Phase == TrainerCampaignPhase098.Active);
+        Wait(game, () => battle.Phase == TrainerCampaignPhase.Active);
         string owner = events.Snapshot.ExecutionId!;
-        for (int i = 0; i < 10 && battle.Phase == TrainerCampaignPhase098.Active; i++)
-            Assert.True(events.SubmitTrainerMove098(owner, MoveId.QuickAttack)?.Player.Executed);
-        Assert.Equal(TrainerCampaignPhase098.DefeatText, battle.Phase);
+        for (int i = 0; i < 10 && battle.Phase == TrainerCampaignPhase.Active; i++)
+            Assert.True(events.SubmitTrainerMove(owner, MoveId.QuickAttack)?.Player.Executed);
+        Assert.Equal(TrainerCampaignPhase.DefeatText, battle.Phase);
         Assert.DoesNotContain(canonicalFlag, game.WorldSnapshot.Flags);
 
         Confirm(game, "I concede.");
@@ -52,7 +52,7 @@ public sealed class NativeBadgeAwardsTests
         Confirm(game, "The trial is complete.");
         Wait(game, () => game.SaveBlockedReason is null);
 
-        var saved = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(game));
+        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(game));
         var restored = game.CreateGameSaveCandidate(saved);
         Assert.Single(restored.WorldSnapshot.Flags, flag => flag == canonicalFlag);
         Wait(restored, () => restored.WorldSnapshot.Position.Y == 5 && restored.Snapshot.Phase == "Idle", Facing.Down);

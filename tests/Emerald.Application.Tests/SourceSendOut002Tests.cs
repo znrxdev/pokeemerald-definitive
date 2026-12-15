@@ -11,25 +11,25 @@ public sealed class SourceSendOut002Tests
     {
         var before=new CampaignBattleSnapshot("ball-change",1,"Actions",0,true,0,0,"",
             SpeciesId.Treecko,SpeciesId.Wurmple,5,5,20,20,20,20,[],null,new(1,2,3,4,1))
-            {PlayerIdentity003=1,OpponentIdentity003=2,PlayerBall002=ItemId.PokeBall,OpponentBall002=ItemId.PokeBall};
-        var after=actor==0?before with{Revision=2,PlayerIdentity003=3,PlayerBall002=ItemId.PremierBall}:
-            before with{Revision=2,OpponentIdentity003=3,OpponentBall002=ItemId.PremierBall};
+            {PlayerIdentity=1,OpponentIdentity=2,PlayerBall=ItemId.PokeBall,OpponentBall=ItemId.PokeBall};
+        var after=actor==0?before with{Revision=2,PlayerIdentity=3,PlayerBall=ItemId.PremierBall}:
+            before with{Revision=2,OpponentIdentity=3,OpponentBall=ItemId.PremierBall};
         string original=JsonSerializer.Serialize(after);
-        var playback=new BattleVisualPlayback003();playback.Observe(before,true);playback.CompleteForTest();
+        var playback=new BattleVisualPlayback();playback.Observe(before,true);playback.CompleteForTest();
         playback.Commit(before,after,null);
-        var clip=Assert.Single(playback.Pending,c=>c.Kind==BattleVisualKind003.SendOut);
+        var clip=Assert.Single(playback.Pending,c=>c.Kind==BattleVisualKind.SendOut);
         Assert.Equal(actor,clip.Actor);
-        var native=Assert.IsType<SourceSendOut002>(clip.NativeSendOut002);
+        var native=Assert.IsType<SourceSendOut>(clip.NativeSendOut);
         Assert.False(native.InitialTrainer);Assert.Equal((ushort)ItemId.PremierBall,native.Ball.Item);
-        while(playback.Sample.Event!.Kind!=BattleVisualKind003.SendOut)playback.Advance();
-        Assert.Equal(ItemId.PremierBall,actor==0?playback.Sample.Snapshot!.PlayerBall002:playback.Sample.Snapshot!.OpponentBall002);
+        while(playback.Sample.Event!.Kind!=BattleVisualKind.SendOut)playback.Advance();
+        Assert.Equal(ItemId.PremierBall,actor==0?playback.Sample.Snapshot!.PlayerBall:playback.Sample.Snapshot!.OpponentBall);
         playback.CompleteForTest();
         Assert.Equal(original,JsonSerializer.Serialize(after));
     }
     [Fact]
     public void LaterPlayerSendoutDoesNotRecreateTheTrainerOrRepeatItsWait()
     {
-        var source=new SourceSendOut002(SpeciesId.Zigzagoon,true,2,true,ItemId.PremierBall,false);
+        var source=new SourceSendOut(SpeciesId.Zigzagoon,true,2,true,ItemId.PremierBall,false);
         Assert.False(source.InitialTrainer);
         Assert.Equal(47,source.OpenTick);
         Assert.Equal(61,source.CryTick);
@@ -42,7 +42,7 @@ public sealed class SourceSendOut002Tests
     [InlineData(false,130)][InlineData(true,156)]
     public void LaterEnemyHealthboxWaitsForItsFrontAndShinyController(bool shiny,int expected)
     {
-        var source=new SourceSendOut002(SpeciesId.Wurmple,false,5,true,ItemId.PokeBall,false,shiny);
+        var source=new SourceSendOut(SpeciesId.Wurmple,false,5,true,ItemId.PokeBall,false,shiny);
         // Wurmple's source image/callback finishes at129 on this local
         // release clock; its next CB1 is130. Shiny completion is155.
         Assert.Equal(129,source.MotionEndTick);
@@ -60,7 +60,7 @@ public sealed class SourceSendOut002Tests
         {
             var start=row.GetProperty("Start").EnumerateArray().Select(x=>x.GetInt32()).ToArray();
             var end=row.GetProperty("End").EnumerateArray().Select(x=>x.GetInt32()).ToArray();
-            var release=new SourceBallRelease002(row.GetProperty("Delay").GetInt32(),start[0],start[1],end[0],end[1]);
+            var release=new SourceBallRelease(row.GetProperty("Delay").GetInt32(),start[0],start[1],end[0],end[1]);
             Assert.Equal(row.GetProperty("OpenTick").GetInt32(),release.OpenTick);
             Assert.Equal(row.GetProperty("CryTick").GetInt32(),release.CryTick);
             foreach(var sample in row.GetProperty("Samples").EnumerateArray())
@@ -68,7 +68,7 @@ public sealed class SourceSendOut002Tests
                 var actual=release.At(sample.GetProperty("Tick").GetInt32());
                 foreach(var name in new[]{"BallX","BallY","BallImage","BallRotation","MonScale","MonY"})
                     Assert.Equal(sample.GetProperty(name).GetInt32(),
-                        (int)typeof(SourceBallReleaseFrame002).GetProperty(name)!.GetValue(actual)!);
+                        (int)typeof(SourceBallReleaseFrame).GetProperty(name)!.GetValue(actual)!);
                 Assert.Equal(sample.GetProperty("Sound").GetString(),actual.Sound);
             }
         }
@@ -81,7 +81,7 @@ public sealed class SourceSendOut002Tests
     [InlineData(ItemId.PremierBall,"premier",31,9,10)]
     public void TheActualBallKeepsItsOriginalFadeAndGraphic(ItemId item,string resource,int red,int green,int blue)
     {
-        var send=new SourceSendOut002(SpeciesId.Zigzagoon,true,171437002,true,item,true);
+        var send=new SourceSendOut(SpeciesId.Zigzagoon,true,171437002,true,item,true);
         Assert.Equal(resource,send.Ball.Resource);
         Assert.Equal((red,green,blue),((int)send.Ball.Red,(int)send.Ball.Green,(int)send.Ball.Blue));
         Assert.Equal(78,send.OpenTick);
@@ -93,8 +93,8 @@ public sealed class SourceSendOut002Tests
     [Fact]
     public void OrdinaryIntroShowsTheHealthboxWhileTheBackCallbackIsStillRunning()
     {
-        var send=new SourceSendOut002(SpeciesId.Zigzagoon,true,171437002,true,ItemId.PokeBall,true);
-        var tutorial=new SourceWallyPresentation002.SendOut(171437002,true);
+        var send=new SourceSendOut(SpeciesId.Zigzagoon,true,171437002,true,ItemId.PokeBall,true);
+        var tutorial=new SourceWallyPresentation.SendOut(171437002,true);
         Assert.Null(send.At(91).HealthboxOffset);
         Assert.Equal(110,send.At(92).HealthboxOffset);
         Assert.Equal(0,send.At(114).HealthboxOffset);
@@ -108,7 +108,7 @@ public sealed class SourceSendOut002Tests
     [Fact]
     public void EnemyThrowUsesTheEffectiveModernArcAndHasNoPlayerDelay()
     {
-        var send=new SourceSendOut002(SpeciesId.Wurmple,false,1,true,ItemId.PokeBall,true);
+        var send=new SourceSendOut(SpeciesId.Wurmple,false,1,true,ItemId.PokeBall,true);
         Assert.Equal(47,send.OpenTick);
         Assert.Equal(61,send.CryTick);
         Assert.Equal("SE_BALL_THROW",send.At(1).Ball.Sound);
@@ -122,17 +122,17 @@ public sealed class SourceSendOut002Tests
     [Fact]
     public void EveryScopedSpeciesSupportsOneEntryInBothDirectionsAndScenesOff()
     {
-        var species=SourceBattleAppearance002.Original.Select(row=>(SpeciesId)row.Species).Distinct().ToArray();
+        var species=SourceBattleAppearance.Original.Select(row=>(SpeciesId)row.Species).Distinct().ToArray();
         Assert.Equal(26,species.Length);
         foreach(var id in species)
         foreach(bool player in new[]{true,false})
         foreach(uint nature in new uint[]{0,1,3})
         {
-            var send=new SourceSendOut002(id,player,nature,true,ItemId.PokeBall,true);
+            var send=new SourceSendOut(id,player,nature,true,ItemId.PokeBall,true);
             Assert.True(send.Duration>send.CryTick+22);
             Assert.Equal(0,send.At(send.Duration).HealthboxOffset);
             Assert.Null(send.At(send.Duration).Ball.Sound);
-            var disabled=new SourceSendOut002(id,player,nature,false,ItemId.PokeBall,true);
+            var disabled=new SourceSendOut(id,player,nature,false,ItemId.PokeBall,true);
             Assert.Equal(disabled.CryTick,disabled.MotionEndTick);
             Assert.Null(disabled.FrameResourceAt(disabled.CryTick+8,false,false));
             Assert.Equal((0,0),(disabled.At(disabled.CryTick).MonX,disabled.At(disabled.CryTick).MonY));
@@ -142,7 +142,7 @@ public sealed class SourceSendOut002Tests
     [Fact]
     public void SharedExtractionKeepsAllTutorialReleaseBoundaries()
     {
-        var send=new SourceWallyPresentation002.SendOut(171437002,true);
+        var send=new SourceWallyPresentation.SendOut(171437002,true);
         Assert.Equal(154,send.Duration);
         foreach(var (tick,image,scale,hud) in new (int,int,int,int?)[]{
             (0,-1,0,null),(33,0,0,null),(76,0,0,null),(78,1,0,null),(79,1,58,null),

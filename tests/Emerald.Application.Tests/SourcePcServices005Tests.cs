@@ -26,13 +26,13 @@ public sealed class SourcePcServices005Tests
     [Fact]
     public void PartyBoxExchangePreservesIdentityPpAndRejectsLastUsableLossAtomically()
     {
-        var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);var owner=session.GameState.CampaignServices005!;
+        var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);var owner=session.GameState.CampaignServices!;
         var party=Mon(1);var reserve=Mon(2);session.Party.Add(party);session.Party.SelectActive(0);
         owner.Storage.PlaceFromPc(new(0,0),reserve with{CurrentHp=0});
-        Assert.Throws<InvalidOperationException>(()=>owner.SwapPartyWithBox005(0,new(0,0)));
+        Assert.Throws<InvalidOperationException>(()=>owner.SwapPartyWithBox(0,new(0,0)));
         Assert.Same(party,session.Party.Active);Assert.Equal(2u,owner.Storage.Get(new(0,0))!.Personality);
         owner.Storage.PlaceFromPc(new(0,1),reserve with{Personality=3});
-        var random=session.GameState.RandomState;owner.SwapPartyWithBox005(0,new(0,1));
+        var random=session.GameState.RandomState;owner.SwapPartyWithBox(0,new(0,1));
         Assert.Equal(3u,session.Party.Active!.Personality);Assert.Same(party,owner.Storage.Get(new(0,1)));
         Assert.Equal(new byte[]{3,0},session.Party.Active.Moves.Select(move=>move.CurrentPp));
         Assert.Equal(random,session.GameState.RandomState);
@@ -56,15 +56,15 @@ public sealed class SourcePcServices005Tests
     [Fact]
     public void MenuProjectionUsesEffectiveModernOrderAndNativeCancellation()
     {
-        Assert.Equal(0x83,SourcePcUi005.PcBehavior);Assert.Equal(127,SourcePcUi005.CancelResult);
-        Assert.Equal(new[]{"MOVE POKéMON","DEPOSIT POKéMON","WITHDRAW POKéMON","MOVE ITEMS","SEE YA!"},SourcePcUi005.StorageMenu.Select(option=>option.Label));
+        Assert.Equal(0x83,SourcePcUi.PcBehavior);Assert.Equal(127,SourcePcUi.CancelResult);
+        Assert.Equal(new[]{"MOVE POKéMON","DEPOSIT POKéMON","WITHDRAW POKéMON","MOVE ITEMS","SEE YA!"},SourcePcUi.StorageMenu.Select(option=>option.Label));
         var state=LegalNewGameTests.New().GameState;
-        var menu=new CampaignMenuSession001(state,()=>false,playerName:()=>"MAY");
+        var menu=new CampaignMenuSession(state,()=>false,playerName:()=>"MAY");
         Assert.False(menu.Execute("source-pc","PCMain"));
         Assert.Equal(new[]{"SOMEONE'S PC","MAY's PC","LOG OFF"},menu.Snapshot.Entries);
-        Assert.True(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand001.Up));Assert.Equal(0,menu.Snapshot.Selection);
-        Assert.True(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand001.Cancel));
-        Assert.Equal(127,menu.SourceMenuResult005);Assert.True(menu.Execute("source-pc","PCMain"));
+        Assert.True(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand.Up));Assert.Equal(0,menu.Snapshot.Selection);
+        Assert.True(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand.Cancel));
+        Assert.Equal(127,menu.SourceMenuResult);Assert.True(menu.Execute("source-pc","PCMain"));
     }
     private sealed class CompletedMenu(int result):ISourceSpecialService
     {
@@ -78,9 +78,9 @@ public sealed class SourcePcServices005Tests
     [Fact]
     public void PcPlacementUsesTheChosenEmptyPartySlotThenCompactsAtTheMenuBoundary()
     {
-        var session=LegalNewGameTests.New();var owner=session.GameState.CampaignServices005!;
+        var session=LegalNewGameTests.New();var owner=session.GameState.CampaignServices!;
         var first=Mon(10);var boxed=Mon(11);session.Party.Add(first);session.Party.SelectActive(0);
-        owner.Storage.PlaceFromPc(new(0,0),boxed);owner.WithdrawToSlot005(new(0,0),5);
+        owner.Storage.PlaceFromPc(new(0,0),boxed);owner.WithdrawToSlot(new(0,0),5);
         Assert.Same(boxed,session.Party.Slots[5]);Assert.Null(session.Party.Slots[1]);Assert.Same(first,session.Party.Active);
         session.Party.CompactForPc();Assert.Same(boxed,session.Party.Slots[1]);Assert.Null(session.Party.Slots[5]);
         Assert.Equal(new byte[]{3,0},boxed.Moves.Select(move=>move.CurrentPp));Assert.Same(first,session.Party.Active);
@@ -88,20 +88,20 @@ public sealed class SourcePcServices005Tests
     [Fact]
     public void SharedHeldItemServiceSupportsTheBoxWithoutChangingPokemonOrRandom()
     {
-        var session=LegalNewGameTests.New();var state=session.GameState;var owner=state.CampaignServices005!;
+        var session=LegalNewGameTests.New();var state=session.GameState;var owner=state.CampaignServices!;
         var member=Mon(7);owner.Storage.PlaceFromPc(new(0,0),member);var random=state.RandomState;
-        var service=new CampaignItemServices001(state);
-        Assert.False(service.ChangeHeld005(null,new(0,0),ItemId.Potion).Accepted);
+        var service=new CampaignItemServices(state);
+        Assert.False(service.ChangeHeld(null,new(0,0),ItemId.Potion).Accepted);
         Assert.Same(member,owner.Storage.Get(new(0,0)));Assert.Equal(0,state.Inventory.Count(ItemId.Potion));
         Assert.True(state.Inventory.TryAdd(ItemId.Potion,2));
-        Assert.True(service.ChangeHeld005(null,new(0,0),ItemId.Potion).Accepted);
+        Assert.True(service.ChangeHeld(null,new(0,0),ItemId.Potion).Accepted);
         var held=owner.Storage.Get(new(0,0))!;
         Assert.Equal(ItemId.Potion,held.HeldItem);Assert.Equal(1,state.Inventory.Count(ItemId.Potion));
         Assert.Equal(member,held with{HeldItem=null});
-        Assert.True(service.ChangeHeld005(null,new(0,0),null).Accepted);
+        Assert.True(service.ChangeHeld(null,new(0,0),null).Accepted);
         Assert.Equal(member,owner.Storage.Get(new(0,0)));Assert.Equal(2,state.Inventory.Count(ItemId.Potion));
         Assert.Equal(random,state.RandomState);
-        Assert.Throws<ArgumentException>(()=>service.ChangeHeld005(0,new(0,0),ItemId.Potion));
+        Assert.Throws<ArgumentException>(()=>service.ChangeHeld(0,new(0,0),ItemId.Potion));
         Assert.Equal(2,state.Inventory.Count(ItemId.Potion));
     }
     [Fact]
@@ -110,20 +110,20 @@ public sealed class SourcePcServices005Tests
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);
         var member=Mon(9);session.Party.Add(member);session.Party.SelectActive(0);
         Assert.True(session.GameState.Inventory.TryAdd(ItemId.Potion,1));var random=session.GameState.RandomState;
-        var menus=session.Events!.Menus001!;Assert.False(menus.Execute("storage-test","StorageMenu"));
-        void Press(CampaignMenuCommand001 command=CampaignMenuCommand001.Confirm)=>Assert.True(menus.Handle(menus.Snapshot.Revision,command));
-        for(int i=0;i<3;i++)Press(CampaignMenuCommand001.Down);Press();
+        var menus=session.Events!.Menus!;Assert.False(menus.Execute("storage-test","StorageMenu"));
+        void Press(CampaignMenuCommand command=CampaignMenuCommand.Confirm)=>Assert.True(menus.Handle(menus.Snapshot.Revision,command));
+        for(int i=0;i<3;i++)Press(CampaignMenuCommand.Down);Press();
         Assert.Equal("Storage",menus.Page);
-        for(int i=0;i<5;i++)Press(CampaignMenuCommand001.Down);Press(); // native party button
+        for(int i=0;i<5;i++)Press(CampaignMenuCommand.Down);Press(); // native party button
         Assert.Equal("Party",menus.Snapshot.Storage!.Area);Press();Press();
         Assert.Equal("StorageGiveBag",menus.Page);
-        Press(CampaignMenuCommand001.Down);Press(); // Cancel row uses the normal BAG back boundary
+        Press(CampaignMenuCommand.Down);Press(); // Cancel row uses the normal BAG back boundary
         Assert.Equal("Storage",menus.Page);Assert.Null(session.Party.Active!.HeldItem);
         Press();Press(); // Give -> Bag, which retains its previous Cancel cursor
-        Assert.Equal(1,menus.Snapshot.Selection);Press(CampaignMenuCommand001.Up);Press();
+        Assert.Equal(1,menus.Snapshot.Selection);Press(CampaignMenuCommand.Up);Press();
         Assert.Equal("Storage",menus.Page);Assert.Equal(ItemId.Potion,session.Party.Active!.HeldItem);
         Assert.Equal(0,session.GameState.Inventory.Count(ItemId.Potion));Press(); // message
-        Press();Press(CampaignMenuCommand001.Down);Press(); // BAG sends it straight back
+        Press();Press(CampaignMenuCommand.Down);Press(); // BAG sends it straight back
         Assert.Null(session.Party.Active.HeldItem);Assert.Equal(1,session.GameState.Inventory.Count(ItemId.Potion));
         Assert.Equal(member,session.Party.Active);Assert.Equal(random,session.GameState.RandomState);
     }
@@ -153,21 +153,21 @@ public sealed class SourcePcServices005Tests
     public void BoxSummaryInspectorDoesNotAdvertiseUnacceptedEditsAndShowsRealMoveDetails()
     {
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);
-        var member=Mon(30);session.GameState.CampaignServices005!.Storage.PlaceFromPc(new(0,0),member);
-        var random=session.GameState.RandomState;var menus=session.Events!.Menus001!;
+        var member=Mon(30);session.GameState.CampaignServices!.Storage.PlaceFromPc(new(0,0),member);
+        var random=session.GameState.RandomState;var menus=session.Events!.Menus!;
         Assert.False(menus.Execute("pc-inspector","StorageMenu"));
-        void Press(CampaignMenuCommand001 command=CampaignMenuCommand001.Confirm)=>Assert.True(menus.Handle(menus.Snapshot.Revision,command));
-        Press();Press();Press(CampaignMenuCommand001.Down);Press();
+        void Press(CampaignMenuCommand command=CampaignMenuCommand.Confirm)=>Assert.True(menus.Handle(menus.Snapshot.Revision,command));
+        Press();Press();Press(CampaignMenuCommand.Down);Press();
         Assert.Equal("StorageSummary",menus.Page);Assert.True(menus.Snapshot.Storage!.Summary!.LockedMoves);
         Assert.False(menus.Snapshot.Storage.Summary.CanRename);
-        Press(CampaignMenuCommand001.Right);Press(CampaignMenuCommand001.Right);Press();
+        Press(CampaignMenuCommand.Right);Press(CampaignMenuCommand.Right);Press();
         Assert.Equal(0,menus.Snapshot.Storage!.Summary!.SelectedMove);
         Assert.Equal(3,menus.Snapshot.Storage.Summary.Moves[0].Pp);
-        Press(CampaignMenuCommand001.Down);Assert.Equal(1,menus.Snapshot.Storage.Summary.SelectedMove);
-        Press(CampaignMenuCommand001.Cancel);Press(CampaignMenuCommand001.Cancel);
-        Assert.Equal("Storage",menus.Page);Assert.Same(member,session.GameState.CampaignServices005.Storage.Get(new(0,0)));
+        Press(CampaignMenuCommand.Down);Assert.Equal(1,menus.Snapshot.Storage.Summary.SelectedMove);
+        Press(CampaignMenuCommand.Cancel);Press(CampaignMenuCommand.Cancel);
+        Assert.Equal("Storage",menus.Page);Assert.Same(member,session.GameState.CampaignServices.Storage.Get(new(0,0)));
         Assert.Equal(random,session.GameState.RandomState);
-        Assert.Equal("Potion is now held.",SourcePcUi005.StorageMessage005("MSG_ITEM_IS_HELD","Potion"));
-        Assert.Equal("Placed item in the BAG.",SourcePcUi005.StorageMessage005("MSG_PLACED_IN_BAG"));
+        Assert.Equal("Potion is now held.",SourcePcUi.FormatStorageMessage("MSG_ITEM_IS_HELD","Potion"));
+        Assert.Equal("Placed item in the BAG.",SourcePcUi.FormatStorageMessage("MSG_PLACED_IN_BAG"));
     }
 }

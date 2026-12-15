@@ -6,13 +6,13 @@ public partial class BattleOverlay066
     private readonly Dictionary<string,Texture2D> _shinyStars002=[];
     private void DrawShinyStars002()
     {
-        if(Visual003?.Shiny002 is not {} effects)return;
+        if(Visual003?.Shiny is not {} effects)return;
         foreach(var effect in effects)
         {
             // Nominal singles anchors from sBattlerCoords, deliberately fixed:
             // stars do not follow the species ink box, back motion or x2/y2.
             var anchor=effect.Actor==0?new Vector2(72,80):new Vector2(176,40);
-            var stars=SourceShinyPresentation002.Stars(effect.Frame)
+            var stars=SourceShinyPresentation.Stars(effect.Frame)
                 .OrderBy(star=>star.Y-star.Size/2).ThenByDescending(star=>star.Ordinal);
             foreach(var star in stars)
             {

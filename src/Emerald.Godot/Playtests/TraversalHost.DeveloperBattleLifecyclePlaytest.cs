@@ -63,7 +63,7 @@ public partial class TraversalHost
     private async Task<string> BeginDeveloperBattleFromPause(string label)
     {
         TrainerProofKey(Key.Enter);
-        var pause = _session.Events!.Menus001!;
+        var pause = _session.Events!.Menus!;
         if (pause.Page != "Pause") throw new InvalidOperationException("The field input did not reopen PAUSE.");
         var field = pause.Snapshot.Entries;
         for (int i = 0; i < field.Count && field[pause.Snapshot.Selection] != DeveloperText.DevOptions; i++)
@@ -81,7 +81,7 @@ public partial class TraversalHost
         if (pause.IsOpen || _productPause || _developerFieldMenu?.Visible == true)
             throw new InvalidOperationException("The PAUSE or Developer Tools modal retained ownership after starting singles.");
 
-        await WaitDeveloperFrame(() => _battleVisual003.Sample.Event?.Kind == BattleVisualKind003.WildEntrance ||
+        await WaitDeveloperFrame(() => _battleVisual003.Sample.Event?.Kind == BattleVisualKind.WildEntrance ||
             (!_battleVisual003.Busy && _session.WildMenu?.Phase == "Actions"), "reach the battle entrance", 1200);
         TrainerProofKey(Key.Z);
         await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Phase is "Actions" or "Moves",
@@ -106,11 +106,11 @@ public partial class TraversalHost
                     await CaptureDeveloperViewport($"developer-battle-{label}-message");
                 TrainerProofKey(Key.Z);
                 if (_battleVisual003.Sample.Event?.Id == message.Id)
-                    throw new InvalidOperationException($"Z was swallowed on the visible battle message {message.MessageTag008}.");
+                    throw new InvalidOperationException($"Z was swallowed on the visible battle message {message.MessageTag}.");
                 continue;
             }
             if (_battleVisual003.Busy) continue;
-            if (_session.Evolution105 is { } evolution)
+            if (_session.CurrentEvolution is { } evolution)
             {
                 if (evolution.WaitingForConfirmation) TrainerProofKey(Key.Z);
                 continue;
@@ -145,7 +145,7 @@ public partial class TraversalHost
                 if (slot < 0) throw new InvalidOperationException($"The scenario lacks the selected move {selectedMove}.");
                 if (battle.MoveSelection != slot)
                 {
-                    TrainerProofKey(BattleMenuGrid001.Toward(battle.MoveSelection, slot) switch
+                    TrainerProofKey(BattleMenuGrid.Toward(battle.MoveSelection, slot) switch
                     {
                         CampaignBattleCommand.Down => Key.Down, CampaignBattleCommand.Up => Key.Up,
                         CampaignBattleCommand.Left => Key.Left, CampaignBattleCommand.Right => Key.Right,

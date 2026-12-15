@@ -34,7 +34,7 @@ public partial class BootHost
         });
     }
 
-    private bool HandleDeveloperFrontend(GameAction001? action)
+    private bool HandleDeveloperFrontend(GameAction? action)
     {
         if (_developerFrontend is not { Visible: true } menu) return false;
         menu.Handle(action);

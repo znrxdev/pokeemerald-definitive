@@ -43,7 +43,7 @@ public partial class BootHost
             {
                 if (_startupValidation == "opening-cry" && !opening.EffectPlaying)
                     throw new InvalidOperationException("The skip test missed the cry.");
-                ProofAction(GameAction001.Start);
+                ProofAction(GameAction.Start);
                 _sentSkip = true;
             }
             return;
@@ -61,7 +61,7 @@ public partial class BootHost
         {
             if ((_startupValidation == "opening-reveal" || _returnedFromMenu) && opening.SceneTick == 44)
             {
-                ProofAction(GameAction001.A);
+                ProofAction(GameAction.A);
                 _sentSkip = true;
             }
             return;
@@ -73,7 +73,7 @@ public partial class BootHost
             {
                 _awaitingRestart = true;
                 if (_startupValidation == "opening-repeat")
-                    ProofAction(GameAction001.B);
+                    ProofAction(GameAction.B);
             }
             return;
         }
@@ -82,7 +82,7 @@ public partial class BootHost
         if (!_returnedFromMenu && _startupValidation == "opening-layout" && CheckOpeningLayout(opening))
             return;
         if (!CaptureBeforeInput(_returnedFromMenu ? "returned-title" : "title"))
-            ProofAction(_returnedFromMenu ? GameAction001.A : GameAction001.Start);
+            ProofAction(_returnedFromMenu ? GameAction.A : GameAction.Start);
     }
 
     private static readonly Vector2I[] OpeningSizes = [new(1013, 821), new(1536, 865), new(1240, 900)];
@@ -123,7 +123,7 @@ public partial class BootHost
         if (!_returnedFromMenu)
         {
             _returnedFromMenu = true;
-            ProofAction(GameAction001.B);
+            ProofAction(GameAction.B);
             return;
         }
 

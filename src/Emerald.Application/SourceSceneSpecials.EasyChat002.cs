@@ -3,34 +3,34 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public sealed record EasyChatChoiceView002(string Owner, int Selection);
+public sealed record EasyChatChoiceView(string Owner, int Selection);
 
 internal sealed partial class SourceSceneSpecials
 {
-    private const string ProfileChoice002 = "ScriptMultichoiceYesNoInfo002";
-    private EasyChatChoiceView002? _easyChatChoice002;
-    private int _easyChatChoiceDelay002;
-    private EasyChatPhraseEditor002? _easyChatEditor002;
+    private const string ProfileChoice = "ScriptMultichoiceYesNoInfo002";
+    private EasyChatChoiceView? _easyChatChoice;
+    private int _easyChatChoiceDelay;
+    private EasyChatPhraseEditor? _easyChatEditor;
 
-    public EasyChatChoiceView002? EasyChatChoice002 => _easyChatChoice002;
-    public EasyChatEditorView002? EasyChatEditor002 => _easyChatEditor002?.Snapshot;
+    public EasyChatChoiceView? EasyChatChoice => _easyChatChoice;
+    public EasyChatEditorView? EasyChatEditor => _easyChatEditor?.Snapshot;
 
-    private bool ExecuteEasyChat002(string owner, string special)
+    private bool ExecuteEasyChat(string owner, string special)
     {
-        if (state.CampaignServices005 is not { } services || dialogue is null)
+        if (state.CampaignServices is not { } services || dialogue is null)
             throw new InvalidOperationException("Easy Chat requires the campaign service and field dialogue owners.");
         switch (special)
         {
-            case ProfileChoice002:
-                if (_completedMenu005 is { } result && result.Owner == owner && result.Special == special)
+            case ProfileChoice:
+                if (_completedMenu is { } result && result.Owner == owner && result.Special == special)
                     return true;
                 if (!dialogue.IsOpen) throw new InvalidOperationException("The source multichoice requires its field message.");
-                if (_easyChatChoice002 is null)
+                if (_easyChatChoice is null)
                 {
-                    _easyChatChoice002 = new(owner, 0);
-                    _easyChatChoiceDelay002 = 2;
+                    _easyChatChoice = new(owner, 0);
+                    _easyChatChoiceDelay = 2;
                 }
-                else if (_easyChatChoice002.Owner != owner)
+                else if (_easyChatChoice.Owner != owner)
                     throw new InvalidOperationException("The source multichoice continuation changed owners.");
                 return false;
             case "ShowEasyChatScreen":
@@ -38,47 +38,47 @@ internal sealed partial class SourceSceneSpecials
                 bool questionnaire = purpose == QuestionnaireRules.Purpose;
                 if (purpose != 0 && !questionnaire)
                     throw new NotSupportedException("Unreviewed field Easy Chat purpose.");
-                if (_easyChatEditor002 is null)
+                if (_easyChatEditor is null)
                 {
                     var initial = questionnaire
-                        ? services.Questionnaire002?.Words() ?? Enumerable.Repeat(EasyChatCatalog.EmptyWord,4).ToArray()
-                        : services.EasyChatProfile002?.Words() ??
-                        (world.HasFlag(CampaignEasyChatSaveCodec002.ProfileFlag)
+                        ? services.Questionnaire?.Words() ?? Enumerable.Repeat(EasyChatCatalog.EmptyWord,4).ToArray()
+                        : services.EasyChatProfile?.Words() ??
+                        (world.HasFlag(CampaignEasyChatSaveCodec.ProfileFlag)
                             ? Enumerable.Repeat(EasyChatCatalog.EmptyWord, 4).ToArray()
                             : EasyChatCatalog.Original.DefaultProfile.ToArray());
-                    _easyChatEditor002 = new(owner, questionnaire ? EasyChatPurpose002.Questionnaire : EasyChatPurpose002.Profile,
+                    _easyChatEditor = new(owner, questionnaire ? EasyChatPurpose.Questionnaire : EasyChatPurpose.Profile,
                         initial, EasyChatUnlocksFor(services, world.HasFlag));
                     return false;
                 }
-                if (_easyChatEditor002.Owner != owner)
+                if (_easyChatEditor.Owner != owner)
                     throw new InvalidOperationException("The Easy Chat continuation changed owners.");
-                if (!_easyChatEditor002.Finished) return false;
+                if (!_easyChatEditor.Finished) return false;
                 if (questionnaire)
                 {
-                    if (_easyChatEditor002.PhraseConfirmed)
-                        services.Questionnaire002 = QuestionnaireAnswer002.FromPhrase(_easyChatEditor002.ConfirmedPhrase);
+                    if (_easyChatEditor.PhraseConfirmed)
+                        services.Questionnaire = QuestionnaireAnswer.FromPhrase(_easyChatEditor.ConfirmedPhrase);
                     // Native SetSpecialEasyChatResult resets the type to 0 and
                     // returns 2 for the exact four-word Mystery Gift password.
                     // Cancelling does not invoke that callback (type stays 20).
-                    if (_easyChatEditor002.PhraseConfirmed)
-                        world.SetVar("VAR_0x8004", _easyChatEditor002.ConfirmedPhrase.SequenceEqual(
+                    if (_easyChatEditor.PhraseConfirmed)
+                        world.SetVar("VAR_0x8004", _easyChatEditor.ConfirmedPhrase.SequenceEqual(
                             QuestionnaireRules.MysteryGiftPhrase) ? 2 : 0);
                 }
-                else if (_easyChatEditor002.Result == 1)
+                else if (_easyChatEditor.Result == 1)
                 {
-                    var profile = EasyChatProfile002.FromPhrase(_easyChatEditor002.ConfirmedPhrase);
-                    world.SetFlag(CampaignEasyChatSaveCodec002.ProfileFlag);
-                    services.EasyChatProfile002 = profile;
+                    var profile = EasyChatProfile.FromPhrase(_easyChatEditor.ConfirmedPhrase);
+                    world.SetFlag(CampaignEasyChatSaveCodec.ProfileFlag);
+                    services.EasyChatProfile = profile;
                 }
-                _completedMenu005 = (owner, special, _easyChatEditor002.Result!.Value);
-                _easyChatEditor002 = null;
+                _completedMenu = (owner, special, _easyChatEditor.Result!.Value);
+                _easyChatEditor = null;
                 return true;
             case "ShowEasyChatProfile":
-                if (world.GetVar("VAR_0x8004") != 0 || services.EasyChatProfile002 is not { } saved)
+                if (world.GetVar("VAR_0x8004") != 0 || services.EasyChatProfile is not { } saved)
                     throw new InvalidOperationException("The source profile printer requires a confirmed phrase.");
                 const string source = "src/easy_chat.c";
-                string text = EasyChatDisplayText002.Profile(saved);
-                dialogue.ShowAutomatically002(new(1, "EasyChatPlayerProfile002", source, 5331,
+                string text = EasyChatDisplayText.Profile(saved);
+                dialogue.ShowAutomatically(new(1, "EasyChatPlayerProfile002", source, 5331,
                     EasyChatCatalog.Original.SourceHashes[source], text, text, []));
                 return true;
             default:
@@ -86,57 +86,57 @@ internal sealed partial class SourceSceneSpecials
         }
     }
 
-    internal static EasyChatUnlocks EasyChatUnlocksFor(CampaignServicesStateOwner005 services, Func<string, bool>? hasFlag)
+    internal static EasyChatUnlocks EasyChatUnlocksFor(CampaignServicesStateOwner services, Func<string, bool>? hasFlag)
     {
         if (hasFlag?.Invoke("FLAG_UNLOCKED_TRENDY_SAYINGS") == true)
             throw new NotSupportedException("The native trendy saying bitfield has no represented campaign owner.");
-        var seen = services.Acquisition006?.Pokedex?.Seen.Select(id =>
+        var seen = services.Acquisition?.Pokedex?.Seen.Select(id =>
                 PokedexCatalog.Original.TrySpecies(id, out var entry) ? entry.NationalNumber : 0)
             .Where(number => number != 0).ToHashSet() ?? [];
         // Campaign 002 has no producer for the saved National Dex magic.
         return new(seen, GameClear: hasFlag?.Invoke("FLAG_SYS_GAME_CLEAR") == true);
     }
 
-    public bool HandleEasyChat002(string owner, CampaignMenuCommand001 command, bool pressed)
+    public bool HandleEasyChat(string owner, CampaignMenuCommand command, bool pressed)
     {
-        if (_easyChatEditor002 is { } editor && editor.Owner == owner)
+        if (_easyChatEditor is { } editor && editor.Owner == owner)
         {
             if (!editor.Input(command, pressed)) return false;
             sounds.Play(owner, "SE_SELECT");
             return true;
         }
-        if (_easyChatChoice002 is not { } choice || choice.Owner != owner || !pressed || _easyChatChoiceDelay002 > 0)
+        if (_easyChatChoice is not { } choice || choice.Owner != owner || !pressed || _easyChatChoiceDelay > 0)
             return false;
-        if (command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
+        if (command is CampaignMenuCommand.Up or CampaignMenuCommand.Down)
         {
-            int next = Math.Clamp(choice.Selection + (command == CampaignMenuCommand001.Up ? -1 : 1), 0, 2);
+            int next = Math.Clamp(choice.Selection + (command == CampaignMenuCommand.Up ? -1 : 1), 0, 2);
             if (next == choice.Selection) return false;
-            _easyChatChoice002 = choice with { Selection = next };
+            _easyChatChoice = choice with { Selection = next };
         }
-        else if (command is CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)
+        else if (command is CampaignMenuCommand.Confirm or CampaignMenuCommand.Cancel)
         {
-            _completedMenu005 = (owner, ProfileChoice002, command == CampaignMenuCommand001.Confirm ? choice.Selection : 127);
-            _easyChatChoice002 = null;
+            _completedMenu = (owner, ProfileChoice, command == CampaignMenuCommand.Confirm ? choice.Selection : 127);
+            _easyChatChoice = null;
         }
         else return false;
         sounds.Play(owner, "SE_SELECT");
         return true;
     }
 
-    private void TickEasyChat002()
+    private void TickEasyChat()
     {
-        if (_easyChatChoiceDelay002 > 0) _easyChatChoiceDelay002--;
-        if (_easyChatEditor002 is { } editor && editor.Tick()) sounds.Play(editor.Owner, "SE_SELECT");
+        if (_easyChatChoiceDelay > 0) _easyChatChoiceDelay--;
+        if (_easyChatEditor is { } editor && editor.Tick()) sounds.Play(editor.Owner, "SE_SELECT");
     }
 
-    private void CancelEasyChat002(string owner)
+    private void CancelEasyChat(string owner)
     {
-        if (_easyChatChoice002?.Owner == owner) _easyChatChoice002 = null;
-        if (_easyChatEditor002?.Owner == owner) _easyChatEditor002 = null;
+        if (_easyChatChoice?.Owner == owner) _easyChatChoice = null;
+        if (_easyChatEditor?.Owner == owner) _easyChatEditor = null;
     }
 }
 
-public static class EasyChatDisplayText002
+public static class EasyChatDisplayText
 {
     public static string Word(ushort id, bool showEmpty = false)
     {
@@ -146,7 +146,7 @@ public static class EasyChatDisplayText002
             .Replace("{POKEBLOCK}", "\uE055\uE056\uE057\uE058\uE059", StringComparison.Ordinal);
     }
 
-    public static string Profile(EasyChatProfile002 profile)
+    public static string Profile(EasyChatProfile profile)
     {
         static string Line(ushort first, ushort second)
         {
@@ -159,10 +159,10 @@ public static class EasyChatDisplayText002
 
 public sealed partial class WorldEventSession
 {
-    public EasyChatChoiceView002? EasyChatChoice002 => _specials?.EasyChatChoice002;
-    public EasyChatEditorView002? EasyChatEditor002 => _specials?.EasyChatEditor002;
+    public EasyChatChoiceView? EasyChatChoice => _specials?.EasyChatChoice;
+    public EasyChatEditorView? EasyChatEditor => _specials?.EasyChatEditor;
 
-    public bool HandleEasyChat002(string execution, CampaignMenuCommand001 command, bool pressed) =>
+    public bool HandleEasyChat(string execution, CampaignMenuCommand command, bool pressed) =>
         IsActive && _executor?.ExecutionId == execution &&
-        _specials?.HandleEasyChat002(execution, command, pressed) == true;
+        _specials?.HandleEasyChat(execution, command, pressed) == true;
 }

@@ -28,14 +28,14 @@ public partial class TraversalHost
                 () => select(species.Id), species.Identifier)).ToArray(), back, filterable: true);
 
     private void ShowDeveloperPokemonEditor(DeveloperPokemonSetup setup, Action back, int? partySlot = null,
-        CampaignBattleTerrain002? opponentTerrain = null)
+        CampaignBattleTerrain? opponentTerrain = null)
     {
         var species = SpeciesCatalog.Get(setup.Species);
         bool editing = partySlot.HasValue;
         void Show(DeveloperPokemonSetup value) => ShowDeveloperPokemonEditor(value, back, partySlot, opponentTerrain);
         void Current() => Show(setup);
         void SelectTerrain() => _developerFieldMenu!.ShowEntries(DeveloperText.Terrain,
-            Enum.GetValues<CampaignBattleTerrain002>().Select(terrain => new DeveloperMenuEntry(terrain.ToString(),
+            Enum.GetValues<CampaignBattleTerrain>().Select(terrain => new DeveloperMenuEntry(terrain.ToString(),
                 DeveloperText.TerrainDetails, () => ShowDeveloperPokemonEditor(setup, back, partySlot, terrain))).ToArray(), Current);
 
         var entries = new List<DeveloperMenuEntry>();
@@ -83,7 +83,7 @@ public partial class TraversalHost
         entries.Add(new(DeveloperText.Value(DeveloperText.Moves, setup.Moves.Count), DeveloperText.ChangeMove,
             () => ShowDeveloperMoves(setup.Moves, moves => Show(setup with { Moves = moves }))));
         entries.Add(new(DeveloperText.Value(DeveloperText.HeldItem, setup.HeldItem is { } item
-                ? CampaignItemServices001.Describe(item).Name : DeveloperText.None),
+                ? CampaignItemServices.Describe(item).Name : DeveloperText.None),
             editing ? DeveloperText.HeldPartyDetails : DeveloperText.HeldDraftDetails,
             () => ChooseDeveloperHeldItem(editing, item => Show(setup with { HeldItem = item }), Current)));
         if (opponentTerrain is { } currentTerrain)
@@ -105,7 +105,7 @@ public partial class TraversalHost
     }
 
     private static string DeveloperAbilityName(SpeciesData species, int slot) =>
-        CampaignSummaryMetadata005.Instance.Ability((ushort)species.Abilities[slot]).Name;
+        CampaignSummaryMetadata.Instance.Ability((ushort)species.Abilities[slot]).Name;
 
     private void ShowDeveloperMoves(IReadOnlyList<MoveId> moves, Action<IReadOnlyList<MoveId>> finish)
     {

@@ -62,20 +62,20 @@ public sealed class Route103Campaign001Tests
         Assert.Contains("FLAG_DEFEATED_RIVAL_ROUTE103", session.WorldSnapshot.Flags);
         Assert.DoesNotContain("FLAG_HIDE_OLDALE_TOWN_RIVAL", session.WorldSnapshot.Flags);
         var partner = session.Party.Active!;
-        var lab = new PostRivalLabReplay006();
+        var lab = new PostRivalLabReplay();
         CampaignAcquisition006Tests.Drive(session, () => lab.Complete(session), () => lab.Decide(session),
-            new TrainerBattleMenu098(session.Events!), 30000);
+            new TrainerBattleMenu(session.Events!), 30000);
         Assert.Contains("FLAG_RECEIVED_POKEDEX_FROM_BIRCH", session.WorldSnapshot.Flags);
         Assert.Equal(1, session.WorldSnapshot.Vars["VAR_CABLE_CLUB_TUTORIAL_STATE"]);
-        var bytes = GameSaveIdentityCodec001.Encode(session);
-        var copy = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(bytes));
-        Assert.Equal(bytes, GameSaveIdentityCodec001.Encode(copy));
+        var bytes = GameSaveIdentityCodec.Encode(session);
+        var copy = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(bytes));
+        Assert.Equal(bytes, GameSaveIdentityCodec.Encode(copy));
         for (int i = 0; i < 240; i++) copy.Tick(null);
         Assert.True(lab.Complete(copy));
         Assert.Equal(5, copy.GameState.Inventory.Count(ItemId.PokeBall));
         Assert.Equal(partner.Personality, copy.Party.Active!.Personality);
         Assert.Equal(partner.OriginalTrainerId, copy.Party.Active.OriginalTrainerId);
-        var dex = copy.GameState.CampaignServices005!.Acquisition006!.Pokedex!;
+        var dex = copy.GameState.CampaignServices!.Acquisition!.Pokedex!;
         Assert.True(dex.Obtained);
         Assert.Contains(partner.Pokemon.Species, dex.Caught);
     }
@@ -85,7 +85,7 @@ public sealed class Route103Campaign001Tests
     {
         bool loseFirst = migrationTarget != null;
         var plan = new CampaignRoute103AcceptanceReplay002(avatar, starter);
-        var menu = new TrainerBattleMenu098(s.Events!);
+        var menu = new TrainerBattleMenu(s.Events!);
         bool sawReaction = false;
         bool battle = false;
         bool recovery = false;
@@ -93,12 +93,12 @@ public sealed class Route103Campaign001Tests
         {
             if (migrationTarget != null && s.Snapshot.Map == "MAP_ROUTE103" && s.SaveBlockedReason is null)
             {
-                var checkpoint = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(s));
-                var restored = migrationTarget.CreateGameSaveCandidate(checkpoint, advanceBerryTime002: false);
+                var checkpoint = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(s));
+                var restored = migrationTarget.CreateGameSaveCandidate(checkpoint, advanceBerryTime: false);
                 Assert.Equal(s.WorldSnapshot.Position, restored.WorldSnapshot.Position);
                 Assert.Equal(s.GameState.RandomState, restored.GameState.RandomState);
                 s = restored;
-                menu = new TrainerBattleMenu098(s.Events!);
+                menu = new TrainerBattleMenu(s.Events!);
                 migrationTarget = null;
             }
             var d = plan.Decide(s, menu.Snapshot);
@@ -106,7 +106,7 @@ public sealed class Route103Campaign001Tests
                 d.Stage is "Source connections to Route103 rival" or "Original rival interaction")
             {
                 var (x, y) = approach switch { Facing.Left => (11, 3), Facing.Right => (9, 3), _ => (10, 2) };
-                d = s.Snapshot.X != x || s.Snapshot.Y != y ? new(StoryReplay066.Toward(s, x, y)) :
+                d = s.Snapshot.X != x || s.Snapshot.Y != y ? new(StoryReplay.Toward(s, x, y)) :
                     s.Snapshot.Facing != approach ? new(approach) : new(Interact: true);
             }
             var e = s.Events!;
@@ -131,7 +131,7 @@ public sealed class Route103Campaign001Tests
                         int status = t.Moves.Select((move, slot) => (move, slot))
                             .First(pair => pair.move.Pp > 0 && MoveCatalog.Get(pair.move.Id).Category == MoveCategory.Status).slot;
                         command = t.MoveSelection == status ? CampaignBattleCommand.Confirm :
-                            BattleMenuGrid001.Toward(t.MoveSelection, status);
+                            BattleMenuGrid.Toward(t.MoveSelection, status);
                     }
                     Assert.True(menu.Handle(t.ExecutionId, t.Revision, command));
                 }

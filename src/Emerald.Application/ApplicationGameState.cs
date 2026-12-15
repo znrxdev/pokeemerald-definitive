@@ -27,7 +27,7 @@ public sealed partial class ApplicationGameState
     internal PartyPokemon[] CaptureOwnedMembers()
     {
         var members = Party.Slots.OfType<PartyPokemon>()
-            .Concat(CampaignServices005?.Storage.Snapshot().Members.Select(stored => stored.Member) ?? [])
+            .Concat(CampaignServices?.Storage.Snapshot().Members.Select(stored => stored.Member) ?? [])
             .ToArray();
         if (members.Select(member => member.Personality).Distinct().Count() != members.Length)
             throw new InvalidDataException("Each Pokémon requires a unique identity across the party and PC.");
@@ -38,7 +38,7 @@ public sealed partial class ApplicationGameState
     internal BattleRollback CaptureBattleRollback() => new(
         Party.Slots.Select(p => p is null ? null : p with { Moves = p.Moves.ToArray() }).ToArray(),
         Party.ActiveSlot, RandomState, Inventory.CaptureCheckpoint(),
-        CampaignServices005?.Storage.Snapshot(), CampaignServices005?.Acquisition006?.Capture());
+        CampaignServices?.Storage.Snapshot(), CampaignServices?.Acquisition?.Capture());
 
     internal void RestoreBattleRollback(BattleRollback snapshot)
     {
@@ -48,11 +48,11 @@ public sealed partial class ApplicationGameState
         if (snapshot.ActiveSlot >= 0) Party.SelectActive(snapshot.ActiveSlot);
         Inventory.RestoreCheckpointInPlace(snapshot.Bag);
         _random.Restore(snapshot.Random);
-        if (snapshot.Storage is { } storage) CampaignServices005!.Storage.RestoreInPlace(storage);
-        if (snapshot.Acquisition is { } acquisition) CampaignServices005!.Acquisition006!.RestoreInPlace(acquisition);
+        if (snapshot.Storage is { } storage) CampaignServices!.Storage.RestoreInPlace(storage);
+        if (snapshot.Acquisition is { } acquisition) CampaignServices!.Acquisition!.RestoreInPlace(acquisition);
     }
 }
 
 internal sealed record BattleRollback(PartyPokemon?[] Party, int ActiveSlot, Sfc32State Random,
     InventoryCheckpoint Bag, PokemonStorageSnapshot? Storage,
-    CampaignAcquisitionCheckpoint006? Acquisition);
+    CampaignAcquisitionCheckpoint? Acquisition);

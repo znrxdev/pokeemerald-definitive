@@ -29,17 +29,17 @@ public sealed class BagBerryMedicine002Tests
         var state=State(berry);
         var member=state.Party.Active!;
         var random=state.RandomState;
-        var menu=new CampaignMenuSession001(state,()=>true);
-        void Press(CampaignMenuCommand001 c)=>Assert.True(menu.Handle(menu.Snapshot.Revision,c));
+        var menu=new CampaignMenuSession(state,()=>true);
+        void Press(CampaignMenuCommand c)=>Assert.True(menu.Handle(menu.Snapshot.Revision,c));
         menu.OpenField();
-        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(CampaignMenuCommand001.Down);
-        Press(CampaignMenuCommand001.Confirm);
-        while(menu.Snapshot.Pocket!=3)Press(CampaignMenuCommand001.Right);
-        Press(CampaignMenuCommand001.Confirm);
+        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(CampaignMenuCommand.Down);
+        Press(CampaignMenuCommand.Confirm);
+        while(menu.Snapshot.Pocket!=3)Press(CampaignMenuCommand.Right);
+        Press(CampaignMenuCommand.Confirm);
         Assert.Equal(new[]{"USE","GIVE","TOSS","CANCEL"},menu.Snapshot.Entries);
-        Press(CampaignMenuCommand001.Confirm);
+        Press(CampaignMenuCommand.Confirm);
         Assert.Equal("ItemTarget",menu.Page);
-        Press(CampaignMenuCommand001.Confirm);
+        Press(CampaignMenuCommand.Confirm);
         Assert.Equal("Notice",menu.Page);
         Assert.Equal("Bag",menu.Snapshot.ParentPage);
         Assert.Equal(hp,state.Party.Active!.CurrentHp);
@@ -56,14 +56,14 @@ public sealed class BagBerryMedicine002Tests
     public void OriginalWildBagExposesUseAndCommitsOneOpposingAction(ItemId berry,ushort hp)
     {
         var state=State(berry);
-        var encounter=new EncounterBattleSession067("berry-medicine002",state,Member(2,MoveId.Withdraw,79),new(0,0,false));
-        var menu=new EncounterBattleMenu067(encounter);
+        var encounter=new EncounterBattleSession("berry-medicine002",state,Member(2,MoveId.Withdraw,79),new(0,0,false));
+        var menu=new EncounterBattleMenu(encounter);
         void Press(CampaignBattleCommand c)=>Assert.True(menu.Handle(menu.Snapshot.ExecutionId,menu.Snapshot.Revision,c));
         Press(CampaignBattleCommand.Right);Press(CampaignBattleCommand.Confirm);
-        while(menu.Snapshot.Bag005!.Pocket!=3)Press(CampaignBattleCommand.Right);
-        Assert.Equal(berry,Assert.Single(menu.Snapshot.Bag005!.Items).Id);
+        while(menu.Snapshot.BattleBag!.Pocket!=3)Press(CampaignBattleCommand.Right);
+        Assert.Equal(berry,Assert.Single(menu.Snapshot.BattleBag!.Items).Id);
         Press(CampaignBattleCommand.Confirm);
-        Assert.Equal(new[]{"USE","CANCEL"},menu.Snapshot.Bag005!.Entries);
+        Assert.Equal(new[]{"USE","CANCEL"},menu.Snapshot.BattleBag!.Entries);
         Press(CampaignBattleCommand.Confirm);Press(CampaignBattleCommand.Confirm);
         var result=Assert.Single(menu.Results);
         Assert.True(result.Accepted,result.Reason);

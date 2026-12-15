@@ -58,10 +58,10 @@ public sealed class PokemonCenterNurse005Tests
         var catalog = map == Rustboro
             ? history.CreateCatalog(ProjectPokemonCenters.Bind(
                 new WorldMapCatalogue([ReadWestMap("RustboroCenter.json"), ReadWestMap("RustboroCity.json")]),
-                history.CenterBindings, history.Bundles).Bundle, PokemonCenterMaintenance001.Content())
+                history.CenterBindings, history.Bundles).Bundle, PokemonCenterMaintenance.Content())
             : history.CreateCatalog();
         var original = catalog.Dialogue(NativeWorldAdapter.NursePrompt);
-        var worlds = edited.Maps.Select(item => PokemonCenterMaintenance001.Apply(LegacyWorkspace.Open(root, item.CampaignBase!).World));
+        var worlds = edited.Maps.Select(item => PokemonCenterMaintenance.Apply(LegacyWorkspace.Open(root, item.CampaignBase!).World));
         var adapted = NativeWorldAdapter.Adapt(edited, source.Fingerprint, worlds, catalog);
         Assert.Same(original, adapted.Events.Dialogue(original.Id));
         Assert.True(adapted.Events.IsAuthoredProgram(nurse.CampaignScript));
@@ -77,11 +77,11 @@ public sealed class PokemonCenterNurse005Tests
             _ => (LegalNewGameTests.Content().Maps.Find(map)!, "HEAL_LOCATION_OLDALE_TOWN")
         };
         bool afterRival = map != Oldale;
-        var destination = SourceWhiteoutRules067.Destination(healLocation);
+        var destination = SourceWhiteoutRules.Destination(healLocation);
         var nurseId = destination.Healer;
         var nurse = source.Objects.Single(actor => actor.LocalId == nurseId);
         var entry = TraversalSession.ScriptFor(nurse);
-        var center = PokemonCenterMaintenance001.Apply(source);
+        var center = PokemonCenterMaintenance.Apply(source);
         var maps = new WorldMapCatalogue(map == Rustboro ? [center, ReadWestMap("RustboroCity.json")] : [center]);
         var bundle = ReadBundle(Path.Combine(LegalNewGameTests.Root, "Events", "oldale-healing-005.json"));
         if (afterRival)
@@ -140,8 +140,8 @@ public sealed class PokemonCenterNurse005Tests
         var owner = new ApplicationGameState(party, generator.Capture());
         if (afterRival)
         {
-            owner.CampaignServices005 = new(party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
-            owner.CampaignServices005.Acquisition006.ReceiveSourcePokedex();
+            owner.CampaignServices = new(party) { Acquisition = CampaignAcquisitionState.Fresh() };
+            owner.CampaignServices.Acquisition.ReceiveSourcePokedex();
             world.SetFlag("FLAG_ADVENTURE_STARTED");
             world.SetFlag("FLAG_SYS_POKEDEX_GET");
             world.SetVar("VAR_BIRCH_LAB_STATE", 5);
@@ -157,11 +157,11 @@ public sealed class PokemonCenterNurse005Tests
             Assert.Equal("CableClub_OnResume",events.Snapshot.EventId);
             Assert.Equal("EventCompleted",events.Snapshot.LastResult);
             Assert.Equal(healLocation, world.Respawn);
-            Assert.Equal(new HealPosition067(map, 7, 4), destination.Arrival);
+            Assert.Equal(new HealPosition(map, 7, 4), destination.Arrival);
             Assert.Equal(nurseId, destination.Healer);
-            var blocked = Assert.Single(maps.Find(map)!.Objects, actor => actor.LocalId == PokemonCenterMaintenance001.LocalId);
+            var blocked = Assert.Single(maps.Find(map)!.Objects, actor => actor.LocalId == PokemonCenterMaintenance.LocalId);
             Assert.Equal((1, 6), ((int)blocked.X, (int)blocked.Y));
-            Assert.Equal(1, PokemonCenterMaintenance001.SourceVisualPriority(maps.Find(map)!, blocked));
+            Assert.Equal(1, PokemonCenterMaintenance.SourceVisualPriority(maps.Find(map)!, blocked));
         }
 
         var start = events.Interact(avatarBusy: false);
@@ -178,7 +178,7 @@ public sealed class PokemonCenterNurse005Tests
             events.Tick(tick, null);
             Assert.False(events.Snapshot.LastResult.StartsWith("EventFailed", StringComparison.Ordinal),
                 events.Snapshot.LastResult);
-            if (events.PokemonCenterHeal005?.Balls.Count > 0) firstBall ??= tick;
+            if (events.PokemonCenterHeal?.Balls.Count > 0) firstBall ??= tick;
             if (events.Fanfare?.Snapshot?.Identity == "MUS_HEAL") fanfareStart ??= tick;
             if (party.Slots[0]!.CurrentHp > 0) healed ??= tick;
             sawBow |= events.MovementPoses.Any(pose => pose.Command == "nurse_joy_bow");
@@ -253,7 +253,7 @@ public sealed class PokemonCenterNurse005Tests
             registry.EnterMap(map.Id, world, []);
             var events = new WorldEventSession(world, registry, content, owner, options: new(TextSpeed.Instant));
             Assert.True(events.Interact(false).Accepted, events.Snapshot.LastResult);
-            var menus = events.Menus001!;
+            var menus = events.Menus!;
             int tick = 0;
             while (++tick < 220 && menus.Page != "PCMain")
             {
@@ -264,11 +264,11 @@ public sealed class PokemonCenterNurse005Tests
             Assert.Equal("PCMain", menus.Page);
             Assert.Equal(new[] { "SOMEONE'S PC", "HOENN's PC", "LOG OFF" }, menus.Snapshot.Entries);
             Assert.Contains(events.Sounds!.Requests, cue => cue.Identity == "SE_PC_ON");
-            Assert.True(menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand001.Cancel));
+            Assert.True(menus.Handle(menus.Snapshot.Revision, CampaignMenuCommand.Cancel));
             while (++tick < 400 && events.IsActive) events.Tick(tick, null);
             Assert.False(events.IsActive, events.Snapshot.LastResult);
             Assert.Equal(before, owner.RandomState);
-            Assert.Equal(0, owner.CampaignServices005!.Storage.Count);
+            Assert.Equal(0, owner.CampaignServices!.Storage.Count);
         }
     }
 
@@ -288,7 +288,7 @@ public sealed class PokemonCenterNurse005Tests
     {
         const string route = "MAP_ROUTE102";
         var routeMap = LegalNewGameTests.Content().Maps.Find(route)!;
-        var maps = new WorldMapCatalogue([routeMap, PokemonCenterMaintenance001.Apply(ReadPetalburgCenter())]);
+        var maps = new WorldMapCatalogue([routeMap, PokemonCenterMaintenance.Apply(ReadPetalburgCenter())]);
         var sourceBundles = new[]
         {
             ReadBundle(Path.Combine(LegalNewGameTests.Root, "Events", "whiteout-events-067.json")),
@@ -306,11 +306,11 @@ public sealed class PokemonCenterNurse005Tests
             string root = CampaignRoot();
             var source = ForgeWorkspace.Open(Path.Combine(root, "content", "authored", "maps", "RustboroServices", "project.json"));
             var history = HistoricalCampaign.Load(file => File.ReadAllBytes(Path.Combine(root, "src", "Emerald.Godot", "Events", file)));
-            var worlds = source.Project.Maps.Select(item => PokemonCenterMaintenance001.Apply(
+            var worlds = source.Project.Maps.Select(item => PokemonCenterMaintenance.Apply(
                 LegacyWorkspace.Open(root, item.CampaignBase!).World)).Append(routeMap).Append(ReadWestMap("RustboroCity.json")).ToArray();
             var bound = ProjectPokemonCenters.Bind(new WorldMapCatalogue(worlds), history.CenterBindings, history.Bundles);
             var native = NativeWorldAdapter.Adapt(source.Project, source.Fingerprint, worlds,
-                history.CreateCatalog(bound.Bundle, PokemonCenterMaintenance001.Content()));
+                history.CreateCatalog(bound.Bundle, PokemonCenterMaintenance.Content()));
             mapScripts = bound.MapScripts;
             content = native.Events;
             maps = native.Maps;

@@ -15,11 +15,11 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
     private ref Sfc32Random Random => ref state.Random;
     private string? _owner;private string _phase="Idle",_message="";private int _starter=1,_action,_move;private long _revision;
     private PartyBattleSession? _battle;
-    private bool? _opponentShiny002;
-    private readonly List<CampaignTurn066> _turns=[];
+    private bool? _opponentShiny;
+    private readonly List<CampaignTurn> _turns=[];
     public PartyState Party => state.Party;
     public string? LastOutcome {get;private set;}
-    public IReadOnlyList<CampaignTurn066> Turns=>_turns.ToArray();
+    public IReadOnlyList<CampaignTurn> Turns=>_turns.ToArray();
     public CampaignBattleSnapshot? Snapshot
     {
         get
@@ -28,9 +28,9 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
             var moves=b?.PlayerMoves.Select(m=>new CampaignMoveView(m,MoveCatalog.Get(m).Name,b.PlayerPp[m],MoveCatalog.Get(m).Pp){Type=MoveCatalog.Get(m).Type}).ToArray()??[];
             var picker = _phase == "Choosing" ? Selection.View : null;
             return new(_owner,_revision,picker?.Phase ?? _phase,picker?.Selection ?? _starter,picker?.Yes ?? true,_action,_move,_message,b?.Player.Species,b?.Opponent.Species,b?.Player.Level??0,b?.Opponent.Level??0,b?.PlayerHp??0,b?.Player.CalculateStats().Hp??0,b?.OpponentHp??0,b?.Opponent.CalculateStats().Hp??0,moves,LastOutcome,state.RandomState)
-            { PlayerIdentity003=Party.Active?.Personality??0,PlayerShiny002=Party.Active is {} displayed?PokemonAppearanceRules.IsShiny(displayed):null,
-                OpponentShiny002=_opponentShiny002,
-                PlayerGender=Party.Active is {} mon?BattleCardData001.Gender(mon.Personality,SpeciesCatalog.Get(mon.Pokemon.Species).GenderRatio):null,PlayerExperience=Party.Active is {} active?BattleExperienceView001.From(active.Pokemon):null };
+            { PlayerIdentity=Party.Active?.Personality??0,PlayerShiny=Party.Active is {} displayed?PokemonAppearanceRules.IsShiny(displayed):null,
+                OpponentShiny=_opponentShiny,
+                PlayerGender=Party.Active is {} mon?BattleCardData.Gender(mon.Personality,SpeciesCatalog.Get(mon.Pokemon.Species).GenderRatio):null,PlayerExperience=Party.Active is {} active?BattleExperienceView.From(active.Pokemon):null };
         }
     }
     public bool ExecuteChooseStarter(string execution)
@@ -66,7 +66,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         }
         else if(_phase=="Actions")
         {
-            _action=BattleMenuGrid001.Navigate(_action,4,command);
+            _action=BattleMenuGrid.Navigate(_action,4,command);
             if(command==CampaignBattleCommand.Confirm)
             {
                 if(_action==0)_phase="Moves";
@@ -76,7 +76,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         else if(_phase=="Moves")
         {
             int count=_battle!.Battle.PlayerMoves.Count;
-            _move=BattleMenuGrid001.Navigate(_move,count,command);
+            _move=BattleMenuGrid.Navigate(_move,count,command);
             if(command==CampaignBattleCommand.Cancel)_phase="Actions";
             if(command==CampaignBattleCommand.Confirm)
             {
@@ -103,11 +103,11 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         bool opponentShiny=PokemonAppearanceRules.IsShiny(opponent.Personality,state.PlayerIdentity!.OriginalTrainerId,false);
         var candidate=new PartyState();candidate.Add(player);candidate.SelectActive(0);
         _=new PartyBattleSession(candidate,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,criticalOptions:new(FirstBattle:true));
-        Random=pending;_opponentShiny002=opponentShiny;
+        Random=pending;_opponentShiny=opponentShiny;
         PartyAcquisition.Add(state, player);
         world.SetVar("VAR_STARTER_MON", _starter);
         world.SetVar("VAR_RESULT", _starter);
-        state.CampaignServices005?.Acquisition006?.Pokedex?.RegisterSeen(opponent.Pokemon.Species);
+        state.CampaignServices?.Acquisition?.Pokedex?.RegisterSeen(opponent.Pokemon.Species);
         _battle=new(Party,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,criticalOptions:new(FirstBattle:true));
         _phase="Actions";_message="Wild ZIGZAGOON appeared!";LastOutcome=null;
     }
@@ -135,7 +135,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
     public void HealParty()
     {
         if(Party.Count==0)throw new InvalidOperationException("Cannot heal an unacquired campaign party.");
-        state.HealPlayerParty005();
+        state.HealPlayerParty();
     }
     public void Cancel(string execution)
     {

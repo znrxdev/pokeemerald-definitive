@@ -7,7 +7,7 @@ namespace Emerald.Application;
 
 /// <summary>Edition policy, not an Emerald Expansion rule. It decorates the
 /// imported map without modifying its original header, warps or source data.</summary>
-public static class PokemonCenterMaintenance001
+public static class PokemonCenterMaintenance
 {
     public const string Contract = "EDITION_POKEMON_CENTER_2F_MAINTENANCE_GATE";
     public const string LocalId = "EDITION_CENTER_2F_SCIENTIST";

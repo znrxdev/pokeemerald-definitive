@@ -8,9 +8,9 @@ public partial class BootHost : Control
     private FrontendSession _session = null!;
     private FrontendCanvas001 _canvas = null!;
     private OverworldSessionOwner _overworldOwner = null!;
-    private FrontendPreferencesStore001 _preferencesStore = null!;
-    private GameKeyBindings001 _bindings = new();
-    private readonly NamingKeyboard001 _naming = new();
+    private FrontendPreferencesStore _preferencesStore = null!;
+    private GameKeyBindings _bindings = new();
+    private readonly NamingKeyboard _naming = new();
     private FrontendPhase? _previousPhase;
     private bool _preferencesBlocked;
     private bool _ready;
@@ -107,7 +107,7 @@ public partial class BootHost : Control
         OpenTraversalScene();
     }
 
-    private static FrontendPreferences001 LoadFrontendPreferences(FrontendPreferencesStore001 store, out bool blocked)
+    private static FrontendPreferences LoadFrontendPreferences(FrontendPreferencesStore store, out bool blocked)
     {
         blocked = false;
         try

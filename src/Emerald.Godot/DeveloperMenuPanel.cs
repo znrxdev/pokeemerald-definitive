@@ -194,7 +194,7 @@ public partial class DeveloperMenuPanel : ColorRect
 
     internal void Status(string text) => _status.Text = text;
 
-    internal bool HandleKey(InputEventKey key, Key physical, GameAction001? action)
+    internal bool HandleKey(InputEventKey key, Key physical, GameAction? action)
     {
         if (AcceptingText)
         {
@@ -209,7 +209,7 @@ public partial class DeveloperMenuPanel : ColorRect
             {
                 _search.ReleaseFocus();
                 if (physical is Key.Up or Key.Down)
-                    Handle(physical == Key.Up ? GameAction001.Up : GameAction001.Down);
+                    Handle(physical == Key.Up ? GameAction.Up : GameAction.Down);
                 return true;
             }
             return false;
@@ -220,18 +220,18 @@ public partial class DeveloperMenuPanel : ColorRect
             _search.SelectAll();
             return true;
         }
-        if (key.Pressed && (!key.Echo || action is GameAction001.Up or GameAction001.Down))
+        if (key.Pressed && (!key.Echo || action is GameAction.Up or GameAction.Down))
             Handle(action);
         return true;
     }
 
-    internal void Handle(GameAction001? action)
+    internal void Handle(GameAction? action)
     {
-        if (action == GameAction001.B) { Back(); return; }
-        if (action is GameAction001.A or GameAction001.Start) { ActivateSelection(); return; }
-        if (_numberInput is not null || _visibleEntries.Count == 0 || action is not (GameAction001.Up or GameAction001.Down)) return;
+        if (action == GameAction.B) { Back(); return; }
+        if (action is GameAction.A or GameAction.Start) { ActivateSelection(); return; }
+        if (_numberInput is not null || _visibleEntries.Count == 0 || action is not (GameAction.Up or GameAction.Down)) return;
         int current = _list.GetSelectedItems().FirstOrDefault();
-        int next = (current + (action == GameAction001.Up ? -1 : 1) + _visibleEntries.Count) % _visibleEntries.Count;
+        int next = (current + (action == GameAction.Up ? -1 : 1) + _visibleEntries.Count) % _visibleEntries.Count;
         _list.Select(next);
         _list.EnsureCurrentIsVisible();
         PlaySelect?.Invoke();

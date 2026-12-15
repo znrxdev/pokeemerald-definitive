@@ -4,10 +4,10 @@ namespace Emerald.Application;
 
 /// <summary>Verified back callbacks on the original stable 64x64 sprite.
 /// Nature chooses the source variant. All arithmetic uses the shared C sine table.</summary>
-public sealed class SourceBackMotion002
+public sealed class SourceBackMotion
 {
     private readonly string _family;
-    private readonly SourceTriangleDown002? _triangle;
+    private readonly SourceTriangleDown? _triangle;
     private readonly int _step, _cycles, _samples;
     public int Duration { get; }
     public int Variant { get; }
@@ -15,7 +15,7 @@ public sealed class SourceBackMotion002
         or "BACK_ANIM_CONCAVE_ARC_LARGE" or "BACK_ANIM_CONCAVE_ARC_SMALL" or "BACK_ANIM_H_SLIDE"
         or "BACK_ANIM_CONVEX_DOUBLE_ARC" or "BACK_ANIM_H_VIBRATE" or "BACK_ANIM_H_SHAKE";
 
-    public SourceBackMotion002(string family, uint personality)
+    public SourceBackMotion(string family, uint personality)
     {
         if (!Supports(family)) throw new NotSupportedException("Unimplemented source back callback " + family);
         _family = family;
@@ -61,22 +61,22 @@ public sealed class SourceBackMotion002
         if (_triangle is not null) return _triangle.At(age);
         if (age < 0 || age >= Duration - 1) return (0, 0);
         if (_family == "BACK_ANIM_H_VIBRATE")
-            return age > 40 ? (0,0) : (CaptureVisual006.Sin(age * 128 / 40,
+            return age > 40 ? (0,0) : (CaptureVisual.Sin(age * 128 / 40,
                 Variant == 0 ? 12 : Variant == 1 ? 9 : 6) * (age % 2 == 0 ? 1 : -1),0);
         if (_family == "BACK_ANIM_H_SLIDE")
             return HorizontalSlideAt(age, _samples);
         if (_family == "BACK_ANIM_H_SHAKE")
-            return age < _samples ? (CaptureVisual006.Sin(age * _step % 256, Variant == 0 ? 6 : 3), 0) : (0, 0);
+            return age < _samples ? (CaptureVisual.Sin(age * _step % 256, Variant == 0 ? 6 : 3), 0) : (0, 0);
         int cycle = age / (_samples + 1);
         int sample = age % (_samples + 1);
         if (_family == "BACK_ANIM_CONVEX_DOUBLE_ARC")
         {
             if (sample == _samples) return (0, 0);
             int convexPhase = sample * _step;
-            int x = -CaptureVisual006.Sin(convexPhase / 2, 16);
-            int y = convexPhase > 159 ? -CaptureVisual006.Sin(convexPhase, 8)
-                : convexPhase > 95 ? CaptureVisual006.Sin(96, 6) - CaptureVisual006.Sin((convexPhase - 96) * 2, 4)
-                : CaptureVisual006.Sin(convexPhase, 6);
+            int x = -CaptureVisual.Sin(convexPhase / 2, 16);
+            int y = convexPhase > 159 ? -CaptureVisual.Sin(convexPhase, 8)
+                : convexPhase > 95 ? CaptureVisual.Sin(96, 6) - CaptureVisual.Sin((convexPhase - 96) * 2, 4)
+                : CaptureVisual.Sin(convexPhase, 6);
             return (cycle % 2 == 0 ? x : -x, y);
         }
         if (sample == _samples && cycle == _cycles - 1) return (0, 0);
@@ -85,12 +85,12 @@ public sealed class SourceBackMotion002
         int amplitudeX = _family == "BACK_ANIM_CONCAVE_ARC_LARGE" ? 12 : 4;
         int amplitudeY = _family == "BACK_ANIM_CONCAVE_ARC_LARGE" ? 12 : 6;
         // Negation follows the signed right shift, matching -Sin(phase, Ax).
-        return (-CaptureVisual006.Sin(phase, amplitudeX),
-            amplitudeY - Math.Abs(CaptureVisual006.Sin(phase + 192, amplitudeY)));
+        return (-CaptureVisual.Sin(phase, amplitudeX),
+            amplitudeY - Math.Abs(CaptureVisual.Sin(phase + 192, amplitudeY)));
     }
 
     // Shared by the source front and back HorizontalSlide callbacks. The
     // graphics track determines readiness separately from this movement.
     public static (int X, int Y) HorizontalSlideAt(int age, int samples) =>
-        age < 0 || age > samples ? (0, 0) : (CaptureVisual006.Sin(age * 384 / samples, 6), 0);
+        age < 0 || age > samples ? (0, 0) : (CaptureVisual.Sin(age * 384 / samples, 6), 0);
 }

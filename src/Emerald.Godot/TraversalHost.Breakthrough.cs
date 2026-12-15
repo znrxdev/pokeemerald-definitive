@@ -45,12 +45,12 @@ public partial class TraversalHost
         }
         return state;
     }
-    private TrainerCampaignConfiguration098? BreakthroughTrainerConfiguration(string[] args,TrainerDevelopmentStart? development)
+    private TrainerCampaignConfiguration? BreakthroughTrainerConfiguration(string[] args,TrainerDevelopmentStart? development)
     {
         string? mode=args.FirstOrDefault(a=>a.StartsWith("--trainer-seed-contract="))?.Split('=',2)[1];
         if(mode is not(null or "semantic-v1"))throw new ArgumentException("Unknown edition trainer seed contract.");
         if(_breakthroughProof is not null&&mode!="semantic-v1")throw new ArgumentException("Declare --trainer-seed-contract=semantic-v1 explicitly; this is not native ABI parity.");
-        return mode=="semantic-v1"?TrainerCampaignConfiguration098.SemanticV1():development?.Configuration();
+        return mode=="semantic-v1"?TrainerCampaignConfiguration.SemanticV1():development?.Configuration();
     }
     private void DriveBreakthroughProof(long tick)
     {
@@ -62,7 +62,7 @@ public partial class TraversalHost
             if(tick%10!=0)return;
             if(!_breakthroughStarted)
             {
-                if(_session.GameState.IdentityOrigin!=PlayerIdentityOrigin001.RestoredV2)throw new InvalidOperationException("Expected restored V2 identity.");
+                if(_session.GameState.IdentityOrigin!=PlayerIdentityOrigin.RestoredV2)throw new InvalidOperationException("Expected restored V2 identity.");
                 _breakthroughStarted=true;TrainerProofKey(Key.Z);
                 if(_session.Events!.Snapshot.Dialogue?.MessageId!="Route102_Text_TianaPostBattle"||_session.Events.TrainerBattles!.ActiveSession is not null)
                     throw new InvalidOperationException("Reload repeated defeated trainer.");
@@ -104,7 +104,7 @@ public partial class TraversalHost
             if(view.Phase=="Moves")
             {
                 bool confuse=view.Moves[0].Id==MoveId.FocusEnergy?!active.Battle.PlayerVolatile.FocusEnergy:!_breakthroughConfused.Contains(member);int desired=confuse?0:1;
-                if(view.MoveSelection!=desired){TrainerProofKey(BattleMenuGrid001.Toward(view.MoveSelection,desired) switch{CampaignBattleCommand.Left=>Key.Left,CampaignBattleCommand.Right=>Key.Right,CampaignBattleCommand.Up=>Key.Up,_=>Key.Down});return;}
+                if(view.MoveSelection!=desired){TrainerProofKey(BattleMenuGrid.Toward(view.MoveSelection,desired) switch{CampaignBattleCommand.Left=>Key.Left,CampaignBattleCommand.Right=>Key.Right,CampaignBattleCommand.Up=>Key.Up,_=>Key.Down});return;}
                 var before=_session.GameState.RandomState;
                 var actorBefore=_session.Party.Snapshot();
                 var enemyBefore=active.TrainerParty.Snapshot();
@@ -124,7 +124,7 @@ public partial class TraversalHost
         if(_breakthroughStarted)
         {
             string symbol=_breakthroughTargets[_breakthroughIndex].Symbol;var reward=SourceTrainerRewards098.GetNormalSingle(symbol);
-            if(!_session.CaptureGameSave().World.RewardLedger.Contains("trainer:"+TrainerCampaignSession098.DefeatFlagKey(reward.DefeatFlagIndex)))
+            if(!_session.CaptureGameSave().World.RewardLedger.Contains("trainer:"+TrainerCampaignSession.DefeatFlagKey(reward.DefeatFlagIndex)))
                 throw new InvalidOperationException("Trainer ended without confirmed reward: "+events.Snapshot.LastResult);
             _breakthroughEvidence.Add(new{kind="WorldReturn",trainer=symbol,party=_session.Party.Snapshot(),random=_session.GameState.RandomState,money=_session.GameState.Wallet.Money,world=_session.Snapshot});
             _breakthroughStarted=false;_breakthroughIndex++;

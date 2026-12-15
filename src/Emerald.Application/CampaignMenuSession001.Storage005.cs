@@ -2,345 +2,345 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record StorageView005(string Mode,int Box,string BoxName,int Wallpaper,bool PartyVisible,
+public sealed record StorageView(string Mode,int Box,string BoxName,int Wallpaper,bool PartyVisible,
     string Area,int Position,PartyPokemon? Selected,PartyPokemon? Held,IReadOnlyList<StoredPokemon> BoxMembers,
     IReadOnlyList<PartyPokemonSnapshot> Party,IReadOnlyList<string> Actions,int ActionSelection,
-    string? Notice,CampaignPokemonSummary005? Summary)
+    string? Notice,CampaignPokemonSummary? Summary)
 {
-    public PokemonMarkingsView005? Markings { get; init; }
-    public StorageReleaseView005? Release { get; init; }
-    public StorageBoxOptions005? BoxOptions { get; init; }
-    public StorageBoxScroll005? BoxScroll { get; init; }
-    public StorageItemHand005? ItemHand { get; init; }
-    public StorageItemInfo005? ItemInfo { get; init; }
+    public PokemonMarkingsView? Markings { get; init; }
+    public StorageReleaseView? Release { get; init; }
+    public StorageBoxOptions? BoxOptions { get; init; }
+    public StorageBoxScroll? BoxScroll { get; init; }
+    public StorageItemHand? ItemHand { get; init; }
+    public StorageItemInfo? ItemInfo { get; init; }
     public bool QuickAction { get; init; }
-    public StorageGroupView005? Group { get; init; }
-    public StorageWithdrawView005? Withdrawal { get; init; }
-    public StorageItemMotion005? ItemMotion { get; init; }
-    public WaldaWallpaper005? FriendsWallpaper { get; init; }
+    public StorageGroupView? Group { get; init; }
+    public StorageWithdrawView? Withdrawal { get; init; }
+    public StorageItemMotion? ItemMotion { get; init; }
+    public WaldaWallpaper? FriendsWallpaper { get; init; }
     public int WallpaperFade { get; init; }
     public bool WallpaperChanging { get; init; }
-    public StorageExitPrompt005? ExitPrompt { get; init; }
+    public StorageExitPrompt? ExitPrompt { get; init; }
 }
 
-public sealed partial class CampaignMenuSession001
+public sealed partial class CampaignMenuSession
 {
-    private sealed record StoragePoint005(bool Party,int Box,int Slot);
-    private string _storageMode005="OPTION_MOVE_MONS",_storageArea005="Box";
-    private int _storagePosition005,_storageAction005,_storageSummaryPage005;
-    private int _storagePartyHorizontal005=1;
-    private int? _storageSummarySelected005;
-    private bool _storageParty005,_storageActions005;
-    private bool _storageQuickAction005;
-    private StorageExitPrompt005? _storageExitPrompt005;
-    private StoragePoint005? _storageHeldFrom005;
-    private PartyPokemon? _storageHeld005;
-    private string? _storageNotice005;
-    private StoragePoint005? _storageGiveTarget005;
-    private PokemonMarkingsMenu005? _storageMarkings005;
-    private StoragePoint005? _storageMarkingsTarget005;
-    private PartyPokemon? _storageMarkingsExpected005;
-    private CampaignServicesStateOwner005 StorageOwner005=>state.CampaignServices005
+    private sealed record StorageLocation(bool Party,int Box,int Slot);
+    private string _storageMode="OPTION_MOVE_MONS",_storageArea="Box";
+    private int _storagePosition,_storageAction,_storageSummaryPage;
+    private int _storagePartyHorizontal=1;
+    private int? _storageSummarySelected;
+    private bool _storageParty,_storageActions;
+    private bool _storageQuickAction;
+    private StorageExitPrompt? _storageExitPrompt;
+    private StorageLocation? _storageHeldFrom;
+    private PartyPokemon? _storageHeld;
+    private string? _storageNotice;
+    private StorageLocation? _storageGiveTarget;
+    private PokemonMarkingsMenu? _storageMarkings;
+    private StorageLocation? _storageMarkingsTarget;
+    private PartyPokemon? _storageMarkingsExpected;
+    private CampaignServicesStateOwner StorageOwner=>state.CampaignServices
         ??throw new NotSupportedException("This save lacks the explicit campaign storage owner.");
-    private StoragePoint005 StoragePoint=>_storageArea005=="Party"?new(true,-1,_storagePosition005):
-        new(false,StorageOwner005.Storage.CurrentBox,_storagePosition005);
-    private PartyPokemon? AtStoragePoint005(StoragePoint005 point)=>point.Party?state.Party.Slots[point.Slot]
-        :StorageOwner005.Storage.Get(new(point.Box,point.Slot));
-    private PartyPokemon? StorageSummaryMember005() => _storageHeld005 ?? AtStoragePoint005(StoragePoint);
-    private void OpenStorage005(string option)
+    private StorageLocation StoragePoint=>_storageArea=="Party"?new(true,-1,_storagePosition):
+        new(false,StorageOwner.Storage.CurrentBox,_storagePosition);
+    private PartyPokemon? AtStoragePoint(StorageLocation point)=>point.Party?state.Party.Slots[point.Slot]
+        :StorageOwner.Storage.Get(new(point.Box,point.Slot));
+    private PartyPokemon? StorageSummaryMember() => _storageHeld ?? AtStoragePoint(StoragePoint);
+    private void OpenStorage(string option)
     {
-        _=StorageOwner005;
-        _storageMode005=option;_storageParty005=option=="OPTION_DEPOSIT";
-        _storageArea005=_storageParty005?"Party":"Box";_storagePosition005=0;
-        _storagePartyHorizontal005=1;
-        _storageHeld005=null;_storageHeldFrom005=null;_storageNotice005=null;_storageActions005=false;
-        _storageMarkings005=null;_storageMarkingsTarget005=null;_storageMarkingsExpected005=null;Set("Storage");
-        _storageReleasePhase005=null;_storageReleaseTarget005=null;_storageReleaseMember005=null;
-        EndBoxDialog005();BoxNameEditor005=null;_boxScrollTarget005=null;_wallpaperChangeTick005=null;
-        ClearStorageItemHand005();
-        _storageItemDescription005=null;
-        _storageItemMotion005=null;_storageItemMotionNotice005=null;
-        _storageQuickAction005=false;
-        _storageExitPrompt005=null;
-        ClearStorageGroup005();
-        _withdrawFrame005=null;
-        SourceSounds005?.Play(_eventOwner??"storage-open","SE_PC_LOGIN");
+        _=StorageOwner;
+        _storageMode=option;_storageParty=option=="OPTION_DEPOSIT";
+        _storageArea=_storageParty?"Party":"Box";_storagePosition=0;
+        _storagePartyHorizontal=1;
+        _storageHeld=null;_storageHeldFrom=null;_storageNotice=null;_storageActions=false;
+        _storageMarkings=null;_storageMarkingsTarget=null;_storageMarkingsExpected=null;Set("Storage");
+        _storageReleasePhase=null;_storageReleaseTarget=null;_storageReleaseMember=null;
+        EndBoxDialog();BoxNameEditor=null;_boxScrollTarget=null;_wallpaperChangeTick=null;
+        ClearStorageItemHand();
+        _storageItemDescription=null;
+        _storageItemMotion=null;_storageItemMotionNotice=null;
+        _storageQuickAction=false;
+        _storageExitPrompt=null;
+        ClearStorageGroup();
+        _withdrawFrame=null;
+        SourceSounds?.Play(_eventOwner??"storage-open","SE_PC_LOGIN");
     }
-    private string[] StorageActions005()
+    private string[] StorageActions()
     {
-        if(_storageHeld005 is not null)
+        if(_storageHeld is not null)
         {
-            if(_storageArea005 is not("Party" or "Box"))return [];
-            string placement=StoragePoint==_storageHeldFrom005||AtStoragePoint005(StoragePoint) is null?"PLACE":"SHIFT";
-            return [placement,"SUMMARY",_storageArea005=="Party"?"STORE":"WITHDRAW","MARK","RELEASE","CANCEL"];
+            if(_storageArea is not("Party" or "Box"))return [];
+            string placement=StoragePoint==_storageHeldFrom||AtStoragePoint(StoragePoint) is null?"PLACE":"SHIFT";
+            return [placement,"SUMMARY",_storageArea=="Party"?"STORE":"WITHDRAW","MARK","RELEASE","CANCEL"];
         }
-        var mon=AtStoragePoint005(StoragePoint);if(mon is null)return [];
-        if(_storageMode005=="OPTION_MOVE_ITEMS")return StorageItemActions005(mon);
-        if(_storageMode005=="OPTION_DEPOSIT")return ["STORE","SUMMARY","MARK","RELEASE","CANCEL"];
-        if(_storageMode005=="OPTION_WITHDRAW")return ["WITHDRAW","SUMMARY","MARK","RELEASE","CANCEL"];
-        return _storageArea005=="Party"?["MOVE","SUMMARY","STORE","MARK","RELEASE","CANCEL"]:
+        var mon=AtStoragePoint(StoragePoint);if(mon is null)return [];
+        if(_storageMode=="OPTION_MOVE_ITEMS")return StorageItemActions(mon);
+        if(_storageMode=="OPTION_DEPOSIT")return ["STORE","SUMMARY","MARK","RELEASE","CANCEL"];
+        if(_storageMode=="OPTION_WITHDRAW")return ["WITHDRAW","SUMMARY","MARK","RELEASE","CANCEL"];
+        return _storageArea=="Party"?["MOVE","SUMMARY","STORE","MARK","RELEASE","CANCEL"]:
             ["MOVE","SUMMARY","WITHDRAW","MARK","RELEASE","CANCEL"];
     }
-    private StorageView005 StorageView005()
+    private StorageView StorageView()
     {
-        int box=StorageOwner005.Storage.CurrentBox;
-        var member=_storageArea005=="Box"||_storageArea005=="Party"&&_storagePosition005<6
-            ?AtStoragePoint005(StoragePoint):null;
-        var summaryMember=_page=="StorageSummary"?StorageSummaryMember005():null;
-        int wallpaper = _wallpaperChangeTick005 is < 33 ? _previousWallpaper005 : StorageOwner005.Wallpapers[box];
-        return new(_storageMode005,box,StorageOwner005.BoxNames[box],wallpaper,_storageParty005,
-            _storageArea005,_storagePosition005,member,_storageHeld005,
-            VisibleBoxMembers005(box),
+        int box=StorageOwner.Storage.CurrentBox;
+        var member=_storageArea=="Box"||_storageArea=="Party"&&_storagePosition<6
+            ?AtStoragePoint(StoragePoint):null;
+        var summaryMember=_page=="StorageSummary"?StorageSummaryMember():null;
+        int wallpaper = _wallpaperChangeTick is < 33 ? _previousWallpaper : StorageOwner.Wallpapers[box];
+        return new(_storageMode,box,StorageOwner.BoxNames[box],wallpaper,_storageParty,
+            _storageArea,_storagePosition,member,_storageHeld,
+            VisibleBoxMembers(box),
             state.Party.Snapshot().Slots.OfType<PartyPokemonSnapshot>().ToArray(),
-            _storageActions005?StorageActions005():[],_storageAction005,_storageNotice005,
-            summaryMember is not null?CampaignPokemonSummary005.Create(summaryMember,_storageSummaryPage005,_storageSummarySelected005,null,state.PlayerIdentity,playerName?.Invoke(),CurrentAvatar005)
+            _storageActions?StorageActions():[],_storageAction,_storageNotice,
+            summaryMember is not null?CampaignPokemonSummary.Create(summaryMember,_storageSummaryPage,_storageSummarySelected,null,state.PlayerIdentity,playerName?.Invoke(),CurrentAvatar)
                 with{CanRename=false,LockedMoves=true}:null)
-        { Markings = _storageMarkings005?.Snapshot, Release = ReleaseView005(),
-            BoxOptions = BoxOptionsView005(), BoxScroll = BoxScrollView005(), ItemHand=StorageItemHandView005(),
-            ItemInfo = _storageItemDescription005 is {} description ? new(description,_storageItemColumns005) : null,
-            QuickAction = _storageQuickAction005, Group = StorageGroupView005(),Withdrawal=WithdrawView005(),
-            ItemMotion=_storageItemMotion005, WallpaperFade=WallpaperFade005(), WallpaperChanging=_wallpaperChangeTick005.HasValue,
-            ExitPrompt=_storageExitPrompt005,
-            FriendsWallpaper=wallpaper==WaldaWallpaper005.Friends || (_boxScrollTarget005 is { } target &&
-                StorageOwner005.Wallpapers[target]==WaldaWallpaper005.Friends) ? StorageOwner005.Walda : null };
+        { Markings = _storageMarkings?.Snapshot, Release = ReleaseView(),
+            BoxOptions = BoxOptionsView(), BoxScroll = BoxScrollView(), ItemHand=StorageItemHandView(),
+            ItemInfo = _storageItemDescription is {} description ? new(description,_storageItemColumns) : null,
+            QuickAction = _storageQuickAction, Group = StorageGroupView(),Withdrawal=WithdrawView(),
+            ItemMotion=_storageItemMotion, WallpaperFade=ComputeWallpaperFade(), WallpaperChanging=_wallpaperChangeTick.HasValue,
+            ExitPrompt=_storageExitPrompt,
+            FriendsWallpaper=wallpaper==WaldaWallpaper.Friends || (_boxScrollTarget is { } target &&
+                StorageOwner.Wallpapers[target]==WaldaWallpaper.Friends) ? StorageOwner.Walda : null };
     }
-    private bool HandleStorage005(CampaignMenuCommand001 command)
+    private bool HandleStorage(CampaignMenuCommand command)
     {
         if(_page=="StorageGiveBag")
         {
-            if(command==CampaignMenuCommand001.Cancel){Set("Storage");_revision++;return true;}
+            if(command==CampaignMenuCommand.Cancel){Set("Storage");_revision++;return true;}
             return false;
         }
         if(_page is not ("Storage" or "StorageSummary"))return false;
         if(_page=="StorageSummary")
         {
-            if(_storageSummarySelected005 is {} current)
+            if(_storageSummarySelected is {} current)
             {
-                if(command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
+                if(command is CampaignMenuCommand.Up or CampaignMenuCommand.Down)
                 {
-                    int[] rows=Enumerable.Range(0,StorageSummaryMember005()!.Moves.Count).Append(4).ToArray();
-                    _storageSummarySelected005=rows[(Array.IndexOf(rows,current)+(command==CampaignMenuCommand001.Up?rows.Length-1:1))%rows.Length];
+                    int[] rows=Enumerable.Range(0,StorageSummaryMember()!.Moves.Count).Append(4).ToArray();
+                    _storageSummarySelected=rows[(Array.IndexOf(rows,current)+(command==CampaignMenuCommand.Up?rows.Length-1:1))%rows.Length];
                 }
-                else if(command==CampaignMenuCommand001.Cancel||command==CampaignMenuCommand001.Confirm&&current==4)_storageSummarySelected005=null;
+                else if(command==CampaignMenuCommand.Cancel||command==CampaignMenuCommand.Confirm&&current==4)_storageSummarySelected=null;
             }
-            else if(command is CampaignMenuCommand001.Left or CampaignMenuCommand001.Right)
-                _storageSummaryPage005=Math.Clamp(_storageSummaryPage005+(command==CampaignMenuCommand001.Left?-1:1),0,3);
-            else if(command==CampaignMenuCommand001.Cancel)Set("Storage");
-            else if(command==CampaignMenuCommand001.Confirm)
-            {if(_storageSummaryPage005==0)Set("Storage");else if(_storageSummaryPage005>=2)_storageSummarySelected005=0;}
+            else if(command is CampaignMenuCommand.Left or CampaignMenuCommand.Right)
+                _storageSummaryPage=Math.Clamp(_storageSummaryPage+(command==CampaignMenuCommand.Left?-1:1),0,3);
+            else if(command==CampaignMenuCommand.Cancel)Set("Storage");
+            else if(command==CampaignMenuCommand.Confirm)
+            {if(_storageSummaryPage==0)Set("Storage");else if(_storageSummaryPage>=2)_storageSummarySelected=0;}
             _revision++;return true;
         }
-        if(_withdrawFrame005.HasValue||_storageItemMotion005 is not null||HandleStorageRelease005(command)||HandleBoxDialog005(command)||HandleStorageItemBagPrompt005(command)||
-            HandleStorageItemInfo005(command)||HandleStorageGroup005(command))return true;
-        if (HandleStorageExitPrompt005(command)) return true;
-        if(_storageMarkings005 is not null)
+        if(_withdrawFrame.HasValue||_storageItemMotion is not null||HandleStorageRelease(command)||HandleBoxDialog(command)||HandleStorageItemBagPrompt(command)||
+            HandleStorageItemInfo(command)||HandleStorageGroup(command))return true;
+        if (HandleStorageExitPrompt(command)) return true;
+        if(_storageMarkings is not null)
         {
-            if(command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down or CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)
-                SourceSounds005?.Play(_eventOwner??"storage-markings", "SE_SELECT");
-            _storageMarkings005.Handle(command);
-            if(_storageMarkings005.IsComplete)
+            if(command is CampaignMenuCommand.Up or CampaignMenuCommand.Down or CampaignMenuCommand.Confirm or CampaignMenuCommand.Cancel)
+                SourceSounds?.Play(_eventOwner??"storage-markings", "SE_SELECT");
+            _storageMarkings.Handle(command);
+            if(_storageMarkings.IsComplete)
             {
-                var editor=_storageMarkings005;var target=_storageMarkingsTarget005!;var expected=_storageMarkingsExpected005!;
-                _storageMarkings005=null;_storageMarkingsTarget005=null;_storageMarkingsExpected005=null;_storageNotice005=null;
+                var editor=_storageMarkings;var target=_storageMarkingsTarget!;var expected=_storageMarkingsExpected!;
+                _storageMarkings=null;_storageMarkingsTarget=null;_storageMarkingsExpected=null;_storageNotice=null;
                 if(editor.Accepted)
                 {
                     try
                     {
-                        StorageOwner005.SetMarkings005(target.Party?target.Slot:null,target.Party?null:new(target.Box,target.Slot),expected,editor.Result);
-                        if(target==_storageHeldFrom005&&ReferenceEquals(expected,_storageHeld005))
-                            _storageHeld005=AtStoragePoint005(target);
+                        StorageOwner.SetMarkings(target.Party?target.Slot:null,target.Party?null:new(target.Box,target.Slot),expected,editor.Result);
+                        if(target==_storageHeldFrom&&ReferenceEquals(expected,_storageHeld))
+                            _storageHeld=AtStoragePoint(target);
                     }
-                    catch(InvalidOperationException ex){_storageNotice005=ex.Message;}
+                    catch(InvalidOperationException ex){_storageNotice=ex.Message;}
                 }
             }
             _revision++;return true;
         }
-        if(_storageNotice005 is not null)
-        {if(command is CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel or CampaignMenuCommand001.Up or CampaignMenuCommand001.Down or CampaignMenuCommand001.Left or CampaignMenuCommand001.Right)_storageNotice005=null;_revision++;return true;}
-        if(_storageActions005)
+        if(_storageNotice is not null)
+        {if(command is CampaignMenuCommand.Confirm or CampaignMenuCommand.Cancel or CampaignMenuCommand.Up or CampaignMenuCommand.Down or CampaignMenuCommand.Left or CampaignMenuCommand.Right)_storageNotice=null;_revision++;return true;}
+        if(_storageActions)
         {
-            string[] actions=StorageActions005();
-            if(command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
-                _storageAction005=(_storageAction005+(command==CampaignMenuCommand001.Up?actions.Length-1:1))%actions.Length;
-            else if(command==CampaignMenuCommand001.Cancel)_storageActions005=false;
-            else if(command==CampaignMenuCommand001.Confirm)
+            string[] actions=StorageActions();
+            if(command is CampaignMenuCommand.Up or CampaignMenuCommand.Down)
+                _storageAction=(_storageAction+(command==CampaignMenuCommand.Up?actions.Length-1:1))%actions.Length;
+            else if(command==CampaignMenuCommand.Cancel)_storageActions=false;
+            else if(command==CampaignMenuCommand.Confirm)
             {
-                string action=actions[_storageAction005];_storageActions005=false;
-                ApplyStorageAction005(action);
+                string action=actions[_storageAction];_storageActions=false;
+                ApplyStorageAction(action);
             }
             _revision++;return true;
         }
-        if(command==CampaignMenuCommand001.Cancel)
+        if(command==CampaignMenuCommand.Cancel)
         {
-            if(_storageItemOwner005 is not null)BeginStorageItemBagPrompt005();
-            else if(_storageHeld005 is not null)
+            if(_storageItemOwner is not null)BeginStorageItemBagPrompt();
+            else if(_storageHeld is not null)
             {
-                if((_storageArea005=="Box"||_storageArea005=="Party"&&_storagePosition005<6) &&
-                    (StoragePoint==_storageHeldFrom005||AtStoragePoint005(StoragePoint) is null))
-                    PlaceStorageHeld005();
+                if((_storageArea=="Box"||_storageArea=="Party"&&_storagePosition<6) &&
+                    (StoragePoint==_storageHeldFrom||AtStoragePoint(StoragePoint) is null))
+                    PlaceStorageHeld();
             }
-            else if(_storageParty005&&_storageMode005!="OPTION_DEPOSIT")
-            {state.Party.CompactForPc();_storageParty005=false;_storageArea005="Box";_storagePosition005=0;}
-            else BeginStorageExitPrompt005(continueQuestion: true);
+            else if(_storageParty&&_storageMode!="OPTION_DEPOSIT")
+            {state.Party.CompactForPc();_storageParty=false;_storageArea="Box";_storagePosition=0;}
+            else BeginStorageExitPrompt(continueQuestion: true);
         }
-        else if(command is CampaignMenuCommand001.Left or CampaignMenuCommand001.Right&&_storageArea005=="Title")
-            ChangeBox005(command==CampaignMenuCommand001.Left?-1:1);
-        else if(command==CampaignMenuCommand001.Confirm)
+        else if(command is CampaignMenuCommand.Left or CampaignMenuCommand.Right&&_storageArea=="Title")
+            ChangeBox(command==CampaignMenuCommand.Left?-1:1);
+        else if(command==CampaignMenuCommand.Confirm)
         {
-            if(_storageArea005=="Party"&&_storagePosition005==6)
+            if(_storageArea=="Party"&&_storagePosition==6)
             {
-                if(_storageMode005=="OPTION_DEPOSIT")BeginStorageExitPrompt005(continueQuestion:false);
-                else HideStorageParty005();
+                if(_storageMode=="OPTION_DEPOSIT")BeginStorageExitPrompt(continueQuestion:false);
+                else HideStorageParty();
             }
-            else if(_storageArea005=="Buttons")
+            else if(_storageArea=="Buttons")
             {
-                if(_storagePosition005==0)
+                if(_storagePosition==0)
                 {
-                    _storageParty005=true;_storageArea005="Party";_storagePosition005=0;
-                    _storagePartyHorizontal005=1;
-                    if(_storageHeld005 is not null)
-                        _storagePosition005=Enumerable.Range(0,6).FirstOrDefault(slot=>state.Party.Slots[slot] is null||
-                            _storageHeldFrom005 is {Party:true} origin&&origin.Slot==slot,5);
-                    SourceSounds005?.Play(_eventOwner??"storage-party","SE_WIN_OPEN");
+                    _storageParty=true;_storageArea="Party";_storagePosition=0;
+                    _storagePartyHorizontal=1;
+                    if(_storageHeld is not null)
+                        _storagePosition=Enumerable.Range(0,6).FirstOrDefault(slot=>state.Party.Slots[slot] is null||
+                            _storageHeldFrom is {Party:true} origin&&origin.Slot==slot,5);
+                    SourceSounds?.Play(_eventOwner??"storage-party","SE_WIN_OPEN");
                 }
-                else if(_storageItemOwner005 is not null)BeginStorageItemBagPrompt005();
-                else if(_storageHeld005 is null) BeginStorageExitPrompt005(continueQuestion: false);
+                else if(_storageItemOwner is not null)BeginStorageItemBagPrompt();
+                else if(_storageHeld is null) BeginStorageExitPrompt(continueQuestion: false);
                 else
                 {
-                    _storageNotice005=SourcePcUi005.StorageMessage005("MSG_HOLDING_POKE");
-                    SourceSounds005?.Play(_eventOwner??"storage-close", "SE_FAILURE");
+                    _storageNotice=SourcePcUi.FormatStorageMessage("MSG_HOLDING_POKE");
+                    SourceSounds?.Play(_eventOwner??"storage-close", "SE_FAILURE");
                 }
             }
-            else if(_storageArea005=="Title")BeginBoxDialog005(BoxDialog005.Options);
-            else if(StorageActions005().FirstOrDefault() is {} first)
+            else if(_storageArea=="Title")BeginBoxDialog(BoxDialog.Options);
+            else if(StorageActions().FirstOrDefault() is {} first)
             {
-                if(_storageQuickAction005&&first=="MOVE"&&_storageArea005=="Box")_groupAnchor005=_storagePosition005;
-                else if(_storageQuickAction005) ApplyStorageAction005(first);
-                else {_storageActions005=true;_storageAction005=0;}
+                if(_storageQuickAction&&first=="MOVE"&&_storageArea=="Box")_groupAnchor=_storagePosition;
+                else if(_storageQuickAction) ApplyStorageAction(first);
+                else {_storageActions=true;_storageAction=0;}
             }
         }
-        else if(command==CampaignMenuCommand001.Select)
-            _storageQuickAction005=!_storageQuickAction005;
-        else MoveStorageCursor005(command);
+        else if(command==CampaignMenuCommand.Select)
+            _storageQuickAction=!_storageQuickAction;
+        else MoveStorageCursor(command);
         _revision++;return true;
     }
-    private void ApplyStorageAction005(string action)
+    private void ApplyStorageAction(string action)
     {
         try
         {
             switch(action)
             {
-                case "MOVE":BeginStorageHold005();break;
-                case "PLACE":case "SHIFT":PlaceStorageHeld005();break;
-                case "WITHDRAW":BeginWithdraw005();break;
-                case "STORE":BeginDepositBox005();break;
-                case "SUMMARY":_storageSummaryPage005=0;_storageSummarySelected005=null;Set("StorageSummary");break;
-                case "TAKE":BeginStorageItemHand005();break;
-                case "BAG":ChangeStorageHeld005(null);break;
-                case "INFO":OpenStorageItemInfo005(AtStoragePoint005(StoragePoint)!.HeldItem!.Value);break;
-                case "SWITCH":MoveStorageItemFromHand005();break;
+                case "MOVE":BeginStorageHold();break;
+                case "PLACE":case "SHIFT":PlaceStorageHeld();break;
+                case "WITHDRAW":BeginWithdraw();break;
+                case "STORE":BeginDepositBox();break;
+                case "SUMMARY":_storageSummaryPage=0;_storageSummarySelected=null;Set("StorageSummary");break;
+                case "TAKE":BeginStorageItemHand();break;
+                case "BAG":ChangeStorageHeld(null);break;
+                case "INFO":OpenStorageItemInfo(AtStoragePoint(StoragePoint)!.HeldItem!.Value);break;
+                case "SWITCH":MoveStorageItemFromHand();break;
                 case "GIVE":
-                    if(_storageItemOwner005 is not null)MoveStorageItemFromHand005();
-                    else{_storageGiveTarget005=StoragePoint;Set("StorageGiveBag");}
+                    if(_storageItemOwner is not null)MoveStorageItemFromHand();
+                    else{_storageGiveTarget=StoragePoint;Set("StorageGiveBag");}
                     break;
                 case "MARK":
-                    var point=_storageHeldFrom005??StoragePoint;
-                    var marked=AtStoragePoint005(point)!;
+                    var point=_storageHeldFrom??StoragePoint;
+                    var marked=AtStoragePoint(point)!;
                     if(marked.Origin005 is null)throw new InvalidOperationException("Markings are unavailable in this legacy Pokémon record; acquisition data will not be invented.");
-                    _storageMarkingsTarget005=point;_storageMarkingsExpected005=marked;
-                    _storageMarkings005=new(marked.Origin005.Markings);_storageNotice005=SourcePcUi005.StorageMessage005("MSG_MARK_POKE");break;
-                case "RELEASE":StartRelease005();break;
+                    _storageMarkingsTarget=point;_storageMarkingsExpected=marked;
+                    _storageMarkings=new(marked.Origin005.Markings);_storageNotice=SourcePcUi.FormatStorageMessage("MSG_MARK_POKE");break;
+                case "RELEASE":StartRelease();break;
             }
         }
-        catch(InvalidOperationException ex){_storageNotice005=ex.Message;}
+        catch(InvalidOperationException ex){_storageNotice=ex.Message;}
     }
-    private void ChangeStorageHeld005(ItemId? item)
+    private void ChangeStorageHeld(ItemId? item)
     {
-        var target=item is null?StoragePoint:_storageGiveTarget005??throw new InvalidOperationException("Missing boxed BAG continuation.");
-        var prior=AtStoragePoint005(target)?.HeldItem;
-        var result=_items.ChangeHeld005(target.Party?target.Slot:null,target.Party?null:new(target.Box,target.Slot),item);
+        var target=item is null?StoragePoint:_storageGiveTarget??throw new InvalidOperationException("Missing boxed BAG continuation.");
+        var prior=AtStoragePoint(target)?.HeldItem;
+        var result=_items.ChangeHeld(target.Party?target.Slot:null,target.Party?null:new(target.Box,target.Slot),item);
         Set("Storage");
-        _storageNotice005=result.Accepted?item is {} given
-            ?SourcePcUi005.StorageMessage005("MSG_ITEM_IS_HELD",Definition(given).Name)
-            :SourcePcUi005.StorageMessage005("MSG_PLACED_IN_BAG")
+        _storageNotice=result.Accepted?item is {} given
+            ?SourcePcUi.FormatStorageMessage("MSG_ITEM_IS_HELD",Definition(given).Name)
+            :SourcePcUi.FormatStorageMessage("MSG_PLACED_IN_BAG")
             :result.Reason;
         if(result.Accepted&&item is null&&prior is {} bagged)
-            BeginStorageItemMotion005(StorageItemMotionKind005.Bag,bagged,notice:_storageNotice005);
-        _storageGiveTarget005=null;
+            BeginStorageItemMotion(StorageItemMotionKind.Bag,bagged,notice:_storageNotice);
+        _storageGiveTarget=null;
     }
-    private void ChangeBox005(int direction)
-        =>BeginBoxScroll005((StorageOwner005.Storage.CurrentBox+PokemonStorageRules.BoxCount+direction)%PokemonStorageRules.BoxCount,direction);
-    private void MoveStorageCursor005(CampaignMenuCommand001 command)
+    private void ChangeBox(int direction)
+        =>BeginBoxScroll((StorageOwner.Storage.CurrentBox+PokemonStorageRules.BoxCount+direction)%PokemonStorageRules.BoxCount,direction);
+    private void MoveStorageCursor(CampaignMenuCommand command)
     {
-        if(command==CampaignMenuCommand001.Start&&_storageArea005 is "Box" or "Buttons")
-        {_storageArea005="Title";_storagePosition005=0;return;}
-        if(_storageArea005=="Title")
+        if(command==CampaignMenuCommand.Start&&_storageArea is "Box" or "Buttons")
+        {_storageArea="Title";_storagePosition=0;return;}
+        if(_storageArea=="Title")
         {
-            if(command==CampaignMenuCommand001.Down){_storageArea005="Box";_storagePosition005=2;}
-            else if(command==CampaignMenuCommand001.Up){_storageArea005="Buttons";_storagePosition005=0;}
+            if(command==CampaignMenuCommand.Down){_storageArea="Box";_storagePosition=2;}
+            else if(command==CampaignMenuCommand.Up){_storageArea="Buttons";_storagePosition=0;}
             return;
         }
-        if(_storageArea005=="Buttons")
+        if(_storageArea=="Buttons")
         {
-            if(command is CampaignMenuCommand001.Left or CampaignMenuCommand001.Right)_storagePosition005=1-_storagePosition005;
-            else if(command==CampaignMenuCommand001.Up){_storageArea005="Box";_storagePosition005=_storagePosition005==0?24:29;}
-            else if(command==CampaignMenuCommand001.Down){_storageArea005="Title";_storagePosition005=0;}
+            if(command is CampaignMenuCommand.Left or CampaignMenuCommand.Right)_storagePosition=1-_storagePosition;
+            else if(command==CampaignMenuCommand.Up){_storageArea="Box";_storagePosition=_storagePosition==0?24:29;}
+            else if(command==CampaignMenuCommand.Down){_storageArea="Title";_storagePosition=0;}
             return;
         }
-        if(_storageArea005=="Party")
+        if(_storageArea=="Party")
         {
-            if(command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
-                _storagePosition005=(_storagePosition005+(command==CampaignMenuCommand001.Up?6:1))%7;
-            else if(command==CampaignMenuCommand001.Left&&_storagePosition005!=0)
-            {_storagePartyHorizontal005=_storagePosition005;_storagePosition005=0;}
-            else if(command==CampaignMenuCommand001.Right)
+            if(command is CampaignMenuCommand.Up or CampaignMenuCommand.Down)
+                _storagePosition=(_storagePosition+(command==CampaignMenuCommand.Up?6:1))%7;
+            else if(command==CampaignMenuCommand.Left&&_storagePosition!=0)
+            {_storagePartyHorizontal=_storagePosition;_storagePosition=0;}
+            else if(command==CampaignMenuCommand.Right)
             {
-                if(_storagePosition005==0)_storagePosition005=_storagePartyHorizontal005;
-                else HideStorageParty005();
+                if(_storagePosition==0)_storagePosition=_storagePartyHorizontal;
+                else HideStorageParty();
             }
             return;
         }
-        int row=_storagePosition005/6,col=_storagePosition005%6;
-        if(command==CampaignMenuCommand001.Up)
-        {if(row==0){_storageArea005="Title";_storagePosition005=0;}else _storagePosition005-=6;}
-        else if(command==CampaignMenuCommand001.Down)
-        {if(row==4){_storageArea005="Buttons";_storagePosition005=col<3?0:1;}else _storagePosition005+=6;}
-        else if(command==CampaignMenuCommand001.Left)
-        {_storagePosition005+=col==0?5:-1;}
-        else if(command==CampaignMenuCommand001.Right)
-        {_storagePosition005+=col==5?-5:1;}
+        int row=_storagePosition/6,col=_storagePosition%6;
+        if(command==CampaignMenuCommand.Up)
+        {if(row==0){_storageArea="Title";_storagePosition=0;}else _storagePosition-=6;}
+        else if(command==CampaignMenuCommand.Down)
+        {if(row==4){_storageArea="Buttons";_storagePosition=col<3?0:1;}else _storagePosition+=6;}
+        else if(command==CampaignMenuCommand.Left)
+        {_storagePosition+=col==0?5:-1;}
+        else if(command==CampaignMenuCommand.Right)
+        {_storagePosition+=col==5?-5:1;}
     }
 
-    private void HideStorageParty005()
+    private void HideStorageParty()
     {
-        if(_storageHeld005 is null&&_storageItemOwner005 is null)state.Party.CompactForPc();
-        _storageArea005="Box";_storagePosition005=0;_storageParty005=false;
+        if(_storageHeld is null&&_storageItemOwner is null)state.Party.CompactForPc();
+        _storageArea="Box";_storagePosition=0;_storageParty=false;
     }
-    private void BeginStorageHold005()
+    private void BeginStorageHold()
     {
         var point=StoragePoint;
         if(point.Party&&!state.Party.UsableSlots().Any(slot=>slot!=point.Slot))
         {
-            _storageNotice005=SourcePcUi005.StorageMessage005("MSG_LAST_POKE");
-            SourceSounds005?.Play(_eventOwner??"storage-move","SE_FAILURE");
+            _storageNotice=SourcePcUi.FormatStorageMessage("MSG_LAST_POKE");
+            SourceSounds?.Play(_eventOwner??"storage-move","SE_FAILURE");
             return;
         }
-        _storageHeldFrom005=point;
-        _storageHeld005=AtStoragePoint005(point);
+        _storageHeldFrom=point;
+        _storageHeld=AtStoragePoint(point);
     }
 
-    private void PlaceStorageHeld005()=>PlaceStorageHeldAt005(StoragePoint);
+    private void PlaceStorageHeld()=>PlaceStorageHeldAt(StoragePoint);
 
-    private void PlaceStorageHeldAt005(StoragePoint005 to)
+    private void PlaceStorageHeldAt(StorageLocation to)
     {
-        var from=_storageHeldFrom005!;
+        var from=_storageHeldFrom!;
         try
         {
-            if(!ReferenceEquals(AtStoragePoint005(from),_storageHeld005))throw new InvalidOperationException("Held storage identity changed.");
-            var destination=AtStoragePoint005(to);
+            if(!ReferenceEquals(AtStoragePoint(from),_storageHeld))throw new InvalidOperationException("Held storage identity changed.");
+            var destination=AtStoragePoint(to);
             if(from==to)
             {
-                _storageHeld005=null;_storageHeldFrom005=null;
+                _storageHeld=null;_storageHeldFrom=null;
                 return;
             }
             if(from.Party&&to.Party)
@@ -350,38 +350,38 @@ public sealed partial class CampaignMenuSession001
                 {
                     // The reserved origin is logically absent while the hand
                     // is active. It cannot satisfy CanShiftMon on its own.
-                    if(_storageHeld005!.IsFainted&&!state.Party.UsableSlots().Any(slot=>slot!=from.Slot&&slot!=to.Slot))
-                        throw new InvalidOperationException(SourcePcUi005.StorageMessage005("MSG_LAST_POKE"));
+                    if(_storageHeld!.IsFainted&&!state.Party.UsableSlots().Any(slot=>slot!=from.Slot&&slot!=to.Slot))
+                        throw new InvalidOperationException(SourcePcUi.FormatStorageMessage("MSG_LAST_POKE"));
                     state.Party.SwapSlots(from.Slot,to.Slot);
                 }
             }
             else if(!from.Party&&!to.Party)
-                StorageOwner005.Storage.SwapFromPc(new(from.Box,from.Slot),new(to.Box,to.Slot));
+                StorageOwner.Storage.SwapFromPc(new(from.Box,from.Slot),new(to.Box,to.Slot));
             else if(from.Party)
             {
-                if(_storageHeld005!.HeldItem is {} item&&SourceStorageReleaseRules005.IsMail(item))
-                    throw new InvalidOperationException(SourcePcUi005.StorageMessage005("MSG_PLEASE_REMOVE_MAIL"));
-                if(destination is null)StorageOwner005.Deposit(from.Slot,new(to.Box,to.Slot));
-                else StorageOwner005.SwapPartyWithBox005(from.Slot,new(to.Box,to.Slot));
+                if(_storageHeld!.HeldItem is {} item&&SourceStorageReleaseRules.IsMail(item))
+                    throw new InvalidOperationException(SourcePcUi.FormatStorageMessage("MSG_PLEASE_REMOVE_MAIL"));
+                if(destination is null)StorageOwner.Deposit(from.Slot,new(to.Box,to.Slot));
+                else StorageOwner.SwapPartyWithBox(from.Slot,new(to.Box,to.Slot));
             }
-            else if(destination is null)StorageOwner005.WithdrawToSlot005(new(from.Box,from.Slot),to.Slot);
+            else if(destination is null)StorageOwner.WithdrawToSlot(new(from.Box,from.Slot),to.Slot);
             else
             {
-                if(destination.HeldItem is {} mail&&SourceStorageReleaseRules005.IsMail(mail))
-                    throw new InvalidOperationException(SourcePcUi005.StorageMessage005("MSG_PLEASE_REMOVE_MAIL"));
-                StorageOwner005.SwapPartyWithBox005(to.Slot,new(from.Box,from.Slot));
+                if(destination.HeldItem is {} mail&&SourceStorageReleaseRules.IsMail(mail))
+                    throw new InvalidOperationException(SourcePcUi.FormatStorageMessage("MSG_PLEASE_REMOVE_MAIL"));
+                StorageOwner.SwapPartyWithBox(to.Slot,new(from.Box,from.Slot));
             }
             if(destination is not null)
             {
                 // Keep the displaced member in the reserved origin so even an
                 // interrupted menu never loses or duplicates a Pokémon owner.
-                _storageHeld005=destination;
+                _storageHeld=destination;
                 if(from.Party&&state.Party.ActiveSlot==from.Slot)
                     state.Party.SelectActive(state.Party.UsableSlots().First(slot=>slot!=from.Slot));
                 return;
             }
-            _storageHeld005=null;_storageHeldFrom005=null;
+            _storageHeld=null;_storageHeldFrom=null;
         }
-        catch(InvalidOperationException ex){_storageNotice005=ex.Message;}
+        catch(InvalidOperationException ex){_storageNotice=ex.Message;}
     }
 }

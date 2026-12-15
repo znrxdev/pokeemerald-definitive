@@ -29,7 +29,7 @@ public sealed partial class TraversalSession
     private long _step;
     private MapPosition _from, _to, _fromBeforeStep;
 
-    public bool IsRunningStep => !IsSurfing002 && _duration == RunTicks &&
+    public bool IsRunningStep => !IsSurfing && _duration == RunTicks &&
         _movementPhase is MovementPhase.Walking or MovementPhase.Transition;
 
     /// <summary>Accepts a field direction. A turn or a blocked step still consumes its field animation.</summary>
@@ -66,7 +66,7 @@ public sealed partial class TraversalSession
             return true;
         }
 
-        bool surfing = IsSurfing002;
+        bool surfing = IsSurfing;
         bool running = !surfing && runHeld && _world.HasFlag(RunningShoesFlag) &&
             _world.EffectiveCell(position.Map, position.X, position.Y) is { } current &&
             TerrainRules.AllowsRunning002(current.Behavior, _world.Elevation);
@@ -104,7 +104,7 @@ public sealed partial class TraversalSession
             WorldMovementResult.JumpedLedge => MovementPhase.LedgeJump,
             _ => MovementPhase.Walking
         };
-        if (surfing && !IsSurfing002)
+        if (surfing && !IsSurfing)
         {
             _movementPhase = MovementPhase.SurfDismount;
             _world.SaveMusic("MUS_DUMMY");
@@ -140,7 +140,7 @@ public sealed partial class TraversalSession
             _completed++;
             if (_followerPersonality.HasValue)
                 FinishFollowerStep();
-            RecordTelevisionStep002();
+            RecordTelevisionStep();
             _signals.Add(new(_tick, _step, "PositionEntered", _to.Map, _to.X, _to.Y, "Completed logical step"));
             if (_movementPhase == MovementPhase.Transition)
                 _signals.Add(new(_tick, _step, "MapTransitioned", _to.Map, _to.X, _to.Y,
@@ -154,15 +154,15 @@ public sealed partial class TraversalSession
         if (_movementPhase == MovementPhase.SurfMount)
         {
             _signals.Add(new(_tick, _step, "SurfFieldEffectCompleted", _world.CurrentMap,
-                _world.Position.X, _world.Position.Y, _surfAction002!.Owner));
-            _surfAction002 = null;
+                _world.Position.X, _world.Position.Y, _surfAction!.Owner));
+            _surfAction = null;
         }
 
         _movementPhase = MovementPhase.Idle;
         _from = _world.Position;
         _to = _from;
         _checkpoints.Add(Snapshot);
-        if (!enteredCell || TryTrainerSight002())
+        if (!enteredCell || TryTrainerSight())
             return;
 
         // Coordinate events have priority over an automatic warp on the same tile.
@@ -177,7 +177,7 @@ public sealed partial class TraversalSession
             _warpRollback = _fromBeforeStep;
             BeginWarp();
         }
-        if (AdvanceRepelOnCompletedStep002(coordinateCandidate))
+        if (AdvanceRepelOnCompletedStep(coordinateCandidate))
             return;
 
         if (!surfTransfer)

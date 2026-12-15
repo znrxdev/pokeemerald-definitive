@@ -24,13 +24,13 @@ public sealed class BattleVisualPlayback003Tests
                 PrimaryStatusCondition.None,PrimaryStatusCondition.None,null)
         };
         visual.Commit(before,after,turn);
-        var hp=visual.Pending.Where(clip=>clip.Kind==BattleVisualKind003.Hp && clip.Actor==0).ToArray();
+        var hp=visual.Pending.Where(clip=>clip.Kind==BattleVisualKind.Hp && clip.Actor==0).ToArray();
         Assert.Equal(active?2:1,hp.Length);
         if(active)
         {
             Assert.Equal((ushort)20,hp[0].Before.PlayerHp);
             Assert.Equal((ushort)60,hp[0].After.PlayerHp);
-            Assert.True(hp[0].Id<visual.Pending.Single(clip=>clip.Kind==BattleVisualKind003.Move).Id);
+            Assert.True(hp[0].Id<visual.Pending.Single(clip=>clip.Kind==BattleVisualKind.Move).Id);
         }
         Assert.Equal(hpAfter,hp[^1].After.PlayerHp);
     }
@@ -53,31 +53,31 @@ public sealed class BattleVisualPlayback003Tests
         };
         visual.Commit(before,before,turn);
         var clips = visual.Pending;
-        Assert.Equal(BattleVisualKind003.Outcome, clips[0].Kind);
+        Assert.Equal(BattleVisualKind.Outcome, clips[0].Kind);
         Assert.Equal("", clips[0].After.Message);
         Assert.Equal(48, clips[0].Duration);
-        Assert.Equal(BattleVisualKind003.ItemUse002, clips[1].Kind);
+        Assert.Equal(BattleVisualKind.ItemUse, clips[1].Kind);
         Assert.Equal("SE_USE_ITEM", clips[1].Sound.Cue);
         Assert.Equal(64, clips[1].Duration);
         var animation = clips[2];
-        Assert.Equal(BattleVisualKind003.StatChange002, animation.Kind);
+        Assert.Equal(BattleVisualKind.StatChange, animation.Kind);
         Assert.Equal(0, animation.Actor);
         Assert.Equal(clips[1].After.Message, animation.After.Message);
         Assert.Equal(duration, animation.Duration);
         Assert.Equal(cue, animation.Sound.Cue);
-        Assert.Equal(new SourceStatItemPresentation002(stat,end-start), animation.StatChange002);
+        Assert.Equal(new SourceStatItemPresentation(stat,end-start), animation.StatChange);
         Assert.Equal("Mudkip's "+suffix, clips[3].After.Message);
         Assert.False(clips[3].RequiresConfirmation);
         Assert.Equal(64, clips[3].Duration);
-        Assert.True(clips[3].Id<Assert.Single(clips,clip=>clip.Kind==BattleVisualKind003.Move).Id);
-        Assert.DoesNotContain(visual.Pending,clip=>clip.Kind==BattleVisualKind003.Move && clip.Actor==0);
-        Assert.DoesNotContain(visual.Pending,clip=>clip.Kind==BattleVisualKind003.Status);
+        Assert.True(clips[3].Id<Assert.Single(clips,clip=>clip.Kind==BattleVisualKind.Move).Id);
+        Assert.DoesNotContain(visual.Pending,clip=>clip.Kind==BattleVisualKind.Move && clip.Actor==0);
+        Assert.DoesNotContain(visual.Pending,clip=>clip.Kind==BattleVisualKind.Status);
     }
 
     [Fact]
     public void StatItemTaskPassesFollowTheNativeBlendAndScrollBoundaries()
     {
-        var rise = new SourceStatItemPresentation002(Stat.Attack, 2);
+        var rise = new SourceStatItemPresentation(Stat.Attack, 2);
         Assert.Equal((0, 0, 0), rise.At(2));
         Assert.Equal((0, 3, 0), rise.At(3));
         Assert.Equal((0, 6, 1), rise.At(4));
@@ -88,15 +88,15 @@ public sealed class BattleVisualPlayback003Tests
         Assert.Equal((0, 243, 1), rise.At(83));
         Assert.Equal((0, 246, 0), rise.At(84));
         Assert.Equal((0, 0, 0), rise.At(85));
-        var fall = new SourceStatItemPresentation002(Stat.Speed, -1);
+        var fall = new SourceStatItemPresentation(Stat.Speed, -1);
         Assert.Equal((64, -6, 1), fall.At(4));
         Assert.Equal((64, -60, 10), fall.At(22));
         Assert.Equal((64, -120, 10), fall.At(42));
         Assert.Equal((64, -126, 9), fall.At(44));
         Assert.Equal((64, -180, 0), fall.At(62));
         Assert.Equal((0, 0, 0), fall.At(63));
-        Assert.Equal(206, SourceStatItemPresentation002.BlendChannel(255, 0, 13));
-        Assert.Equal(107, SourceStatItemPresentation002.BlendChannel(0, 255, 9));
+        Assert.Equal(206, SourceStatItemPresentation.BlendChannel(255, 0, 13));
+        Assert.Equal(107, SourceStatItemPresentation.BlendChannel(0, 255, 9));
     }
     [Theory]
     [InlineData(true, "AquaRingStarted", "Mudkip surrounded itself with a veil of water!")]
@@ -113,12 +113,12 @@ public sealed class BattleVisualPlayback003Tests
         };
         visual.Commit(before, after, turn);
 
-        var action = Assert.Single(visual.Pending, e => e.MessageTag008 == tag);
+        var action = Assert.Single(visual.Pending, e => e.MessageTag == tag);
         Assert.Equal(text, action.After.Message);
-        var heal = Assert.Single(visual.Pending, e => e.MessageTag008 == "AquaRingRecovered");
+        var heal = Assert.Single(visual.Pending, e => e.MessageTag == "AquaRingRecovered");
         Assert.Equal("A veil of water restored Mudkip's HP!", heal.After.Message);
         Assert.True(action.Id < heal.Id);
-        var hp = visual.Pending.Where(e => e.Kind == BattleVisualKind003.Hp && e.Actor == 0).ToArray();
+        var hp = visual.Pending.Where(e => e.Kind == BattleVisualKind.Hp && e.Actor == 0).ToArray();
         Assert.Equal(2, hp.Length);
         Assert.True(heal.Id < hp[0].Id);
         Assert.Equal((ushort)20, hp[0].After.PlayerHp);
@@ -145,11 +145,11 @@ public sealed class BattleVisualPlayback003Tests
 
         visual.Commit(before, after, turn);
         var messages = visual.Pending.Where(e => e.RequiresConfirmation).ToArray();
-        Assert.Equal(new[] { "BindingStarted", "BindingDamage", "BindingHpItem" }, messages.Select(e => e.MessageTag008));
+        Assert.Equal(new[] { "BindingStarted", "BindingDamage", "BindingHpItem" }, messages.Select(e => e.MessageTag));
         Assert.Equal(new[] { "Treecko was wrapped by Mudkip!", "Treecko is hurt by Wrap!",
             "Treecko restored HP using its Oran Berry!" }, messages.Select(e => e.After.Message));
         Assert.Equal(new ushort[] { 33, 32, 25, 35 }, visual.Pending
-            .Where(e => e.Kind == BattleVisualKind003.Hp && e.Actor == 1).Select(e => e.After.OpponentHp));
+            .Where(e => e.Kind == BattleVisualKind.Hp && e.Actor == 1).Select(e => e.After.OpponentHp));
         visual.CompleteForTest();
         Assert.Equal(after, visual.Sample.Snapshot);
     }
@@ -168,9 +168,9 @@ public sealed class BattleVisualPlayback003Tests
         visual.Commit(before,after,turn);
 
         Assert.Equal(new[] { "RainStarted","RainContinues","AquaRingRecovered" },
-            visual.Pending.Where(clip=>clip.RequiresConfirmation).Select(clip=>clip.MessageTag008));
+            visual.Pending.Where(clip=>clip.RequiresConfirmation).Select(clip=>clip.MessageTag));
         Assert.Equal(new ushort[] { 20,28,12 },visual.Pending
-            .Where(clip=>clip.Kind==BattleVisualKind003.Hp && clip.Actor==0).Select(clip=>clip.After.PlayerHp));
+            .Where(clip=>clip.Kind==BattleVisualKind.Hp && clip.Actor==0).Select(clip=>clip.After.PlayerHp));
     }
 
     [Theory]
@@ -190,12 +190,12 @@ public sealed class BattleVisualPlayback003Tests
         var visual=Ready(before);
         visual.Commit(before,after,turn);
 
-        var message=Assert.Single(visual.Pending,clip=>clip.MessageTag008==tag);
+        var message=Assert.Single(visual.Pending,clip=>clip.MessageTag==tag);
         Assert.True(message.RequiresConfirmation);
         Assert.Equal(expected,message.After.Message);
         if (move==MoveId.Swallow)
         {
-            var consumed=Assert.Single(visual.Pending,clip=>clip.MessageTag008=="StockpileConsumed");
+            var consumed=Assert.Single(visual.Pending,clip=>clip.MessageTag=="StockpileConsumed");
             Assert.Equal("Mudkip's stockpiled effect wore off!",consumed.After.Message);
             Assert.True(consumed.Id>message.Id);
         }
@@ -210,9 +210,9 @@ public sealed class BattleVisualPlayback003Tests
     {
         var before=Snapshot();var visual=Ready(before);
         visual.Commit(before,before,Turn(new(true,applied,MoveId.Soak,null,null,SoakApplied:applied),NoAction,60,60));
-        var message=Assert.Single(visual.Pending,c=>c.MessageTag008==tag);
+        var message=Assert.Single(visual.Pending,c=>c.MessageTag==tag);
         Assert.True(message.RequiresConfirmation);Assert.Equal(text,message.After.Message);
-        Assert.DoesNotContain(visual.Pending,c=>c.Kind==BattleVisualKind003.Move);
+        Assert.DoesNotContain(visual.Pending,c=>c.Kind==BattleVisualKind.Move);
     }
 
     [Fact]
@@ -224,10 +224,10 @@ public sealed class BattleVisualPlayback003Tests
         visual.Commit(before, before, Turn(endeavor, NoAction, 60, 60));
 
         Assert.Equal("Mudkip used Endeavor!", visual.Pending[0].After.Message);
-        var failure = Assert.Single(visual.Pending, clip => clip.MessageTag008 == "MoveHpRequirementFailed");
+        var failure = Assert.Single(visual.Pending, clip => clip.MessageTag == "MoveHpRequirementFailed");
         Assert.True(failure.RequiresConfirmation);
         Assert.Equal("But it failed!", failure.After.Message);
-        Assert.DoesNotContain(visual.Pending, clip => clip.Kind is BattleVisualKind003.Move or BattleVisualKind003.Impact or BattleVisualKind003.Hp);
+        Assert.DoesNotContain(visual.Pending, clip => clip.Kind is BattleVisualKind.Move or BattleVisualKind.Impact or BattleVisualKind.Hp);
     }
 
     [Fact]
@@ -239,23 +239,23 @@ public sealed class BattleVisualPlayback003Tests
         var announcement = visual.Pending[0];
         Assert.Equal("Mudkip used Helping Hand!", announcement.After.Message);
         Assert.Equal(32, announcement.Duration);
-        var failure = Assert.Single(visual.Pending, clip => clip.MessageTag008 == "HelpingHandFailed");
+        var failure = Assert.Single(visual.Pending, clip => clip.MessageTag == "HelpingHandFailed");
         Assert.Equal("But it failed!", failure.After.Message);
         Assert.Equal(64, failure.Duration);
         Assert.False(failure.RequiresConfirmation);
-        Assert.DoesNotContain(visual.Pending, clip => clip.Kind is BattleVisualKind003.Move or BattleVisualKind003.Impact);
+        Assert.DoesNotContain(visual.Pending, clip => clip.Kind is BattleVisualKind.Move or BattleVisualKind.Impact);
     }
 
     [Fact]
     public void TwoTurnVisibilityFollowsConfirmedResultsAndTheReleaseReturnsTheSprite()
     {
-        var before=Snapshot();var charged=before with { PlayerAirborne002=true };
+        var before=Snapshot();var charged=before with { PlayerAirborne=true };
         var visual=Ready(before);
         var charge=new ActionResult(true,true,MoveId.Bounce,null,null,TwoTurn002:new(true));
         var avoided=new ActionResult(true,false,MoveId.AerialAce,null,null,AvoidedAirborne002:true);
         visual.Commit(before,charged,Turn(charge,avoided,60,60));
-        Assert.Contains(visual.Pending,c=>c.MessageTag008=="AirborneAvoided" && c.RequiresConfirmation);
-        Assert.DoesNotContain(visual.Pending,c=>c.Kind==BattleVisualKind003.Move);
+        Assert.Contains(visual.Pending,c=>c.MessageTag=="AirborneAvoided" && c.RequiresConfirmation);
+        Assert.DoesNotContain(visual.Pending,c=>c.Kind==BattleVisualKind.Move);
         visual.CompleteForTest();Assert.False(visual.Sample.PlayerVisible);Assert.True(visual.Sample.OpponentVisible);
         var release=new ActionResult(true,false,MoveId.Bounce,null,null,TwoTurn002:new(false));
         visual.Commit(charged,before,Turn(release,NoAction,60,60));
@@ -270,13 +270,13 @@ public sealed class BattleVisualPlayback003Tests
             20,20,hp,60,foeHp,60,
             [new(MoveId.Tackle,"Tackle",35,35)],null,Rng)
         {
-            PlayerIdentity003=100,OpponentIdentity003=200,
+            PlayerIdentity=100,OpponentIdentity=200,
             PlayerName="Mudkip",OpponentName="Treecko"
         };
 
-    private static BattleVisualPlayback003 Ready(CampaignBattleSnapshot before)
+    private static BattleVisualPlayback Ready(CampaignBattleSnapshot before)
     {
-        var visual=new BattleVisualPlayback003();
+        var visual=new BattleVisualPlayback();
         visual.Observe(before,false);visual.CompleteForTest();
         Assert.False(visual.Busy);Assert.Equal(before,visual.Sample.Snapshot);
         return visual;
@@ -290,7 +290,7 @@ public sealed class BattleVisualPlayback003Tests
         =>new(player,foe,status,hp,foeHp,(11,22,33,44))
         {PlayerActionOrder003=order??new[]{true,false}};
 
-    private static void FinishCurrent(BattleVisualPlayback003 visual)
+    private static void FinishCurrent(BattleVisualPlayback visual)
     {
         var sample=visual.Sample;
         Assert.NotNull(sample.Event);
@@ -304,27 +304,27 @@ public sealed class BattleVisualPlayback003Tests
         visual.Commit(before,before,Turn(new(true,false,MoveId.Scratch,null,null),NoAction,60,60));
         var move=Assert.Single(visual.Pending);
         Assert.Equal("move:Scratch:Move",move.Sound.Cue);
-        Assert.Equal(BattleSoundAvailability003.NotAvailable,move.Sound.Availability);
+        Assert.Equal(BattleSoundAvailability.NotAvailable,move.Sound.Availability);
     }
 
     [Fact]
     public void SnapshotRefreshDoesNotEnqueueAnotherEntranceOrReplayAConfirmedMove()
     {
-        var before=Snapshot();var visual=new BattleVisualPlayback003();
+        var before=Snapshot();var visual=new BattleVisualPlayback();
         visual.Observe(before,true,"TRAINER_RICK",1);
         var initial=visual.Pending.ToArray();
-        Assert.Equal(new[]{BattleVisualKind003.Transition,BattleVisualKind003.SceneReveal,BattleVisualKind003.TrainerEntrance,BattleVisualKind003.Message,
-            BattleVisualKind003.TrainerExit,BattleVisualKind003.SendOut,BattleVisualKind003.Message,BattleVisualKind003.SendOut},initial.Select(e=>e.Kind));
+        Assert.Equal(new[]{BattleVisualKind.Transition,BattleVisualKind.SceneReveal,BattleVisualKind.TrainerEntrance,BattleVisualKind.Message,
+            BattleVisualKind.TrainerExit,BattleVisualKind.SendOut,BattleVisualKind.Message,BattleVisualKind.SendOut},initial.Select(e=>e.Kind));
         Assert.Equal(17,initial[1].Duration);
         Assert.Equal(35,initial[4].Duration);
-        Assert.Same(initial[4].NativeSendOut002,initial[5].NativeSendOut002);
-        Assert.Equal(35,initial[5].NativeSendOutOffset002);
-        Assert.All(initial.Where(e=>e.Kind==BattleVisualKind003.SendOut),e=>
-            Assert.Equal(e.NativeSendOut002!.Duration-e.NativeSendOutOffset002,e.Duration));
+        Assert.Same(initial[4].NativeSendOut,initial[5].NativeSendOut);
+        Assert.Equal(35,initial[5].NativeSendOutOffset);
+        Assert.All(initial.Where(e=>e.Kind==BattleVisualKind.SendOut),e=>
+            Assert.Equal(e.NativeSendOut!.Duration-e.NativeSendOutOffset,e.Duration));
         Assert.Equal(initial[1].After.Message,initial[2].After.Message);
         Assert.Equal(initial[4].After.Message,initial[5].After.Message);
-        Assert.Equal("TrainerChallenge",initial[3].MessageTag008);Assert.Equal("TrainerSendOut",initial[6].MessageTag008);
-        Assert.Equal(new[]{1,0},initial.Where(e=>e.Kind==BattleVisualKind003.SendOut).Select(e=>e.Actor));
+        Assert.Equal("TrainerChallenge",initial[3].MessageTag);Assert.Equal("TrainerSendOut",initial[6].MessageTag);
+        Assert.Equal(new[]{1,0},initial.Where(e=>e.Kind==BattleVisualKind.SendOut).Select(e=>e.Actor));
         for(int i=0;i<10;i++)visual.Observe(before with{Revision=i+2},true,"TRAINER_RICK",1);
         Assert.Equal(initial.Select(e=>e.Id),visual.Pending.Select(e=>e.Id));
         visual.CompleteForTest();long completed=visual.CompletedEvents;
@@ -343,14 +343,14 @@ public sealed class BattleVisualPlayback003Tests
     [Fact]
     public void WildEntranceHasNoOpponentThrowAndSettlesBeforeThePlayersThrow()
     {
-        var visual = new BattleVisualPlayback003();
+        var visual = new BattleVisualPlayback();
         var before=Snapshot();visual.Observe(before,false);
-        Assert.Equal(new[] { BattleVisualKind003.Transition, BattleVisualKind003.SceneReveal,
-            BattleVisualKind003.WildEntrance, BattleVisualKind003.AppearanceMessage, BattleVisualKind003.SendOut },visual.Pending.Select(e=>e.Kind));
+        Assert.Equal(new[] { BattleVisualKind.Transition, BattleVisualKind.SceneReveal,
+            BattleVisualKind.WildEntrance, BattleVisualKind.AppearanceMessage, BattleVisualKind.SendOut },visual.Pending.Select(e=>e.Kind));
         Assert.Equal(1,visual.Pending[2].Actor);
         Assert.Equal(0,visual.Pending[4].Actor);
-        Assert.Equal(92,visual.Pending[4].NativeSendOut002!.CryTick);
-        Assert.Equal(SpeciesId.Mudkip,visual.Pending[4].NativeSendOut002!.Species);
+        Assert.Equal(92,visual.Pending[4].NativeSendOut!.CryTick);
+        Assert.Equal(SpeciesId.Mudkip,visual.Pending[4].NativeSendOut!.Species);
         FinishCurrent(visual);
         FinishCurrent(visual);
         Assert.False(visual.Sample.OpponentVisible);
@@ -365,7 +365,7 @@ public sealed class BattleVisualPlayback003Tests
         Assert.Throws<InvalidOperationException>(()=>visual.Commit(Snapshot(),Snapshot(),null));
         Assert.True(visual.ConfirmMessage());
         Assert.False(visual.ConfirmMessage());
-        Assert.Equal(BattleVisualKind003.SendOut,visual.Sample.Event!.Kind);
+        Assert.Equal(BattleVisualKind.SendOut,visual.Sample.Event!.Kind);
         Assert.Equal(Rng,visual.Sample.Snapshot!.RandomState);
         visual.CompleteForTest();
         Assert.Equal(before,visual.Sample.Snapshot);
@@ -377,12 +377,12 @@ public sealed class BattleVisualPlayback003Tests
         var before=Snapshot();var after=before with{Revision=2,OpponentHp=40};
         var visual=Ready(before);
         visual.Commit(before,after,Turn(Damage(MoveId.Tackle,20),NoAction,60,40));
-        Assert.Equal(new[]{BattleVisualKind003.Move,BattleVisualKind003.HitFeedback104,BattleVisualKind003.Hp},visual.Pending.Select(e=>e.Kind));
+        Assert.Equal(new[]{BattleVisualKind.Move,BattleVisualKind.HitFeedback,BattleVisualKind.Hp},visual.Pending.Select(e=>e.Kind));
         Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
         visual.Advance(12);Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
-        FinishCurrent(visual);Assert.Equal(BattleVisualKind003.HitFeedback104,visual.Sample.Event!.Kind);
+        FinishCurrent(visual);Assert.Equal(BattleVisualKind.HitFeedback,visual.Sample.Event!.Kind);
         Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
-        FinishCurrent(visual);Assert.Equal(BattleVisualKind003.Hp,visual.Sample.Event!.Kind);
+        FinishCurrent(visual);Assert.Equal(BattleVisualKind.Hp,visual.Sample.Event!.Kind);
         Assert.Equal(60,visual.Sample.Snapshot!.OpponentHp);
         visual.Advance(10);Assert.Equal(50,visual.Sample.Snapshot!.OpponentHp);
         visual.Advance(10);Assert.False(visual.Busy);Assert.Equal(after,visual.Sample.Snapshot);
@@ -406,28 +406,28 @@ public sealed class BattleVisualPlayback003Tests
             Turn(Damage(MoveId.Tackle,60),NoAction,60,0,BattleStatus.Won));
         visual.CompleteForTest();
         visual.Observe(null,false);visual.CompleteForTest();
-        var current=Snapshot(hp:15) with{ExecutionId="next-wild",PlayerMaxHp=15,PlayerIdentity003=301};
+        var current=Snapshot(hp:15) with{ExecutionId="next-wild",PlayerMaxHp=15,PlayerIdentity=301};
         visual.Observe(current,false);visual.CompleteForTest();
         var escaped=current with{Revision=2,Outcome="Escaped",Message="Got away safely!"};
         visual.Commit(current,escaped,null);
         Assert.Empty(visual.Pending);
         Assert.Equal(escaped,visual.Sample.Snapshot);
-        Assert.Equal(48,BattleLayout001.HpFill(visual.Sample.Snapshot!.PlayerHp,
+        Assert.Equal(48,BattleLayout.HpFill(visual.Sample.Snapshot!.PlayerHp,
             visual.Sample.Snapshot.PlayerMaxHp,48));
     }
 
     [Fact]
     public void SameSpeciesIdentitySwitchStillRecallsBeforeSendingTheNewMember()
     {
-        var before=Snapshot();var after=before with{Revision=2,PlayerIdentity003=101};
+        var before=Snapshot();var after=before with{Revision=2,PlayerIdentity=101};
         var visual=Ready(before);visual.Commit(before,after,null);
         Assert.Equal(before.Player,after.Player);
         var events=visual.Pending.ToArray();
-        Assert.Equal(new[]{BattleVisualKind003.Recall,BattleVisualKind003.SendOut},events.Select(e=>e.Kind));
+        Assert.Equal(new[]{BattleVisualKind.Recall,BattleVisualKind.SendOut},events.Select(e=>e.Kind));
         Assert.All(events,e=>Assert.Equal(0,e.Actor));
-        Assert.Equal((uint)100,events[0].Before.PlayerIdentity003);
-        Assert.Equal((uint)101,events[1].After.PlayerIdentity003);
-        Assert.DoesNotContain(events,e=>e.Kind is BattleVisualKind003.Move or BattleVisualKind003.Impact);
+        Assert.Equal((uint)100,events[0].Before.PlayerIdentity);
+        Assert.Equal((uint)101,events[1].After.PlayerIdentity);
+        Assert.DoesNotContain(events,e=>e.Kind is BattleVisualKind.Move or BattleVisualKind.Impact);
         visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
     }
 
@@ -435,24 +435,24 @@ public sealed class BattleVisualPlayback003Tests
     public void ADefeatedOpponentFaintsBeforeTheReplacementAppears()
     {
         var before=Snapshot(foeHp:20);
-        var after=before with{Revision=2,OpponentIdentity003=201,OpponentHp=60};
+        var after=before with{Revision=2,OpponentIdentity=201,OpponentHp=60};
         var visual=Ready(before);
         visual.Commit(before,after,Turn(Damage(MoveId.Tackle,20),NoAction,60,0,BattleStatus.Won));
         var events=visual.Pending.ToArray();
-        Assert.Equal(new[]{BattleVisualKind003.Move,BattleVisualKind003.HitFeedback104,
-            BattleVisualKind003.Hp,BattleVisualKind003.Faint,BattleVisualKind003.Message,BattleVisualKind003.Settle,BattleVisualKind003.SendOut,
-            BattleVisualKind003.Message,BattleVisualKind003.Settle},events.Select(e=>e.Kind));
-        Assert.DoesNotContain(events,e=>e.Kind==BattleVisualKind003.Recall);
-        var faint = events.Single(e=>e.Kind==BattleVisualKind003.Faint);
-        Assert.Equal((uint)200,faint.Before.OpponentIdentity003);
+        Assert.Equal(new[]{BattleVisualKind.Move,BattleVisualKind.HitFeedback,
+            BattleVisualKind.Hp,BattleVisualKind.Faint,BattleVisualKind.Message,BattleVisualKind.Settle,BattleVisualKind.SendOut,
+            BattleVisualKind.Message,BattleVisualKind.Settle},events.Select(e=>e.Kind));
+        Assert.DoesNotContain(events,e=>e.Kind==BattleVisualKind.Recall);
+        var faint = events.Single(e=>e.Kind==BattleVisualKind.Faint);
+        Assert.Equal((uint)200,faint.Before.OpponentIdentity);
         Assert.Equal((ushort)0,faint.Before.OpponentHp);
         Assert.Equal(84,faint.Duration); // Treecko front offset 8, source print at F84.
-        Assert.Equal(faint.Id, events[5].WaitForKnockout002);
-        Assert.Equal(90, SourceKnockoutReaction002.For(faint)!.WaitCompleteTick); // Mudkip H_SLIDE, variant0.
+        Assert.Equal(faint.Id, events[5].WaitForKnockout);
+        Assert.Equal(90, SourceKnockoutReaction.For(faint)!.WaitCompleteTick); // Mudkip H_SLIDE, variant0.
         Assert.Equal("SE_FAINT",faint.Sound.Cue);
         Assert.DoesNotContain("fainted!",faint.After.Message);
-        Assert.Contains("fainted!",events.Single(e=>e.MessageTag008=="Faint").After.Message);
-        Assert.Equal((uint)201,events.Last().After.OpponentIdentity003);
+        Assert.Contains("fainted!",events.Single(e=>e.MessageTag=="Faint").After.Message);
+        Assert.Equal((uint)201,events.Last().After.OpponentIdentity);
         visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
     }
 
@@ -460,7 +460,7 @@ public sealed class BattleVisualPlayback003Tests
     public void KnockoutAbilityUsesTheSharedPopupAndAttackAnimationBeforeReplacement()
     {
         var before = Snapshot(foeHp:20);
-        var after = before with { Revision = 2, OpponentIdentity003 = 201, OpponentHp = 60 };
+        var after = before with { Revision = 2, OpponentIdentity = 201, OpponentHp = 60 };
         var visual = Ready(before);
         var action = Damage(MoveId.Tackle, 20) with
         {
@@ -469,24 +469,24 @@ public sealed class BattleVisualPlayback003Tests
         visual.Commit(before, after, Turn(action, NoAction, 60, 0, BattleStatus.Won));
 
         var clips = visual.Pending.ToArray();
-        var faint = Assert.Single(clips, clip => clip.MessageTag008 == "Faint");
+        var faint = Assert.Single(clips, clip => clip.MessageTag == "Faint");
         var popup = Assert.Single(clips, clip => clip.AbilityPopupName == "Moxie");
-        var animation = Assert.Single(clips, clip => clip.Kind == BattleVisualKind003.StatChange002);
-        var message = Assert.Single(clips, clip => clip.MessageTag008 == "KnockoutAbilityBoost");
-        var replacement = Assert.Single(clips, clip => clip.Kind == BattleVisualKind003.SendOut);
+        var animation = Assert.Single(clips, clip => clip.Kind == BattleVisualKind.StatChange);
+        var message = Assert.Single(clips, clip => clip.MessageTag == "KnockoutAbilityBoost");
+        var replacement = Assert.Single(clips, clip => clip.Kind == BattleVisualKind.SendOut);
         Assert.True(faint.Id < popup.Id && popup.Id < animation.Id && animation.Id < message.Id
             && message.Id < replacement.Id);
-        Assert.Equal(SourceAbilityPopup106.Sound, popup.Sound.Cue);
-        Assert.Equal(new SourceStatItemPresentation002(Stat.Attack, 1), animation.StatChange002);
+        Assert.Equal(SourceAbilityPopup.Sound, popup.Sound.Cue);
+        Assert.Equal(new SourceStatItemPresentation(Stat.Attack, 1), animation.StatChange);
         Assert.EndsWith("Attack rose!", message.After.Message);
 
         for (int tick = 0; tick < 400 && visual.Sample.Event?.Id != popup.Id; tick++)
             if (!visual.ConfirmMessage()) visual.Advance();
         Assert.Equal(popup.Id, visual.Sample.Event?.Id);
-        Assert.Equal("Moxie", Assert.Single(visual.Sample.AbilityPopups106!).Ability);
-        visual.Advance(SourceAbilityPopup106.IntroPause);
+        Assert.Equal("Moxie", Assert.Single(visual.Sample.AbilityPopups!).Ability);
+        visual.Advance(SourceAbilityPopup.IntroPause);
         Assert.Equal(animation.Id, visual.Sample.Event?.Id);
-        Assert.Equal(SourceAbilityPopup106.IntroPause, Assert.Single(visual.Sample.AbilityPopups106!).Tick);
+        Assert.Equal(SourceAbilityPopup.IntroPause, Assert.Single(visual.Sample.AbilityPopups!).Tick);
         visual.CompleteForTest();
         Assert.Equal(after, visual.Sample.Snapshot);
     }
@@ -495,12 +495,12 @@ public sealed class BattleVisualPlayback003Tests
     public void SwitchInUsesTheEntryStatusBeforeAnOpponentCanInflictPoison()
     {
         var before = Snapshot();
-        var after = before with { Revision = 2, PlayerIdentity003 = 101, PlayerHp = 25,
-            PlayerEntryHp003 = 60, PlayerEntryStatus002 = PrimaryStatusCondition.None,
+        var after = before with { Revision = 2, PlayerIdentity = 101, PlayerHp = 25,
+            PlayerEntryHp = 60, PlayerEntryStatus = PrimaryStatusCondition.None,
             PlayerStatus = PrimaryStatusCondition.Poison };
         var visual = Ready(before);
         visual.Commit(before,after,Turn(NoAction,Damage(MoveId.Tackle,35),25,60));
-        var send = Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind003.SendOut);
+        var send = Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind.SendOut);
         Assert.Equal((ushort)60,send.After.PlayerHp);
         Assert.Equal(PrimaryStatusCondition.None,send.After.PlayerStatus);
         visual.CompleteForTest();
@@ -515,8 +515,8 @@ public sealed class BattleVisualPlayback003Tests
         var visual=Ready(before);
         visual.Commit(before,after,Turn(Damage(MoveId.Tackle,11),Damage(MoveId.Pound,7),53,49,
             order:new[]{false,true}));
-        Assert.Equal(new[]{1,0},visual.Pending.Where(e=>e.Kind==BattleVisualKind003.Move).Select(e=>e.Actor));
-        Assert.Equal(new[]{MoveId.Pound,MoveId.Tackle},visual.Pending.Where(e=>e.Kind==BattleVisualKind003.Move).Select(e=>e.Move!.Value));
+        Assert.Equal(new[]{1,0},visual.Pending.Where(e=>e.Kind==BattleVisualKind.Move).Select(e=>e.Actor));
+        Assert.Equal(new[]{MoveId.Pound,MoveId.Tackle},visual.Pending.Where(e=>e.Kind==BattleVisualKind.Move).Select(e=>e.Move!.Value));
         visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
     }
 
@@ -525,7 +525,7 @@ public sealed class BattleVisualPlayback003Tests
     {
         var before=Snapshot();var after=before with{Revision=2};var visual=Ready(before);
         visual.Commit(before,after,Turn(new(true,false,MoveId.Tackle,null,null),NoAction,60,60));
-        var wait=Assert.Single(visual.Pending);Assert.Equal(BattleVisualKind003.Outcome,wait.Kind);
+        var wait=Assert.Single(visual.Pending);Assert.Equal(BattleVisualKind.Outcome,wait.Kind);
         Assert.Equal(32,wait.Duration);Assert.Null(wait.Move);
         visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
     }
@@ -538,7 +538,7 @@ public sealed class BattleVisualPlayback003Tests
         // A confirmed residual-only boundary: both deltas must display, but
         // neither is recalculated by this presentation test or by the renderer.
         visual.Commit(before,after,Turn(NoAction,NoAction,50,40));
-        var hp=visual.Pending.Where(e=>e.Kind==BattleVisualKind003.Hp).ToArray();
+        var hp=visual.Pending.Where(e=>e.Kind==BattleVisualKind.Hp).ToArray();
         Assert.Equal(2,hp.Length);
         Assert.Equal(0,hp[0].Actor);Assert.Equal(1,hp[1].Actor);
         Assert.Equal(60,hp[0].Before.PlayerHp);Assert.Equal(50,hp[0].After.PlayerHp);
@@ -561,9 +561,9 @@ public sealed class BattleVisualPlayback003Tests
         var confirmed=new ActionResult(true,true,MoveId.DoubleSlap,null,null,
             FixedStrikes:new(0,1,3,3,30,"Completed",hits));
         var visual=Ready(before);visual.Commit(before,after,Turn(confirmed,NoAction,60,30));
-        Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind003.Move);
-        Assert.Equal(new[]{0,1,2},visual.Pending.Where(e=>e.Kind==BattleVisualKind003.Impact).Select(e=>e.ImpactIndex));
-        var hp=visual.Pending.Where(e=>e.Kind==BattleVisualKind003.Hp).ToArray();
+        Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind.Move);
+        Assert.Equal(new[]{0,1,2},visual.Pending.Where(e=>e.Kind==BattleVisualKind.Impact).Select(e=>e.ImpactIndex));
+        var hp=visual.Pending.Where(e=>e.Kind==BattleVisualKind.Hp).ToArray();
         Assert.Equal(new ushort[]{60,50,40},hp.Select(e=>e.Before.OpponentHp));
         Assert.Equal(new ushort[]{50,40,30},hp.Select(e=>e.After.OpponentHp));
         visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
@@ -579,7 +579,7 @@ public sealed class BattleVisualPlayback003Tests
             ?new(true,true,MoveId.Recover,null,null,Recovery:new(0,30,40,10,10,"Restored"))
             :new(true,true,MoveId.Absorb,new(20,100,false,1,(11,22,33,44)),null,DrainHealHp:10);
         var visual=Ready(before);visual.Commit(before,after,Turn(action,NoAction,40,after.OpponentHp));
-        var heal=Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind003.Recovery);
+        var heal=Assert.Single(visual.Pending,e=>e.Kind==BattleVisualKind.Recovery);
         Assert.Equal(0,heal.Actor);Assert.Equal(30,heal.Before.PlayerHp);Assert.Equal(40,heal.After.PlayerHp);
         visual.CompleteForTest();Assert.Equal(after,visual.Sample.Snapshot);
         Assert.Equal((ushort)30,before.PlayerHp);Assert.Equal(Rng,before.RandomState);Assert.Equal(Rng,after.RandomState);
@@ -595,20 +595,20 @@ public sealed class BattleVisualPlayback003Tests
         var visual = Ready(before);
         visual.Commit(before, after, Turn(action, NoAction, 30, 60));
 
-        var recovery = Assert.Single(visual.Pending, entry => entry.Kind == BattleVisualKind003.Recovery);
+        var recovery = Assert.Single(visual.Pending, entry => entry.Kind == BattleVisualKind.Recovery);
         Assert.Equal(1, recovery.Actor);
         Assert.Equal(30, recovery.Before.OpponentHp);
         Assert.Equal(60, recovery.After.OpponentHp);
         Assert.Equal(30, recovery.After.PlayerHp);
-        Assert.Contains(visual.Pending, entry => entry.MessageTag008 == "TargetRecovered" && entry.Actor == 1);
+        Assert.Contains(visual.Pending, entry => entry.MessageTag == "TargetRecovered" && entry.Actor == 1);
         visual.CompleteForTest();
         Assert.Equal(after, visual.Sample.Snapshot);
 
         var failed = action with { Hit = false, Recovery = new(1, 60, 60, 30, 0, "AlreadyAtFullHp") };
         var full = after with { Revision = 3 };
         visual.Commit(after, full, Turn(failed, NoAction, 30, 60));
-        Assert.DoesNotContain(visual.Pending, entry => entry.Kind == BattleVisualKind003.Recovery);
-        Assert.Contains(visual.Pending, entry => entry.MessageTag008 == "TargetAtFullHp" && entry.Actor == 1);
+        Assert.DoesNotContain(visual.Pending, entry => entry.Kind == BattleVisualKind.Recovery);
+        Assert.Contains(visual.Pending, entry => entry.MessageTag == "TargetAtFullHp" && entry.Actor == 1);
     }
 
     [Fact]
@@ -630,7 +630,7 @@ public sealed class BattleVisualPlayback003Tests
     [Fact]
     public void EventIdsAreUniqueAndCancellationClearsPresentationBeforeAnotherEncounter()
     {
-        var before=Snapshot();var visual=new BattleVisualPlayback003();visual.Observe(before,true,"TRAINER_RICK");
+        var before=Snapshot();var visual=new BattleVisualPlayback();visual.Observe(before,true,"TRAINER_RICK");
         var ids=visual.Pending.Select(e=>e.Id).ToArray();Assert.Equal(ids.Length,ids.Distinct().Count());
         visual.Advance(7);visual.Cancel();
         Assert.False(visual.Busy);Assert.Empty(visual.Pending);Assert.Null(visual.Sample.Snapshot);Assert.Null(visual.Sample.Event);
@@ -644,9 +644,9 @@ public sealed class BattleVisualPlayback003Tests
     {
         var before=Snapshot();var visual=Ready(before);
         visual.Observe(null,false);
-        Assert.Equal(new[]{BattleVisualKind003.Outcome,BattleVisualKind003.Return},visual.Pending.Select(e=>e.Kind));
+        Assert.Equal(new[]{BattleVisualKind.Outcome,BattleVisualKind.Return},visual.Pending.Select(e=>e.Kind));
         Assert.NotNull(visual.Sample.Snapshot);
-        FinishCurrent(visual);Assert.Equal(BattleVisualKind003.Return,visual.Sample.Event!.Kind);
+        FinishCurrent(visual);Assert.Equal(BattleVisualKind.Return,visual.Sample.Event!.Kind);
         Assert.NotNull(visual.Sample.Snapshot);
         FinishCurrent(visual);
         Assert.False(visual.Busy);Assert.Empty(visual.Pending);Assert.Null(visual.Sample.Snapshot);
@@ -656,36 +656,36 @@ public sealed class BattleVisualPlayback003Tests
     [Fact]
     public void SurvivorContinuesDuringTheFaintPromptAndTheFollowingWaitUsesTheSameClock()
     {
-        var before = Snapshot(foeHp: 10) with { Player = SpeciesId.Zigzagoon, PlayerIdentity003 = 2,
+        var before = Snapshot(foeHp: 10) with { Player = SpeciesId.Zigzagoon, PlayerIdentity = 2,
             Opponent = SpeciesId.Ralts, PlayerName = "ZIGZAGOON", OpponentName = "RALTS" };
         var after = before with { Revision = 2, OpponentHp = 0, Outcome = "Won" };
         var visual = Ready(before);
         visual.Commit(before, after, Turn(Damage(MoveId.Tackle, 10), NoAction, 60, 0, BattleStatus.Won));
         // Exercise the existing headless Advance entry point with no render
         // clock supplied. Presentation still drives the one native clock.
-        for (int i = 0; i < 200 && visual.Sample.Event?.Kind != BattleVisualKind003.Faint; i++) visual.Advance();
-        Assert.Equal(BattleVisualKind003.Faint, visual.Sample.Event!.Kind);
+        for (int i = 0; i < 200 && visual.Sample.Event?.Kind != BattleVisualKind.Faint; i++) visual.Advance();
+        Assert.Equal(BattleVisualKind.Faint, visual.Sample.Event!.Kind);
         for (int i = 0; i < 84; i++) visual.Advance();
-        Assert.Equal("Faint", visual.Sample.Event!.MessageTag008);
-        var reaction = Assert.Single(visual.Sample.Knockout002!);
+        Assert.Equal("Faint", visual.Sample.Event!.MessageTag);
+        var reaction = Assert.Single(visual.Sample.Knockout!);
         Assert.Equal(84, reaction.Tick);
-        Assert.Equal(new SourceKnockoutReaction002.Pose(2, 2, 2, false), reaction.Reaction.At(reaction.Tick));
+        Assert.Equal(new SourceKnockoutReaction.Pose(2, 2, 2, false), reaction.Reaction.At(reaction.Tick));
         Assert.True(visual.ConfirmMessage());
-        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
-        visual.AdvanceSceneClock002(20);
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout);
+        visual.AdvanceSceneClock(20);
         visual.Advance();
-        Assert.Equal(104, Assert.Single(visual.Sample.Knockout002!).Tick);
-        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
-        visual.AdvanceSceneClock002(); visual.Advance();
-        Assert.Equal(105, Assert.Single(visual.Sample.Knockout002!).Tick);
-        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
-        visual.AdvanceSceneClock002(); visual.Advance();
-        Assert.Null(visual.Sample.Event?.WaitForKnockout002);
+        Assert.Equal(104, Assert.Single(visual.Sample.Knockout!).Tick);
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout);
+        visual.AdvanceSceneClock(); visual.Advance();
+        Assert.Equal(105, Assert.Single(visual.Sample.Knockout!).Tick);
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout);
+        visual.AdvanceSceneClock(); visual.Advance();
+        Assert.Null(visual.Sample.Event?.WaitForKnockout);
         Assert.Equal(before.RandomState, visual.Sample.Snapshot!.RandomState);
         visual.CompleteForTest();
         Assert.Equal(after, visual.Sample.Snapshot);
         visual.Cancel();
-        Assert.Null(visual.Sample.Knockout002);
+        Assert.Null(visual.Sample.Knockout);
     }
 
     [Fact]
@@ -693,33 +693,33 @@ public sealed class BattleVisualPlayback003Tests
     {
         var before = Snapshot(foeHp: 10) with
         {
-            Player = (SpeciesId)273, PlayerIdentity003 = 2, PlayerName = "SEEDOT",
+            Player = (SpeciesId)273, PlayerIdentity = 2, PlayerName = "SEEDOT",
             Opponent = SpeciesId.Ralts, OpponentName = "RALTS"
         };
         var after = before with { Revision = 2, OpponentHp = 0, Outcome = "Won" };
         var visual = Ready(before);
         visual.Commit(before, after, Turn(Damage(MoveId.Tackle, 10), NoAction, 60, 0, BattleStatus.Won));
-        for (int i = 0; i < 200 && visual.Sample.Event?.Kind != BattleVisualKind003.Faint; i++)
+        for (int i = 0; i < 200 && visual.Sample.Event?.Kind != BattleVisualKind.Faint; i++)
             visual.Advance();
-        Assert.Equal(BattleVisualKind003.Faint, visual.Sample.Event!.Kind);
+        Assert.Equal(BattleVisualKind.Faint, visual.Sample.Event!.Kind);
         Assert.Equal(84, visual.Sample.Event.Duration);
         visual.Advance(84);
-        Assert.Equal("Faint", visual.Sample.Event!.MessageTag008);
+        Assert.Equal("Faint", visual.Sample.Event!.MessageTag);
         Assert.True(visual.ConfirmMessage());
         var wait = visual.Sample.Event!;
-        Assert.NotNull(wait.WaitForKnockout002);
+        Assert.NotNull(wait.WaitForKnockout);
         visual.Advance(14);
-        var halfway = Assert.Single(visual.Sample.Knockout002!);
+        var halfway = Assert.Single(visual.Sample.Knockout!);
         Assert.Equal(98, halfway.Tick);
-        Assert.Equal(SourceAffinePose002.Identity with { DoubleSize = true }, halfway.Reaction.AffineAt(98));
+        Assert.Equal(SourceAffinePose.Identity with { DoubleSize = true }, halfway.Reaction.AffineAt(98));
         Assert.Equal(wait.Id, visual.Sample.Event!.Id);
         visual.Advance(32);
-        var complete = Assert.Single(visual.Sample.Knockout002!);
+        var complete = Assert.Single(visual.Sample.Knockout!);
         Assert.Equal(130, complete.Tick);
         Assert.True(complete.Reaction.At(130).CallbackEnded);
         Assert.Equal(wait.Id, visual.Sample.Event!.Id);
         visual.Advance();
-        Assert.Null(visual.Sample.Event?.WaitForKnockout002);
+        Assert.Null(visual.Sample.Event?.WaitForKnockout);
         Assert.Equal(before.RandomState, visual.Sample.Snapshot!.RandomState);
         visual.CompleteForTest();
         Assert.Equal(after, visual.Sample.Snapshot);
@@ -729,36 +729,36 @@ public sealed class BattleVisualPlayback003Tests
     public void FrontSurvivorKeepsItsImageTrackDuringTheMessageAndBlocksUntilTheSourceTaskFinishes()
     {
         var before = Snapshot(hp: 10, foeHp: 10) with { Player = SpeciesId.Ralts, Opponent = SpeciesId.Zigzagoon,
-            PlayerName = "RALTS", OpponentName = "ZIGZAGOON", OpponentIdentity003 = 1 };
+            PlayerName = "RALTS", OpponentName = "ZIGZAGOON", OpponentIdentity = 1 };
         var after = before with { Revision = 2, PlayerHp = 0, Outcome = "Lost" };
         var visual = Ready(before);
         visual.Commit(before, after, Turn(NoAction, Damage(MoveId.Tackle, 10), 0, 10, BattleStatus.Lost));
-        for (int i = 0; i < 200 && visual.Sample.Event?.Kind != BattleVisualKind003.Faint; i++) visual.Advance();
-        Assert.Equal(BattleVisualKind003.Faint, visual.Sample.Event!.Kind);
+        for (int i = 0; i < 200 && visual.Sample.Event?.Kind != BattleVisualKind.Faint; i++) visual.Advance();
+        Assert.Equal(BattleVisualKind.Faint, visual.Sample.Event!.Kind);
         Assert.Equal(82, visual.Sample.Event.Duration); // Ralts backYOffset15,14fall steps, destroy80 then print82.
         visual.Advance(82);
-        Assert.Equal("Faint", visual.Sample.Event!.MessageTag008);
+        Assert.Equal("Faint", visual.Sample.Event!.MessageTag);
         Assert.True(visual.ConfirmMessage());
-        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
-        visual.AdvanceSceneClock002(11); visual.Advance();
-        var reaction = Assert.Single(visual.Sample.Knockout002!);
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout);
+        visual.AdvanceSceneClock(11); visual.Advance();
+        var reaction = Assert.Single(visual.Sample.Knockout!);
         Assert.Equal(93, reaction.Tick);
         Assert.Equal(1, reaction.Reaction.GraphicFrameAt(reaction.Tick));
-        visual.AdvanceSceneClock002(20); visual.Advance();
-        Assert.NotNull(visual.Sample.Event!.WaitForKnockout002);
-        Assert.Equal(113, Assert.Single(visual.Sample.Knockout002!).Tick);
-        visual.AdvanceSceneClock002(); visual.Advance();
-        Assert.Null(visual.Sample.Event?.WaitForKnockout002);
+        visual.AdvanceSceneClock(20); visual.Advance();
+        Assert.NotNull(visual.Sample.Event!.WaitForKnockout);
+        Assert.Equal(113, Assert.Single(visual.Sample.Knockout!).Tick);
+        visual.AdvanceSceneClock(); visual.Advance();
+        Assert.Null(visual.Sample.Event?.WaitForKnockout);
         Assert.Equal(before.RandomState, visual.Sample.Snapshot!.RandomState);
         visual.CompleteForTest();
         Assert.Equal(after, visual.Sample.Snapshot);
-        visual.Cancel(); Assert.Null(visual.Sample.Knockout002);
+        visual.Cancel(); Assert.Null(visual.Sample.Knockout);
     }
 
     [Fact]
     public void CommandsCannotCommitWhileAnEntranceOrAnotherPresentationIsPending()
     {
-        var before=Snapshot();var visual=new BattleVisualPlayback003();visual.Observe(before,false);
+        var before=Snapshot();var visual=new BattleVisualPlayback();visual.Observe(before,false);
         var ids=visual.Pending.Select(e=>e.Id).ToArray();
         Assert.Throws<InvalidOperationException>(()=>visual.Commit(before,before,null));
         Assert.Equal(ids,visual.Pending.Select(e=>e.Id));

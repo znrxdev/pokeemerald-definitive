@@ -8,9 +8,9 @@ public partial class CampaignServicesOverlay001
     private static readonly Color MailInk002 = new("525252"), MailShadow002 = new("cecece");
     private long _mailboxEpoch002;
 
-    private void DrawMailPreview002(CampaignMenuView001 view)
+    private void DrawMailPreview002(CampaignMenuView view)
     {
-        if (view.MailPreview002?.Item != ItemId.OrangeMail)
+        if (view.MailPreview?.Item != ItemId.OrangeMail)
             throw new InvalidOperationException("Orange Mail artwork requires the matching source item.");
         if (!_orangeMail002.TryGetValue(view.Avatar, out var paper))
         {
@@ -20,14 +20,14 @@ public partial class CampaignServicesOverlay001
             _orangeMail002.Add(view.Avatar, paper);
         }
         DrawTexture(paper, Vector2.Zero);
-        if (view.MailPreview002.Letter is not { } letter) return;
+        if (view.MailPreview.Letter is not { } letter) return;
 
         var clip = new Rect2(16, 24, 208, 120);
         int y = 35;
         for (int i = 0; i < letter.Words.Count; i += 2)
         {
-            string first = EasyChatDisplayText002.Word(letter.Words[i]);
-            string second = i + 1 < letter.Words.Count ? EasyChatDisplayText002.Word(letter.Words[i + 1]) : "";
+            string first = EasyChatDisplayText.Word(letter.Words[i]);
+            string second = i + 1 < letter.Words.Count ? EasyChatDisplayText.Word(letter.Words[i + 1]) : "";
             string line = first.Length == 0 ? second : second.Length == 0 ? first : first + " " + second;
             if (line.Length == 0) continue;
             _source.Text(this, line, 46, y, "normal", MailInk002, MailShadow002, clip);
@@ -38,7 +38,7 @@ public partial class CampaignServicesOverlay001
         _source.Text(this, signature, x, 119, "normal", MailInk002, MailShadow002, clip);
     }
 
-    private bool DrawSourceMailbox002(CampaignMenuView001 view)
+    private bool DrawSourceMailbox002(CampaignMenuView view)
     {
         if (view.Page == "Mailbox002")
         {
@@ -46,7 +46,7 @@ public partial class CampaignServicesOverlay001
             _source.Window(this, new(8, 8, 64, 16), WindowFrame);
             SourceText(title, 8 + (64 - _source.Measure(title)) / 2, 9, standard: true);
             _source.Window(this, new(168, 8, 64, 144), WindowFrame);
-            int start = view.MailboxScroll002;
+            int start = view.MailboxScroll;
             for (int index = start; index < Math.Min(start + 8, view.Entries.Count); index++)
                 SourceText(view.Entries[index], 176, 17 + (index - start) * 16, standard: true);
             SourceCursor(168, 17 + (view.Selection - start) * 16, true);

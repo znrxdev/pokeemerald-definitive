@@ -1,10 +1,10 @@
 namespace Emerald.Application;
 
-public sealed record PcCursorPoint005(int X, int Y, bool Flipped);
+public sealed record PcCursorPoint(int X, int Y, bool Flipped);
 
-public static partial class SourcePcVisualRules005
+public static partial class SourcePcVisualRules
 {
-    public static PcCursorPoint005 CursorPoint(string area,int position,bool holding) => area switch
+    public static PcCursorPoint CursorPoint(string area,int position,bool holding) => area switch
     {
         "Box" when position is >=0 and <30 => new(100+position%6*24,32+position/6*24,false),
         "Party" when position==0 => new(104,52,false),
@@ -31,7 +31,7 @@ public static partial class SourcePcVisualRules005
     }
 
     /// <summary>InitCursorMove Q8 division and UpdateCursorPos; elapsed zero is the initial sprite.</summary>
-    public static PcCursorPoint005 CursorFrame(string fromArea,int from,string toArea,int to,bool holding,int elapsed)
+    public static PcCursorPoint CursorFrame(string fromArea,int from,string toArea,int to,bool holding,int elapsed)
     {
         var start=CursorPoint(fromArea,from,holding);
         var end=CursorPoint(toArea,to,holding);

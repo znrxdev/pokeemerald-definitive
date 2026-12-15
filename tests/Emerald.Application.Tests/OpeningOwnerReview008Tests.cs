@@ -38,12 +38,12 @@ public sealed class OpeningOwnerReview008Tests
         string folder=Path.Combine(Path.GetTempPath(),"OpeningSaveMenu008",Guid.NewGuid().ToString("N"));
         var store=new GameSaveStore(folder);
         const string slot="campaign.json";
-        var empty=store.ReviewSlot008(slot,a);
+        var empty=store.ReviewSlot(slot,a);
         Assert.Null(empty.Sha256);
         Assert.True(store.Save(slot,a,empty).Success);
-        var before=store.ReviewSlot008(slot,a);
+        var before=store.ReviewSlot(slot,a);
         Assert.False(before.DifferentAdventure);
-        Assert.True(store.ReviewSlot008(slot,b).DifferentAdventure);
+        Assert.True(store.ReviewSlot(slot,b).DifferentAdventure);
         byte[] first=File.ReadAllBytes(Path.Combine(folder,slot));
         var other=store.Save(slot,b);
         Assert.True(other.Success);

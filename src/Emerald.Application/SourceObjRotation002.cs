@@ -1,7 +1,7 @@
 namespace Emerald.Application;
 
 /// <summary>OBJ rotation at unit scale using the original BIOS Q14 table.</summary>
-internal static class SourceObjRotation002
+internal static class SourceObjRotation
 {
     // One quadrant of sineTable in src/platform/bios.c. The other quadrants
     // are symmetric. The callback sine table in CaptureVisual006 is Q8.
@@ -25,7 +25,7 @@ internal static class SourceObjRotation002
         return (theta & 128) == 0 ? magnitude : -magnitude;
     }
 
-    internal static SourceAffinePose002 At(int x, int y, int rotation)
+    internal static SourceAffinePose At(int x, int y, int rotation)
     {
         // ObjAffineSet reads rotation as u16, then uses its upper eight bits.
         int theta = (rotation >> 8) & 255;

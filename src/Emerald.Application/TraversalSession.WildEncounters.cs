@@ -3,17 +3,17 @@ using Emerald.Battle;
 using Emerald.World;
 namespace Emerald.Application;
 
-public sealed record WildEncounterObservation001(long Tick,long Step,string Map,int X,int Y,int Behavior,WildStepResult Result);
+public sealed record WildEncounterObservation(long Tick,long Step,string Map,int X,int Y,int Behavior,WildStepResult Result);
 public sealed partial class TraversalSession
 {
-    private LandWildEncounter067? _wildEncounters;
-    public EncounterBattleSession067? WildBattle {get;private set;}
-    public EncounterBattleMenu067? WildMenu {get;private set;}
+    private LandWildEncounter? _wildEncounters;
+    public EncounterBattleSession? WildBattle {get;private set;}
+    public EncounterBattleMenu? WildMenu {get;private set;}
     public string? WildFailure {get;private set;}
     private long _encounterSequence;
     private bool _wildNeutral;
-    private readonly List<WildEncounterObservation001> _wildObservations=[];
-    public IReadOnlyList<WildEncounterObservation001> WildObservations=>_wildObservations.AsReadOnly();
+    private readonly List<WildEncounterObservation> _wildObservations=[];
+    public IReadOnlyList<WildEncounterObservation> WildObservations=>_wildObservations.AsReadOnly();
     public IReadOnlyList<EncounterActionResult> LastWildResults {get;private set;}=[];
     public bool WildOwnsInput=>WildBattle is not null;
     public bool WildRequiresNeutralInput=>_wildNeutral;
@@ -23,19 +23,19 @@ public sealed partial class TraversalSession
         if(!IsCampaign||coordinateCandidate||Events?.IsActive==true||Events?.RequiresNeutralInput==true||_lifecycle?.Snapshot.InputLocked==true||_warpTicks!=0||_warpNeutral||_wildNeutral||WildOwnsInput)return;
         var usable = Party.UsableSlots();
         if (usable.Count == 0) return;
-        bool surfing = IsSurfing002;
+        bool surfing = IsSurfing;
         var map = Catalogue.Find(_world.CurrentMap)!;
         int behavior = _world.EffectiveCell(_world.CurrentMap, _world.Position.X, _world.Position.Y)!.Behavior;
         if (surfing && !SourceSurfRules002.IsOrdinaryWater(behavior)) return;
 
-        _wildEncounters??=new(GameState);var before=GameState.CaptureBattleRollback();var checkpoint=_wildEncounters.CaptureCheckpoint104();
+        _wildEncounters??=new(GameState);var before=GameState.CaptureBattleRollback();var checkpoint=_wildEncounters.CaptureCheckpoint();
         try
         {
-            if(GameState.Television002 is not null)
+            if(GameState.Television is not null)
             {
                 if(_world.HasFlag("FLAG_SYS_GAME_CLEAR"))
                     throw new NotSupportedException("Post-Champion wild news/outbreaks need their verified TV context before encounter RNG.");
-                _=SourceSteps002();
+                _=SourceSteps();
                 if(_world.GetVar("VAR_DAILY_WILDS") is <0 or >65535)
                     throw new InvalidDataException("Invalid native daily wild counter.");
             }
@@ -45,7 +45,7 @@ public sealed partial class TraversalSession
             var result = _wildEncounters.Step(_world.CurrentMap, behavior, Party.Slots[0] ?? active,
                 repelSteps: _world.GetVar("VAR_REPEL_STEP_COUNT"), surfing: surfing,
                 authoredLand: map.LandEncounters, authoredWater: map.WaterEncounters);
-            var observation = new WildEncounterObservation001(_tick, _step, _world.CurrentMap, _world.Position.X,
+            var observation = new WildEncounterObservation(_tick, _step, _world.CurrentMap, _world.Position.X,
                 _world.Position.Y, behavior, result);
             if (result.Opponent is not { } opponent)
             {
@@ -53,9 +53,9 @@ public sealed partial class TraversalSession
                 if (result.Status == WildStepStatus.Unsupported) WildFailure = result.Reason;
                 return;
             }
-            var terrain = surfing ? CampaignBattleTerrainRules002.ForSurfTile(behavior) : CampaignBattleTerrain002.Grass;
+            var terrain = surfing ? CampaignBattleTerrainRules.ForSurfTile(behavior) : CampaignBattleTerrain.Grass;
             ushort? region = (surfing ? map.WaterEncounters : map.LandEncounters) is not null
-                ? CampaignSummaryMetadata005.Instance.LocationId(map) ?? ushort.MaxValue : null;
+                ? CampaignSummaryMetadata.Instance.LocationId(map) ?? ushort.MaxValue : null;
             BeginFieldEncounter(opponent, terrain, region);
             _wildObservations.Add(observation);
         }
@@ -66,35 +66,35 @@ public sealed partial class TraversalSession
         }
     }
 
-    private void BeginFieldEncounter(PartyPokemon opponent, CampaignBattleTerrain002 terrain, ushort? originRegion = null,
+    private void BeginFieldEncounter(PartyPokemon opponent, CampaignBattleTerrain terrain, ushort? originRegion = null,
         bool allowCapture = true, bool allowEscape = true)
     {
         _wildEncounters ??= new(GameState);
         if (Party.Active is null || Party.Active.IsFainted) Party.SelectActive(Party.UsableSlots()[0]);
-        if (GameState.PlayerIdentity is not null && GameState.CampaignServices005 is not null)
+        if (GameState.PlayerIdentity is not null && GameState.CampaignServices is not null)
         {
-            ushort section = originRegion ?? LandWildEncounter067.RegionMapSection(_world.CurrentMap);
+            ushort section = originRegion ?? LandWildEncounter.RegionMapSection(_world.CurrentMap);
             opponent = opponent with { Pokerus = 0, Origin005 = new(PlayerName, (byte)PlayerGender,
                 opponent.Pokemon.Level, section, 3, 1,
                 opponent.Origin005?.Friendship ?? SpeciesCatalog.Get(opponent.Pokemon.Species).Friendship,
                 0, 0, false, opponent.Origin005?.ShinyModifier ?? false) };
         }
-        bool capture = allowCapture && GameState.CampaignServices005?.Acquisition006?.Pokedex is { Obtained: true } &&
+        bool capture = allowCapture && GameState.CampaignServices?.Acquisition?.Pokedex is { Obtained: true } &&
             _world.HasFlag("FLAG_SYS_POKEDEX_GET") && _world.HasFlag("FLAG_ADVENTURE_STARTED");
         int badges = Enumerable.Range(1, 8).Count(badge => _world.HasFlag($"FLAG_BADGE{badge:00}_GET"));
         bool charm = GameState.Inventory.Snapshot().Keys.Any(item => ItemCatalog.TryGet((ushort)item, out var data) &&
             data.Identifier == "ITEM_CATCHING_CHARM");
         var rules = _authoredWildBattle?.Request;
-        var battle = new EncounterBattleSession067("wild:" + (_encounterSequence + 1), GameState, opponent,
+        var battle = new EncounterBattleSession("wild:" + (_encounterSequence + 1), GameState, opponent,
             new(badges, 0, charm), captureAllowed: capture, runAllowed: allowEscape, terrain: terrain,
-            regionMapSection: CampaignSummaryMetadata005.Instance.LocationId(_world.Maps.Find(_world.CurrentMap)),
+            regionMapSection: CampaignSummaryMetadata.Instance.LocationId(_world.Maps.Find(_world.CurrentMap)),
             allowBag: rules?.AllowBag ?? true, allowPartySwitch: rules?.AllowPartySwitch ?? true,
             firstBattle: rules?.FirstBattle ?? false, fleeOnLowPlayerHp: rules?.FleeOnLowPlayerHp ?? false);
         WildMenu = new(battle, GameState.PlayerIdentity, PlayerName, (PlayerAvatar)PlayerGender);
         WildBattle = battle;
         // Un combate de evento no alimenta los contadores del ciclo de encuentros de campo.
         if (_authoredWildBattle is null)
-            RecordWildTelevisionStart002();
+            RecordWildTelevisionStart();
         _encounterSequence++;
         WildFailure = null;
         _signals.Add(new(_tick, _step, "WildBattleStarted", _world.CurrentMap, _world.Position.X, _world.Position.Y,
@@ -106,20 +106,20 @@ public sealed partial class TraversalSession
         if(WildMenu.ReturnRequested)
         {
             if (_authoredWildBattle is null)
-                FinishWildTelevision002();
+                FinishWildTelevision();
             LastWildResults=WildMenu.Results.ToArray();
             if (WildBattle!.Outcome != EncounterOutcome.Interrupted &&
-                QueueEvolution105(new(GameState, WildBattle.EvolutionEntry105), FinishWildReturn105,
+                QueueEvolution(new(GameState, WildBattle.EvolutionEntry), FinishWildReturn,
                     wildResult: WildMenu.Snapshot))
             {
                 WildMenu = null;
                 return true;
             }
-            FinishWildReturn105();
+            FinishWildReturn();
         }
         return true;
     }
-    private void FinishWildReturn105()
+    private void FinishWildReturn()
     {
         if (_authoredWildBattle is { } authored)
         {
@@ -134,10 +134,10 @@ public sealed partial class TraversalSession
         ReleaseWildBattle(WildBattle);
     }
 
-    private void ReleaseWildBattle(EncounterBattleSession067 battle)
+    private void ReleaseWildBattle(EncounterBattleSession battle)
     {
-        battle.CompleteNormalReturn123();
-        if (battle.FatalFailure006 is { } failure)
+        battle.CompleteNormalReturn();
+        if (battle.FatalFailure is { } failure)
             WildFailure = "Capture transaction aborted: " + failure;
         _signals.Add(new(_tick, _step, "WildBattleReturned", _world.CurrentMap, _world.Position.X, _world.Position.Y, battle.Outcome.ToString()));
         WildBattle = null;

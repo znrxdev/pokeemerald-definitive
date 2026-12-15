@@ -1,7 +1,7 @@
 namespace Emerald.Application;
 
 /// <summary>Source callback order for the move, measured from the mon background command.</summary>
-public static class SourceGustPresentation110
+public static class SourceGustPresentation
 {
     public const int TornadoStart = 3, TornadoEnd = 72, ImpactStart = 73, ImpactEnd = 83;
     public const int Duration = 124;
@@ -17,8 +17,8 @@ public static class SourceGustPresentation110
         int angle = 191 + (tick - TornadoStart + 1) * 5;
         int rotations = Math.Clamp((tick - 2) / 2, 0, 35);
         int shake = tick is >= ImpactStart and < 85 ? ((tick - ImpactStart) / 2 % 2 == 0 ? -1 : 1) : 0;
-        return new(visible, visible ? CaptureVisual006.Sin(angle, 32) : 0,
-            visible ? CaptureVisual006.Sin(angle + 64, 8) : 0, rotations,
+        return new(visible, visible ? CaptureVisual.Sin(angle, 32) : 0,
+            visible ? CaptureVisual.Sin(angle + 64, 8) : 0, rotations,
             tick is >= ImpactStart and < ImpactEnd, shake);
     }
 }

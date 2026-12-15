@@ -5,11 +5,11 @@ namespace Emerald.Application;
 
 public enum WildStepStatus { Immunity,NoEncounter,Encountered,Unsupported }
 public sealed record WildStepResult(WildStepStatus Status,string Reason,int? TileRoll,int? RateRoll,int? SlotRoll,int? Slot,PartyPokemon? Opponent,Sfc32State Before,Sfc32State After);
-public sealed record LandEncounterCheckpoint001(int Schema,Sfc32State Random,int ImmunitySteps,int PreviousBehavior);
+public sealed record LandEncounterCheckpoint(int Schema,Sfc32State Random,int ImmunitySteps,int PreviousBehavior);
 
 /// <summary>Source-backed ordinary land and water encounters. A single owned RNG crosses world, creation and battle.
 /// This profile is limited to fresh-game conditions and source-reviewed non-modifying lead abilities/items.</summary>
-public sealed class LandWildEncounter067
+public sealed class LandWildEncounter
 {
     private sealed record SlotData(ushort SpeciesId,string Symbol,byte MinLevel,byte MaxLevel);
     private sealed record MapData(string Map,int EncounterRate,SlotData[] Slots,ushort RegionMapSection);
@@ -37,7 +37,7 @@ public sealed class LandWildEncounter067
     private int _previousBehavior;
     public Sfc32State RandomState=>_random.Capture();
     public int ImmunitySteps=>_steps;
-    public LandWildEncounter067(ApplicationGameState state) => _state=state;
+    public LandWildEncounter(ApplicationGameState state) => _state=state;
     private static Document Load()
     {
         var data = ApplicationData.Read<Document>("land-encounters.json");
@@ -166,8 +166,8 @@ public sealed class LandWildEncounter067
     }
     internal Sfc32Random CurrentRandom=>_random;
     internal void Resume(Sfc32State state)=>_random.Restore(state);
-    internal void RestartBattleImmunity102()=>_steps=0;
-    public LandEncounterCheckpoint001 CaptureCheckpoint104()=>new(1,RandomState,_steps,_previousBehavior);
-    internal void RestoreTransient(LandEncounterCheckpoint001 c){_steps=c.ImmunitySteps;_previousBehavior=c.PreviousBehavior;}
+    internal void RestartBattleImmunity()=>_steps=0;
+    public LandEncounterCheckpoint CaptureCheckpoint()=>new(1,RandomState,_steps,_previousBehavior);
+    internal void RestoreTransient(LandEncounterCheckpoint c){_steps=c.ImmunitySteps;_previousBehavior=c.PreviousBehavior;}
     public void ResetOnEntry()=>_steps=0;
 }

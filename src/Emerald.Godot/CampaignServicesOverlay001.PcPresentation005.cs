@@ -6,29 +6,29 @@ public partial class CampaignServicesOverlay001
 {
     private bool? _pcOpening005;
     private int _pcScreenTick005;
-    private CampaignMenuView001? _pcClosingView005;
+    private CampaignMenuView? _pcClosingView005;
     private (uint Personality, SpeciesId Species)? _pcPortraitIdentity005;
-    private int _pcMosaicElapsed005 = SourcePcVisualRules005.PortraitMosaicTicks;
+    private int _pcMosaicElapsed005 = SourcePcVisualRules.PortraitMosaicTicks;
     private int? _pcPartyTick005;
     private bool _pcPartyOpening005;
-    private StorageView005? _pcPartyPrevious005;
+    private StorageView? _pcPartyPrevious005;
     private readonly Dictionary<(string Portrait,int Size),Texture2D> _pcMosaicTextures005=[];
 
     public bool PcScreenBusy005 => _pcOpening005.HasValue || _pcPartyTick005.HasValue || PcCursorBusy005 || PcFadeBusy005;
-    public bool PcMosaicBusy005 => _pcMosaicElapsed005 < SourcePcVisualRules005.PortraitMosaicTicks;
-    public PcScreenWindow005? PcWindow005 => _pcOpening005 is {} opening
-        ? SourcePcVisualRules005.ScreenWindow(opening,_pcScreenTick005) : null;
+    public bool PcMosaicBusy005 => _pcMosaicElapsed005 < SourcePcVisualRules.PortraitMosaicTicks;
+    public PcScreenWindow? PcWindow005 => _pcOpening005 is {} opening
+        ? SourcePcVisualRules.ScreenWindow(opening,_pcScreenTick005) : null;
     public bool? PcOpening005 => _pcOpening005;
-    public int PcMosaicSize005 => SourcePcVisualRules005.PortraitMosaicSize(_pcMosaicElapsed005);
+    public int PcMosaicSize005 => SourcePcVisualRules.PortraitMosaicSize(_pcMosaicElapsed005);
     public int? PcPartyOffset005 => _pcPartyTick005 is {} tick ? _pcPartyOpening005?-160+8*tick:-8*tick : null;
 
-    private void ObservePcPresentation005(CampaignMenuView001? next)
+    private void ObservePcPresentation005(CampaignMenuView? next)
     {
         if (next is null)
         {
             _pcOpening005 = null;
             _pcClosingView005 = null;
-            _pcMosaicElapsed005 = SourcePcVisualRules005.PortraitMosaicTicks;
+            _pcMosaicElapsed005 = SourcePcVisualRules.PortraitMosaicTicks;
             _pcPortraitIdentity005 = null;
             _pcPartyTick005 = null;
             _pcPartyPrevious005 = null;
@@ -40,7 +40,7 @@ public partial class CampaignServicesOverlay001
             _pcOpening005 = true;
             _pcScreenTick005 = 0;
             _pcClosingView005 = null;
-            _pcMosaicElapsed005 = SourcePcVisualRules005.PortraitMosaicTicks;
+            _pcMosaicElapsed005 = SourcePcVisualRules.PortraitMosaicTicks;
             _pcPortraitIdentity005 = PortraitIdentity005(next.Storage);
         }
         else if (View?.Page == "Storage" && next?.Page == "StorageMenu")
@@ -69,7 +69,7 @@ public partial class CampaignServicesOverlay001
         }
     }
 
-    private static (uint,SpeciesId)? PortraitIdentity005(StorageView005? view)
+    private static (uint,SpeciesId)? PortraitIdentity005(StorageView? view)
     {
         var member = view?.Held ?? view?.Selected;
         return member is null ? null : (member.Personality,member.Pokemon.Species);
@@ -78,7 +78,7 @@ public partial class CampaignServicesOverlay001
     private void TickPcPresentation005()
     {
         TickPcFade005();
-        if (_pcOpening005.HasValue && ++_pcScreenTick005 >= SourcePcVisualRules005.ScreenEffectTicks)
+        if (_pcOpening005.HasValue && ++_pcScreenTick005 >= SourcePcVisualRules.ScreenEffectTicks)
         {
             _pcOpening005 = null;
             _pcClosingView005 = null;
@@ -102,7 +102,7 @@ public partial class CampaignServicesOverlay001
         }
     }
 
-    private CampaignMenuView001? PcPresentedView005()
+    private CampaignMenuView? PcPresentedView005()
     {
         var view = _pcClosingView005 ?? View;
         if (_pcCursorPrevious005 is {} previousCursor && view?.Storage is {} cursorStorage)
@@ -122,7 +122,7 @@ public partial class CampaignServicesOverlay001
     private void DrawPcScreenWindow005()
     {
         if (_pcOpening005 is not { } opening) return;
-        var window = SourcePcVisualRules005.ScreenWindow(opening,_pcScreenTick005);
+        var window = SourcePcVisualRules.ScreenWindow(opening,_pcScreenTick005);
         DrawRect(new(0,0,240,window.Top),Colors.Black);
         DrawRect(new(0,window.Bottom,240,160-window.Bottom),Colors.Black);
         DrawRect(new(0,window.Top,window.Left,window.Bottom-window.Top),Colors.Black);
@@ -134,10 +134,10 @@ public partial class CampaignServicesOverlay001
     private Texture2D? StoragePortrait005(PartyPokemon member)
     {
         var species = SpeciesCatalog.Get(member.Pokemon.Species);
-        var gender = BattleCardData001.Gender(member.Personality, species.GenderRatio);
+        var gender = BattleCardData.Gender(member.Personality, species.GenderRatio);
         if (SpeciesPortrait(species.Id, gender, PokemonAppearanceRules.IsShiny(member) == true) is not { } original)
             return null;
-        int size = SourcePcVisualRules005.PortraitMosaicSize(_pcMosaicElapsed005);
+        int size = SourcePcVisualRules.PortraitMosaicSize(_pcMosaicElapsed005);
         if (size == 1) return original;
         var key = (original.ResourcePath,size);
         if (_pcMosaicTextures005.TryGetValue(key,out var cached)) return cached;

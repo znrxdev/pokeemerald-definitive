@@ -26,7 +26,7 @@ public sealed class DeveloperTrainingTests
         Assert.Equal(candies - 1, session.GameState.Inventory.Count(ItemId.RareCandy));
         Assert.Throws<InvalidOperationException>(() => session.CaptureGameSave());
         Assert.Throws<InvalidOperationException>(() => session.UseDeveloperRareCandy(slot));
-        var choice = Advance(session, EvolutionPhase105.YesNo)!;
+        var choice = Advance(session, EvolutionPhase.YesNo)!;
         var leveled = session.Party.Active!;
         Assert.Equal((SpeciesId.Treecko, (byte)16), (leveled.Pokemon.Species, leveled.Pokemon.Level));
         Assert.Equal(MinimumExperience(leveled, 16), leveled.Pokemon.Experience);
@@ -38,20 +38,20 @@ public sealed class DeveloperTrainingTests
 
         if (replace)
         {
-            choice.Handle(CampaignMenuCommand001.Confirm);
+            choice.Handle(CampaignMenuCommand.Confirm);
             Assert.NotNull(choice.MoveSummary?.Summary?.LearningMove);
-            choice.Handle(CampaignMenuCommand001.Down);
-            choice.Handle(CampaignMenuCommand001.Confirm);
-            Assert.Equal(EvolutionPhase105.CannotForget, choice.Phase);
+            choice.Handle(CampaignMenuCommand.Down);
+            choice.Handle(CampaignMenuCommand.Confirm);
+            Assert.Equal(EvolutionPhase.CannotForget, choice.Phase);
             Assert.Equal(moves, session.Party.Active!.Moves);
-            Advance(session, EvolutionPhase105.Summary);
-            choice.Handle(CampaignMenuCommand001.Up);
-            choice.Handle(CampaignMenuCommand001.Confirm);
-            Assert.Equal(EvolutionPhase105.ForgetCount, choice.Phase);
+            Advance(session, EvolutionPhase.Summary);
+            choice.Handle(CampaignMenuCommand.Up);
+            choice.Handle(CampaignMenuCommand.Confirm);
+            Assert.Equal(EvolutionPhase.ForgetCount, choice.Phase);
         }
-        else choice.Handle(CampaignMenuCommand001.Cancel);
+        else choice.Handle(CampaignMenuCommand.Cancel);
 
-        var evolution = Advance(session, EvolutionPhase105.FadeIn)!;
+        var evolution = Advance(session, EvolutionPhase.FadeIn)!;
         Assert.Equal(SpeciesId.Grovyle, evolution.Proposal.After.Pokemon.Species);
         if (replace)
         {
@@ -80,7 +80,7 @@ public sealed class DeveloperTrainingTests
         uint target = MinimumExperience(before, 19) + 3;
         session.GiveDeveloperExperience(slot, target - before.Pokemon.Experience);
 
-        Assert.True(session.EvolutionOwnsInput105);
+        Assert.True(session.EvolutionOwnsInput);
         Advance(session, cancelEvolutionAt: 263);
         var trained = session.Party.Slots[slot]!;
         Assert.Equal(((byte)19, target), (trained.Pokemon.Level, trained.Pokemon.Experience));
@@ -94,7 +94,7 @@ public sealed class DeveloperTrainingTests
         uint almostCap = session.Party.Slots[slot]!.Pokemon.Experience;
         session.GiveDeveloperExperience(slot, 1);
         Assert.Equal(almostCap + 1, session.Party.Slots[slot]!.Pokemon.Experience);
-        Assert.False(session.EvolutionOwnsInput105);
+        Assert.False(session.EvolutionOwnsInput);
         session.GiveDeveloperExperience(slot, uint.MaxValue);
         Advance(session, cancelEvolutionAt: 263);
         Assert.Equal(((byte)100, MinimumExperience(before, 100)),
@@ -119,7 +119,7 @@ public sealed class DeveloperTrainingTests
         Assert.Equal(original.Pokemon with { Level = 18, Experience = MinimumExperience(original, 18) }, raised.Pokemon);
         Assert.Equal(original.MaxHp - original.CurrentHp, raised.MaxHp - raised.CurrentHp);
         Assert.Equal(original with { Pokemon = raised.Pokemon, CurrentHp = raised.CurrentHp }, raised);
-        Assert.False(session.EvolutionOwnsInput105);
+        Assert.False(session.EvolutionOwnsInput);
 
         session.Party.SetSlot(slot, raised with { CurrentHp = 1 });
         session.SetDeveloperLevel(slot, 15);
@@ -146,7 +146,7 @@ public sealed class DeveloperTrainingTests
         Assert.Throws<InvalidOperationException>(() => session.UseDeveloperRareCandy(slot));
         Assert.Throws<ArgumentOutOfRangeException>(() => session.GiveDeveloperExperience(slot, 0));
         Assert.Same(before, session.Party.Active);
-        Assert.False(session.EvolutionOwnsInput105);
+        Assert.False(session.EvolutionOwnsInput);
         Assert.Equal(0, bag.Count(ItemId.RareCandy));
     }
 
@@ -174,20 +174,20 @@ public sealed class DeveloperTrainingTests
         Assert.Equal(fainted.MaxHp / 2, session.Party.Slots[1]!.CurrentHp);
     }
 
-    internal static EvolutionScene105? Advance(TraversalSession session, EvolutionPhase105? target = null,
+    internal static EvolutionScene? Advance(TraversalSession session, EvolutionPhase? target = null,
         int? cancelEvolutionAt = null)
     {
-        session.StartEvolutionScene105();
-        for (int tick = 0; tick < 6000 && session.Evolution105 is { } scene; tick++)
+        session.StartEvolutionScene();
+        for (int tick = 0; tick < 6000 && session.CurrentEvolution is { } scene; tick++)
         {
             if (scene.Phase == target) return scene;
-            if (scene.WaitingForConfirmation) scene.Handle(CampaignMenuCommand001.Confirm);
-            bool effect = scene.Phase == EvolutionPhase105.Transformation &&
-                scene.AnimationTick == SourceEvolutionPresentation105.ExpSoundTick;
-            session.TickEvolution105(new(scene.Cues.Count, effect, false), scene.AnimationTick + 1 == cancelEvolutionAt);
+            if (scene.WaitingForConfirmation) scene.Handle(CampaignMenuCommand.Confirm);
+            bool effect = scene.Phase == EvolutionPhase.Transformation &&
+                scene.AnimationTick == SourceEvolutionPresentation.ExpSoundTick;
+            session.TickEvolution(new(scene.Cues.Count, effect, false), scene.AnimationTick + 1 == cancelEvolutionAt);
         }
         Assert.Null(target);
-        Assert.False(session.EvolutionOwnsInput105);
+        Assert.False(session.EvolutionOwnsInput);
         return null;
     }
 
@@ -196,8 +196,8 @@ public sealed class DeveloperTrainingTests
 
     private static void AssertPersisted(TraversalSession session, int slot)
     {
-        var save = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session));
-        var loaded = session.CreateGameSaveCandidate(save, advanceBerryTime002: false);
+        var save = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
+        var loaded = session.CreateGameSaveCandidate(save, advanceBerryTime: false);
         Assert.Equal(JsonSerializer.Serialize(session.Party.Slots[slot]), JsonSerializer.Serialize(loaded.Party.Slots[slot]));
     }
 }

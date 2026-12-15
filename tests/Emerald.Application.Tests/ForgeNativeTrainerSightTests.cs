@@ -29,7 +29,7 @@ public sealed class ForgeNativeTrainerSightTests
         Assert.Equal(random, session.GameState.RandomState);
         Assert.Contains(events.Signals, signal => signal.Kind == "TrainerSight" && signal.Detail == "lookout:3");
 
-        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase098.Intro, Facing.Left);
+        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase.Intro, Facing.Left);
         Assert.Equal(new MapPosition(Map, 4, 5), session.WorldSnapshot.Position);
         Assert.Equal(Facing.Up, session.WorldSnapshot.Facing);
         Assert.Contains(session.Actors, actor => actor is { LocalId: "lookout", X: 4, Y: 4, Facing: Facing.Down });
@@ -47,7 +47,7 @@ public sealed class ForgeNativeTrainerSightTests
         Assert.Contains(DefeatFlag, session.WorldSnapshot.Flags);
         Assert.Equal(1, events.Snapshot.ReleaseCount);
 
-        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session)));
+        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)));
         Assert.Contains(DefeatFlag, restored.WorldSnapshot.Flags);
         Assert.Contains(restored.Actors, actor => actor is { LocalId: "lookout", X: 4, Y: 4 });
         var settled = restored.GameState.RandomState;
@@ -83,11 +83,11 @@ public sealed class ForgeNativeTrainerSightTests
 
         ActorSnapshot Patrol() => session.Actors.Single(actor => actor.LocalId == "patrol");
         var paused = Patrol();
-        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase098.Intro);
+        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase.Intro);
         Assert.Equal(paused, Patrol());
         FinishMessage(session);
         for (int tick = 0; tick < 80; tick++) session.Tick(null);
-        Assert.Equal(TrainerCampaignPhase098.Active, events.TrainerBattles?.Phase);
+        Assert.Equal(TrainerCampaignPhase.Active, events.TrainerBattles?.Phase);
         Assert.Equal(paused, Patrol());
         Win(session);
         FinishMessage(session);
@@ -111,7 +111,7 @@ public sealed class ForgeNativeTrainerSightTests
             [new((int)MoveId.Growl, 40, 40), new((int)MoveId.Ember, 25, 25)]));
         session.Party.SelectActive(0);
 
-        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase098.Intro, Facing.Up);
+        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase.Intro, Facing.Up);
         FinishMessage(session);
         var battle = Assert.IsType<TrainerBattleSession>(events.TrainerBattles?.ActiveSession);
         Assert.Equal(2, battle.TrainerParty.Count);
@@ -124,12 +124,12 @@ public sealed class ForgeNativeTrainerSightTests
                 member.Moves.Select(move => (MoveId)move.MoveId));
         });
         var position = session.WorldSnapshot.Position;
-        var firstTurn = events.SubmitTrainerMove098(events.Snapshot.ExecutionId!, MoveId.Growl);
+        var firstTurn = events.SubmitTrainerMove(events.Snapshot.ExecutionId!, MoveId.Growl);
         Assert.True(firstTurn?.Opponent.Executed);
-        for (int turn = 0; turn < 12 && events.TrainerBattles!.Phase == TrainerCampaignPhase098.Active; turn++)
-            Assert.NotNull(events.SubmitTrainerMove098(events.Snapshot.ExecutionId!, MoveId.Ember));
+        for (int turn = 0; turn < 12 && events.TrainerBattles!.Phase == TrainerCampaignPhase.Active; turn++)
+            Assert.NotNull(events.SubmitTrainerMove(events.Snapshot.ExecutionId!, MoveId.Ember));
 
-        Assert.Equal(TrainerCampaignPhase098.DefeatText, events.TrainerBattles!.Phase);
+        Assert.Equal(TrainerCampaignPhase.DefeatText, events.TrainerBattles!.Phase);
         Assert.Equal(new[] { 0, 1 }, battle.SentOutTrainerSlots112);
         Assert.Equal(2, battle.ExperienceAwardedByTrainerSlot.Count);
         Assert.Equal(2, session.Party.Active!.Pokemon.EVs.Defense);
@@ -188,7 +188,7 @@ public sealed class ForgeNativeTrainerSightTests
     {
         var session = Start(CreateProject());
         var events = session.Events!;
-        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase098.Intro, Facing.Up);
+        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase.Intro, Facing.Up);
         uint money = session.GameState.Wallet.Money;
         Assert.True(events.DiagnosticAbort(events.Snapshot.ExecutionId!).Accepted);
         Assert.Contains(session.Actors, actor => actor is { LocalId: "lookout", X: 4, Y: 2 });
@@ -208,11 +208,11 @@ public sealed class ForgeNativeTrainerSightTests
         var trainer = project.Trainers![0];
         trainer.Party[0] = trainer.Party[0] with { Level = 22 };
         var session = Start(project);
-        var saved = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session));
-        var campaign = saved.CampaignBerries002!;
+        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
+        var campaign = saved.CampaignBerries!;
         session = session.CreateGameSaveCandidate(saved with
         {
-            CampaignBerries002 = campaign with { Scene = campaign.Scene with { Respawn = "HEAL_LOCATION_OLDALE_TOWN" } }
+            CampaignBerries = campaign with { Scene = campaign.Scene with { Respawn = "HEAL_LOCATION_OLDALE_TOWN" } }
         });
         for (int slot = 1; slot < PartyState.MaxPartySize; slot++) session.Party.SetSlot(slot, null);
         session.Party.UpdateSlot(0, member => member with
@@ -223,17 +223,17 @@ public sealed class ForgeNativeTrainerSightTests
 
         var events = session.Events!;
         uint money = session.GameState.Wallet.Money;
-        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase098.Intro, Facing.Up);
+        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase.Intro, Facing.Up);
         FinishMessage(session);
-        Assert.NotNull(events.SubmitTrainerMove098(events.Snapshot.ExecutionId!, MoveId.Growl));
-        Assert.Equal(TrainerCampaignPhase098.Lost, events.TrainerBattles!.Phase);
+        Assert.NotNull(events.SubmitTrainerMove(events.Snapshot.ExecutionId!, MoveId.Growl));
+        Assert.Equal(TrainerCampaignPhase.Lost, events.TrainerBattles!.Phase);
         for (int tick = 0; tick < 1200 && session.SaveBlockedReason is not null; tick++)
         {
             if (events.Snapshot.Dialogue is { } page)
                 events.Confirm(page.ExecutionId, page.Revision);
             session.Tick(null);
         }
-        var recovery = Assert.IsType<WhiteoutSnapshot067>(session.Whiteout);
+        var recovery = Assert.IsType<WhiteoutSnapshot>(session.Whiteout);
         Assert.Equal("Completed", recovery.Phase);
         Assert.Null(session.SaveBlockedReason);
         Assert.Equal("MAP_OLDALE_TOWN_POKEMON_CENTER_1F", session.WorldSnapshot.Position.Map);
@@ -251,7 +251,7 @@ public sealed class ForgeNativeTrainerSightTests
         var session = Start(project);
         Wait(session, () => session.WorldSnapshot.Facing == Facing.Right && session.Snapshot.Phase == "Idle", Facing.Right);
         Assert.True(session.Interact().Accepted);
-        Assert.Equal(TrainerCampaignPhase098.Active, session.Events!.TrainerBattles!.Phase);
+        Assert.Equal(TrainerCampaignPhase.Active, session.Events!.TrainerBattles!.Phase);
         Assert.Contains(session.Actors, actor => actor is { LocalId: "lookout", X: 4, Y: 2, Facing: Facing.Left });
         Win(session);
         FinishMessage(session);
@@ -312,9 +312,9 @@ public sealed class ForgeNativeTrainerSightTests
     private static void Win(TraversalSession session)
     {
         var events = session.Events!;
-        for (int attempt = 0; attempt < 10 && events.TrainerBattles!.Phase == TrainerCampaignPhase098.Active; attempt++)
-            Assert.True(events.SubmitTrainerMove098(events.Snapshot.ExecutionId!, MoveId.QuickAttack)?.Player.Executed, events.Snapshot.LastResult);
-        Assert.Equal(TrainerCampaignPhase098.DefeatText, events.TrainerBattles!.Phase);
+        for (int attempt = 0; attempt < 10 && events.TrainerBattles!.Phase == TrainerCampaignPhase.Active; attempt++)
+            Assert.True(events.SubmitTrainerMove(events.Snapshot.ExecutionId!, MoveId.QuickAttack)?.Player.Executed, events.Snapshot.LastResult);
+        Assert.Equal(TrainerCampaignPhase.DefeatText, events.TrainerBattles!.Phase);
     }
 
     private static void FinishMessage(TraversalSession session)

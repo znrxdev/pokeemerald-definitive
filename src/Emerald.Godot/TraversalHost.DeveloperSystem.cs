@@ -33,7 +33,7 @@ public partial class TraversalHost
             new(DeveloperText.Runtime, DeveloperText.RuntimeStatus(Engine.GetFramesPerSecond()), null),
             new(DeveloperText.CurrentBattle, CurrentBattleSnapshot()?.Phase ?? DeveloperText.None, null),
             new(DeveloperText.BattlePresentation, DeveloperPresentation(), null),
-            new(DeveloperText.CurrentEvolution, _session.Evolution105?.Phase.ToString() ?? DeveloperText.None, null)
+            new(DeveloperText.CurrentEvolution, _session.CurrentEvolution?.Phase.ToString() ?? DeveloperText.None, null)
         ], ShowDeveloperSystem);
     }
 
@@ -44,7 +44,7 @@ public partial class TraversalHost
         if (_developerFieldMenu?.Visible == true) return DeveloperText.OpenMenuOwner;
         if (_fieldOptions008 is not null) return DeveloperText.OptionsOwner;
         if (_battleVisual003.Busy) return DeveloperText.BattlePresentation;
-        if (_session.EvolutionOwnsInput105) return DeveloperText.CurrentEvolution;
+        if (_session.EvolutionOwnsInput) return DeveloperText.CurrentEvolution;
         if (CurrentBattleSnapshot() is not null) return DeveloperText.CurrentBattle;
         if (_productPause) return DeveloperText.PauseOwner;
         if (_session.WarpSnapshot.InputLocked || _session.Lifecycle?.InputLocked == true) return DeveloperText.LoadingOwner;
@@ -86,7 +86,7 @@ public partial class TraversalHost
         if ((_developerInspectorSeconds -= delta) > 0) return;
         _developerInspectorSeconds = 0.12;
         inspector.Text = DeveloperText.LiveInspection(DeveloperInputOwner(), CurrentBattleSnapshot()?.Phase,
-            DeveloperPresentation(), _session.Evolution105?.Phase.ToString());
+            DeveloperPresentation(), _session.CurrentEvolution?.Phase.ToString());
     }
 
     private bool RecoverPersonalPlayAfterScenarioFailure(Exception error)

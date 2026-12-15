@@ -1,65 +1,65 @@
 namespace Emerald.Application;
 
-public enum PokedexSearchProgress002 { Editing, Searching, Complete, NoMatches }
+public enum PokedexSearchProgress { Editing, Searching, Complete, NoMatches }
 
-public sealed partial class PokedexSession002
+public sealed partial class PokedexSession
 {
-    private PokedexSearchProgress002 _searchProgress002;
-    private PokedexSearch002? _pendingSearch002;
+    private PokedexSearchProgress _searchProgress;
+    private PokedexSearch? _pendingSearch;
 
-    private string? SearchNotice002 => _searchProgress002 switch
+    private string? SearchNotice => _searchProgress switch
     {
-        PokedexSearchProgress002.Searching => "Searching…\nPlease wait.",
-        PokedexSearchProgress002.Complete => "Search completed.",
-        PokedexSearchProgress002.NoMatches => "No matching POKéMON were found.",
+        PokedexSearchProgress.Searching => "Searching…\nPlease wait.",
+        PokedexSearchProgress.Complete => "Search completed.",
+        PokedexSearchProgress.NoMatches => "No matching POKéMON were found.",
         _ => null
     };
 
-    private void BeginSearchQuery002(PokedexSettings002 settings, PokedexSearch002 query)
+    private void BeginSearchQuery(PokedexSettings settings, PokedexSearch query)
     {
         _resultSettings = settings;
-        _pendingSearch002 = query;
-        _searchProgress002 = PokedexSearchProgress002.Searching;
+        _pendingSearch = query;
+        _searchProgress = PokedexSearchProgress.Searching;
         Changed("SE_DEX_SEARCH");
     }
 
-    private bool TickSearchQuery002()
+    private bool TickSearchQuery()
     {
-        if (_searchProgress002 != PokedexSearchProgress002.Searching) return false;
-        if (_pendingSearch002 is { } query)
+        if (_searchProgress != PokedexSearchProgress.Searching) return false;
+        if (_pendingSearch is { } query)
         {
-            PrepareSearchResults002(query);
-            _pendingSearch002 = null;
+            PrepareSearchResults(query);
+            _pendingSearch = null;
             Changed(null);
             return true;
         }
         if (isEffectPlaying?.Invoke() == true) return true;
-        _searchProgress002 = _rows.Length == 0 ? PokedexSearchProgress002.NoMatches : PokedexSearchProgress002.Complete;
-        Changed(_searchProgress002 == PokedexSearchProgress002.Complete ? "SE_SUCCESS" : "SE_FAILURE");
+        _searchProgress = _rows.Length == 0 ? PokedexSearchProgress.NoMatches : PokedexSearchProgress.Complete;
+        Changed(_searchProgress == PokedexSearchProgress.Complete ? "SE_SUCCESS" : "SE_FAILURE");
         return true;
     }
 
-    private bool ConfirmSearchOutcome002(PokedexCommand002 command)
+    private bool ConfirmSearchOutcome(PokedexCommand command)
     {
-        if (command != PokedexCommand002.Confirm || _searchProgress002 == PokedexSearchProgress002.Searching)
+        if (command != PokedexCommand.Confirm || _searchProgress == PokedexSearchProgress.Searching)
             return false;
-        if (_searchProgress002 == PokedexSearchProgress002.Complete)
-            BeginSearchScreen002(PokedexPage002.Results, "SE_PC_OFF");
+        if (_searchProgress == PokedexSearchProgress.Complete)
+            BeginSearchScreen(PokedexPage.Results, "SE_PC_OFF");
         else
         {
-            RestoreMainList002();
-            _searchProgress002 = PokedexSearchProgress002.Editing;
+            RestoreMainList();
+            _searchProgress = PokedexSearchProgress.Editing;
             Changed("SE_BALL");
         }
         return true;
     }
 
-    private void ShowSearchDestination002(PokedexPage002 destination)
+    private void ShowSearchDestination(PokedexPage destination)
     {
-        if (destination == PokedexPage002.List) RestoreMainList002();
+        if (destination == PokedexPage.List) RestoreMainList();
         _page = destination;
-        _searchProgress002 = PokedexSearchProgress002.Editing;
-        _listAnimationTick002 = 0;
-        ResetListScroll002();
+        _searchProgress = PokedexSearchProgress.Editing;
+        _listAnimationTick = 0;
+        ResetListScroll();
     }
 }

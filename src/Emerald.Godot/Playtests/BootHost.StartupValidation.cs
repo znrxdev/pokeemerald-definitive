@@ -40,7 +40,7 @@ public partial class BootHost
             throw new InvalidOperationException("Startup validation requires explicit private saves/config/evidence.");
     }
 
-    private void ProofAction(GameAction001 action) => Send(Enum.Parse<Key>(_bindings.KeyFor(action)));
+    private void ProofAction(GameAction action) => Send(Enum.Parse<Key>(_bindings.KeyFor(action)));
 
     private bool CaptureBeforeInput(string name)
     {
@@ -124,13 +124,13 @@ public partial class BootHost
                     CaptureStartup(capture);
             }
             else if (opening.CanSkipOpening)
-                ProofAction(GameAction001.Start);
+                ProofAction(GameAction.Start);
             return;
         }
 
         if (!opening.TitleReady || (_startupValidation is not null && CaptureBeforeInput("title")))
             return;
-        ProofAction(GameAction001.Start);
+        ProofAction(GameAction.Start);
     }
 
     private void DriveStartupValidation()
@@ -178,26 +178,26 @@ public partial class BootHost
                 int optionsRow = _session.CanContinue ? 2 : 1;
                 if (snapshot.MenuSelection != optionsRow)
                 {
-                    ProofAction(GameAction001.Down);
+                    ProofAction(GameAction.Down);
                     return;
                 }
-                ProofAction(GameAction001.A);
+                ProofAction(GameAction.A);
                 _startupStep = StartupStep.SetTextSpeed;
                 break;
 
             case StartupStep.SetTextSpeed:
                 _session.Options.Validate();
                 if (_session.Options.TextSpeed != TextSpeed.Fast)
-                    ProofAction(GameAction001.Right);
+                    ProofAction(GameAction.Right);
                 else
                     _startupStep = StartupStep.SetWindowFrame;
                 break;
 
             case StartupStep.SetWindowFrame:
                 if (_session.OptionSelection != WindowFrameOption)
-                    ProofAction(GameAction001.Down);
+                    ProofAction(GameAction.Down);
                 else if (_session.Options.WindowFrame != TestWindowFrame)
-                    ProofAction(GameAction001.Right);
+                    ProofAction(GameAction.Right);
                 else if (!CaptureBeforeInput("options-frame"))
                     _startupStep = StartupStep.OpenControls;
                 break;
@@ -205,17 +205,17 @@ public partial class BootHost
             case StartupStep.OpenControls:
                 if (_session.OptionSelection != FrontendSession.ControlsOptionIndex)
                 {
-                    ProofAction(GameAction001.Down);
+                    ProofAction(GameAction.Down);
                     return;
                 }
-                ProofAction(GameAction001.A);
+                ProofAction(GameAction.A);
                 if (!_controls)
                     throw new InvalidOperationException("The controls editor did not open.");
                 _startupStep = StartupStep.BindConfirm;
                 break;
 
             case StartupStep.LeaveOptions:
-                ProofAction(GameAction001.B);
+                ProofAction(GameAction.B);
                 if (_session.Snapshot.Phase != FrontendPhase.MainMenu)
                     throw new InvalidOperationException("Leaving options did not return to the main menu.");
                 VerifyStartupPreferences();
@@ -226,10 +226,10 @@ public partial class BootHost
                 int newGameRow = _session.CanContinue ? 1 : 0;
                 if (snapshot.MenuSelection != newGameRow)
                 {
-                    ProofAction(GameAction001.Up);
+                    ProofAction(GameAction.Up);
                     return;
                 }
-                ProofAction(GameAction001.A);
+                ProofAction(GameAction.A);
                 _startupStep = StartupStep.Introduction;
                 break;
         }
@@ -240,8 +240,8 @@ public partial class BootHost
         switch (_startupStep)
         {
             case StartupStep.BindConfirm:
-                if (_controlSelection != (int)GameAction001.A)
-                    ProofAction(GameAction001.Down);
+                if (_controlSelection != (int)GameAction.A)
+                    ProofAction(GameAction.Down);
                 else if (!CaptureBeforeInput("key-mapping"))
                 {
                     RebindStartupKey(Key.K);
@@ -250,10 +250,10 @@ public partial class BootHost
                 break;
 
             case StartupStep.BindStart:
-                if (_bindings.A != "K" || _bindings.Resolve("Z") == GameAction001.A)
+                if (_bindings.A != "K" || _bindings.Resolve("Z") == GameAction.A)
                     throw new InvalidOperationException("A remapping did not replace its old key.");
-                if (_controlSelection != (int)GameAction001.Start)
-                    ProofAction(GameAction001.Down);
+                if (_controlSelection != (int)GameAction.Start)
+                    ProofAction(GameAction.Down);
                 else
                 {
                     RebindStartupKey(Key.P);
@@ -271,12 +271,12 @@ public partial class BootHost
                 break;
 
             case StartupStep.BindUp:
-                if (_controlSelection != (int)GameAction001.Up)
-                    ProofAction(GameAction001.Up);
+                if (_controlSelection != (int)GameAction.Up)
+                    ProofAction(GameAction.Up);
                 else
                 {
                     RebindStartupKey(Key.I);
-                    ProofAction(GameAction001.B);
+                    ProofAction(GameAction.B);
                     if (_controls || _session.Snapshot.Phase != FrontendPhase.Options)
                         throw new InvalidOperationException("Leaving key mapping did not return to options.");
                     _startupStep = StartupStep.LeaveOptions;
@@ -287,7 +287,7 @@ public partial class BootHost
 
     private void RebindStartupKey(Key key)
     {
-        ProofAction(GameAction001.A);
+        ProofAction(GameAction.A);
         Send(key);
     }
 
@@ -307,12 +307,12 @@ public partial class BootHost
                     return;
                 if (_female && snapshot.Avatar != PlayerAvatar.May)
                 {
-                    ProofAction(GameAction001.Down);
+                    ProofAction(GameAction.Down);
                     return;
                 }
                 if (_female && CaptureBeforeInput("character-select-may"))
                     return;
-                ProofAction(GameAction001.A);
+                ProofAction(GameAction.A);
                 break;
 
             case FrontendPhase.NameEntry:
@@ -333,7 +333,7 @@ public partial class BootHost
             case FrontendPhase.NameConfirmation:
                 string capture = snapshot.Phase == FrontendPhase.NameConfirmation ? "name-confirmation" : "birch-text";
                 if (!CaptureBeforeInput(capture))
-                    ProofAction(GameAction001.A);
+                    ProofAction(GameAction.A);
                 break;
         }
     }

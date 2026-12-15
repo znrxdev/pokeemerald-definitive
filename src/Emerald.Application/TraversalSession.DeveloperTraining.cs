@@ -5,7 +5,7 @@ namespace Emerald.Application;
 
 public sealed partial class TraversalSession
 {
-    private sealed record DeveloperLevelUp(EvolutionEntry105 Entry, PartyMoveLearningSession Learning);
+    private sealed record DeveloperLevelUp(EvolutionEntry Entry, PartyMoveLearningSession Learning);
 
     private DeveloperLevelUp? _developerLevelUp;
 
@@ -78,7 +78,7 @@ public sealed partial class TraversalSession
         Party.SetSlot(slot, updated);
         if (!progression.LevelUpOccurred) return;
 
-        var entry = new EvolutionEntry105(slot, member.Personality, member.Pokemon.Species, progression.OldLevel);
+        var entry = new EvolutionEntry(slot, member.Personality, member.Pokemon.Species, progression.OldLevel);
         if (learning?.PendingMove is not null)
             _developerLevelUp = new(entry, new(Party, slot, updated, learning));
         else
@@ -92,5 +92,5 @@ public sealed partial class TraversalSession
         QueueDeveloperEvolution(training.Entry);
     }
 
-    private void QueueDeveloperEvolution(EvolutionEntry105 entry) => QueueEvolution105(new(GameState, [entry]), () => { });
+    private void QueueDeveloperEvolution(EvolutionEntry entry) => QueueEvolution(new(GameState, [entry]), () => { });
 }

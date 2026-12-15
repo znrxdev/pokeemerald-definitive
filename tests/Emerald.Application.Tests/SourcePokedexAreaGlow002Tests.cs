@@ -14,7 +14,7 @@ public sealed class SourcePokedexAreaGlow002Tests
     [InlineData(65, 1, 16)]
     public void OriginalQ8SineAndAlternatingAnglesDriveHardwareBlend(int tick, int front, int back)
     {
-        var glow = new SourcePokedexAreaGlow002(true, false);
+        var glow = new SourcePokedexAreaGlow(true, false);
         for (int i = 1; i < tick; i++) glow.Tick();
         Assert.Equal(new(tick, front, back, false, false), glow.Snapshot);
     }
@@ -30,7 +30,7 @@ public sealed class SourcePokedexAreaGlow002Tests
     [InlineData(65, true)]
     public void SpecialAreasFlashAfterThirteenCallbacks(int tick, bool visible)
     {
-        var glow = new SourcePokedexAreaGlow002(false, true);
+        var glow = new SourcePokedexAreaGlow(false, true);
         for (int i = 1; i < tick; i++) glow.Tick();
         Assert.Equal(new(tick, 0, 16, visible, true), glow.Snapshot);
     }
@@ -38,7 +38,7 @@ public sealed class SourcePokedexAreaGlow002Tests
     [Fact]
     public void MixedHabitatsAlternateTheFullGlowAndMarkerTasks()
     {
-        var glow = new SourcePokedexAreaGlow002(true, true);
+        var glow = new SourcePokedexAreaGlow(true, true);
         for (int tick = 2; tick <= 193; tick++)
         {
             glow.Tick();

@@ -6,7 +6,7 @@ public partial class TraversalHost
     private CampaignOverlay001? _campaignOverlay;
     private int _pauseSelection;
     private bool _productPause => _fieldOptions008 is not null || _sourceSave008 != SourceSavePhase.Closed ||
-        _session?.Events?.Menus001 is { IsOpen: true, EventOwned: false } || _campaignOverlay?.MenuVisible == true;
+        _session?.Events?.Menus is { IsOpen: true, EventOwned: false } || _campaignOverlay?.MenuVisible == true;
     private CampaignServicesOverlay001? _servicesOverlay001;
     private void SetupProductUi()
     {
@@ -21,21 +21,21 @@ public partial class TraversalHost
             if(pressed&&key is Key.Z or Key.X or Key.Enter)CloseProductPause();
             return true;
         }
-        if(_session.Events?.Menus001 is {} menus)
+        if(_session.Events?.Menus is {} menus)
         {
             if (menus.Page == "Pokedex" && key is Key.Up or Key.Down)
             {
                 if (key == Key.Up) _pokedexUpHeld002 = pressed;
                 else _pokedexDownHeld002 = pressed;
-                menus.SetPokedexHeldInput002(_pokedexUpHeld002, _pokedexDownHeld002);
-                if (menus.Snapshot.Pokedex?.Page is PokedexPage002.List or PokedexPage002.Results)
+                menus.SetPokedexHeldInput(_pokedexUpHeld002, _pokedexDownHeld002);
+                if (menus.Snapshot.Pokedex?.Page is PokedexPage.List or PokedexPage.Results)
                     return true; // The 60Hz UI task samples vertical keys, not OS echo.
             }
             if(!menus.IsOpen)
             {
                 if(pressed && key==Key.Shift)
                 {
-                    bool accepted=_session.UseRegisteredKeyItem002().Accepted;
+                    bool accepted=_session.UseRegisteredKeyItem().Accepted;
                     if(accepted)_held.Clear();
                     return true;
                 }
@@ -45,7 +45,7 @@ public partial class TraversalHost
             }
             else if(pressed)
             {
-                CampaignMenuCommand001? command=key switch{Key.Up=>CampaignMenuCommand001.Up,Key.Down=>CampaignMenuCommand001.Down,Key.Left=>CampaignMenuCommand001.Left,Key.Right=>CampaignMenuCommand001.Right,Key.Z=>CampaignMenuCommand001.Confirm,Key.X=>CampaignMenuCommand001.Cancel,Key.Enter when menus.Page is "Bag" or "Summary" or "Storage" or "Pokedex"=>CampaignMenuCommand001.Start,Key.Enter=>CampaignMenuCommand001.Cancel,Key.Shift=>CampaignMenuCommand001.Select,_=>null};
+                CampaignMenuCommand? command=key switch{Key.Up=>CampaignMenuCommand.Up,Key.Down=>CampaignMenuCommand.Down,Key.Left=>CampaignMenuCommand.Left,Key.Right=>CampaignMenuCommand.Right,Key.Z=>CampaignMenuCommand.Confirm,Key.X=>CampaignMenuCommand.Cancel,Key.Enter when menus.Page is "Bag" or "Summary" or "Storage" or "Pokedex"=>CampaignMenuCommand.Start,Key.Enter=>CampaignMenuCommand.Cancel,Key.Shift=>CampaignMenuCommand.Select,_=>null};
                 if(command is{} c)
                 {
                     bool fieldMenu=!menus.EventOwned;
@@ -54,18 +54,18 @@ public partial class TraversalHost
                     bool screenOwnsAudio = menus.Page is "Pokedex" or "MailRead002";
                     if(menus.Handle(revision,c) && fieldMenu && !screenOwnsAudio && menus.Snapshot.Revision!=revision &&
                         cues==(_session.Events.Sounds?.Requests.Count??0) &&
-                        c is not CampaignMenuCommand001.ConfirmReleased)
+                        c is not CampaignMenuCommand.ConfirmReleased)
                         _sourceSounds005?.PlayUiCue013("SE_SELECT");
                 }
             }
-            else if(key==Key.Z&&menus.StorageGroupSelecting005)
-                menus.Handle(menus.Snapshot.Revision,CampaignMenuCommand001.ConfirmReleased);
+            else if(key==Key.Z&&menus.StorageGroupSelecting)
+                menus.Handle(menus.Snapshot.Revision,CampaignMenuCommand.ConfirmReleased);
             UpdateServicesOverlay001();
             if(!menus.IsOpen)
             {
                 _held.Clear();
                 if(menus.SaveRequested)OpenSourceSave008();
-                if(menus.OptionsRequested008)OpenFieldOptions008();
+                if(menus.OptionsRequested)OpenFieldOptions008();
                 if(menus.TakeDeveloperOptionsRequest())OpenFieldDeveloperOptions();
                 if(menus.ControlsRequested){_campaignOverlay.ShowControls=true;_campaignOverlay.MenuVisible=true;}
             }
@@ -112,12 +112,12 @@ public partial class TraversalHost
     {
         UpdateEasyChat002();
         UpdateFieldRegionMap008();
-        var menu=_session.Events?.Menus001;
+        var menu=_session.Events?.Menus;
         if(_servicesOverlay001 is null)return;
         _servicesOverlay001.WindowFrame=_productOptions?.WindowFrame??0;
         var nickname=_session.Events?.Nickname;
-        var nicknameView=nickname is null?null:nickname.Editor005.IsWaldaPhrase
-            ?nickname.Editor005.WaldaSnapshot005():nickname.Editor005.Snapshot(_session.Party.Slots[nickname.Slot]!);
+        var nicknameView=nickname is null?null:nickname.Editor.IsWaldaPhrase
+            ?nickname.Editor.WaldaSnapshot():nickname.Editor.Snapshot(_session.Party.Slots[nickname.Slot]!);
         var view=menu?.IsOpen==true?menu.Snapshot:null;
         PresentPokedexField002(view);
         PresentPokedex002(menu,view?.Pokedex);

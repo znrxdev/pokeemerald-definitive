@@ -81,7 +81,7 @@ public partial class TraversalHost
             if (_session.WorldSnapshot.Position != scenePosition)
                 throw new InvalidOperationException("Field input leaked into the active trial.");
             await AcknowledgeForgeDialogue(opening, $"{label}-approach", settle: false);
-            await WaitForge(() => events.TrainerBattles.Phase == TrainerCampaignPhase098.Intro,
+            await WaitForge(() => events.TrainerBattles.Phase == TrainerCampaignPhase.Intro,
                 "start the ordinary trainer introduction");
             if (!_session.Actors.Any(actor => actor.LocalId == ranger && actor.X == (creekside ? 9 : 7) && actor.Y == (creekside ? 5 : 4)))
                 throw new InvalidOperationException("The ranger failed to appear and approach.");
@@ -182,7 +182,7 @@ public partial class TraversalHost
                 continue;
             }
             if (_battleVisual003.Busy) continue;
-            if (events.TrainerBattles!.Phase == TrainerCampaignPhase098.DefeatText)
+            if (events.TrainerBattles!.Phase == TrainerCampaignPhase.DefeatText)
             {
                 if (!playedMove) throw new InvalidOperationException("The trainer resolved without a selected move.");
                 await AcknowledgeForgeDialogue(defeatText, $"{label}-victory", settle: false);

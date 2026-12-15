@@ -9,7 +9,7 @@ public partial class FieldRegionMapOverlay008 : Control,INativePaletteCanvas005
     private SourceMenuArt001 _art=null!;
     private Texture2D _background=null!,_cursor=null!,_brendan=null!,_may=null!;
     private readonly NativePaletteCache008 _palette=new();
-    private FieldRegionMapSnapshot008? _view;
+    private FieldRegionMapSnapshot? _view;
     private int _windowFrame;
 
     public override void _Ready()
@@ -29,7 +29,7 @@ public partial class FieldRegionMapOverlay008 : Control,INativePaletteCanvas005
         return texture;
     }
 
-    public void Present(FieldRegionMapSnapshot008? view,int frame)
+    public void Present(FieldRegionMapSnapshot? view,int frame)
     {
         if(view is null&&_view is not null)_palette.Clear();
         _view=view;_windowFrame=frame;Visible=view is not null;QueueRedraw();

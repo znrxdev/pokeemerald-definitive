@@ -3,7 +3,7 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record EvolutionSpeciesArt105(ushort Species, string FrontAnimId, SourceFrontFrameStep002[] FrontAnimFrames,
+public sealed record EvolutionSpeciesArt(ushort Species, string FrontAnimId, SourceFrontFrameStep[] FrontAnimFrames,
     string FrontResource, string FrontSecondResource, string ShinyFrontResource, string ShinyFrontSecondResource,
     string? CryResource)
 {
@@ -14,15 +14,15 @@ public sealed record EvolutionSpeciesArt105(ushort Species, string FrontAnimId, 
 }
 
 /// <summary>Projected original assets shared by evolution and existing Pokémon consumers.</summary>
-public static class SourceEvolutionResources105
+public static class SourceEvolutionResources
 {
     private static readonly JsonDocument Scene = Read("evolution-scene.json");
     private static readonly JsonDocument[] Consumers = [Read("evolution-consumers-cocoons.json"), Read("evolution-consumers-adults.json")];
-    private static readonly IReadOnlyDictionary<ushort, EvolutionSpeciesArt105> Species =
-        Scene.RootElement.GetProperty("Species").Deserialize<EvolutionSpeciesArt105[]>()!
+    private static readonly IReadOnlyDictionary<ushort, EvolutionSpeciesArt> Species =
+        Scene.RootElement.GetProperty("Species").Deserialize<EvolutionSpeciesArt[]>()!
             .ToDictionary(row => row.Species);
 
-    public static EvolutionSpeciesArt105? Art(SpeciesId species) => Species.GetValueOrDefault((ushort)species);
+    public static EvolutionSpeciesArt? Art(SpeciesId species) => Species.GetValueOrDefault((ushort)species);
 
     internal static T[] ConsumerRows<T>(string profile) => Consumers.SelectMany(document => document.RootElement.GetProperty(profile)
         .GetProperty("Species").Deserialize<T[]>() ?? throw new InvalidDataException("Missing evolution consumer rows.")).ToArray();

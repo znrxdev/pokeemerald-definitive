@@ -1,34 +1,34 @@
 namespace Emerald.Application;
 
-public sealed record CaptureVisualFrame006(string Phase, int BallX, int BallY, int BallFrame = 0,
+public sealed record CaptureVisualFrame(string Phase, int BallX, int BallY, int BallFrame = 0,
     int Rotation = 0, int MonScale = 256, int MonY = 0, bool MonVisible = true,
     int BallAlpha = 256, int Darken = 0, int ParticleAge = -1, int StarAge = -1,
     string? Cue = null);
-public sealed record CaptureVisualClip006(CapturePresentation006 Capture,
-    IReadOnlyList<CaptureVisualFrame006> Frames, int ControllerTicks);
+public sealed record CaptureVisualClip(CapturePresentation Capture,
+    IReadOnlyList<CaptureVisualFrame> Frames, int ControllerTicks);
 
 /// <summary>Finite visual projection of the active battle_anim_throw.c callbacks.
 /// No party, item, catch decision or RNG lives here. Coordinates are the existing
 /// battle layout; callback arithmetic and timing use 60Hz logical ticks.</summary>
-public static partial class CaptureVisual006
+public static partial class CaptureVisual
 {
     public static int Sin(int angle, int amplitude) => (Sine[angle & 255] * amplitude) >> 8;
-    public static CaptureVisualClip006 Build(CapturePresentation006 capture)
+    public static CaptureVisualClip Build(CapturePresentation capture)
     {
-        var (x,y)=BattleLayout001.CaptureRestingCenter101;
-        return capture.ThrowOrigin002 is null ? Build(capture,x,48,y) : Build(capture,184,48);
+        var (x,y)=BattleLayout.CaptureRestingCenter;
+        return capture.ThrowOrigin is null ? Build(capture,x,48,y) : Build(capture,184,48);
     }
 
-    public static CaptureVisualClip006 Build(CapturePresentation006 capture, int targetX, int targetY)
+    public static CaptureVisualClip Build(CapturePresentation capture, int targetX, int targetY)
         => Build(capture,targetX,targetY,null);
 
-    private static CaptureVisualClip006 Build(CapturePresentation006 capture, int targetX, int targetY, int? restingY)
+    private static CaptureVisualClip Build(CapturePresentation capture, int targetX, int targetY, int? restingY)
     {
         if (!capture.Result.Eligible || capture.Result.Checks > 4)
             throw new ArgumentException("Only confirmed eligible throws have a presentation.", nameof(capture));
-        var frames = new List<CaptureVisualFrame006>();
+        var frames = new List<CaptureVisualFrame>();
         bool critical = capture.Result.CriticalAnimation || capture.Result.CriticalRoll;
-        var origin=capture.ThrowOrigin002;
+        var origin=capture.ThrowOrigin;
         if(origin is not null && (origin.X is <0 or >239 || origin.Y is <0 or >159 || origin.PreparationTicks is <0 or >600))
             throw new ArgumentException("Invalid reviewed throw origin.",nameof(capture));
         int startX=origin?.X??32,startY=origin?.Y??80;

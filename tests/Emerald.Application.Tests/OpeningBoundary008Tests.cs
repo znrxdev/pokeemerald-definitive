@@ -10,7 +10,7 @@ public sealed class OpeningBoundary008Tests
     [InlineData(PlayerAvatar.May,10)][InlineData(PlayerAvatar.May,11)]
     public void LegalOpeningWithoutAPokemonRunsTheOriginalGuardAndReturnsPlayerOneTile(PlayerAvatar avatar,int x)
     {
-        var s=OpeningAcceptance001Tests.New(avatar);var opening=new StoryReplay066(avatar);
+        var s=OpeningAcceptance001Tests.New(avatar);var opening=new StoryReplay(avatar);
         for(int tick=0;tick<24000;tick++)
         {
             if(s.Snapshot.Map=="MAP_LITTLEROOT_TOWN"&&s.WorldSnapshot.Vars.GetValueOrDefault("VAR_LITTLEROOT_INTRO_STATE")==7&&s.SaveBlockedReason is null)break;
@@ -32,7 +32,7 @@ public sealed class OpeningBoundary008Tests
             else
             {
                 if(s.Snapshot.X==x&&s.Snapshot.Y==3)approached=true;
-                s.Tick(approached?Facing.Up:StoryReplay066.Toward(s,x,3));
+                s.Tick(approached?Facing.Up:StoryReplay.Toward(s,x,3));
             }
             Assert.False(s.Events.Snapshot.LastResult.StartsWith("EventFailed"),s.Events.Snapshot.LastResult);
         }

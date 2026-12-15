@@ -2,7 +2,7 @@ using Emerald.Application;
 
 public partial class TraversalHost
 {
-    private void PlayBattlePartyCue005(string owner,CampaignMenuView001? before,CampaignMenuView001? after)
+    private void PlayBattlePartyCue005(string owner,CampaignMenuView? before,CampaignMenuView? after)
     {
         if(before is null&&after is null)return;
         bool changed=before?.Page!=after?.Page||before?.PartySelection!=after?.PartySelection||

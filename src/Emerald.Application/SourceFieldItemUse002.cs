@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace Emerald.Application;
 
 /// <summary>Transient bag task over the existing inventory and World variables.</summary>
-internal sealed class SourceFieldItemUse002(WorldState world,ApplicationGameState state,SourceSoundService sounds)
+internal sealed class SourceFieldItemUse(WorldState world,ApplicationGameState state,SourceSoundService sounds)
 {
     private int _ticks;
     private bool _sounded;
@@ -21,9 +21,9 @@ internal sealed class SourceFieldItemUse002(WorldState world,ApplicationGameStat
             if(header.RootElement.TryGetProperty("allow_escaping", out var escape) && escape.GetBoolean())
                 throw new NotSupportedException("Escape-enabled maps require the source Dig/Escape destination and animation contract; no item or World state changed.");
         }
-        else if(!SourceFieldItemText002.IsBattleOnly(item))
+        else if(!SourceFieldItemText.IsBattleOnly(item))
             throw new ArgumentOutOfRangeException(nameof(item));
-        return SourceFieldItemText002.DadsAdvice(world.PlayerName);
+        return SourceFieldItemText.DadsAdvice(world.PlayerName);
     }
 
     public string? BeginRepel()

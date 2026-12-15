@@ -15,7 +15,7 @@ public partial class OverworldSessionOwner : Node
     public TraversalSession? Session { get; set; }
     public PlayerProfile? NewGameProfile { get; set; }
     public GameOptions? Options { get; set; }
-    public GameKeyBindings001? Bindings { get; set; }
+    public GameKeyBindings? Bindings { get; set; }
     public bool RequestedContinue { get; set; }
     public bool DeveloperAccessEnabled { get; private set; }
     public bool DeveloperLauncherFrontend { get; private set; }
@@ -91,7 +91,7 @@ public partial class OverworldSessionOwner : Node
     public void EnableDeveloperAccess() => DeveloperAccessEnabled = true;
     public void DisableDeveloperAccess() => DeveloperAccessEnabled = false;
 
-    internal void RequestDeveloperScenarios(GameOptions options, GameKeyBindings001 bindings)
+    internal void RequestDeveloperScenarios(GameOptions options, GameKeyBindings bindings)
     {
         if (!DeveloperAccessEnabled || Session is not { IsCampaign: true } active ||
             active.SaveBlockedReason is not null)
@@ -145,5 +145,5 @@ public partial class OverworldSessionOwner : Node
         RestoreDeveloperScenario = false;
     }
 
-    private sealed record ParkedPersonalSession(TraversalSession Session, GameOptions Options, GameKeyBindings001 Bindings);
+    private sealed record ParkedPersonalSession(TraversalSession Session, GameOptions Options, GameKeyBindings Bindings);
 }

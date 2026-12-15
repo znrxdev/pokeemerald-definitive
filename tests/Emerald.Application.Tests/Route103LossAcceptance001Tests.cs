@@ -16,7 +16,7 @@ public sealed class Route103LossAcceptance001Tests(Xunit.Abstractions.ITestOutpu
     public void LegalRivalLossRecoversAtTheLastSourceHealLocationAndNeverCommitsVictory(PlayerAvatar avatar,int starter,bool visitCenter)
     {
         var s=visitCenter?OpeningAcceptance001Tests.New(avatar):LegalNewGameTests.New(avatar);
-        var plan=new CampaignRoute103AcceptanceReplay002(avatar,starter);var menu=new TrainerBattleMenu098(s.Events!);
+        var plan=new CampaignRoute103AcceptanceReplay002(avatar,starter);var menu=new TrainerBattleMenu(s.Events!);
         bool lost=false, visitedCenter=false;uint? initialPid=null;uint beforeLoss=0;
         string? beforeLossFile=null;
         const string center = "MAP_OLDALE_TOWN_POKEMON_CENTER_1F";
@@ -44,10 +44,10 @@ public sealed class Route103LossAcceptance001Tests(Xunit.Abstractions.ITestOutpu
                     if(rival.Phase=="Moves")
                     {
                         int status=Enumerable.Range(0,rival.Moves.Count).First(i=>MoveCatalog.Get(rival.Moves[i].Id).Category==MoveCategory.Status&&rival.Moves[i].Pp>0);
-                        command=BattleMenuGrid001.Toward(rival.MoveSelection,status);
+                        command=BattleMenuGrid.Toward(rival.MoveSelection,status);
                     }
                     Assert.True(menu.Handle(rival.ExecutionId,rival.Revision,command));
-                    lost|=e.TrainerBattles!.Phase==TrainerCampaignPhase098.Lost;
+                    lost|=e.TrainerBattles!.Phase==TrainerCampaignPhase.Lost;
                 }
                 else if(s.WildMenu?.Snapshot is{} wild)Assert.True(s.SubmitWildCommand(wild.ExecutionId,wild.Revision,command));
                 else if(e.StarterBattle?.Snapshot is{} first)e.SubmitStarterCommand(first.ExecutionId,first.Revision,command);

@@ -18,7 +18,7 @@ public partial class BattleOverlay066
             // Keep the original MOVE INFO sprite. Only its GBA keycap is relabeled.
             // Erase only the native L ink, preserving the keycap's rounded outline.
             DrawRect(new(11,79,4,5),Colors.White);
-            var label=BattleLayout001.Fit(key.ToUpperInvariant(),13,s=>_healthboxArt008.Measure(s,"small"));
+            var label=BattleLayout.Fit(key.ToUpperInvariant(),13,s=>_healthboxArt008.Measure(s,"small"));
             // Small font glyphs have four blank leading rows. Position their visible
             // seven-row ink inside the source keycap, rather than below it.
             int keyLeft=13-_healthboxArt008.Measure(label,"small")/2;
@@ -29,7 +29,7 @@ public partial class BattleOverlay066
             return;
         }
         var move=MoveCatalog.Get(battle.Moves[battle.MoveSelection].Id);
-        var description=CampaignSummaryMetadata005.Instance.Move((int)move.Id).Description;
+        var description=CampaignSummaryMetadata.Instance.Move((int)move.Id).Description;
         var lines=Wrap(description,142).ToArray();
         int top=Math.Max(1,Math.Min(50,111-28-12*lines.Length));
         _battleSelectionWindow008!.Draw(this,new(0,top,160,111-top),CaptureWindowFrame006);

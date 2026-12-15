@@ -24,7 +24,7 @@ public sealed class MapMusic002Tests
             gameState:ApplicationGameState.Empty(41));
         var rng=session.GameState.RandomState;
         Assert.True(session.Events!.RunMapCallback(city.Id,"MusicBoundary").Accepted);
-        Assert.Equal("MUS_FOLLOW_ME",session.SourceMapMusic005);
+        Assert.Equal("MUS_FOLLOW_ME",session.SourceMapMusic);
         var cue=Assert.Single(session.Events.Sounds!.Requests);
         Assert.Equal(("BGM_FADE_TO_DEFAULT","MUS_PETALBURG"),(cue.Kind,cue.Identity));
         Assert.Equal(rng,session.GameState.RandomState);
@@ -39,10 +39,10 @@ public sealed class MapMusic002Tests
             gameState:ApplicationGameState.Empty(41),warpResources:_=>WarpResourceStatus.Available,
             doors:LegalNewGameTests.Content().Doors);
         Assert.True(session.Events!.RunMapCallback(city.Id,"MusicBoundary").Accepted);
-        Assert.Equal("MUS_FOLLOW_ME",session.SourceMapMusic005);
+        Assert.Equal("MUS_FOLLOW_ME",session.SourceMapMusic);
         session.Tick(null);
         for(int tick=0;tick<160&&session.Snapshot.Map==city.Id;tick++)session.Tick(Facing.Up);
         Assert.True(session.Snapshot.Map==gym.Id,JsonSerializer.Serialize(new{session.Snapshot,Warp=session.WarpSnapshot,Events=session.Events.Snapshot.LastResult}));
-        Assert.Equal("MUS_GYM",session.SourceMapMusic005);
+        Assert.Equal("MUS_GYM",session.SourceMapMusic);
     }
 }

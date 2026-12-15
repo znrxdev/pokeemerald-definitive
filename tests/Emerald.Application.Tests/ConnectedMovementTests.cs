@@ -60,7 +60,7 @@ public sealed class ConnectedMovementTests
         Assert.Equal(new MapPosition(City,29,17),crossing.From);
         Assert.Equal(new MapPosition(City,30,17),crossing.To);
         Assert.Equal(16,crossing.ElapsedTicks);Assert.Equal(16,crossing.DurationTicks);
-        Assert.Contains(City+":"+Wally,session.Events.RetainedConnectedActors002);
+        Assert.Contains(City+":"+Wally,session.Events.RetainedConnectedActors);
         Assert.Equal(2,session.Events.MovementSignals.Count(s=>s.Kind=="ProgramRegistered"));
         Assert.NotNull(session.SaveBlockedReason);
         for(int tick=377;tick<=492;tick++)session.Tick(null);
@@ -92,7 +92,7 @@ public sealed class ConnectedMovementTests
         Assert.StartsWith("EventFailed",session.Events.Snapshot.LastResult);
         Assert.Equal((City,29,17),(session.Snapshot.Map,session.Snapshot.X,session.Snapshot.Y));
         Assert.Equal(0,session.Snapshot.Transitions);
-        Assert.Empty(session.Events.RetainedConnectedActors002);
+        Assert.Empty(session.Events.RetainedConnectedActors);
         Assert.Equal(random,session.GameState.RandomState);
     }
 

@@ -84,7 +84,7 @@ public partial class TraversalHost
                     kind = "RealExperienceProgress",
                     experience,
                     battle.PlayerLevel,
-                    pixels = BattleLayout001.ExperienceFill(experience, BattleLayout001.ExperienceInnerWidth)
+                    pixels = BattleLayout.ExperienceFill(experience, BattleLayout.ExperienceInnerWidth)
                 });
                 Capture("trainer-exp-progress");
             }

@@ -3,65 +3,65 @@ namespace Emerald.Application;
 public sealed partial class TraversalSession
 {
     private sealed record EvolutionTransition(
-        BattleEvolutionBatch105 Batch, Action Resume, bool FromBattle, CampaignBattleSnapshot? WildResult);
+        BattleEvolutionBatch Batch, Action Resume, bool FromBattle, CampaignBattleSnapshot? WildResult);
 
     private EvolutionTransition? _pendingEvolution;
-    private IReadOnlyList<EvolutionDeferred107> _lastEvolutionDeferred107 = [];
-    public EvolutionScene105? Evolution105 { get; private set; }
-    public bool EvolutionOwnsInput105 => _pendingEvolution is not null || _developerLevelUp is not null;
-    public bool BattleEvolutionOwnsInput105 => _pendingEvolution?.FromBattle == true;
-    public CampaignBattleSnapshot? WildEvolutionResult105 => _pendingEvolution?.WildResult;
-    public string? EvolutionFailure105 => EvolutionDeferred107.LastOrDefault()?.Reason;
-    public IReadOnlyList<EvolutionDeferred107> EvolutionDeferred107 => _pendingEvolution?.Batch.Deferred107
-        ?? _lastEvolutionDeferred107;
+    private IReadOnlyList<EvolutionDeferred> _lastEvolutionDeferred = [];
+    public EvolutionScene? CurrentEvolution { get; private set; }
+    public bool EvolutionOwnsInput => _pendingEvolution is not null || _developerLevelUp is not null;
+    public bool BattleEvolutionOwnsInput => _pendingEvolution?.FromBattle == true;
+    public CampaignBattleSnapshot? WildEvolutionResult => _pendingEvolution?.WildResult;
+    public string? EvolutionFailure => EvolutionDeferred.LastOrDefault()?.Reason;
+    public IReadOnlyList<EvolutionDeferred> EvolutionDeferred => _pendingEvolution?.Batch.Deferred
+        ?? _lastEvolutionDeferred;
 
-    private bool QueueEvolution105(BattleEvolutionBatch105 batch, Action after,
+    private bool QueueEvolution(BattleEvolutionBatch batch, Action after,
         bool fromBattle = false, CampaignBattleSnapshot? wildResult = null)
     {
-        if (EvolutionOwnsInput105)
+        if (EvolutionOwnsInput)
             throw new InvalidOperationException("A postbattle evolution already owns World.");
         if (batch.Complete)
         {
-            _lastEvolutionDeferred107 = batch.Deferred107;
+            _lastEvolutionDeferred = batch.Deferred;
             return false;
         }
         _pendingEvolution = new(batch, after, fromBattle || wildResult is not null, wildResult);
         return true;
     }
 
-    public void StartEvolutionScene105()
+    public void StartEvolutionScene()
     {
-        if (Evolution105 is not null) return;
+        if (CurrentEvolution is not null) return;
         if (_developerLevelUp is { } levelUp)
         {
-            Evolution105 = new(GameState, levelUp.Learning, EffectiveOptions008, PlayerName, (PlayerAvatar)PlayerGender);
+            CurrentEvolution = new(GameState, levelUp.Learning, EffectiveOptions, PlayerName, (PlayerAvatar)PlayerGender);
             return;
         }
         if (_pendingEvolution is not { } transition) return;
         var batch = transition.Batch;
         if (batch.Current is not null)
         {
-            Evolution105 = new(GameState, batch, EffectiveOptions008, PlayerName, (PlayerAvatar)PlayerGender);
+            CurrentEvolution = new(GameState, batch, EffectiveOptions, PlayerName, (PlayerAvatar)PlayerGender);
             return;
         }
-        FinishEvolutionQueue107(transition);
+        FinishEvolutionQueue(transition);
     }
 
-    public void TickEvolution105(EvolutionAudioFeedback105 audio, bool cancelHeld = false, bool otherHeld = false)
+    public void TickEvolution(EvolutionAudioFeedback audio, bool cancelHeld = false, bool otherHeld = false)
     {
-        if (Evolution105 is not { } scene) return;
+        if (CurrentEvolution is not { } scene) return;
         scene.Tick(audio, cancelHeld, otherHeld);
         if (!scene.Complete) return;
-        Evolution105 = null;
+        CurrentEvolution = null;
         FinishDeveloperLevelUp();
-        StartEvolutionScene105();
+        StartEvolutionScene();
     }
 
-    private void FinishEvolutionQueue107(EvolutionTransition transition)
+    private void FinishEvolutionQueue(EvolutionTransition transition)
     {
         if (!transition.Batch.Complete)
             throw new InvalidOperationException("The postbattle continuation is unsettled.");
-        _lastEvolutionDeferred107 = transition.Batch.Deferred107;
+        _lastEvolutionDeferred = transition.Batch.Deferred;
         // La continuación puede iniciar otra transición y debe encontrar la entrada libre.
         ReleaseEvolutionControl();
         transition.Resume();
@@ -70,6 +70,6 @@ public sealed partial class TraversalSession
     private void ReleaseEvolutionControl()
     {
         _pendingEvolution = null;
-        Evolution105 = null;
+        CurrentEvolution = null;
     }
 }

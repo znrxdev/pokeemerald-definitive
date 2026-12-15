@@ -3,7 +3,7 @@ using Godot;
 
 public partial class BattleOverlay066
 {
-    private void DrawBideRelease(BattleVisualEvent003 clip, int tick)
+    private void DrawBideRelease(BattleVisualEvent clip, int tick)
     {
         int target = clip.Actor ^ 1;
         var center = Anchor003(target);

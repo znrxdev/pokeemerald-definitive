@@ -5,21 +5,21 @@ using System.Text.Json;
 
 public partial class TraversalHost
 {
-    private readonly BattleVisualPlayback003 _battleVisual003 = new();
+    private readonly BattleVisualPlayback _battleVisual003 = new();
     private GodotBattleFormCatalog? _battleForms;
     private ApplicationGameState? _battleFormOwner;
-    private readonly WallyTutorialPlayback002 _wallyPlayback002 = new();
+    private readonly WallyTutorialPlayback _wallyPlayback002 = new();
     private int _framesPerTick = 1;
     private Sfc32State? _playbackRandomState;
     private string? _turnSummaryOwner;
 
     private CampaignBattleSnapshot? CurrentBattleSnapshot()
     {
-        if (_session.Events?.WallyTutorial002 is { IsActive: true } tutorial)
+        if (_session.Events?.WallyTutorial is { IsActive: true } tutorial)
             return tutorial.Snapshot;
 
         return _session.WildMenu?.Snapshot
-            ?? _session.WildEvolutionResult105
+            ?? _session.WildEvolutionResult
             ?? AuthoredPokemonSelectionSnapshot()
             ?? _session.Events?.StarterBattle?.Snapshot
             ?? _trainerMenu?.Snapshot;
@@ -42,7 +42,7 @@ public partial class TraversalHost
         if (events?.IsActive != true || _session.WildMenu is not null ||
             events.TrainerBattles is not
             {
-                Phase: TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText,
+                Phase: TrainerCampaignPhase.Active or TrainerCampaignPhase.DefeatText,
                 Request: { } request
             })
             return null;
@@ -52,7 +52,7 @@ public partial class TraversalHost
 
     private void PresentBattle()
     {
-        _battleVisual003.TextOptions106 = _session.EffectiveOptions008;
+        _battleVisual003.TextOptions = _session.EffectiveOptions;
         if (_trainerOverlay is null)
             return;
         if (_normalCampaign && !ReferenceEquals(_battleFormOwner, _session.GameState))
@@ -65,32 +65,32 @@ public partial class TraversalHost
 
         bool wasBusy = _battleVisual003.Busy;
         _wallyPlayback002.Synchronize(
-            _session.Events?.WallyTutorial002, _battleVisual003, _productOptions?.BattleScenes ?? true);
+            _session.Events?.WallyTutorial, _battleVisual003, _productOptions?.BattleScenes ?? true);
         var raw = CurrentBattleSnapshot();
         PresentBattleBag(raw);
 
         string? trainer = CurrentTrainerSymbol();
         _battleVisual003.Observe(raw, trainer is not null, trainer, _session.PlayerGender,
-            worldRipple002: _session.IsSurfing002 && _session.WildMenu is not null,
+            worldRipple: _session.IsSurfing && _session.WildMenu is not null,
             battleScenes: _productOptions?.BattleScenes ?? true);
         var sample = _battleVisual003.Sample;
         _cries001?.ObserveSendOut(sample, _productOptions);
         _cries001?.ObserveFaint002(sample, _productOptions);
-        _cries001?.ObserveKnockout002(sample, _productOptions);
-        if (!wasBusy && sample.Event?.Kind == BattleVisualKind003.Transition)
+        _cries001?.ObserveKnockout(sample, _productOptions);
+        if (!wasBusy && sample.Event?.Kind == BattleVisualKind.Transition)
         {
             // Previous rendered viewport still contains the world at this
             // boundary; hold its pixels instead of a synthetic world redraw.
             using var previous = _viewport.GetTexture().GetImage();
             _trainerOverlay.WorldBefore003?.Dispose();
             _trainerOverlay.WorldBefore003 = ImageTexture.CreateFromImage(previous);
-            if (sample.Transition == BattleTransition003.Ripple && raw is not null)
+            if (sample.Transition == BattleTransition.Ripple && raw is not null)
                 CaptureRippleForBattle002(raw.ExecutionId);
         }
         if (_battleVisual003.Busy)
             _held.Clear();
         _trainerOverlay.CaptureWindowFrame006 = _productOptions?.WindowFrame ?? 0;
-        _trainerOverlay.MoveInfoKey013 = _productOptions?.ButtonMode == ButtonMode001.LEqualsA ? null : _productBindings.L;
+        _trainerOverlay.MoveInfoKey013 = _productOptions?.ButtonMode == ButtonMode.LEqualsA ? null : _productBindings.L;
         _trainerOverlay.MegaSelectKey = _productBindings.Select;
         _trainerOverlay.Visual003 = sample.Snapshot is not null ? sample : null;
         _trainerOverlay.Present(sample.Snapshot ?? raw);
@@ -113,8 +113,8 @@ public partial class TraversalHost
         if (_battleBagOverlay005 is not { } menu)
             return;
 
-        var view = _battleVisual003.Busy ? null : raw?.Bag005 ?? raw?.Party005;
-        if (raw?.ItemTargetSlot005 is { } slot)
+        var view = _battleVisual003.Busy ? null : raw?.BattleBag ?? raw?.Party;
+        if (raw?.ItemTargetSlot is { } slot)
         {
             var party = _session.Party.Snapshot().Slots.OfType<PartyPokemonSnapshot>().ToArray();
             if (party.All(mon => mon.Species is SpeciesId.Treecko or SpeciesId.Torchic or SpeciesId.Mudkip))
@@ -126,18 +126,18 @@ public partial class TraversalHost
                 };
             }
         }
-        if (view is not null && raw?.CatchTutorial002 != true)
+        if (view is not null && raw?.CatchTutorial != true)
             view = view with { Avatar = (PlayerAvatar)_session.PlayerGender };
 
         menu.WindowFrame = _productOptions?.WindowFrame ?? 0;
-        menu.Present(view, raw?.CaptureNickname006);
+        menu.Present(view, raw?.CaptureNickname);
     }
 
     // Return true while playback owns this tick. The field must not advance then.
     private bool AdvanceBattlePresentation()
     {
-        _battleVisual003.AdvanceSceneClock002(_framesPerTick);
-        if (_session.Events?.WallyTutorial002?.PendingPresentation is not null)
+        _battleVisual003.AdvanceSceneClock(_framesPerTick);
+        if (_session.Events?.WallyTutorial?.PendingPresentation is not null)
             PresentBattle();
         if (!_battleVisual003.Busy)
         {
@@ -153,10 +153,10 @@ public partial class TraversalHost
         var sample = _battleVisual003.Sample;
         _sourceSounds005?.ObservePartySummaryAudio002(sample, _productOptions?.MonoSound ?? true);
         bool waitingForRipple = _rippleCapturePending002 && sample is
-            { Transition: BattleTransition003.Ripple, Event.Kind: BattleVisualKind003.Transition };
-        if (waitingForRipple && sample.Tick >= SourceWaterWave002.IntroTicks - 1)
+            { Transition: BattleTransition.Ripple, Event.Kind: BattleVisualKind.Transition };
+        if (waitingForRipple && sample.Tick >= SourceWaterWave.IntroTicks - 1)
             return true;
-        if (sample is { Event.Kind: BattleVisualKind003.LevelFanfare, Tick: > 0 } &&
+        if (sample is { Event.Kind: BattleVisualKind.LevelFanfare, Tick: > 0 } &&
             sample.Tick + _framesPerTick >= sample.Event.Duration && _sourceSounds005?.LevelFanfarePlaying013 == true)
             return true;
         if (_sourceSounds005?.WaitingForBattleEffectCue002(sample) == true)
@@ -195,23 +195,23 @@ public partial class TraversalHost
         return handled;
     }
 
-    private int BattleFrameCount(BattleVisualSample003 sample, bool waitingForRipple)
+    private int BattleFrameCount(BattleVisualSample sample, bool waitingForRipple)
     {
         int frames = _framesPerTick;
         if (waitingForRipple)
-            frames = Math.Min(frames, SourceWaterWave002.IntroTicks - 1 - sample.Tick);
-        if (sample is { Tick: 0, Event.Kind: BattleVisualKind003.LevelFanfare })
+            frames = Math.Min(frames, SourceWaterWave.IntroTicks - 1 - sample.Tick);
+        if (sample is { Tick: 0, Event.Kind: BattleVisualKind.LevelFanfare })
             frames = 1;
-        if (sample.Event is { StatChange002: not null } or { WallyRecall002: true })
+        if (sample.Event is { StatChange: not null } or { WallyRecall: true })
             frames = Math.Min(frames, Math.Max(1, sample.Event.Duration - 1 - sample.Tick));
         if (sample.Event is { } active)
             frames = Math.Min(frames, active.Duration - sample.Tick);
         return frames;
     }
 
-    private void PlayBattleCues(BattleVisualSample003 sample, int frames)
+    private void PlayBattleCues(BattleVisualSample sample, int frames)
     {
-        if (sample.Event?.Capture006 is { } capture)
+        if (sample.Event?.CaptureAnimation is { } capture)
         {
             for (int frame = sample.Tick; frame < sample.Tick + frames; frame++)
             {
@@ -219,10 +219,10 @@ public partial class TraversalHost
                     _sourceSounds005?.PlayCaptureCue006(cue);
             }
         }
-        if (sample.Event?.Dex008 is not null)
+        if (sample.Event?.DexTransition is not null)
         {
             for (int frame = sample.Tick; frame < sample.Tick + frames; frame++)
-                _cries001?.ObserveRegistration008(sample with { Tick = frame }, _productOptions);
+                _cries001?.ObserveRegistration(sample with { Tick = frame }, _productOptions);
         }
         _sourceSounds005?.ObserveBattleMove008(sample, frames, _productOptions?.MonoSound ?? true);
     }

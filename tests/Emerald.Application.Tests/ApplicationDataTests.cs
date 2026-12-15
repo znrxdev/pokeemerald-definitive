@@ -39,9 +39,9 @@ public sealed class ApplicationDataTests
             Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(rows)));
 
         Assert.Equal("EAB4769A9CE3E9FD50D4453A5EE75196234FD2D667897ADA4AFDF2DAB286A6B3",
-            Digest(SourceBattleSpecies002.Original.Values));
+            Digest(SourceBattleSpecies.Original.Values));
         Assert.Equal("E2363884400DB432DF451D51AAC29A4216662CD56BEF485AFC5EA05942C56E8A",
-            Digest(SourceBattleAppearance002.Original));
+            Digest(SourceBattleAppearance.Original));
     }
 
     [Theory]

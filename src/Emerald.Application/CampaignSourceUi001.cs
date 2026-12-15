@@ -3,7 +3,7 @@ using Emerald.Core;
 namespace Emerald.Application;
 
 /// <summary>Source pixel geometry and visual clock, independent of rendering and battle RNG.</summary>
-public static class CampaignSourceUi001
+public static class CampaignSourceUi
 {
     public static int HpPixels(ushort hp,ushort maxHp)
     {

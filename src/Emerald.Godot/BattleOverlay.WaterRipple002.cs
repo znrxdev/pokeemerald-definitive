@@ -7,10 +7,10 @@ public partial class BattleOverlay066
 
     internal void SetRipplePlanes002(IReadOnlyList<Image> images)
     {
-        const int width = SourceWaterWave002.Width;
-        const int height = SourceWaterWave002.Height;
+        const int width = SourceWaterWave.Width;
+        const int height = SourceWaterWave.Height;
         if (images.Count != 7 || images.Where((image, i) => image.GetSize() != new Vector2I(width,
-                height + (i % 2 == 0 ? 0 : 2 * SourceWaterRipple002.VerticalMargin))).Any())
+                height + (i % 2 == 0 ? 0 : 2 * SourceWaterRipple.VerticalMargin))).Any())
             throw new InvalidDataException("Ripple requires four OBJ planes and three overscanned BG planes.");
 
         var textures = new Texture2D[images.Count];
@@ -37,11 +37,11 @@ public partial class BattleOverlay066
 
     private void DrawWaterRipple002(int tick)
     {
-        const int width = SourceWaterWave002.Width;
-        const int height = SourceWaterWave002.Height;
-        const int margin = SourceWaterRipple002.VerticalMargin;
+        const int width = SourceWaterWave.Width;
+        const int height = SourceWaterWave.Height;
+        const int margin = SourceWaterRipple.VerticalMargin;
         var bounds = new Rect2(0, 0, width, height);
-        int scanlineTick = tick - SourceWaterWave002.IntroTicks;
+        int scanlineTick = tick - SourceWaterWave.IntroTicks;
         if (_ripplePlanes002 is null)
         {
             // The host holds the gray intro until its World2D render has completed.
@@ -50,10 +50,10 @@ public partial class BattleOverlay066
         }
 
         bool intro = scanlineTick < 0;
-        int gray = intro ? SourceWaterWave002.GrayBlend(tick) : 0;
-        var (backgroundBlend, spriteBlend) = intro ? (gray, gray) : SourceWaterRipple002.Palette(scanlineTick);
-        byte target = intro ? SourceWaterWave002.IntroGray5 : (byte)0;
-        byte backdrop = SourcePaletteFade005.BlendChannel(0, backgroundBlend, target);
+        int gray = intro ? SourceWaterWave.GrayBlend(tick) : 0;
+        var (backgroundBlend, spriteBlend) = intro ? (gray, gray) : SourceWaterRipple.Palette(scanlineTick);
+        byte target = intro ? SourceWaterWave.IntroGray5 : (byte)0;
+        byte backdrop = SourcePaletteFade.BlendChannel(0, backgroundBlend, target);
         base.DrawRect(bounds, Color.Color8(backdrop, backdrop, backdrop));
         if (!intro && backgroundBlend == 16 && spriteBlend == 16) return;
 
@@ -69,7 +69,7 @@ public partial class BattleOverlay066
             else
                 for (int y = 0; y < height; y++)
                 {
-                    int sourceY = margin + y + SourceWaterRipple002.VerticalOffset(scanlineTick, y);
+                    int sourceY = margin + y + SourceWaterRipple.VerticalOffset(scanlineTick, y);
                     base.DrawTextureRectRegion(texture, new Rect2(0, y, width, 1), new Rect2(0, sourceY, width, 1));
                 }
         }

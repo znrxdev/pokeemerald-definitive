@@ -2,18 +2,18 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record SourceBattleAppearanceAsset002(ushort Species,bool Player,bool Female,
+public sealed record SourceBattleAppearanceAsset(ushort Species,bool Player,bool Female,
     string NormalResource,string ShinyResource,string NormalSha256,string ShinySha256);
 
 /// <summary>Source palettes applied to the exact approved silhouettes. No new
 /// species admission, generation rule or render-time RNG is introduced.</summary>
-public static class SourceBattleAppearance002
+public static class SourceBattleAppearance
 {
-    private sealed record Document(int Schema,SourceBattleAppearanceAsset002[] Species);
-    public static IReadOnlyList<SourceBattleAppearanceAsset002> Original {get;}=Load();
+    private sealed record Document(int Schema,SourceBattleAppearanceAsset[] Species);
+    public static IReadOnlyList<SourceBattleAppearanceAsset> Original {get;}=Load();
     public static bool SupportsSpecies(SpeciesId species) => Original.Any(row => row.Species == (ushort)species);
 
-    private static IReadOnlyList<SourceBattleAppearanceAsset002> Load()
+    private static IReadOnlyList<SourceBattleAppearanceAsset> Load()
     {
         var data = ApplicationData.Read<Document>("battle-appearance.json");
         if(data.Schema!=1||data.Species.Length==0||data.Species.Any(row=>row.Species==0||
@@ -26,10 +26,10 @@ public static class SourceBattleAppearance002
     private static bool Resource(string path,string hash)=>path.StartsWith("res://",StringComparison.Ordinal)&&
         hash.Length==64&&hash.All(char.IsAsciiHexDigit);
 
-    public static string ShinyResource(SpeciesId species,bool player,BattleDisplayGender001 gender)
+    public static string ShinyResource(SpeciesId species,bool player,BattleDisplayGender gender)
     {
         var rows=Original.Where(row=>row.Species==(ushort)species&&row.Player==player);
-        var selected=(gender==BattleDisplayGender001.Female?rows.FirstOrDefault(row=>row.Female):null)
+        var selected=(gender==BattleDisplayGender.Female?rows.FirstOrDefault(row=>row.Female):null)
             ??rows.SingleOrDefault(row=>!row.Female);
         return selected?.ShinyResource??throw new NotSupportedException("Verified shiny representation is absent for "+species);
     }

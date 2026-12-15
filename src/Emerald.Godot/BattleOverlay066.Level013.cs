@@ -7,24 +7,24 @@ public partial class BattleOverlay066
     private void DrawLevelProgression013()
     {
         if (Visual003?.Event is not {} clip) return;
-        if (clip.ReserveExperience013 is {} reserve && clip.Experience008 is {} stage)
+        if (clip.ReserveExperience is {} reserve && clip.Experience is {} stage)
         {
             _battleSelectionWindow008??=new();
             _battleSelectionWindow008.Draw(this,new(0,4,112,36),CaptureWindowFrame006);
             Text(reserve,9,8,92);
-            int pixels=BattleLayout001.ExperienceFill(BattleExperiencePlayback008.Sample(stage,Visual003.Tick),64);
+            int pixels=BattleLayout.ExperienceFill(BattleExperiencePlayback.Sample(stage,Visual003.Tick),64);
             for(int i=0;i<8;i++)
             {
                 int fill=Math.Clamp(pixels-i*8,0,8);
                 DrawTextureRectRegion(_expBar008,new(12+i*8,24,8,8),new(fill*8,0,8,8));
             }
         }
-        if (clip.Level013 is not {} level) return;
+        if (clip.DisplayLevel is not {} level) return;
         _battleSelectionWindow008??=new();
         if(!level.Active)
         {
             _battleSelectionWindow008.Draw(this,new(141,0,99,34),CaptureWindowFrame006);
-            string iconPath=SourceEvolutionResources105.IconResource(level.Species);
+            string iconPath=SourceEvolutionResources.IconResource(level.Species);
             bool hasIcon=ResourceLoader.Exists(iconPath);
             if(hasIcon)DrawTextureRectRegion(GD.Load<Texture2D>(iconPath),new(144,1,32,32),new(0,0,32,32));
             Text(level.Name,hasIcon?174:150,8,hasIcon?57:81);
@@ -39,11 +39,11 @@ public partial class BattleOverlay066
         {
             int y=61+i*15;
             int gain=after[i]-before[i];
-            string value=clip.StatTotals013?after[i].ToString():(gain>=0?"+":"")+gain;
+            string value=clip.StatTotals?after[i].ToString():(gain>=0?"+":"")+gain;
             Text(labels[i],151,y,60);
             Text(value,230-_font.Measure(value),y,30);
         }
         _geometry.Add(new{kind="levelStats",level.Species,level.Name,level.Level,level.Active,
-            level.Before,level.After,Totals=clip.StatTotals013});
+            level.Before,level.After,Totals=clip.StatTotals});
     }
 }

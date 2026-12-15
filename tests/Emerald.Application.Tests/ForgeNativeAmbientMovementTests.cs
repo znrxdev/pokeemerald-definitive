@@ -88,7 +88,7 @@ public sealed class ForgeNativeAmbientMovementTests
             for (int tick = 0; tick < 40 && (Find(session, "patrol").X, Find(session, "patrol").Y) == previous; tick++)
                 session.Tick(null);
             Assert.Equal(step, (Find(session, "patrol").X, Find(session, "patrol").Y));
-            var pose = Assert.IsType<TimedMovementPose>(session.AmbientActorPose008("patrol"));
+            var pose = Assert.IsType<TimedMovementPose>(session.AmbientActorPose("patrol"));
             Assert.Equal(previous, (pose.From.X, pose.From.Y));
             Assert.Equal(step, (pose.To.X, pose.To.Y));
             Assert.Equal(TraversalSession.WalkTicks, pose.DurationTicks);
@@ -115,7 +115,7 @@ public sealed class ForgeNativeAmbientMovementTests
         var session = Start(project);
         Tick(session, 90);
         Assert.Equal((6, 4), (Find(session, "patrol").X, Find(session, "patrol").Y));
-        Assert.Null(session.AmbientActorPose008("patrol"));
+        Assert.Null(session.AmbientActorPose("patrol"));
     }
 
     [Fact]
@@ -127,13 +127,13 @@ public sealed class ForgeNativeAmbientMovementTests
         session.Tick(null);
 
         Assert.Equal((6, 5), (Find(session, "patrol").X, Find(session, "patrol").Y));
-        Assert.NotNull(session.AmbientActorPose008("patrol"));
+        Assert.NotNull(session.AmbientActorPose("patrol"));
         Assert.True(session.TryCommand(Facing.Down));
         Assert.Equal("Object", session.Snapshot.LastOutcome);
         Assert.Equal(new MapPosition(Map, 6, 3), session.WorldSnapshot.Position);
 
         Tick(session, TraversalSession.WalkTicks);
-        Assert.Null(session.AmbientActorPose008("patrol"));
+        Assert.Null(session.AmbientActorPose("patrol"));
         Assert.True(session.TryCommand(Facing.Down));
         Tick(session, TraversalSession.WalkTicks);
         Assert.Equal(new MapPosition(Map, 6, 4), session.WorldSnapshot.Position);
@@ -147,9 +147,9 @@ public sealed class ForgeNativeAmbientMovementTests
         session.Tick(null);
 
         Assert.Equal((6, 6), (Find(session, "scout").X, Find(session, "scout").Y));
-        Assert.NotNull(session.AmbientActorPose008("scout"));
+        Assert.NotNull(session.AmbientActorPose("scout"));
         Assert.Equal((6, 4), (Find(session, "walker").X, Find(session, "walker").Y));
-        Assert.Null(session.AmbientActorPose008("walker"));
+        Assert.Null(session.AmbientActorPose("walker"));
 
         Tick(session, TraversalSession.WalkTicks + 1);
         Assert.Equal((6, 5), (Find(session, "walker").X, Find(session, "walker").Y));
@@ -186,7 +186,7 @@ public sealed class ForgeNativeAmbientMovementTests
     {
         var actor = Actor("walker", 6, 5);
         var previous = Start(CreateProject(actor));
-        var saved = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(previous));
+        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(previous));
         var updated = Start(CreateProject(actor with
         {
             Movement = new(NativeActorMovementKind.WalkSequenceDownRightUpLeft, 1, 1)

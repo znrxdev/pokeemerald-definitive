@@ -16,7 +16,7 @@ public sealed class DeveloperConfigurationTests
         session.BindDeveloperAccess(() => access);
         var setup = new DeveloperPokemonSetup(SpeciesId.Treecko, 100)
         {
-            Shiny = true, Gender = BattleDisplayGender001.Female, Nature = NatureId.Jolly,
+            Shiny = true, Gender = BattleDisplayGender.Female, Nature = NatureId.Jolly,
             AbilitySlot = 0, Friendship = 201,
             IVs = new(5, 31, 1, 31, 2, 3), EVs = new(4, 252, 0, 252, 0, 0),
             Moves = [MoveId.QuickAttack, MoveId.Protect]
@@ -32,7 +32,7 @@ public sealed class DeveloperConfigurationTests
         var before = session.Party.Slots[slot]!;
         Assert.Equal(start, session.WorldSnapshot.Position);
         Assert.True(PokemonAppearanceRules.IsShiny(before));
-        Assert.Equal(BattleDisplayGender001.Female, BattleCardData001.Gender(before.Personality,
+        Assert.Equal(BattleDisplayGender.Female, BattleCardData.Gender(before.Personality,
             SpeciesCatalog.Get(before.Pokemon.Species).GenderRatio));
         Assert.Equal(ExperienceTables.For(before.Pokemon.GetSpeciesFacts().GrowthRate, 100), before.Pokemon.Experience);
         Assert.Equal(setup.IVs, before.Pokemon.IVs);
@@ -57,17 +57,17 @@ public sealed class DeveloperConfigurationTests
         var session = DeveloperScenarioTests.Create(DeveloperScenarioId.General);
         var setup = new DeveloperPokemonSetup(SpeciesId.Zigzagoon, 12)
         {
-            Gender = BattleDisplayGender001.Female, Shiny = true, AbilitySlot = 0,
+            Gender = BattleDisplayGender.Female, Shiny = true, AbilitySlot = 0,
             HeldItem = ItemId.SitrusBerry, Moves = [MoveId.Tackle]
         };
-        session.StartDeveloperEncounter(setup, CampaignBattleTerrain002.Pond);
+        session.StartDeveloperEncounter(setup, CampaignBattleTerrain.Pond);
         var battle = session.WildBattle!;
         Assert.Equal(SpeciesId.Zigzagoon, battle.Battle.Opponent.Species);
         Assert.Equal(12, battle.Battle.Opponent.Level);
         Assert.Equal(ItemId.SitrusBerry, battle.Battle.OpponentHeldItem);
-        Assert.True(battle.OpponentShiny002);
-        Assert.Equal(BattleDisplayGender001.Female, session.WildMenu!.Snapshot.OpponentGender);
-        Assert.Equal(CampaignBattleTerrain002.Pond, session.WildMenu.Snapshot.Terrain002);
+        Assert.True(battle.OpponentShiny);
+        Assert.Equal(BattleDisplayGender.Female, session.WildMenu!.Snapshot.OpponentGender);
+        Assert.Equal(CampaignBattleTerrain.Pond, session.WildMenu.Snapshot.Terrain);
     }
 
     [Fact]

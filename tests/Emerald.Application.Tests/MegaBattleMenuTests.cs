@@ -43,14 +43,14 @@ public sealed class MegaBattleMenuTests
         Assert.Equal(member.Moves[0].CurrentPp - 1, state.Party.Active.Moves[0].CurrentPp);
         Assert.Equal(1, state.Inventory.Count(ItemId.MegaRing));
 
-        var playback = new BattleVisualPlayback003();
+        var playback = new BattleVisualPlayback();
         playback.Observe(before, false);
         playback.CompleteForTest();
         playback.Commit(before, menu.Snapshot, turn);
         var clips = playback.Pending.ToList();
-        Assert.Equal(BattleVisualKind003.FormChange, clips[0].Kind);
-        Assert.Contains(clips, clip => clip.MessageTag008 == "MegaAbilityStat");
-        Assert.True(clips.FindIndex(clip => clip.Kind == BattleVisualKind003.Move) > 0);
+        Assert.Equal(BattleVisualKind.FormChange, clips[0].Kind);
+        Assert.Contains(clips, clip => clip.MessageTag == "MegaAbilityStat");
+        Assert.True(clips.FindIndex(clip => clip.Kind == BattleVisualKind.Move) > 0);
         Assert.Equal(SpeciesId.Manectric, playback.Sample.Snapshot!.Player);
         playback.Advance(clips[0].Duration / 2);
         Assert.Equal(ManectricForm.FormSpecies, playback.Sample.Snapshot!.Player);
@@ -92,7 +92,7 @@ public sealed class MegaBattleMenuTests
         Assert.Equal(SpeciesId.Manectric, state.Party.Active.Pokemon.Species);
         Assert.Equal(original.Pokemon.AbilityId, state.Party.Active.Pokemon.AbilityId);
 
-        var next = new EncounterBattleSession067("next", state, Member(4, SpeciesId.Zigzagoon, 3, MoveId.Tackle), new(0, 0));
+        var next = new EncounterBattleSession("next", state, Member(4, SpeciesId.Zigzagoon, 3, MoveId.Tackle), new(0, 0));
         Assert.Equal(SpeciesId.Manectric, next.Battle.Player.Species);
         Assert.True(next.CanChooseBattleForm);
     }
@@ -109,7 +109,7 @@ public sealed class MegaBattleMenuTests
             state.ConfigureBattleForms(ReviewedMegaForms.Rules);
         });
         var events = session.Events!;
-        var menu = new TrainerBattleMenu098(events);
+        var menu = new TrainerBattleMenu(events);
         PressTrainer(CampaignBattleCommand.Confirm);
         Assert.True(menu.Snapshot!.MegaAvailable);
         PressTrainer(CampaignBattleCommand.ToggleMega);
@@ -126,7 +126,7 @@ public sealed class MegaBattleMenuTests
         }
     }
 
-    private static (ApplicationGameState State, EncounterBattleSession067 Encounter, EncounterBattleMenu067 Menu) Encounter(
+    private static (ApplicationGameState State, EncounterBattleSession Encounter, EncounterBattleMenu Menu) Encounter(
         SpeciesId foe, byte foeLevel, MoveId move, bool ring = true, bool stone = true, bool art = true)
     {
         var lead = Member(1, SpeciesId.Manectric, 20, move, stone ? ItemId.Manectite : null);
@@ -135,7 +135,7 @@ public sealed class MegaBattleMenuTests
         var state = new ApplicationGameState(party, new Sfc32Random(61).Capture(), inventory: InventoryState.CreateSourcePockets());
         if (ring) Assert.True(state.Inventory.TryAdd(ItemId.MegaRing, 1));
         state.ConfigureBattleForms(ReviewedMegaForms.Rules, (_, _) => art);
-        var encounter = new EncounterBattleSession067("mega", state, Member(2, foe, foeLevel, MoveId.Harden), new(0, 0));
+        var encounter = new EncounterBattleSession("mega", state, Member(2, foe, foeLevel, MoveId.Harden), new(0, 0));
         return (state, encounter, new(encounter));
     }
 
@@ -148,7 +148,7 @@ public sealed class MegaBattleMenuTests
         return PartyPokemon.Create(identity, pokemon, [new((int)move, pp, pp)], heldItem: item);
     }
 
-    private static void Press(EncounterBattleMenu067 menu, CampaignBattleCommand command)
+    private static void Press(EncounterBattleMenu menu, CampaignBattleCommand command)
     {
         var model = menu.Snapshot;
         Assert.True(menu.Handle(model.ExecutionId, model.Revision, command));

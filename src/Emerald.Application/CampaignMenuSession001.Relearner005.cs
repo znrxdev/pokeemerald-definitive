@@ -4,225 +4,225 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public sealed record MoveRelearnerView005(string State,IReadOnlyList<SummaryMoveView005> Moves,
+public sealed record MoveRelearnerView(string State,IReadOnlyList<SummaryMoveView> Moves,
     int Selection,int Scroll,bool Contest,string Message,string FullMessage,bool TextComplete,
     bool AwaitPress,bool? Yes,string? PickerNotice);
 
 /// <summary>Transient source UI. Party, PP, learning resolution, sound and fanfare remain shared owners.</summary>
-public sealed partial class CampaignMenuSession001
+public sealed partial class CampaignMenuSession
 {
-    internal SourceFanfareService067? SourceFanfare005 { get; init; }
-    internal SourceSoundService? SourceSounds005 { get; init; }
-    internal GameOptions SourceOptions005 { get; set; } = new();
-    private readonly SourceTextPlayback _relearnText005=new();
-    private MoveLearningSession? _reminder005;
-    private PartyPokemon? _relearnMember005;
-    private MoveId[] _relearnMoves005=[];
-    private string _relearnState005="List",_relearnAfter005="",_relearnOwner005="";
-    private string[] _relearnPages005=[];
-    private int _relearnSelection005,_relearnScroll005,_relearnPage005,_relearnReturnPage005,_relearnReplacement005;
-    private long _relearnSequence005;
-    private bool _relearnContest005,_relearnYes005=true,_relearnAwaitPress005;
-    private string? _relearnHm005;
+    internal SourceFanfareService067? SourceFanfare { get; init; }
+    internal SourceSoundService? SourceSounds { get; init; }
+    internal GameOptions SourceOptions { get; set; } = new();
+    private readonly SourceTextPlayback _relearnText=new();
+    private MoveLearningSession? _reminder;
+    private PartyPokemon? _relearnMember;
+    private MoveId[] _relearnMoves=[];
+    private string _relearnState="List",_relearnAfter="",_relearnOwner="";
+    private string[] _relearnPages=[];
+    private int _relearnSelection,_relearnScroll,_relearnPage,_relearnReturnPage,_relearnReplacement;
+    private long _relearnSequence;
+    private bool _relearnContest,_relearnYes=true,_relearnAwaitPress;
+    private string? _relearnHm;
 
-    public static IReadOnlyList<MoveId> EligibleReminders005(PartyPokemon member)
+    public static IReadOnlyList<MoveId> EligibleReminders(PartyPokemon member)
     {
         var known=member.Moves.Select(m=>(MoveId)m.MoveId).ToHashSet();
         var moves=SourceProgressionRules067.Learnset(member.Pokemon.Species)
             .Where(m=>m.Level<=member.Pokemon.Level&&!known.Contains(m.Move)).Select(m=>m.Move).Distinct().ToArray();
-        foreach(var move in moves)_=CampaignPokemonSummary005.MoveView005(move);
+        foreach(var move in moves)_=CampaignPokemonSummary.MoveView(move);
         return Array.AsReadOnly(moves);
     }
 
-    private void StartRelearner005()
+    private void StartRelearner()
     {
-        var moves=EligibleReminders005(state.Party.Slots[_partySlot]!);
+        var moves=EligibleReminders(state.Party.Slots[_partySlot]!);
         if(moves.Count==0)return; // Native Summary does not offer the prompt without eligible moves.
-        if(SourceFanfare005 is null||SourceSounds005 is null)
+        if(SourceFanfare is null||SourceSounds is null)
             throw new NotSupportedException("Move Relearner requires the existing World sound/fanfare services.");
-        if(SourceFanfare005.Snapshot is { TaskActive:true })
+        if(SourceFanfare.Snapshot is { TaskActive:true })
             throw new InvalidOperationException("Another source task owns the fanfare.");
-        _relearnOwner005="summary-relearner005:"+(++_relearnSequence005);
-        _relearnMember005=state.Party.Slots[_partySlot];
-        _relearnReturnPage005=_summaryPage;_relearnContest005=_summaryPage==3;
-        _relearnSelection005=_relearnScroll005=0;
-        _relearnMoves005=moves.ToArray();_reminder005=null;
-        _relearnState005="List";_relearnHm005=null;
-        SourceSounds005.Play(_relearnOwner005,"SE_SELECT");Set("Relearn");
+        _relearnOwner="summary-relearner005:"+(++_relearnSequence);
+        _relearnMember=state.Party.Slots[_partySlot];
+        _relearnReturnPage=_summaryPage;_relearnContest=_summaryPage==3;
+        _relearnSelection=_relearnScroll=0;
+        _relearnMoves=moves.ToArray();_reminder=null;
+        _relearnState="List";_relearnHm=null;
+        SourceSounds.Play(_relearnOwner,"SE_SELECT");Set("Relearn");
     }
 
-    private MoveRelearnerView005 RelearnerView005()
+    private MoveRelearnerView RelearnerView()
     {
-        bool list=_relearnState005=="List";
-        string message=list?RelearnerText005.Get("gText_TeachWhichMoveToPkmn")
-            .Replace("{STR_VAR_1}",Name(state.Party.Slots[_partySlot]!)).Replace("{STR_VAR_3}","move"):_relearnText005.Text;
-        return new(_relearnState005,Array.AsReadOnly(_relearnMoves005.Select(CampaignPokemonSummary005.MoveView005).ToArray()),
-            _relearnSelection005,_relearnScroll005,_relearnContest005,
-            list?message:message[.._relearnText005.VisibleCharacters],message,list||_relearnText005.Complete,
-            !list&&_relearnAwaitPress005,_relearnState005=="YesNo"?_relearnYes005:null,_relearnHm005);
+        bool list=_relearnState=="List";
+        string message=list?RelearnerText.Get("gText_TeachWhichMoveToPkmn")
+            .Replace("{STR_VAR_1}",Name(state.Party.Slots[_partySlot]!)).Replace("{STR_VAR_3}","move"):_relearnText.Text;
+        return new(_relearnState,Array.AsReadOnly(_relearnMoves.Select(CampaignPokemonSummary.MoveView).ToArray()),
+            _relearnSelection,_relearnScroll,_relearnContest,
+            list?message:message[.._relearnText.VisibleCharacters],message,list||_relearnText.Complete,
+            !list&&_relearnAwaitPress,_relearnState=="YesNo"?_relearnYes:null,_relearnHm);
     }
 
-    public void TickSourceUi005()
+    public void TickSourceUi()
     {
-        if (TickPokedexField002()) return;
-        if (TickKeyItemField002()) return;
-        if (TickMailPreview002() || TickMailEditor002()) return;
-        if(_page=="Notice" && _fieldNoticeText002 is {} text)
-        {text.Tick(SourceOptions005);_revision++;return;}
-        if(FieldItems002?.Pending==true)
+        if (TickPokedexField()) return;
+        if (TickKeyItemField()) return;
+        if (TickMailPreview() || TickMailEditor()) return;
+        if(_page=="Notice" && _fieldNoticeText is {} text)
+        {text.Tick(SourceOptions);_revision++;return;}
+        if(FieldItems?.Pending==true)
         {
-            if(FieldItems002.Tick() is {} message)Notice(message,"Bag");
+            if(FieldItems.Tick() is {} message)Notice(message,"Bag");
             return;
         }
-        if (_page == "Pokedex") TickPokedex002();
-        if(TickStorageRelease005()||TickBoxScroll005()||TickWallpaperChange005()||TickStorageItemInfo005()||TickStorageGroup005()||
-            TickStorageWithdraw005()||TickStorageItemMotion005())return;
+        if (_page == "Pokedex") TickPokedex();
+        if(TickStorageRelease()||TickBoxScroll()||TickWallpaperChange()||TickStorageItemInfo()||TickStorageGroup()||
+            TickStorageWithdraw()||TickStorageItemMotion())return;
         if(_page is not ("Relearn" or "SummaryRelearnPick"))return;
-        if(_relearnState005=="Message")
+        if(_relearnState=="Message")
         {
-            _relearnText005.Tick(SourceOptions005);
-            if(_relearnText005.Complete&&!_relearnAwaitPress005)AdvanceRelearnPage005();
+            _relearnText.Tick(SourceOptions);
+            if(_relearnText.Complete&&!_relearnAwaitPress)AdvanceRelearnPage();
             _revision++;
         }
-        else if(_relearnState005=="WaitFanfare"&&SourceFanfare005!.Complete(_relearnOwner005))ReturnRelearnList005();
+        else if(_relearnState=="WaitFanfare"&&SourceFanfare!.Complete(_relearnOwner))ReturnRelearnList();
     }
 
-    private bool HandleRelearner005(CampaignMenuCommand001 command)
+    private bool HandleRelearner(CampaignMenuCommand command)
     {
         if(_page is not ("Relearn" or "SummaryRelearnPick"))return false;
         if(_page=="SummaryRelearnPick")
         {
-            if(_relearnHm005 is not null)
-            {if(command is CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)_relearnHm005=null;}
-            else if(command is CampaignMenuCommand001.Left or CampaignMenuCommand001.Right)
-                _summaryPage=Math.Clamp(_summaryPage+(command==CampaignMenuCommand001.Left?-1:1),2,3);
-            else if(command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
-                _summarySelectedMove005=(_summarySelectedMove005!.Value+(command==CampaignMenuCommand001.Up?4:1))%5;
-            else if(command==CampaignMenuCommand001.Cancel||command==CampaignMenuCommand001.Confirm&&_summarySelectedMove005==4)
-            {Set("Relearn");ShowRelearnText005("gText_StopLearningMove2","StopLearning");}
-            else if(command==CampaignMenuCommand001.Confirm)
+            if(_relearnHm is not null)
+            {if(command is CampaignMenuCommand.Confirm or CampaignMenuCommand.Cancel)_relearnHm=null;}
+            else if(command is CampaignMenuCommand.Left or CampaignMenuCommand.Right)
+                _summaryPage=Math.Clamp(_summaryPage+(command==CampaignMenuCommand.Left?-1:1),2,3);
+            else if(command is CampaignMenuCommand.Up or CampaignMenuCommand.Down)
+                _summarySelectedMove=(_summarySelectedMove!.Value+(command==CampaignMenuCommand.Up?4:1))%5;
+            else if(command==CampaignMenuCommand.Cancel||command==CampaignMenuCommand.Confirm&&_summarySelectedMove==4)
+            {Set("Relearn");ShowRelearnText("gText_StopLearningMove2","StopLearning");}
+            else if(command==CampaignMenuCommand.Confirm)
             {
-                int slot=_summarySelectedMove005!.Value;
-                if(!_reminder005!.CanReplace(slot))_relearnHm005=RelearnerText005.Get("gText_HMMovesCantBeForgotten2");
+                int slot=_summarySelectedMove!.Value;
+                if(!_reminder!.CanReplace(slot))_relearnHm=RelearnerText.Get("gText_HMMovesCantBeForgotten2");
                 else
                 {
-                    _relearnReplacement005=slot;
-                    string forgotten=CampaignSummaryMetadata005.Instance.Move(state.Party.Slots[_partySlot]!.Moves[slot].MoveId).Name;
-                    Set("Relearn");ShowRelearnText005("gText_12PoofForgotMove","CommitReplacement",forgotten);
+                    _relearnReplacement=slot;
+                    string forgotten=CampaignSummaryMetadata.Instance.Move(state.Party.Slots[_partySlot]!.Moves[slot].MoveId).Name;
+                    Set("Relearn");ShowRelearnText("gText_12PoofForgotMove","CommitReplacement",forgotten);
                 }
             }
         }
-        else if(_relearnState005=="List")
+        else if(_relearnState=="List")
         {
-            if(command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)
+            if(command is CampaignMenuCommand.Up or CampaignMenuCommand.Down)
             {
-                var next=CampaignSourceUi001.ListStep(_relearnSelection005,_relearnScroll005,_relearnMoves005.Length+1,command==CampaignMenuCommand001.Down,6);
-                if(next.Selection!=_relearnSelection005)SourceSounds005!.Play(_relearnOwner005,"SE_SELECT");
-                (_relearnSelection005,_relearnScroll005)=next;
+                var next=CampaignSourceUi.ListStep(_relearnSelection,_relearnScroll,_relearnMoves.Length+1,command==CampaignMenuCommand.Down,6);
+                if(next.Selection!=_relearnSelection)SourceSounds!.Play(_relearnOwner,"SE_SELECT");
+                (_relearnSelection,_relearnScroll)=next;
             }
-            else if(command is CampaignMenuCommand001.Left or CampaignMenuCommand001.Right)_relearnContest005=!_relearnContest005;
-            else if(command==CampaignMenuCommand001.Cancel||command==CampaignMenuCommand001.Confirm&&_relearnSelection005==_relearnMoves005.Length)
-                ShowRelearnText005("gText_MoveRelearnerStop","StopRelearner");
-            else if(command==CampaignMenuCommand001.Confirm)
+            else if(command is CampaignMenuCommand.Left or CampaignMenuCommand.Right)_relearnContest=!_relearnContest;
+            else if(command==CampaignMenuCommand.Cancel||command==CampaignMenuCommand.Confirm&&_relearnSelection==_relearnMoves.Length)
+                ShowRelearnText("gText_MoveRelearnerStop","StopRelearner");
+            else if(command==CampaignMenuCommand.Confirm)
             {
-                ValidateRelearnMember005();
-                var selected=_relearnMoves005[_relearnSelection005];
+                ValidateRelearnMember();
+                var selected=_relearnMoves[_relearnSelection];
                 if(!BattleState.HasPrimaryHandler(selected))
                 {
-                    string name=CampaignSummaryMetadata005.Instance.Move((int)selected).Name;
+                    string name=CampaignSummaryMetadata.Instance.Move((int)selected).Name;
                     Notice("Battle support is missing\nfor "+name+".","Relearn");
                     _revision++;
                     return true;
                 }
-                _reminder005=MoveLearningSession.ForReminder(_relearnMember005!.Moves.Select(m=>(MoveId)m.MoveId),_relearnMoves005[_relearnSelection005]);
-                ShowRelearnText005("gText_MoveRelearnerTeachMoveConfirm","Teach");
+                _reminder=MoveLearningSession.ForReminder(_relearnMember!.Moves.Select(m=>(MoveId)m.MoveId),_relearnMoves[_relearnSelection]);
+                ShowRelearnText("gText_MoveRelearnerTeachMoveConfirm","Teach");
             }
         }
-        else if(_relearnState005=="Message"&&command is CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)
+        else if(_relearnState=="Message"&&command is CampaignMenuCommand.Confirm or CampaignMenuCommand.Cancel)
         {
-            if(!_relearnText005.Complete)_relearnText005.RevealToNextPause();
-            else AdvanceRelearnPage005();
+            if(!_relearnText.Complete)_relearnText.RevealToNextPause();
+            else AdvanceRelearnPage();
         }
-        else if(_relearnState005=="YesNo")
+        else if(_relearnState=="YesNo")
         {
-            if(command is CampaignMenuCommand001.Up or CampaignMenuCommand001.Down)_relearnYes005=command==CampaignMenuCommand001.Up;
-            else if(command is CampaignMenuCommand001.Confirm or CampaignMenuCommand001.Cancel)
-                AnswerRelearn005(command==CampaignMenuCommand001.Confirm&&_relearnYes005);
+            if(command is CampaignMenuCommand.Up or CampaignMenuCommand.Down)_relearnYes=command==CampaignMenuCommand.Up;
+            else if(command is CampaignMenuCommand.Confirm or CampaignMenuCommand.Cancel)
+                AnswerRelearn(command==CampaignMenuCommand.Confirm&&_relearnYes);
         }
         _revision++;return true;
     }
 
-    private void ShowRelearnText005(string key,string after,string? moveName=null)
+    private void ShowRelearnText(string key,string after,string? moveName=null)
     {
-        string text=RelearnerText005.Get(key).Replace("{STR_VAR_1}",Name(state.Party.Slots[_partySlot]!))
-            .Replace("{STR_VAR_2}",moveName??(_reminder005?.PendingMove is {} move?CampaignSummaryMetadata005.Instance.Move((int)move).Name:""));
-        _relearnPages005=text.Split('\f');_relearnPage005=0;_relearnAfter005=after;LoadRelearnPage005();
+        string text=RelearnerText.Get(key).Replace("{STR_VAR_1}",Name(state.Party.Slots[_partySlot]!))
+            .Replace("{STR_VAR_2}",moveName??(_reminder?.PendingMove is {} move?CampaignSummaryMetadata.Instance.Move((int)move).Name:""));
+        _relearnPages=text.Split('\f');_relearnPage=0;_relearnAfter=after;LoadRelearnPage();
     }
-    private void LoadRelearnPage005()
+    private void LoadRelearnPage()
     {
-        string page=_relearnPages005[_relearnPage005];
-        _relearnAwaitPress005=_relearnPage005+1<_relearnPages005.Length||page.Contains("{PAUSE_UNTIL_PRESS}",StringComparison.Ordinal);
-        _relearnText005.Load(page.Replace("{PAUSE_UNTIL_PRESS}",""),cue=>SourceSounds005!.Play(_relearnOwner005,cue));
-        _relearnState005="Message";
+        string page=_relearnPages[_relearnPage];
+        _relearnAwaitPress=_relearnPage+1<_relearnPages.Length||page.Contains("{PAUSE_UNTIL_PRESS}",StringComparison.Ordinal);
+        _relearnText.Load(page.Replace("{PAUSE_UNTIL_PRESS}",""),cue=>SourceSounds!.Play(_relearnOwner,cue));
+        _relearnState="Message";
     }
-    private void AdvanceRelearnPage005()
+    private void AdvanceRelearnPage()
     {
-        if(++_relearnPage005<_relearnPages005.Length){LoadRelearnPage005();return;}
-        switch(_relearnAfter005)
+        if(++_relearnPage<_relearnPages.Length){LoadRelearnPage();return;}
+        switch(_relearnAfter)
         {
-            case "Teach":case "Replace":case "StopLearning":case "StopRelearner":_relearnState005="YesNo";_relearnYes005=true;break;
-            case "ShowPicker":_relearnState005="Pick";_summaryPage=2;_summarySelectedMove005=0;_summarySwapFrom005=null;Set("SummaryRelearnPick");break;
-            case "CommitReplacement":CommitReminder005(_relearnReplacement005);ShowRelearnText005("gText_PkmnLearnedMove4","Finished",_lastLearnedName005);break;
-            case "FreeFanfare":SourceFanfare005!.Play(_relearnOwner005,"MUS_LEVEL_UP");_relearnState005="WaitFanfare";break;
-            case "Finished":ReturnRelearnList005();break;
+            case "Teach":case "Replace":case "StopLearning":case "StopRelearner":_relearnState="YesNo";_relearnYes=true;break;
+            case "ShowPicker":_relearnState="Pick";_summaryPage=2;_summarySelectedMove=0;_summarySwapFrom=null;Set("SummaryRelearnPick");break;
+            case "CommitReplacement":CommitReminder(_relearnReplacement);ShowRelearnText("gText_PkmnLearnedMove4","Finished",_lastLearnedName);break;
+            case "FreeFanfare":SourceFanfare!.Play(_relearnOwner,"MUS_LEVEL_UP");_relearnState="WaitFanfare";break;
+            case "Finished":ReturnRelearnList();break;
             default:throw new InvalidOperationException("Unknown Move Relearner continuation.");
         }
     }
-    private string? _lastLearnedName005;
-    private void AnswerRelearn005(bool yes)
+    private string? _lastLearnedName;
+    private void AnswerRelearn(bool yes)
     {
-        switch(_relearnAfter005)
+        switch(_relearnAfter)
         {
             case "Teach":
-                if(!yes){ReturnRelearnList005();break;}
+                if(!yes){ReturnRelearnList();break;}
                 if(state.Party.Slots[_partySlot]!.Moves.Count<4)
-                {CommitReminder005(null);ShowRelearnText005("gText_PkmnLearnedMove4","FreeFanfare",_lastLearnedName005);}
-                else ShowRelearnText005("gText_PkmnNeedsToReplaceMove","Replace");
+                {CommitReminder(null);ShowRelearnText("gText_PkmnLearnedMove4","FreeFanfare",_lastLearnedName);}
+                else ShowRelearnText("gText_PkmnNeedsToReplaceMove","Replace");
                 break;
-            case "Replace":ShowRelearnText005(yes?"gText_WhichMoveToForget":"gText_StopLearningMove2",yes?"ShowPicker":"StopLearning");break;
-            case "StopLearning":ShowRelearnText005(yes?"gText_MoveNotLearned":"gText_WhichMoveToForget",yes?"Finished":"ShowPicker");break;
-            case "StopRelearner":if(yes){EndRelearner005();_summaryPage=_relearnReturnPage005;_summarySelectedMove005=null;Set("Summary");}else ReturnRelearnList005();break;
+            case "Replace":ShowRelearnText(yes?"gText_WhichMoveToForget":"gText_StopLearningMove2",yes?"ShowPicker":"StopLearning");break;
+            case "StopLearning":ShowRelearnText(yes?"gText_MoveNotLearned":"gText_WhichMoveToForget",yes?"Finished":"ShowPicker");break;
+            case "StopRelearner":if(yes){EndRelearner();_summaryPage=_relearnReturnPage;_summarySelectedMove=null;Set("Summary");}else ReturnRelearnList();break;
             default:throw new InvalidOperationException("Unknown Move Relearner question.");
         }
     }
-    private void ValidateRelearnMember005()
+    private void ValidateRelearnMember()
     {
-        if(!ReferenceEquals(state.Party.Slots[_partySlot],_relearnMember005))
+        if(!ReferenceEquals(state.Party.Slots[_partySlot],_relearnMember))
             throw new InvalidOperationException("The Move Relearner party member changed outside its owner.");
     }
-    private void CommitReminder005(int? replacement)
+    private void CommitReminder(int? replacement)
     {
-        ValidateRelearnMember005();
-        var move=_reminder005!.PendingMove??throw new InvalidOperationException("No pending reminder.");
-        if(!EligibleReminders005(_relearnMember005!).Contains(move))throw new InvalidOperationException("Reminder is no longer eligible.");
-        _reminder005.Resolve(replacement);
-        var moves=MovePpPersistence.Learn(_relearnMember005!.Moves,_reminder005.Moves);
-        var updated=(_relearnMember005 with {Moves=Array.AsReadOnly(moves)}).Validate();
-        state.Party.UpdateSlot(_partySlot,_=>updated);_relearnMember005=updated;
-        _lastLearnedName005=CampaignSummaryMetadata005.Instance.Move((int)move).Name;
+        ValidateRelearnMember();
+        var move=_reminder!.PendingMove??throw new InvalidOperationException("No pending reminder.");
+        if(!EligibleReminders(_relearnMember!).Contains(move))throw new InvalidOperationException("Reminder is no longer eligible.");
+        _reminder.Resolve(replacement);
+        var moves=MovePpPersistence.Learn(_relearnMember!.Moves,_reminder.Moves);
+        var updated=(_relearnMember with {Moves=Array.AsReadOnly(moves)}).Validate();
+        state.Party.UpdateSlot(_partySlot,_=>updated);_relearnMember=updated;
+        _lastLearnedName=CampaignSummaryMetadata.Instance.Move((int)move).Name;
     }
-    private void ReturnRelearnList005()
+    private void ReturnRelearnList()
     {
-        _relearnMoves005=EligibleReminders005(state.Party.Slots[_partySlot]!).ToArray();
-        _relearnSelection005=Math.Min(_relearnSelection005,_relearnMoves005.Length);
-        _relearnScroll005=Math.Min(_relearnScroll005,Math.Max(0,_relearnMoves005.Length+1-6));
-        _reminder005=null;_relearnState005="List";_relearnHm005=null;Set("Relearn");
+        _relearnMoves=EligibleReminders(state.Party.Slots[_partySlot]!).ToArray();
+        _relearnSelection=Math.Min(_relearnSelection,_relearnMoves.Length);
+        _relearnScroll=Math.Min(_relearnScroll,Math.Max(0,_relearnMoves.Length+1-6));
+        _reminder=null;_relearnState="List";_relearnHm=null;Set("Relearn");
     }
-    private void EndRelearner005()
-    {SourceFanfare005?.Cancel(_relearnOwner005);_reminder005=null;_relearnMember005=null;_relearnHm005=null;}
+    private void EndRelearner()
+    {SourceFanfare?.Cancel(_relearnOwner);_reminder=null;_relearnMember=null;_relearnHm=null;}
 }
 
-internal static class RelearnerText005
+internal static class RelearnerText
 {
     private sealed record Document(int Schema,Dictionary<string,string> Strings,Dictionary<string,bool> Flags);
     private static readonly Document Data=Load();

@@ -55,7 +55,7 @@ public sealed partial class WorldEventSession
             return sign;
 
         if (_content.SceneServicesEnabled && cell is not null && MetatileScript(cell.Behavior) is { } script)
-            return Begin(script, null, cell.Behavior == SourcePcUi005.PcBehavior ? "PC" : "Sign");
+            return Begin(script, null, cell.Behavior == SourcePcUi.PcBehavior ? "PC" : "Sign");
 
         return Result(false, rejectedSign ?? "NoEventInFront");
     }
@@ -112,7 +112,7 @@ public sealed partial class WorldEventSession
 
     private string? MetatileScript(int behavior) => behavior switch
     {
-        _ when behavior == SourcePcUi005.PcBehavior => "EventScript_PC",
+        _ when behavior == SourcePcUi.PcBehavior => "EventScript_PC",
         _ when behavior == SourceSceneRules066.TelevisionBehavior && _world.Facing == Facing.Up => "EventScript_TV",
         QuestionnaireBehavior => "EventScript_Questionnaire",
         PictureBookShelfBehavior => "EventScript_PictureBookShelf",

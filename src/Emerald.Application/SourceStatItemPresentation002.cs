@@ -3,7 +3,7 @@ using Emerald.Core;
 namespace Emerald.Application;
 
 /// <summary>General stat animation task passes used by the opening campaign's X items.</summary>
-public readonly record struct SourceStatItemPresentation002(Stat Stat, int Stages)
+public readonly record struct SourceStatItemPresentation(Stat Stat, int Stages)
 {
     public const int UsePauseTicks = 48;
     public const int MessageWaitTicks = 64;

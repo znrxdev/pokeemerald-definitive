@@ -11,7 +11,7 @@ public partial class BattleOverlay066
         _affineReactions002.Clear();
     }
 
-    private void DrawAffineReaction002(Texture2D original,int drawX,int drawY,SourceAffinePose002 frame,bool player)
+    private void DrawAffineReaction002(Texture2D original,int drawX,int drawY,SourceAffinePose frame,bool player)
     {
         var palette=PaletteTexture005(original,true);
         var key=(palette.GetInstanceId(),frame.PA,frame.PB,frame.PC,frame.PD);

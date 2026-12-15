@@ -2,20 +2,20 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record BattleExperienceStage008(byte Level,BattleExperienceView001 Before,
-    BattleExperienceView001 After,int Duration,bool ReachesNextLevel);
+public sealed record BattleExperienceStage(byte Level,BattleExperienceView Before,
+    BattleExperienceView After,int Duration,bool ReachesNextLevel);
 
 /// <summary>Presentation of confirmed EXP using the existing growth tables.
 /// This never awards EXP, learns moves, mutates a party or consumes RNG.</summary>
-public static class BattleExperiencePlayback008
+public static class BattleExperiencePlayback
 {
-    public static IReadOnlyList<BattleExperienceStage008> Build(SpeciesId species,byte level,
-        BattleExperienceView001 before,BattleExperienceView001 after)
+    public static IReadOnlyList<BattleExperienceStage> Build(SpeciesId species,byte level,
+        BattleExperienceView before,BattleExperienceView after)
     {
         if(after.Total<=before.Total || before.AtLevelCap)return [];
         if(level is <1 or >100)throw new ArgumentOutOfRangeException(nameof(level));
         var growth=SpeciesCatalog.Get(species).GrowthRate;
-        uint cursor=before.Total;var result=new List<BattleExperienceStage008>();
+        uint cursor=before.Total;var result=new List<BattleExperienceStage>();
         while(cursor<after.Total && level<100)
         {
             uint start=ExperienceTables.For(growth,level),next=ExperienceTables.For(growth,(uint)level+1);
@@ -27,7 +27,7 @@ public static class BattleExperiencePlayback008
         }
         return result;
     }
-    public static BattleExperienceView001 Sample(BattleExperienceStage008 stage,int tick)
+    public static BattleExperienceView Sample(BattleExperienceStage stage,int tick)
     {
         if(tick<0||tick>stage.Duration)throw new ArgumentOutOfRangeException(nameof(tick));
         uint value=stage.Before.Total+(uint)((ulong)(stage.After.Total-stage.Before.Total)*(uint)tick/(uint)stage.Duration);
@@ -35,7 +35,7 @@ public static class BattleExperiencePlayback008
     }
 }
 
-public static class BattleMessagePrompt008
+public static class BattleMessagePrompt
 {
     private static readonly int[] Offsets = [0, 1, 2, 1];
 

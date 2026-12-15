@@ -5,7 +5,7 @@ using Emerald.Core;
 using Emerald.MapImport;
 using Emerald.World;
 using Xunit;
-using static Emerald.Application.CampaignMenuCommand001;
+using static Emerald.Application.CampaignMenuCommand;
 
 namespace Emerald.Application.Tests;
 
@@ -15,12 +15,12 @@ public sealed class WaldaWallpaper005Tests
     // bytes AC 1E 1E 61 11 0D CD CC 00, including both checksum bytes.
     private const string Phrase = "RjVBNhKVqQGLVmb";
     private const string House = "MAP_RUSTBORO_CITY_FLAT1_2F";
-    private static readonly WaldaWallpaper005 Expected = new(Phrase, true, 13, 17, 0x1eac, 0x611e);
+    private static readonly WaldaWallpaper Expected = new(Phrase, true, 13, 17, 0x1eac, 0x611e);
 
     [Fact]
     public void PhraseDecodingUsesTrainerIdCaseAndWrapBits()
     {
-        var input = WaldaWallpaper005.Initial with { Phrase = Phrase };
+        var input = WaldaWallpaper.Initial with { Phrase = Phrase };
         Assert.Equal(Expected, input.TryPhrase(0x6ebe));
         Assert.False(input.TryPhrase(0x6ebf).Unlocked);
         Assert.False((input with { Phrase = Phrase[..^1] + "B" }).TryPhrase(0x6ebe).Unlocked);
@@ -29,7 +29,7 @@ public sealed class WaldaWallpaper005Tests
             (Expected with { Phrase = "PEEKABOO!" }).TryPhrase(0x6ebe));
         // Key A9 exercises both transforms. Decoded icon FA/pattern FF
         // pass the checksum but each setter preserves the old valid ID.
-        Assert.Equal(new WaldaWallpaper005("NkDchkWGdWRfZVN", true, 13, 17, 0x8123, 0x70bc),
+        Assert.Equal(new WaldaWallpaper("NkDchkWGdWRfZVN", true, 13, 17, 0x8123, 0x70bc),
             (Expected with { Phrase = "NkDchkWGdWRfZVN" }).TryPhrase(0x6ebe));
     }
 
@@ -47,13 +47,13 @@ public sealed class WaldaWallpaper005Tests
         Assert.True(store.Save("before.json", session).Success);
         var before = store.Load("before.json", session);
         Assert.True(before.Success, before.Reason);
-        Assert.Equal(WaldaWallpaper005.Initial, before.Candidate!.GameState.CampaignServices005!.Walda);
+        Assert.Equal(WaldaWallpaper.Initial, before.Candidate!.GameState.CampaignServices!.Walda);
         var rng = session.GameState.RandomState;
 
         Speak(session, null, "ThinkOfMyOwnPhrase");
-        Assert.Equal("PEEKABOO!", session.GameState.CampaignServices005!.Walda.Phrase);
+        Assert.Equal("PEEKABOO!", session.GameState.CampaignServices!.Walda.Phrase);
         Speak(session, Phrase, "ThankYouIllGiveYouWallpaper");
-        Assert.Equal(Expected, session.GameState.CampaignServices005!.Walda);
+        Assert.Equal(Expected, session.GameState.CampaignServices!.Walda);
         ApplyFriends(session);
 
         var saved = store.Save("after.json", session);
@@ -61,27 +61,27 @@ public sealed class WaldaWallpaper005Tests
         var reloaded = store.Load("after.json", AtWaldasHouse());
         Assert.True(reloaded.Success, reloaded.Reason);
         session = reloaded.Candidate!;
-        Assert.Equal(Expected, session.GameState.CampaignServices005!.Walda);
-        Assert.Equal(WaldaWallpaper005.Friends, session.GameState.CampaignServices005!.Wallpapers[0]);
+        Assert.Equal(Expected, session.GameState.CampaignServices!.Walda);
+        Assert.Equal(WaldaWallpaper.Friends, session.GameState.CampaignServices!.Wallpapers[0]);
         Assert.Equal(rng, session.GameState.RandomState);
         Assert.Equal(House, session.Snapshot.Map);
 
         Speak(session, Phrase, "OhYouDontKnowAny");
-        Assert.Equal(Expected, session.GameState.CampaignServices005!.Walda);
+        Assert.Equal(Expected, session.GameState.CampaignServices!.Walda);
         Speak(session, "BBBBBBBBBBBBBBB", "ShesNotSmilingAtAll");
         Assert.Equal(Expected with { Phrase = "BBBBBBBBBBBBBBB", Unlocked = false },
-            session.GameState.CampaignServices005!.Walda);
-        Assert.Equal(WaldaWallpaper005.Friends, session.GameState.CampaignServices005!.Wallpapers[0]);
+            session.GameState.CampaignServices!.Walda);
+        Assert.Equal(WaldaWallpaper.Friends, session.GameState.CampaignServices!.Wallpapers[0]);
         Assert.True(store.Save("locked.json", session).Success);
         var locked = store.Load("locked.json", session);
         Assert.True(locked.Success, locked.Reason);
-        Assert.Equal(session.GameState.CampaignServices005!.Walda, locked.Candidate!.GameState.CampaignServices005!.Walda);
-        var lockedMenu = locked.Candidate.Events!.Menus001!;
+        Assert.Equal(session.GameState.CampaignServices!.Walda, locked.Candidate!.GameState.CampaignServices!.Walda);
+        var lockedMenu = locked.Candidate.Events!.Menus!;
         Assert.False(lockedMenu.Execute("walda-locked", "StorageMenu"));
         foreach (var command in new[] { Confirm, Up, Confirm, Down, Confirm })
             Assert.True(lockedMenu.Handle(lockedMenu.Snapshot.Revision, command));
         Assert.DoesNotContain("FRIENDS", lockedMenu.Snapshot.Storage!.BoxOptions!.Entries);
-        Assert.Equal(WaldaWallpaper005.Friends, lockedMenu.Snapshot.Storage!.Wallpaper);
+        Assert.Equal(WaldaWallpaper.Friends, lockedMenu.Snapshot.Storage!.Wallpaper);
     }
 
     private static TraversalSession AtWaldasHouse()
@@ -107,7 +107,7 @@ public sealed class WaldaWallpaper005Tests
                 InteriorWarpsEnabled = true
             },
             Actors = world.Actors
-        }, original.GameState.PlayerIdentity, original.CaptureCampaignState(), original.CaptureCampaignServices005());
+        }, original.GameState.PlayerIdentity, original.CaptureCampaignState(), original.CaptureCampaignServices());
     }
 
     [Theory]
@@ -117,10 +117,10 @@ public sealed class WaldaWallpaper005Tests
     public void InvalidWaldaExtensionFailsBeforeChangingLiveOwners(string mutation)
     {
         var session = AtWaldasHouse();
-        var services = session.GameState.CampaignServices005!;
+        var services = session.GameState.CampaignServices!;
         services.Walda = Expected;
         var random = session.GameState.RandomState;
-        var root = JsonNode.Parse(GameSaveIdentityCodec001.Encode(session))!.AsObject();
+        var root = JsonNode.Parse(GameSaveIdentityCodec.Encode(session))!.AsObject();
         var payload = root["state"]!;
         var walda = payload["services"]!["walda"]!;
         if (mutation == "missing") payload["services"]!.AsObject().Remove("walda");
@@ -134,7 +134,7 @@ public sealed class WaldaWallpaper005Tests
         var result = new GameSaveStore(directory).Load("corrupt.json", session);
         Assert.False(result.Success);
         Assert.Null(result.Candidate);
-        Assert.Same(services, session.GameState.CampaignServices005);
+        Assert.Same(services, session.GameState.CampaignServices);
         Assert.Equal(Expected, services.Walda);
         Assert.Equal(random, session.GameState.RandomState);
     }
@@ -150,11 +150,11 @@ public sealed class WaldaWallpaper005Tests
         {
             if (events.Nickname is { } naming && !submitted)
             {
-                Assert.True(naming.Editor005.IsWaldaPhrase);
-                while (naming.Editor005.Text.Length > 0) naming.Editor005.Delete();
-                foreach (char letter in phrase ?? "") Assert.True(naming.Editor005.Type(letter));
-                naming.Editor005.Submit();
-                Assert.True(events.SubmitNickname(naming.ExecutionId, naming.Editor005.Result));
+                Assert.True(naming.Editor.IsWaldaPhrase);
+                while (naming.Editor.Text.Length > 0) naming.Editor.Delete();
+                foreach (char letter in phrase ?? "") Assert.True(naming.Editor.Type(letter));
+                naming.Editor.Submit();
+                Assert.True(events.SubmitNickname(naming.ExecutionId, naming.Editor.Result));
                 submitted = true;
             }
             else if (events.Choice is { } choice)
@@ -176,17 +176,17 @@ public sealed class WaldaWallpaper005Tests
 
     private static void ApplyFriends(TraversalSession session)
     {
-        var menu = session.Events!.Menus001!;
+        var menu = session.Events!.Menus!;
         Assert.False(menu.Execute("walda-pc-test", "StorageMenu"));
-        void Press(CampaignMenuCommand001 command = Confirm) => Assert.True(menu.Handle(menu.Snapshot.Revision, command));
+        void Press(CampaignMenuCommand command = Confirm) => Assert.True(menu.Handle(menu.Snapshot.Revision, command));
         Press(); Press(Up); Press(); Press(Down); Press();
         Assert.Contains("FRIENDS", menu.Snapshot.Storage!.BoxOptions!.Entries);
         Press(Up); Press();
         Assert.Equal(0, menu.Snapshot.Storage!.Wallpaper);
-        for (int frame = 0; frame < 33; frame++) menu.TickSourceUi005();
+        for (int frame = 0; frame < 33; frame++) menu.TickSourceUi();
         Assert.Equal(16, menu.Snapshot.Storage!.WallpaperFade);
-        Assert.Equal(WaldaWallpaper005.Friends, menu.Snapshot.Storage!.Wallpaper);
-        for (int frame = 0; frame < 33; frame++) menu.TickSourceUi005();
+        Assert.Equal(WaldaWallpaper.Friends, menu.Snapshot.Storage!.Wallpaper);
+        for (int frame = 0; frame < 33; frame++) menu.TickSourceUi();
         Assert.Equal(0, menu.Snapshot.Storage!.WallpaperFade);
         Assert.Equal(Expected, menu.Snapshot.Storage!.FriendsWallpaper);
         Press(Cancel); Press(Cancel); Press(Cancel);

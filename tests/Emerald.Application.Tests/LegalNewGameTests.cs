@@ -31,7 +31,7 @@ public sealed class LegalNewGameTests
         var s=New(avatar);Assert.True(s.IsCampaign);Assert.Empty(s.Party.Slots.OfType<PartyPokemon>());Assert.Equal(-1,s.Party.ActiveSlot);Assert.Equal(3000u,s.GameState.Wallet.Money);Assert.Empty(s.GameState.Inventory.Snapshot());
         Assert.Equal("MAP_INSIDE_OF_TRUCK",s.Snapshot.Map);Assert.Equal(2,s.Snapshot.X);Assert.Equal(2,s.Snapshot.Y);Assert.Equal(Facing.Down,s.Snapshot.Facing);
         Assert.Equal("HOENN",s.PlayerName);Assert.Equal((int)avatar,s.PlayerGender);
-        Assert.Equal(3863703230u,s.GameState.PlayerIdentity!.OriginalTrainerId);Assert.Equal(PlayerIdentityOrigin001.NewGameBoundary,s.GameState.IdentityOrigin);
+        Assert.Equal(3863703230u,s.GameState.PlayerIdentity!.OriginalTrainerId);Assert.Equal(PlayerIdentityOrigin.NewGameBoundary,s.GameState.IdentityOrigin);
         Assert.Throws<InvalidOperationException>(()=>s.GameState.BeginNewGamePlayerIdentity(1));Assert.NotNull(s.SaveBlockedReason);
         Assert.False(s.TryCommand(Facing.Right));Assert.Equal(0,s.WorldSnapshot.Vars.GetValueOrDefault("VAR_LITTLEROOT_INTRO_STATE"));
         Assert.True(s.WorldSnapshot.Flags.Contains("FLAG_HIDE_ROUTE_101_BIRCH"));Assert.False(s.WorldSnapshot.Flags.Contains("FLAG_SYS_POKEMON_GET"));
@@ -47,12 +47,12 @@ public sealed class LegalNewGameTests
     {
         var s=New();SettleTruck(s);string path=Path.Combine(Path.GetTempPath(),"NewGame001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(path);
         Assert.True(store.Save("campaign.json",s).Success);var bytes=File.ReadAllBytes(Path.Combine(path,"campaign.json"));using var json=JsonDocument.Parse(bytes);
-        Assert.Equal(14,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignTelevisionCodec002.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
+        Assert.Equal(14,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignTelevisionCodec.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
         var daily=json.RootElement.GetProperty("state").GetProperty("baseSave");Assert.Equal(13,daily.GetProperty("schemaVersion").GetInt32());
         var registration=daily.GetProperty("state").GetProperty("baseSave");
         Assert.Equal(10,registration.GetProperty("schemaVersion").GetInt32());
         Assert.Equal(7,registration.GetProperty("state").GetProperty("baseSave").GetProperty("schemaVersion").GetInt32());
-        Assert.Equal((ItemId)0,GameSaveIdentityCodec001.Decode(bytes).RegisteredKeyItem002);
+        Assert.Equal((ItemId)0,GameSaveIdentityCodec.Decode(bytes).RegisteredKeyItem);
         Assert.Throws<InvalidDataException>(()=>GameSaveJson.Decode(bytes));
     }
     [Fact]public void DiskLoadRestoresSettledTruckExactDomainIdentityAndSceneState()
@@ -60,7 +60,7 @@ public sealed class LegalNewGameTests
         var s=New();SettleTruck(s);var before=s.CaptureGameSave();var campaign=s.CaptureCampaignState();string dir=Path.Combine(Path.GetTempPath(),"NewGame001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(dir);Assert.True(store.Save("campaign.json",s).Success);
         var result=store.Load("campaign.json",s);Assert.True(result.Success,result.Reason);var copy=result.Candidate!;
         Assert.Equal(JsonSerializer.Serialize(before),JsonSerializer.Serialize(copy.CaptureGameSave()));Assert.Equal(s.GameState.RandomState,copy.GameState.RandomState);Assert.Equal(s.GameState.PlayerIdentity,copy.GameState.PlayerIdentity);
-        Assert.Equal(PlayerIdentityOrigin001.RestoredV2,copy.GameState.IdentityOrigin);Assert.Empty(copy.Party.Slots.OfType<PartyPokemon>());Assert.Null(copy.Truck);Assert.True(copy.IsCampaign);Assert.Equal(1,copy.CaptureCampaignState()!.PcItems.Single().Count);
+        Assert.Equal(PlayerIdentityOrigin.RestoredV2,copy.GameState.IdentityOrigin);Assert.Empty(copy.Party.Slots.OfType<PartyPokemon>());Assert.Null(copy.Truck);Assert.True(copy.IsCampaign);Assert.Equal(1,copy.CaptureCampaignState()!.PcItems.Single().Count);
         Assert.Equal(JsonSerializer.Serialize(campaign!.Scene),JsonSerializer.Serialize(copy.CaptureCampaignState()!.Scene));
     }
     [Fact]public void FrontendCreatesNoSessionBeforeSourceIntroNamingAndKeepsContinueSeparate()
@@ -92,11 +92,11 @@ public sealed class LegalNewGameTests
                 {
                     if(avatar==PlayerAvatar.May&&starter==0)
                     {
-                        foreach(char character in "HOJA")Assert.True(nick.Editor005.Type(character));
-                        nick.Editor005.Submit();
+                        foreach(char character in "HOJA")Assert.True(nick.Editor.Type(character));
+                        nick.Editor.Submit();
                     }
-                    else nick.Editor005.Abandon();
-                    Assert.True(events.SubmitNickname(nick.ExecutionId,nick.Editor005.Result));
+                    else nick.Editor.Abandon();
+                    Assert.True(events.SubmitNickname(nick.ExecutionId,nick.Editor.Result));
                 }
                 else if(d.BattleCommand is {} action&&events.StarterBattle?.Snapshot is {} view)
                 {
@@ -148,8 +148,8 @@ public sealed class LegalNewGameTests
     public void ForgedCampaignExtensionsFailAtomicallyEvenWithRecomputedIntegrity(string mutation)
     {
         var s=New();SettleTruck(s);var original=s.GameState.RandomState;var identity=s.GameState.PlayerIdentity;
-        s.GameState.DailyState002=null;s.GameState.Television002=null; // Explicit historical V7 codec fixture, not a migration.
-        s.GameState.RestoreRegisteredKeyItem002(null); // Explicit retained legacy V7 adversarial fixture.
+        s.GameState.DailyState=null;s.GameState.Television=null; // Explicit historical V7 codec fixture, not a migration.
+        s.GameState.RestoreRegisteredKeyItem(null); // Explicit retained legacy V7 adversarial fixture.
         string dir=Path.Combine(Path.GetTempPath(),"NewGame001-bad",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(dir);Assert.True(store.Save("valid.json",s).Success);
         var root=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"valid.json")))!.AsObject();var payload=root["state"]!.AsObject();var baseState=payload["campaign"]!.AsObject();var campaign=baseState["campaign"]!.AsObject();
         switch(mutation)
@@ -186,7 +186,7 @@ public sealed class LegalNewGameTests
     [Fact]public void EmptyInitialPartyRejectsTrainerBattleBeforeGenerationRngOrPartyMutation()
     {
         var s=New();var c=Content();var world=new WorldState("MAP_ROUTE102",25,16,Facing.Up,c.Maps);var dialogue=new RecordingDialogueService();
-        var campaign=new TrainerCampaignSession098(s.GameState,world,dialogue,TrainerCampaignConfiguration098.SemanticV1());var before=s.GameState.RandomState;
+        var campaign=new TrainerCampaignSession(s.GameState,world,dialogue,TrainerCampaignConfiguration.SemanticV1());var before=s.GameState.RandomState;
         Assert.Throws<NotSupportedException>(()=>campaign.Update(new("empty-first","TRAINER_RICK","intro","defeat",null)));
         Assert.Equal(before,s.GameState.RandomState);Assert.Equal(0,s.Party.Count);Assert.False(dialogue.IsOpen);Assert.Null(campaign.ActiveSession);
     }

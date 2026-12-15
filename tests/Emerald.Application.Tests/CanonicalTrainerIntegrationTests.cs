@@ -35,15 +35,15 @@ public sealed class CanonicalTrainerIntegrationTests
         Assert.Equal("SuspendedForBattle", session.Events!.Snapshot.Phase);
         string execution = session.Events.Snapshot.ExecutionId!;
         Confirm(session);
-        Assert.Equal(TrainerCampaignPhase098.Active, session.Events.TrainerBattles!.Phase);
+        Assert.Equal(TrainerCampaignPhase.Active, session.Events.TrainerBattles!.Phase);
         return execution;
     }
     private static void Win(TraversalSession session, string execution)
     {
         int turns = 0;
-        while (session.Events!.TrainerBattles!.Phase == TrainerCampaignPhase098.Active && turns++ < 20)
-            Assert.NotNull(session.Events.SubmitTrainerMove098(execution, MoveId.QuickAttack));
-        Assert.Equal(TrainerCampaignPhase098.DefeatText, session.Events.TrainerBattles.Phase);
+        while (session.Events!.TrainerBattles!.Phase == TrainerCampaignPhase.Active && turns++ < 20)
+            Assert.NotNull(session.Events.SubmitTrainerMove(execution, MoveId.QuickAttack));
+        Assert.Equal(TrainerCampaignPhase.DefeatText, session.Events.TrainerBattles.Phase);
         Confirm(session); // commit, then resume the original source opcode and post-battle text
         Assert.Equal(execution, session.Events.Snapshot.ExecutionId);
         while (session.Events.Snapshot.Dialogue is not null) Confirm(session);
@@ -95,7 +95,7 @@ public sealed class CanonicalTrainerIntegrationTests
         var s = Create(); Win(s, Begin(s)); string party = Party(s); var rng = s.GameState.RandomState;
         s.Tick(null); Assert.True(s.Interact().Accepted);
         Assert.Equal("event-0002", s.Events!.Snapshot.ExecutionId);
-        Assert.Equal(TrainerCampaignPhase098.Completed, s.Events.TrainerBattles!.Phase);
+        Assert.Equal(TrainerCampaignPhase.Completed, s.Events.TrainerBattles!.Phase);
         Confirm(s);
         Assert.False(s.Events.IsActive); Assert.Equal(64u, s.GameState.Wallet.Money);
         Assert.Equal(party, Party(s)); Assert.Equal(rng, s.GameState.RandomState);
@@ -106,8 +106,8 @@ public sealed class CanonicalTrainerIntegrationTests
     public void ConfirmedDefeatPreservesFaintedPartyDoesNotExecuteVictoryContinuationAndUnlocksOnce()
     {
         var s = Create("loss"); string execution = Begin(s);
-        Assert.NotNull(s.Events!.SubmitTrainerMove098(execution, MoveId.Growl));
-        Assert.Equal(TrainerCampaignPhase098.Lost, s.Events.TrainerBattles!.Phase);
+        Assert.NotNull(s.Events!.SubmitTrainerMove(execution, MoveId.Growl));
+        Assert.Equal(TrainerCampaignPhase.Lost, s.Events.TrainerBattles!.Phase);
         Assert.True(s.Party.Active!.IsFainted); Assert.Equal(0u, s.GameState.Wallet.Money);
         Assert.DoesNotContain("FLAG_NATIVE_BIT_1895", s.Events.Snapshot.Flags);
         Assert.DoesNotContain(s.Events.Snapshot.Trace, t => t.Code == EventOpCode.Message);
@@ -124,7 +124,7 @@ public sealed class CanonicalTrainerIntegrationTests
     {
         var s = Create(policy: new BrokenPolicy()); var party = s.Party; string before = Party(s);
         var rng = s.GameState.RandomState; string execution = Begin(s);
-        Assert.Null(s.Events!.SubmitTrainerMove098(execution, MoveId.QuickAttack));
+        Assert.Null(s.Events!.SubmitTrainerMove(execution, MoveId.QuickAttack));
         Assert.Same(party, s.Party); Assert.Equal(before, Party(s)); Assert.Equal(rng, s.GameState.RandomState);
         Assert.Equal(0u, s.GameState.Wallet.Money); Assert.Empty(s.Events.Snapshot.Flags);
         Assert.Equal("Failed", s.Events.Snapshot.Phase); Assert.False(s.Events.Snapshot.InputLocked);
@@ -147,7 +147,7 @@ public sealed class CanonicalTrainerIntegrationTests
     public void StaleAndRepeatedCommandsCannotConsumePpOrAdvanceTheSharedRng()
     {
         var s = Create(); string execution = Begin(s); var rng = s.GameState.RandomState; string before = Party(s);
-        Assert.Null(s.Events!.SubmitTrainerMove098(execution + "-stale", MoveId.QuickAttack));
+        Assert.Null(s.Events!.SubmitTrainerMove(execution + "-stale", MoveId.QuickAttack));
         Assert.Equal(before, Party(s)); Assert.Equal(rng, s.GameState.RandomState);
         Assert.False(s.Events.Confirm(execution, -99).Accepted);
     }
@@ -156,7 +156,7 @@ public sealed class CanonicalTrainerIntegrationTests
     public void CancellationAfterAnActualTurnRollsBackInPlaceAndASecondBattleUsesTheFreshState()
     {
         var s = Create(); string before = Party(s); var rng = s.GameState.RandomState;
-        string execution = Begin(s); s.Events!.SubmitTrainerMove098(execution, MoveId.QuickAttack);
+        string execution = Begin(s); s.Events!.SubmitTrainerMove(execution, MoveId.QuickAttack);
         Assert.NotEqual(before, Party(s)); Assert.True(s.Events.DiagnosticAbort(execution).Accepted);
         Assert.Equal(before, Party(s)); Assert.Equal(rng, s.GameState.RandomState);
         s.Tick(null); string second = Begin(s); Assert.NotEqual(execution, second);
@@ -209,9 +209,9 @@ public sealed class CanonicalTrainerIntegrationTests
     public void CancellationBeforeAcknowledgingTheWonResultCannotCommitNarrativeRewards()
     {
         var s = Create(); string before = Party(s); var rng = s.GameState.RandomState; string execution = Begin(s);
-        s.Events!.SubmitTrainerMove098(execution, MoveId.QuickAttack);
-        s.Events.SubmitTrainerMove098(execution, MoveId.QuickAttack);
-        Assert.Equal(TrainerCampaignPhase098.DefeatText, s.Events.TrainerBattles!.Phase);
+        s.Events!.SubmitTrainerMove(execution, MoveId.QuickAttack);
+        s.Events.SubmitTrainerMove(execution, MoveId.QuickAttack);
+        Assert.Equal(TrainerCampaignPhase.DefeatText, s.Events.TrainerBattles!.Phase);
         Assert.Equal(0u, s.GameState.Wallet.Money); Assert.Empty(s.Events.Snapshot.Flags);
         Assert.True(s.Events.DiagnosticAbort(execution).Accepted);
         Assert.Equal(before, Party(s)); Assert.Equal(rng, s.GameState.RandomState);

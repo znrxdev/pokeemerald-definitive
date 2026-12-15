@@ -14,7 +14,7 @@ internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, Wo
         CampaignRewards.TryGiveItem(state, world, item, quantity, receipt);
 
     public void UnlockPokedex() => CampaignRewards.UnlockPokedex(state, world);
-    public void HealParty() => state.HealPlayerParty005();
+    public void HealParty() => state.HealPlayerParty();
 }
 
 internal static class CampaignRewards
@@ -22,7 +22,7 @@ internal static class CampaignRewards
     public static bool TryGiveItem(ApplicationGameState state, WorldState world, ushort item, ushort quantity, string? receipt)
     {
         if (receipt is null) return state.Inventory.TryAdd((ItemId)item, quantity);
-        var details = CampaignItemServices001.Describe((ItemId)item);
+        var details = CampaignItemServices.Describe((ItemId)item);
         string name = quantity == 1 ? details.Name :
             Emerald.Content.GiftItemNames.Plural((ItemId)item, details.Name) ??
                 throw new InvalidDataException("Unsupported gift quantity.");
@@ -52,9 +52,9 @@ internal static class CampaignRewards
 
     public static void UnlockPokedex(ApplicationGameState state, WorldState world)
     {
-        var services = state.CampaignServices005 ?? throw new InvalidOperationException("Campaign services required.");
-        services.Acquisition006 ??= CampaignAcquisitionState006.LegacyAtPokedexGift();
-        services.Acquisition006.ReceiveSourcePokedex();
+        var services = state.CampaignServices ?? throw new InvalidOperationException("Campaign services required.");
+        services.Acquisition ??= CampaignAcquisitionState.LegacyAtPokedexGift();
+        services.Acquisition.ReceiveSourcePokedex();
         world.SetFlag("FLAG_SYS_POKEDEX_GET");
     }
 }

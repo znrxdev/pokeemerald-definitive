@@ -11,17 +11,17 @@ public partial class TraversalHost
     }
     private bool HandleNicknameKey005(InputEventKey key)
     {
-        var menus=_session.Events?.Menus001;
+        var menus=_session.Events?.Menus;
         var story=_session.Events?.Nickname;
         var wild=_session.WildMenu;
-        var editor=wild?.NicknameEditor006??menus?.BoxNameEditor005??menus?.NicknameEditor005??story?.Editor005;
+        var editor=wild?.CaptureNicknameEditor??menus?.BoxNameEditor??menus?.NicknameEditor??story?.Editor;
         if(editor is null)return false;
         _held.Clear();
         if(!key.Pressed||editor.Complete)return true;
         Key physical=key.PhysicalKeycode!=Key.None?key.PhysicalKeycode:key.Keycode;
         Key command=ProductControls001.Normalize(_productBindings,physical,_productOptions);
-        bool pokemonName = wild?.NicknameEditor006 == editor || menus?.NicknameEditor005 == editor
-            || story?.Editor005 == editor && !editor.IsWaldaPhrase;
+        bool pokemonName = wild?.CaptureNicknameEditor == editor || menus?.NicknameEditor == editor
+            || story?.Editor == editor && !editor.IsWaldaPhrase;
         if(pokemonName)
         {
             if(physical==Key.Escape)editor.Abandon();
@@ -44,20 +44,20 @@ public partial class TraversalHost
         else if(key.Unicode is >0 and <=65535)editor.Type((char)key.Unicode);
         else
         {
-            CampaignMenuCommand001? action=command switch
+            CampaignMenuCommand? action=command switch
             {
-                Key.Up=>CampaignMenuCommand001.Up,Key.Down=>CampaignMenuCommand001.Down,
-                Key.Left=>CampaignMenuCommand001.Left,Key.Right=>CampaignMenuCommand001.Right,
-                Key.Z=>CampaignMenuCommand001.Confirm,Key.X=>CampaignMenuCommand001.Cancel,
-                Key.Shift=>CampaignMenuCommand001.Select,_=>null
+                Key.Up=>CampaignMenuCommand.Up,Key.Down=>CampaignMenuCommand.Down,
+                Key.Left=>CampaignMenuCommand.Left,Key.Right=>CampaignMenuCommand.Right,
+                Key.Z=>CampaignMenuCommand.Confirm,Key.X=>CampaignMenuCommand.Cancel,
+                Key.Shift=>CampaignMenuCommand.Select,_=>null
             };
             if(action is {} value)editor.Handle(value);
         }
         if(editor.Complete)
         {
-            if(wild?.NicknameEditor006==editor)wild.SubmitCaptureNickname006(wild.Snapshot.ExecutionId,wild.Snapshot.Revision);
-            else if(menus?.BoxNameEditor005==editor)menus.SubmitBoxName005(menus.Snapshot.Revision);
-            else if(menus?.NicknameEditor005==editor)menus.SubmitSummaryNickname005(menus.Snapshot.Revision);
+            if(wild?.CaptureNicknameEditor==editor)wild.SubmitCaptureNickname(wild.Snapshot.ExecutionId,wild.Snapshot.Revision);
+            else if(menus?.BoxNameEditor==editor)menus.SubmitBoxName(menus.Snapshot.Revision);
+            else if(menus?.NicknameEditor==editor)menus.SubmitSummaryNickname(menus.Snapshot.Revision);
             else if(story is not null)_session.Events!.SubmitNickname(story.ExecutionId,editor.Result);
         }
         RecordNicknameKey(key, command, physical);

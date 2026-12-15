@@ -2,12 +2,12 @@ using System.Text.Json;
 
 namespace Emerald.Application;
 
-internal sealed record GameSaveStateV4Acquisition(GameSaveStateV1 Domain, PlayerTrainerIdentity001 PlayerIdentity,
-    CampaignStateV1 Campaign, CampaignServicesState005 Services, CampaignAcquisitionCheckpoint006 Acquisition);
+internal sealed record GameSaveStateV4Acquisition(GameSaveStateV1 Domain, PlayerTrainerIdentity PlayerIdentity,
+    CampaignStateV1 Campaign, CampaignServicesState Services, CampaignAcquisitionCheckpoint Acquisition);
 internal sealed record GameSaveV4Acquisition(string Format, int SchemaVersion, string Compatibility,
     GameSaveStateV4Acquisition State, string IntegritySha256);
 
-internal static class CampaignAcquisitionSaveCodec006
+internal static class CampaignAcquisitionSaveCodec
 {
     internal const string Compatibility = "canonical-domain-v4-campaign-acquisition-v1";
 
@@ -16,14 +16,14 @@ internal static class CampaignAcquisitionSaveCodec006
         var payload = new GameSaveStateV4Acquisition(session.CaptureGameSave(),
             session.GameState.PlayerIdentity ?? throw new InvalidDataException("Campaign requires OTID."),
             session.CaptureCampaignState() ?? throw new InvalidDataException("Campaign unavailable."),
-            session.CaptureCampaignServices005(),
-            session.GameState.CampaignServices005!.Acquisition006!.Capture());
+            session.CaptureCampaignServices(),
+            session.GameState.CampaignServices!.Acquisition!.Capture());
         ValidateAcquisition(payload.Acquisition, payload.Domain);
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV4Acquisition(GameSaveJson.Format, 4,
             Compatibility, payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
     }
 
-    internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
     {
         var state = root.GetProperty("state");
         GameSaveJson.Shape(state, "domain playerIdentity campaign services acquisition");
@@ -47,6 +47,6 @@ internal static class CampaignAcquisitionSaveCodec006
         return new(payload.Domain, payload.PlayerIdentity, 4, payload.Campaign, payload.Services, payload.Acquisition);
     }
 
-    private static void ValidateAcquisition(CampaignAcquisitionCheckpoint006 acquisition, GameSaveStateV1 domain)
-        => _ = CampaignAcquisitionState006.FromCheckpoint(acquisition, domain.World.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
+    private static void ValidateAcquisition(CampaignAcquisitionCheckpoint acquisition, GameSaveStateV1 domain)
+        => _ = CampaignAcquisitionState.FromCheckpoint(acquisition, domain.World.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
 }

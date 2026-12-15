@@ -12,17 +12,17 @@ public sealed class FollowerArtCatalogTests
     {
         var catalog = MakeCatalog([
             new(SpeciesId.Treecko, "shared"),
-            new(SpeciesId.Treecko, "female", Gender: BattleDisplayGender001.Female),
+            new(SpeciesId.Treecko, "female", Gender: BattleDisplayGender.Female),
             new(SpeciesId.Treecko, "shiny", Shiny: true),
             new(SpeciesId.Treecko, "alternate", Form: "other", Variant: "winter"),
             new(SpeciesId.Mudkip, "another-species"),
             new(SpeciesId.Grovyle, "legacy", Shiny: null)
         ]);
-        var initial = new FollowerAppearance(SpeciesId.Treecko, "base", "default", BattleDisplayGender001.Male, false);
+        var initial = new FollowerAppearance(SpeciesId.Treecko, "base", "default", BattleDisplayGender.Male, false);
 
         Assert.Equal("shared", catalog.Find(initial)!.Actor.GraphicsId);
-        Assert.Equal("female", catalog.Find(initial with { Gender = BattleDisplayGender001.Female })!.Actor.GraphicsId);
-        Assert.Equal("shiny", catalog.Find(initial with { Shiny = true, Gender = BattleDisplayGender001.Female })!.Actor.GraphicsId);
+        Assert.Equal("female", catalog.Find(initial with { Gender = BattleDisplayGender.Female })!.Actor.GraphicsId);
+        Assert.Equal("shiny", catalog.Find(initial with { Shiny = true, Gender = BattleDisplayGender.Female })!.Actor.GraphicsId);
         Assert.Equal("alternate", catalog.Find(initial with { Form = "other", Variant = "winter" })!.Actor.GraphicsId);
         Assert.Equal("another-species", catalog.Find(initial with { Species = SpeciesId.Mudkip })!.Actor.GraphicsId);
         Assert.Equal("legacy", catalog.Find(initial with { Species = SpeciesId.Grovyle, Shiny = null })!.Actor.GraphicsId);
@@ -40,9 +40,9 @@ public sealed class FollowerArtCatalogTests
             new(SpeciesId.Treecko, "missing-texture"),
             new(SpeciesId.Mudkip, "incomplete-directions"),
             new(SpeciesId.Grovyle, "shared"),
-            new(SpeciesId.Grovyle, "specific", Gender: BattleDisplayGender001.Female)
+            new(SpeciesId.Grovyle, "specific", Gender: BattleDisplayGender.Female)
         ], textureExists: texture => texture != "res://missing-texture.png");
-        var appearance = new FollowerAppearance(SpeciesId.Treecko, "base", "default", BattleDisplayGender001.Female, false);
+        var appearance = new FollowerAppearance(SpeciesId.Treecko, "base", "default", BattleDisplayGender.Female, false);
 
         Assert.Null(catalog.Find(appearance));
         Assert.Null(catalog.Find(appearance with { Species = SpeciesId.Mudkip }));
@@ -83,7 +83,7 @@ public sealed class FollowerArtCatalogTests
         MakeCatalog([new(SpeciesId.Treecko, "before", Shiny: null), new(SpeciesId.Grovyle, "after", Shiny: null)]);
 
     private sealed record ArtEntry(SpeciesId Species, string GraphicsId, string Form = "base", string Variant = "default",
-        BattleDisplayGender001? Gender = null, bool? Shiny = false, int AnchorX = 8, int AnchorY = 16);
+        BattleDisplayGender? Gender = null, bool? Shiny = false, int AnchorX = 8, int AnchorY = 16);
 
     private static FollowerArtCatalog MakeCatalog(ArtEntry[] entries, Func<string, bool>? textureExists = null)
     {

@@ -2,15 +2,15 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record PokemonNicknameView005(SpeciesId Species, string SpeciesName,
-    string Text, int Page, int Column, int Row, BattleDisplayGender001 Gender)
+public sealed record PokemonNicknameView(SpeciesId Species, string SpeciesName,
+    string Text, int Page, int Column, int Row, BattleDisplayGender Gender)
 {
     public bool BoxName { get; init; }
     public bool WaldaPhrase { get; init; }
 }
 
 /// <summary>The original nickname keyboard is transient input, not a second party or save owner.</summary>
-public sealed class PokemonNicknameEditor005(bool boxName = false, string? waldaPhrase = null)
+public sealed class PokemonNicknameEditor(bool boxName = false, string? waldaPhrase = null)
 {
     public static readonly string[][] Keys =
     [
@@ -36,7 +36,7 @@ public sealed class PokemonNicknameEditor005(bool boxName = false, string? walda
 
     public bool Type(char character)
     {
-        if (Complete || Text.Length >= (IsWaldaPhrase ? WaldaWallpaper005.PhraseLength : boxName ? 8 : NicknameRules.MaxLength) ||
+        if (Complete || Text.Length >= (IsWaldaPhrase ? WaldaWallpaper.PhraseLength : boxName ? 8 : NicknameRules.MaxLength) ||
             !Keys.SelectMany(page => page).Any(row => row.Contains(character))) return false;
         Text += character;
         return true;
@@ -77,18 +77,18 @@ public sealed class PokemonNicknameEditor005(bool boxName = false, string? walda
         if (Column == ColumnCount && Row == 2) _lastKeyboardRow = 2;
     }
 
-    public void Handle(CampaignMenuCommand001 command)
+    public void Handle(CampaignMenuCommand command)
     {
         switch(command)
         {
-            case CampaignMenuCommand001.Up: Move(0,-1); break;
-            case CampaignMenuCommand001.Down: Move(0,1); break;
-            case CampaignMenuCommand001.Left: Move(-1,0); break;
-            case CampaignMenuCommand001.Right: Move(1,0); break;
-            case CampaignMenuCommand001.Confirm: Activate(); break;
-            case CampaignMenuCommand001.Cancel: Delete(); break;
-            case CampaignMenuCommand001.Select: ChangePage(); break;
-            case CampaignMenuCommand001.Start: Column=ColumnCount; Row=2; break;
+            case CampaignMenuCommand.Up: Move(0,-1); break;
+            case CampaignMenuCommand.Down: Move(0,1); break;
+            case CampaignMenuCommand.Left: Move(-1,0); break;
+            case CampaignMenuCommand.Right: Move(1,0); break;
+            case CampaignMenuCommand.Confirm: Activate(); break;
+            case CampaignMenuCommand.Cancel: Delete(); break;
+            case CampaignMenuCommand.Select: ChangePage(); break;
+            case CampaignMenuCommand.Start: Column=ColumnCount; Row=2; break;
         }
     }
 
@@ -111,16 +111,16 @@ public sealed class PokemonNicknameEditor005(bool boxName = false, string? walda
 
     public void Abandon() { if (!Complete) { Result = null; Complete = true; } }
 
-    public PokemonNicknameView005 Snapshot(PartyPokemon member)
+    public PokemonNicknameView Snapshot(PartyPokemon member)
     {
         var species = SpeciesCatalog.Get(member.Pokemon.Species);
         return new(member.Pokemon.Species, species.Name, Text, Page, Column, Row,
-            BattleCardData001.Gender(member.Personality,species.GenderRatio));
+            BattleCardData.Gender(member.Personality,species.GenderRatio));
     }
 
-    public PokemonNicknameView005 BoxSnapshot005() =>
-        new(default, "", Text, Page, Column, Row, BattleDisplayGender001.Genderless) { BoxName = true };
+    public PokemonNicknameView BoxSnapshot() =>
+        new(default, "", Text, Page, Column, Row, BattleDisplayGender.Genderless) { BoxName = true };
 
-    public PokemonNicknameView005 WaldaSnapshot005() =>
-        new(default, "", Text, Page, Column, Row, BattleDisplayGender001.Genderless) { WaldaPhrase = true };
+    public PokemonNicknameView WaldaSnapshot() =>
+        new(default, "", Text, Page, Column, Row, BattleDisplayGender.Genderless) { WaldaPhrase = true };
 }

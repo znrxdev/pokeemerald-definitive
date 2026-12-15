@@ -1,22 +1,22 @@
 namespace Emerald.Application;
 
-public sealed record CaptureDexFrame008(bool Dex, int Background, int Sprites, int X, int Y, bool Cry=false);
+public sealed record CaptureDexFrame(bool Dex, int Background, int Sprites, int X, int Y, bool Cry=false);
 
 /// <summary>Transient projection of displaydexinfo/pokedex.c's palette and
 /// sprite callbacks. Loading/DMA work has no emulated GBA cycle duration.</summary>
-public sealed class CaptureDexTransition008
+public sealed class CaptureDexTransition
 {
     public bool Entering {get;}
-    public IReadOnlyList<CaptureDexFrame008> Frames {get;}
+    public IReadOnlyList<CaptureDexFrame> Frames {get;}
     public int CryTick {get;}
 
-    public CaptureDexTransition008(bool entering)
+    public CaptureDexTransition(bool entering)
     {
         Entering=entering;
-        var frames=new List<CaptureDexFrame008>();
+        var frames=new List<CaptureDexFrame>();
         void Fade(int start,int target,bool dex,bool onlyBackground)
         {
-            var fade=new SourcePaletteFade005(start,target);
+            var fade=new SourcePaletteFade(start,target);
             do
             {
                 int slide=entering?0:frames.Count;

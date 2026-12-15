@@ -25,22 +25,22 @@ public sealed class CampaignBagStacks008Tests
         bag.ReorderSourceStacks("POCKET_POKE_BALLS", [2,1,0]);
         var rng = session.GameState.RandomState;
         var otid = session.GameState.PlayerIdentity;
-        var history = JsonSerializer.Serialize(session.GameState.CampaignServices005!.Acquisition006!.Capture());
+        var history = JsonSerializer.Serialize(session.GameState.CampaignServices!.Acquisition!.Capture());
         var directory = Path.Combine(Path.GetTempPath(),"Consolidation008",Guid.NewGuid().ToString("N"));
         var store = new GameSaveStore(directory);
         Directory.CreateDirectory(directory);
-        File.WriteAllBytes(Path.Combine(directory,"stacks.json"),CampaignBagSaveCodec008.Encode(session));
+        File.WriteAllBytes(Path.Combine(directory,"stacks.json"),CampaignBagSaveCodec.Encode(session));
         var bytes = File.ReadAllBytes(Path.Combine(directory,"stacks.json"));
-        var decoded = GameSaveIdentityCodec001.Decode(bytes);
+        var decoded = GameSaveIdentityCodec.Decode(bytes);
         Assert.Equal(5,decoded.SchemaVersion);
-        Assert.Equal(bag.StackSnapshot(),decoded.BagStacks008);
+        Assert.Equal(bag.StackSnapshot(),decoded.BagStacks);
         var load = store.Load("stacks.json",session);
         Assert.True(load.Success,load.Reason);
         Assert.Equal(rng,load.Candidate!.GameState.RandomState);
         Assert.Equal(otid,load.Candidate.GameState.PlayerIdentity);
-        Assert.Equal(history,JsonSerializer.Serialize(load.Candidate.GameState.CampaignServices005!.Acquisition006!.Capture()));
+        Assert.Equal(history,JsonSerializer.Serialize(load.Candidate.GameState.CampaignServices!.Acquisition!.Capture()));
         Assert.Equal(bag.StackSnapshot(),load.Candidate.GameState.Inventory.StackSnapshot());
-        Assert.Equal(bytes,CampaignBagSaveCodec008.Encode(load.Candidate));
+        Assert.Equal(bytes,CampaignBagSaveCodec.Encode(load.Candidate));
     }
 
     [Theory]
@@ -51,31 +51,31 @@ public sealed class CampaignBagStacks008Tests
         var session = Session();
         var state = session.GameState;
         state.Inventory.TryAdd(ItemId.Potion,1000);
-        var menu = new CampaignMenuSession001(state,()=>true,hasFlag:_=>false,
+        var menu = new CampaignMenuSession(state,()=>true,hasFlag:_=>false,
             playerName:()=>session.PlayerName,currentMap:()=>"MAP_OLDALE_TOWN_MART");
-        void Press(CampaignMenuCommand001 c) => Assert.True(menu.Handle(menu.Snapshot.Revision,c));
+        void Press(CampaignMenuCommand c) => Assert.True(menu.Handle(menu.Snapshot.Revision,c));
         if (sell)
         {
             Assert.False(menu.Execute("shop","Mart"));
-            Press(CampaignMenuCommand001.Down);
-            Press(CampaignMenuCommand001.Confirm);
+            Press(CampaignMenuCommand.Down);
+            Press(CampaignMenuCommand.Confirm);
         }
         else
         {
             menu.OpenField();
-            Press(CampaignMenuCommand001.Confirm); // Empty party: BAG first.
+            Press(CampaignMenuCommand.Confirm); // Empty party: BAG first.
         }
         Assert.Equal(new ushort[] {999,1},menu.Snapshot.Items.Select(row=>row.Quantity));
-        Press(CampaignMenuCommand001.Down);
-        Press(CampaignMenuCommand001.Confirm);
+        Press(CampaignMenuCommand.Down);
+        Press(CampaignMenuCommand.Confirm);
         if (!sell)
         {
-            Press(CampaignMenuCommand001.Down); // TOSS, two-by-two grid.
-            Press(CampaignMenuCommand001.Confirm);
+            Press(CampaignMenuCommand.Down); // TOSS, two-by-two grid.
+            Press(CampaignMenuCommand.Confirm);
         }
         Assert.Equal("Confirm",menu.Page);
         Assert.Equal(1,menu.Snapshot.Quantity);
-        Press(CampaignMenuCommand001.Confirm);
+        Press(CampaignMenuCommand.Confirm);
         Assert.Equal(999,state.Inventory.Count(ItemId.Potion));
         Assert.Equal(sell ? new ushort[] {998,1} : new ushort[] {999},
             state.Inventory.PocketStacks("POCKET_ITEMS").Select(row=>row.Quantity));
@@ -86,18 +86,18 @@ public sealed class CampaignBagStacks008Tests
     {
         var session = Session();
         session.GameState.Inventory.TryAdd(ItemId.PremierBall,1000);
-        var node = JsonNode.Parse(CampaignBagSaveCodec008.Encode(session))!;
+        var node = JsonNode.Parse(CampaignBagSaveCodec.Encode(session))!;
         node["state"]!["bagStacks"]![1]!["quantity"] = 2;
         byte[] state = JsonSerializer.SerializeToUtf8Bytes(node["state"],GameSaveJson.Options);
         node["integritySha256"] = Convert.ToHexString(SHA256.HashData(state));
         var directory = Path.Combine(Path.GetTempPath(),"Consolidation008",Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
         File.WriteAllText(Path.Combine(directory,"bad.json"),node.ToJsonString());
-        var before = GameSaveIdentityCodec001.Encode(session);
+        var before = GameSaveIdentityCodec.Encode(session);
         var load = new GameSaveStore(directory).Load("bad.json",session);
         Assert.False(load.Success);
         Assert.Null(load.Candidate);
-        Assert.Equal(before,GameSaveIdentityCodec001.Encode(session));
+        Assert.Equal(before,GameSaveIdentityCodec.Encode(session));
     }
 
     [Fact]
@@ -123,18 +123,18 @@ public sealed class CampaignBagStacks008Tests
     public void V3UpgradeToV6RecordsOnlyKnownPilesAndDoesNotInventAcquisitionHistory()
     {
         var session=Session();
-        session.GameState.CampaignServices005!.Acquisition006=null;
+        session.GameState.CampaignServices!.Acquisition=null;
         var old=CampaignServicesSaveCodec.Encode(session,session.CaptureGameSave());
-        var legacy=GameSaveIdentityCodec001.Decode(old);
+        var legacy=GameSaveIdentityCodec.Decode(old);
         Assert.Equal(3,legacy.SchemaVersion);
         session=session.CreateGameSaveCandidate(legacy);
-        Assert.Null(session.GameState.PokedexPreferences002);
+        Assert.Null(session.GameState.PokedexPreferences);
         session.GameState.Inventory.TryAdd(ItemId.Potion,1000);
-        var next=GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session));
+        var next=GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
         Assert.Equal(6,next.SchemaVersion);
         Assert.Null(next.Acquisition);
         var restored=session.CreateGameSaveCandidate(next);
-        Assert.Null(restored.GameState.CampaignServices005!.Acquisition006);
+        Assert.Null(restored.GameState.CampaignServices!.Acquisition);
         Assert.Equal(1000,restored.GameState.Inventory.Count(ItemId.Potion));
     }
 
@@ -145,7 +145,7 @@ public sealed class CampaignBagStacks008Tests
         var domain=session.CaptureGameSave();
         var legacy=domain with {Inventory=domain.Inventory with {SourcePocketProfile=null}};
         Assert.Throws<InvalidDataException>(()=>session.CreateGameSaveCandidate(legacy,
-            session.GameState.PlayerIdentity,session.CaptureCampaignState(),session.CaptureCampaignServices005(),
+            session.GameState.PlayerIdentity,session.CaptureCampaignState(),session.CaptureCampaignServices(),
             null,[]));
     }
 }

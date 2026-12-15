@@ -19,7 +19,7 @@ public partial class BootHost
         _opening.FitWindow();
     }
 
-    private bool HandleOpeningInput(GameAction001? action)
+    private bool HandleOpeningInput(GameAction? action)
     {
         if (_opening is not { } opening)
             return false;
@@ -35,11 +35,11 @@ public partial class BootHost
             case FrontendPhase.Title:
                 if (opening.TitleLeaving)
                     return true;
-                if (!opening.TitleReady && action is GameAction001.A or GameAction001.B or GameAction001.Start or GameAction001.Select)
+                if (!opening.TitleReady && action is GameAction.A or GameAction.B or GameAction.Start or GameAction.Select)
                     opening.SkipTitleReveal();
-                else if (opening.TitleReady && action is GameAction001.A or GameAction001.Start)
+                else if (opening.TitleReady && action is GameAction.A or GameAction.Start)
                     opening.LeaveTitle();
-                else if (opening.TitleReady && action == GameAction001.B && !opening.Classic)
+                else if (opening.TitleReady && action == GameAction.B && !opening.Classic)
                     opening.LeaveTitle(replay: true);
                 return true;
             default:

@@ -21,19 +21,19 @@ public sealed class BattlePartyMenu005Tests
     public void BattleDisplayOrderKeepsActiveFirstAndMapsBackToTheUnchangedFieldOwner()
     {
         var party=Party();string before=JsonSerializer.Serialize(party.Snapshot());
-        var menu=new BattlePartyMenu005(party,false);
+        var menu=new BattlePartyMenu(party,false);
         Assert.Equal(new[]{2,0,1},menu.PartyOrder);
         Assert.Equal(new uint[]{303,101,202},menu.Snapshot(7).Party.Select(p=>p.Personality));
         menu.Handle(Down);menu.Handle(Confirm);
         Assert.Equal(new[]{"SHIFT","SUMMARY","CANCEL"},menu.Snapshot(8).Entries);
-        Assert.Equal(new BattlePartyDecision005(SwitchSlot:0),menu.Handle(Confirm));
+        Assert.Equal(new BattlePartyDecision(SwitchSlot:0),menu.Handle(Confirm));
         Assert.Equal(before,JsonSerializer.Serialize(party.Snapshot()));
     }
 
     [Fact]
     public void SourceGridIncludesFaintedMembersAndRemembersTheRightColumn()
     {
-        var menu=new BattlePartyMenu005(Party(),false);
+        var menu=new BattlePartyMenu(Party(),false);
         menu.Handle(Right);menu.Handle(Down);Assert.Equal(2,menu.Snapshot(0).PartySelection);
         menu.Handle(Left);Assert.Equal(0,menu.Snapshot(0).PartySelection);
         menu.Handle(Right);Assert.Equal(2,menu.Snapshot(0).PartySelection);
@@ -45,7 +45,7 @@ public sealed class BattlePartyMenu005Tests
     [Fact]
     public void ActiveAndFaintedSelectionsKeepTheirSourceNoticesWithoutRequestingASwitch()
     {
-        var party=Party();var menu=new BattlePartyMenu005(party,false);
+        var party=Party();var menu=new BattlePartyMenu(party,false);
         menu.Handle(Confirm);Assert.Null(menu.Handle(Confirm).SwitchSlot);
         Assert.Equal("THIRD is already\nin battle!",Assert.Single(menu.Snapshot(0).Details));
         menu.Handle(Confirm);menu.Handle(Down);menu.Handle(Down);menu.Handle(Confirm);
@@ -57,7 +57,7 @@ public sealed class BattlePartyMenu005Tests
     [Fact]
     public void ForcedReplacementCannotCancelAndUsesTheSourceSendOutAction()
     {
-        var menu=new BattlePartyMenu005(Party(),true);
+        var menu=new BattlePartyMenu(Party(),true);
         Assert.False(menu.Handle(Cancel).Closed);
         menu.Handle(Up);Assert.False(menu.Handle(Confirm).Closed);
         menu.Handle(Down);menu.Handle(Down);menu.Handle(Confirm);
@@ -69,7 +69,7 @@ public sealed class BattlePartyMenu005Tests
     public void SummaryReusesTheReadOnlyContractAndNeverReordersMovesOrChangesPp()
     {
         var party=Party();string before=JsonSerializer.Serialize(party.Snapshot());
-        var menu=new BattlePartyMenu005(party,false);
+        var menu=new BattlePartyMenu(party,false);
         menu.Handle(Confirm);menu.Handle(Down);menu.Handle(Confirm);
         var summary=menu.Snapshot(0).Summary!;
         Assert.Equal(303u,summary.Member.Personality);Assert.True(summary.LockedMoves);Assert.False(summary.CanRename);
@@ -87,16 +87,16 @@ public sealed class BattlePartyMenu005Tests
         var party=new PartyState();party.Add(lead);party.Add(reserve);party.SelectActive(0);
         var state=new ApplicationGameState(party,new Sfc32Random(12).Capture());
         var enemy=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Wurmple,2,ref random);
-        var battle=new EncounterBattleSession067("native-party",state,enemy,new(0,0));
-        var menu=new EncounterBattleMenu067(battle);
+        var battle=new EncounterBattleSession("native-party",state,enemy,new(0,0));
+        var menu=new EncounterBattleMenu(battle);
         void Press(CampaignBattleCommand command)=>Assert.True(menu.Handle(menu.Snapshot.ExecutionId,menu.Snapshot.Revision,command));
-        Press(Down);Press(Confirm);Assert.Equal("Party",menu.Snapshot.Party005!.Page);
+        Press(Down);Press(Confirm);Assert.Equal("Party",menu.Snapshot.Party!.Page);
         var before=battle.RandomState;
         Press(Down);Press(Confirm);
         Assert.Equal(0,battle.Revision);Assert.Equal(before,battle.RandomState);
         Press(Confirm);
         Assert.Equal(1,battle.Revision);Assert.Equal(1,party.ActiveSlot);
-        Assert.Null(menu.Snapshot.Party005);
+        Assert.Null(menu.Snapshot.Party);
         Assert.Equal(lead.Personality,party.Slots[0]!.Personality);Assert.Equal(reserve.Personality,party.Slots[1]!.Personality);
     }
 }

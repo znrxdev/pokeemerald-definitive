@@ -2,14 +2,14 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed partial class CampaignItemServices001
+public sealed partial class CampaignItemServices
 {
     /// <summary>The same party/BAG transaction also serves the existing boxed owner.
     /// The preview inventory is never published as a second live owner.</summary>
-    public CampaignItemResult001 ChangeHeld005(int? partySlot,StorageSlot? boxSlot,ItemId? item)
-        => ChangeHeldItem005(partySlot, boxSlot, item, null);
+    public CampaignItemResult ChangeHeld(int? partySlot,StorageSlot? boxSlot,ItemId? item)
+        => ChangeHeldItem(partySlot, boxSlot, item, null);
 
-    private CampaignItemResult001 ChangeHeldItem005(int? partySlot, StorageSlot? boxSlot, ItemId? item,
+    private CampaignItemResult ChangeHeldItem(int? partySlot, StorageSlot? boxSlot, ItemId? item,
         WrittenMail? written)
     {
         if(partySlot.HasValue==boxSlot.HasValue)throw new ArgumentException("Select one existing Pokémon owner.");
@@ -20,11 +20,11 @@ public sealed partial class CampaignItemServices001
                 return new(false,"Select a POKéMON.");
             member=party;
         }
-        else member=state.CampaignServices005?.Storage.Get(boxSlot!.Value)
+        else member=state.CampaignServices?.Storage.Get(boxSlot!.Value)
             ??throw new InvalidOperationException("No Pokémon at the selected box slot.");
-        if (member.HeldItem is { } equipped && SourceStorageReleaseRules005.IsMail(equipped))
+        if (member.HeldItem is { } equipped && SourceStorageReleaseRules.IsMail(equipped))
             return new(false, "MAIL must be removed before\nholding an item.");
-        if(item is {} give && written is null && (!Describe(give).OrdinaryTransferReviewed || SourceStorageReleaseRules005.IsMail(give)))
+        if(item is {} give && written is null && (!Describe(give).OrdinaryTransferReviewed || SourceStorageReleaseRules.IsMail(give)))
             return new(false,"That item can't be held.");
         if(item is null&&member.HeldItem is null)return new(false,"No item is held.");
         var candidate=InventoryState.FromCheckpoint(state.Inventory.CaptureCheckpoint());
@@ -40,7 +40,7 @@ public sealed partial class CampaignItemServices001
         if(item is {} remove&&!state.Inventory.TryRemove(remove,1))throw new InvalidOperationException("BAG changed after held-item preflight.");
         if(member.HeldItem is {} prior&&!state.Inventory.TryAdd(prior,1))throw new InvalidOperationException("BAG changed after held-item preflight.");
         if(partySlot is {} target)state.Party.UpdateSlot(target,_=>updated);
-        else state.CampaignServices005!.Storage.ReplaceFromPc(boxSlot!.Value,member,updated);
+        else state.CampaignServices!.Storage.ReplaceFromPc(boxSlot!.Value,member,updated);
         string name=member.Nickname??SpeciesCatalog.Get(member.Pokemon.Species).Name;
         string message=item is {} newItem?member.HeldItem is {} replaced
             ?$"The {Describe(replaced).Name} was taken and\nreplaced with the {Describe(newItem).Name}."

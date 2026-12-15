@@ -5,7 +5,7 @@ using Emerald.Core;
 using Emerald.MapImport;
 using Emerald.World;
 using Xunit;
-using static Emerald.Application.CampaignMenuCommand001;
+using static Emerald.Application.CampaignMenuCommand;
 
 namespace Emerald.Application.Tests;
 
@@ -15,21 +15,21 @@ public sealed class EasyChatProfile002Tests
     private const string Used = "FLAG_SYS_CHAT_USED";
     private static readonly ushort[] Default = [2601, 4128, 526, 2611];
 
-    private static EasyChatPhraseEditor002 Editor()
+    private static EasyChatPhraseEditor Editor()
     {
-        var editor = new EasyChatPhraseEditor002("editor", EasyChatPurpose002.Profile, Default,
+        var editor = new EasyChatPhraseEditor("editor", EasyChatPurpose.Profile, Default,
             new(new HashSet<int>()));
         Settle(editor);
         return editor;
     }
 
-    private static void Settle(EasyChatPhraseEditor002 editor)
+    private static void Settle(EasyChatPhraseEditor editor)
     {
-        for (int tick = 0; tick < 80 && editor.Snapshot.Motion != EasyChatMotion002.None; tick++) editor.Tick();
-        Assert.Equal(EasyChatMotion002.None, editor.Snapshot.Motion);
+        for (int tick = 0; tick < 80 && editor.Snapshot.Motion != EasyChatMotion.None; tick++) editor.Tick();
+        Assert.Equal(EasyChatMotion.None, editor.Snapshot.Motion);
     }
 
-    private static void Press(EasyChatPhraseEditor002 editor, CampaignMenuCommand001 key)
+    private static void Press(EasyChatPhraseEditor editor, CampaignMenuCommand key)
     {
         Assert.True(editor.Input(key, true), key.ToString());
         editor.Input(key, false);
@@ -42,14 +42,14 @@ public sealed class EasyChatProfile002Tests
         var editor = Editor();
         Assert.Equal(Default, editor.Snapshot.Draft);
         Assert.Equal((0, 0, false), (editor.Snapshot.PhraseColumn, editor.Snapshot.PhraseRow, editor.Snapshot.Alphabet));
-        Assert.Equal("I AM A\nPOKéMON FRIEND", EasyChatDisplayText002.Profile(new(2601, 4128, 526, 2611)));
-        Assert.Equal("I AM \nPOKéMON FRIEND", EasyChatDisplayText002.Profile(new(2601, 65535, 526, 2611)));
-        Assert.Equal("A\nPOKéMON FRIEND", EasyChatDisplayText002.Profile(new(65535, 4128, 526, 2611)));
-        Assert.Equal("???", EasyChatDisplayText002.Word(65534));
-        Assert.Equal("APPEAL", EasyChatDisplayText002.Word(8704));
-        Assert.Equal("\uE053RS", EasyChatDisplayText002.Word(1113));
-        Assert.Equal("\uE055\uE056\uE057\uE058\uE059", EasyChatDisplayText002.Word(8722));
-        Assert.Equal("------------", EasyChatDisplayText002.Word(65535, showEmpty: true));
+        Assert.Equal("I AM A\nPOKéMON FRIEND", EasyChatDisplayText.Profile(new(2601, 4128, 526, 2611)));
+        Assert.Equal("I AM \nPOKéMON FRIEND", EasyChatDisplayText.Profile(new(2601, 65535, 526, 2611)));
+        Assert.Equal("A\nPOKéMON FRIEND", EasyChatDisplayText.Profile(new(65535, 4128, 526, 2611)));
+        Assert.Equal("???", EasyChatDisplayText.Word(65534));
+        Assert.Equal("APPEAL", EasyChatDisplayText.Word(8704));
+        Assert.Equal("\uE053RS", EasyChatDisplayText.Word(1113));
+        Assert.Equal("\uE055\uE056\uE057\uE058\uE059", EasyChatDisplayText.Word(8722));
+        Assert.Equal("------------", EasyChatDisplayText.Word(65535, showEmpty: true));
     }
 
     [Theory]
@@ -63,7 +63,7 @@ public sealed class EasyChatProfile002Tests
             Press(editor, Down);
             Press(editor, Down);
             Press(editor, Confirm);
-            Assert.Equal(EasyChatPage002.DeleteAllPrompt, editor.Snapshot.Page);
+            Assert.Equal(EasyChatPage.DeleteAllPrompt, editor.Snapshot.Page);
             Assert.False(editor.Snapshot.Yes);
             Press(editor, Cancel);
             Assert.Equal(Default, editor.Snapshot.Draft);
@@ -71,10 +71,10 @@ public sealed class EasyChatProfile002Tests
             Press(editor, Up);
             Press(editor, Confirm);
             Assert.Equal(new ushort[] {65535,65535,65535,65535}, editor.Snapshot.Draft);
-            Assert.Equal(EasyChatPage002.Footer, editor.Snapshot.Page);
+            Assert.Equal(EasyChatPage.Footer, editor.Snapshot.Page);
         }
         Press(editor, Start);
-        Assert.Equal(EasyChatPage002.ExitPrompt, editor.Snapshot.Page);
+        Assert.Equal(EasyChatPage.ExitPrompt, editor.Snapshot.Page);
         Assert.False(editor.Snapshot.Yes);
         Press(editor, Up);
         Press(editor, Confirm);
@@ -91,14 +91,14 @@ public sealed class EasyChatProfile002Tests
         Press(editor, Left);
         Press(editor, Down);
         Press(editor, Confirm);
-        Assert.Equal(EasyChatPage002.Keyboard, editor.Snapshot.Page);
+        Assert.Equal(EasyChatPage.Keyboard, editor.Snapshot.Page);
         Assert.Equal(new ushort[] {65535,4128,526,2611}, editor.Snapshot.Draft);
         Press(editor, Cancel);
         Press(editor, Start);
-        Assert.Equal(EasyChatPage002.ConfirmPrompt, editor.Snapshot.Page);
+        Assert.Equal(EasyChatPage.ConfirmPrompt, editor.Snapshot.Page);
         Assert.True(editor.Snapshot.Yes);
         Press(editor, Cancel);
-        Assert.Equal(EasyChatPage002.Phrase, editor.Snapshot.Page);
+        Assert.Equal(EasyChatPage.Phrase, editor.Snapshot.Page);
         Assert.Null(editor.Result);
         Press(editor, Start);
         Press(editor, Confirm);
@@ -160,9 +160,9 @@ public sealed class EasyChatProfile002Tests
                 Flags = used ? domain.World.Flags.Append(Used).ToArray() : domain.World.Flags }
         };
         return fresh.CreateGameSaveCandidate(domain, fresh.GameState.PlayerIdentity,
-            services: fresh.CaptureCampaignServices005(), acquisition: fresh.GameState.CampaignServices005!.Acquisition006!.Capture(),
-            stacks008: fresh.GameState.Inventory.StackSnapshot().ToArray(), campaignBerries002: fresh.CaptureCampaignStateV2(),
-            advanceBerryTime002: false, pokedexPreferences002: legacyPreferences ? null : fresh.GameState.PokedexPreferences002);
+            services: fresh.CaptureCampaignServices(), acquisition: fresh.GameState.CampaignServices!.Acquisition!.Capture(),
+            stacks: fresh.GameState.Inventory.StackSnapshot().ToArray(), campaignBerries: fresh.CaptureCampaignStateV2(),
+            advanceBerryTime: false, pokedexPreferences: legacyPreferences ? null : fresh.GameState.PokedexPreferences);
     }
 
     private static void Advance(TraversalSession session, Func<bool> ready)
@@ -181,23 +181,23 @@ public sealed class EasyChatProfile002Tests
         Assert.True(ready(), events.Snapshot.LastResult + " " + events.Snapshot.Phase);
     }
 
-    private static void Input(TraversalSession session, CampaignMenuCommand001 key)
+    private static void Input(TraversalSession session, CampaignMenuCommand key)
     {
         var events = session.Events!;
-        Assert.True(events.HandleEasyChat002(events.Snapshot.ExecutionId!, key, true), key.ToString());
-        events.HandleEasyChat002(events.Snapshot.ExecutionId!, key, false);
+        Assert.True(events.HandleEasyChat(events.Snapshot.ExecutionId!, key, true), key.ToString());
+        events.HandleEasyChat(events.Snapshot.ExecutionId!, key, false);
     }
 
     private static void Open(TraversalSession session)
     {
         Assert.True(session.Interact().Accepted, session.Events!.Snapshot.LastResult);
-        Advance(session, () => session.Events!.EasyChatChoice002 is not null);
+        Advance(session, () => session.Events!.EasyChatChoice is not null);
         session.Tick(null);
         session.Tick(null);
     }
 
     private static void ReadyEditor(TraversalSession session) => Advance(session,
-        () => session.Events!.EasyChatEditor002 is { Motion: EasyChatMotion002.None });
+        () => session.Events!.EasyChatEditor is { Motion: EasyChatMotion.None });
 
     private static void End(TraversalSession session)
     {
@@ -217,18 +217,18 @@ public sealed class EasyChatProfile002Tests
         Input(session, Down);
         Input(session, Confirm);
         Advance(session, () => session.Events!.Snapshot.Dialogue?.MessageId == "ProfileMan_Text_EasyChatExplanation");
-        Advance(session, () => session.Events!.EasyChatChoice002 is not null);
+        Advance(session, () => session.Events!.EasyChatChoice is not null);
         session.Tick(null);
         session.Tick(null);
-        Assert.Equal(0, session.Events!.EasyChatChoice002!.Selection);
+        Assert.Equal(0, session.Events!.EasyChatChoice!.Selection);
         Input(session, Cancel);
         End(session);
         Assert.DoesNotContain(Used, session.WorldSnapshot.Flags);
         Assert.Equal(before, session.GameState.RandomState);
-        var decoded = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session));
+        var decoded = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
         Assert.Equal(6, decoded.SchemaVersion);
-        Assert.Null(decoded.EasyChatProfile002);
-        Assert.Null(decoded.PokedexPreferences002);
+        Assert.Null(decoded.EasyChatProfile);
+        Assert.Null(decoded.PokedexPreferences);
     }
 
     [Theory]
@@ -241,10 +241,10 @@ public sealed class EasyChatProfile002Tests
         Open(session);
         Input(session, Confirm);
         ReadyEditor(session);
-        Assert.Equal(Default, session.Events!.EasyChatEditor002!.Draft);
+        Assert.Equal(Default, session.Events!.EasyChatEditor!.Draft);
         Assert.NotNull(session.SaveBlockedReason);
-        Assert.Throws<InvalidOperationException>(() => GameSaveIdentityCodec001.Encode(session));
-        Assert.False(session.Events.HandleEasyChat002("stale-owner", Confirm, true));
+        Assert.Throws<InvalidOperationException>(() => GameSaveIdentityCodec.Encode(session));
+        Assert.False(session.Events.HandleEasyChat("stale-owner", Confirm, true));
         Input(session, Confirm);
         ReadyEditor(session);
         Input(session, Confirm);
@@ -267,8 +267,8 @@ public sealed class EasyChatProfile002Tests
         }
         Advance(session, () => session.Events.Snapshot.Dialogue?.MessageId == "ProfileMan_Text_FantasticProfile");
         End(session);
-        var profile = new EasyChatProfile002(533, 4128, 526, 2611);
-        Assert.Equal(profile, session.GameState.CampaignServices005!.EasyChatProfile002);
+        var profile = new EasyChatProfile(533, 4128, 526, 2611);
+        Assert.Equal(profile, session.GameState.CampaignServices!.EasyChatProfile);
         Assert.Contains(Used, session.WorldSnapshot.Flags);
         var after = session.CaptureGameSave();
         Assert.Equal(before.WorldRandom, after.WorldRandom);
@@ -278,27 +278,27 @@ public sealed class EasyChatProfile002Tests
         string directory = Path.Combine(Path.GetTempPath(), "EasyChatProfile002", Guid.NewGuid().ToString("N"));
         var store = new GameSaveStore(directory);
         Assert.True(store.Save("profile.json", session).Success);
-        var decoded = GameSaveIdentityCodec001.Decode(File.ReadAllBytes(Path.Combine(directory, "profile.json")));
+        var decoded = GameSaveIdentityCodec.Decode(File.ReadAllBytes(Path.Combine(directory, "profile.json")));
         Assert.Equal(8, decoded.SchemaVersion);
-        Assert.Equal(profile, decoded.EasyChatProfile002);
-        Assert.Equal(session.GameState.PokedexPreferences002, decoded.PokedexPreferences002);
+        Assert.Equal(profile, decoded.EasyChatProfile);
+        Assert.Equal(session.GameState.PokedexPreferences, decoded.PokedexPreferences);
         var loaded = store.Load("profile.json", AtProfile());
         Assert.True(loaded.Success, loaded.Reason);
         var copy = loaded.Candidate!;
         Assert.Equal(session.GameState.PlayerIdentity, copy.GameState.PlayerIdentity);
         Assert.Equal(after.WorldRandom, copy.CaptureGameSave().WorldRandom);
-        Assert.Equal(profile, copy.GameState.CampaignServices005!.EasyChatProfile002);
+        Assert.Equal(profile, copy.GameState.CampaignServices!.EasyChatProfile);
         Open(copy);
         Assert.Equal("ProfileMan_Text_MayISeeYourNewProfile", copy.Events!.Snapshot.Dialogue?.MessageId);
         Input(copy, Confirm);
         ReadyEditor(copy);
-        Assert.Equal(new ushort[] {533,4128,526,2611}, copy.Events.EasyChatEditor002!.Draft);
+        Assert.Equal(new ushort[] {533,4128,526,2611}, copy.Events.EasyChatEditor!.Draft);
         Input(copy, Cancel);
         ReadyEditor(copy);
         Input(copy, Up);
         Input(copy, Confirm);
         End(copy);
-        Assert.Equal(profile, copy.GameState.CampaignServices005.EasyChatProfile002);
+        Assert.Equal(profile, copy.GameState.CampaignServices.EasyChatProfile);
     }
 
     [Fact]
@@ -309,14 +309,14 @@ public sealed class EasyChatProfile002Tests
         Assert.Equal("ProfileMan_Text_MayISeeYourNewProfile", session.Events!.Snapshot.Dialogue?.MessageId);
         Input(session, Confirm);
         ReadyEditor(session);
-        Assert.Equal(new ushort[] {65535,65535,65535,65535}, session.Events.EasyChatEditor002!.Draft);
+        Assert.Equal(new ushort[] {65535,65535,65535,65535}, session.Events.EasyChatEditor!.Draft);
         Input(session, Cancel);
         ReadyEditor(session);
         Input(session, Up);
         Input(session, Confirm);
         End(session);
         Assert.Contains(Used, session.WorldSnapshot.Flags);
-        Assert.Null(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session)).EasyChatProfile002);
+        Assert.Null(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)).EasyChatProfile);
     }
 
     [Theory]
@@ -328,10 +328,10 @@ public sealed class EasyChatProfile002Tests
     public void SaveRejectsMalformedProfileBeforeReplacingTheCurrentOwners(string mutation)
     {
         var current = AtProfile();
-        var before = GameSaveIdentityCodec001.Encode(current);
+        var before = GameSaveIdentityCodec.Encode(current);
         var sender = AtProfile(used: true);
-        sender.GameState.CampaignServices005!.EasyChatProfile002 = new(533, 4128, 526, 2611);
-        var root = JsonNode.Parse(GameSaveIdentityCodec001.Encode(sender))!;
+        sender.GameState.CampaignServices!.EasyChatProfile = new(533, 4128, 526, 2611);
+        var root = JsonNode.Parse(GameSaveIdentityCodec.Encode(sender))!;
         var state = root["state"]!;
         var words = state["profile"]!;
         switch (mutation)
@@ -352,6 +352,6 @@ public sealed class EasyChatProfile002Tests
         var loaded = new GameSaveStore(directory).Load("invalid.json", current);
         Assert.False(loaded.Success, loaded.Reason);
         Assert.Null(loaded.Candidate);
-        Assert.Equal(before, GameSaveIdentityCodec001.Encode(current));
+        Assert.Equal(before, GameSaveIdentityCodec.Encode(current));
     }
 }

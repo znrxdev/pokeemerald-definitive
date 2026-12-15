@@ -38,7 +38,7 @@ public sealed class WaterEncounter002Tests
         string map=v.GetProperty("Map").GetString()!;
         int behavior=map=="MAP_ROUTE103"?21:16;
         var state=ApplicationGameState.Empty(v.GetProperty("Seed").GetUInt32());
-        var field=new LandWildEncounter067(state);
+        var field=new LandWildEncounter(state);
         var lead=Lead();
         Assert.Equal(State(v.GetProperty("Initial")),state.RandomState);
         for(int i=0;i<4;i++)Assert.Equal(WildStepStatus.Immunity,field.Step(map,behavior,lead,surfing:true).Status);
@@ -114,7 +114,7 @@ public sealed class WaterEncounter002Tests
             Assert.InRange(member.Moves.Count,1,4);
             var owner=ApplicationGameState.Empty(20);
             owner.Party.SetSlot(0,Lead());owner.Party.SelectActive(0);
-            var battle=new EncounterBattleSession067("water-profile",owner,member,new(0,0));
+            var battle=new EncounterBattleSession("water-profile",owner,member,new(0,0));
             Assert.Same(owner.Party,battle.Party);
             Assert.Equal(member.Personality,battle.OpponentPersonality);
             Assert.Equal(EncounterOutcome.Active,battle.Outcome);
@@ -127,7 +127,7 @@ public sealed class WaterEncounter002Tests
     [InlineData("MAP_ROUTE103",21,false)]
     public void InvalidTerrainMapOrTravelModeDoesNotRollAnEncounter(string map,int behavior,bool surfing)
     {
-        var owner=ApplicationGameState.Empty(3);var field=new LandWildEncounter067(owner);var lead=Lead();
+        var owner=ApplicationGameState.Empty(3);var field=new LandWildEncounter(owner);var lead=Lead();
         for(int i=0;i<4;i++)field.Step(map,behavior,lead,surfing:surfing);
         var before=owner.RandomState;
         for(int i=0;i<20;i++)Assert.Equal(WildStepStatus.NoEncounter,field.Step(map,behavior,lead,surfing:surfing).Status);
@@ -137,7 +137,7 @@ public sealed class WaterEncounter002Tests
     [Fact]
     public void RejectedLeadModifierIsAtomicInWaterAndPreservesTheImmunityCounter()
     {
-        var owner=ApplicationGameState.Empty(8);var field=new LandWildEncounter067(owner);
+        var owner=ApplicationGameState.Empty(8);var field=new LandWildEncounter(owner);
         var before=owner.RandomState;
         var result=field.Step("MAP_ROUTE102",16,Lead() with{HeldItem=ItemId.WhiteHerb},surfing:true);
         Assert.Equal(WildStepStatus.Unsupported,result.Status);
@@ -150,7 +150,7 @@ public sealed class WaterEncounter002Tests
         using var corpus=Oracle();
         var v=corpus.RootElement.GetProperty("Vectors").EnumerateArray().First();
         var state=ApplicationGameState.Empty(v.GetProperty("Seed").GetUInt32());
-        var field=new LandWildEncounter067(state);var lead=Lead();
+        var field=new LandWildEncounter(state);var lead=Lead();
         for(int i=0;i<4;i++)field.Step("MAP_ROUTE102",16,lead,surfing:true);
         for(int i=1;i<v.GetProperty("Attempts").GetInt32();i++)field.Step("MAP_ROUTE102",16,lead,surfing:true);
         var highLead=lead with{Pokemon=lead.Pokemon with{Level=100,Experience=ExperienceTables.MediumSlow(100)}};
@@ -182,7 +182,7 @@ public sealed class WaterEncounter002Tests
         const string map = "MAP_TEST_NATIVE_POND";
         WorldEncounterTable land = new(180, [new(SpeciesId.Poochyena, 4, 5, 100)]);
         WorldEncounterTable water = new(180, [new((SpeciesId)72, 5, 7, 90), new((SpeciesId)183, 8, 9, 10)]);
-        var field = new LandWildEncounter067(ApplicationGameState.Empty(seed));
+        var field = new LandWildEncounter(ApplicationGameState.Empty(seed));
         var lead = Lead();
         var before = field.RandomState;
         for (int step = 0; step < 4; step++)
@@ -207,7 +207,7 @@ public sealed class WaterEncounter002Tests
     {
         const string map = "MAP_TEST_NATIVE_POND";
         WorldEncounterTable water = new(180, [new((SpeciesId)72, 5, 7, 100)]);
-        var field = new LandWildEncounter067(ApplicationGameState.Empty(seed));
+        var field = new LandWildEncounter(ApplicationGameState.Empty(seed));
         var lead = Lead();
         lead = lead with { Pokemon = lead.Pokemon with { AbilityId = ability } };
         for (int step = 0; step < 4; step++)

@@ -1,6 +1,6 @@
 using Emerald.Core;
 using Xunit;
-using static Emerald.Application.CampaignMenuCommand001;
+using static Emerald.Application.CampaignMenuCommand;
 
 namespace Emerald.Application.Tests;
 
@@ -11,28 +11,28 @@ public sealed class PcBoxOptions005Tests
     {
         var session = LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(session);
-        var menu = session.Events!.Menus001!;
-        var owner = session.GameState.CampaignServices005!;
+        var menu = session.Events!.Menus!;
+        var owner = session.GameState.CampaignServices!;
         var random = session.GameState.RandomState;
         Assert.False(menu.Execute("box-options-test", "StorageMenu"));
-        void Press(CampaignMenuCommand001 key = Confirm) => Assert.True(menu.Handle(menu.Snapshot.Revision, key));
-        StorageBoxOptions005 Dialog() => menu.Snapshot.Storage!.BoxOptions!;
+        void Press(CampaignMenuCommand key = Confirm) => Assert.True(menu.Handle(menu.Snapshot.Revision, key));
+        StorageBoxOptions Dialog() => menu.Snapshot.Storage!.BoxOptions!;
 
         Press(); Press(Up); Press();
         Assert.Equal(new[] { "JUMP", "WALLPAPER", "NAME", "CANCEL" }, Dialog().Entries);
         Press(); Press(Left);
-        Assert.Equal(new StorageBoxChooser005(13, "BOX14", 0), Dialog().Chooser);
+        Assert.Equal(new StorageBoxChooser(13, "BOX14", 0), Dialog().Chooser);
         Assert.Equal(0, owner.Storage.CurrentBox);
         Press(Cancel); Press(); Press(); Press(Right); Press();
         Assert.Equal(0, owner.Storage.CurrentBox);
         Press(Cancel); // The source task owns input until the box scroll is finished.
         for (int frame = 1; frame < 32; frame++)
         {
-            menu.TickSourceUi005();
+            menu.TickSourceUi();
             Assert.Equal(-6*frame, menu.Snapshot.Storage!.BoxScroll!.Offset);
             Assert.Equal(0, owner.Storage.CurrentBox);
         }
-        menu.TickSourceUi005();
+        menu.TickSourceUi();
         Assert.Equal(1, owner.Storage.CurrentBox);
 
         Press(); Press(Down); Press();
@@ -42,19 +42,19 @@ public sealed class PcBoxOptions005Tests
         Press(Cancel); Assert.Equal(1, owner.Wallpapers[1]);
         Press(Down); Press(); Press();
         Assert.Equal(4, owner.Wallpapers[1]);
-        for (int frame = 0; frame < 66; frame++) menu.TickSourceUi005();
+        for (int frame = 0; frame < 66; frame++) menu.TickSourceUi();
 
         Press(); Press(Down); Press(Down); Press();
         Assert.True(menu.Snapshot.Nickname!.BoxName);
-        var abandoned = menu.BoxNameEditor005!;
+        var abandoned = menu.BoxNameEditor!;
         Assert.True(abandoned.Type('X')); abandoned.Abandon();
-        Assert.True(menu.SubmitBoxName005(menu.Snapshot.Revision));
+        Assert.True(menu.SubmitBoxName(menu.Snapshot.Revision));
         Assert.Equal("BOX2", owner.BoxNames[1]);
         Press(); Press(Down); Press(Down); Press();
-        var editor = menu.BoxNameEditor005!;
+        var editor = menu.BoxNameEditor!;
         foreach (char key in "HOENN123") Assert.True(editor.Type(key));
         Assert.False(editor.Type('4')); editor.Submit();
-        Assert.True(menu.SubmitBoxName005(menu.Snapshot.Revision));
+        Assert.True(menu.SubmitBoxName(menu.Snapshot.Revision));
         Assert.Equal("HOENN123", owner.BoxNames[1]);
         Assert.Equal("BOX1", owner.BoxNames[0]);
         Assert.Equal(0, owner.Wallpapers[0]);
@@ -67,7 +67,7 @@ public sealed class PcBoxOptions005Tests
         Assert.True(save.Success, save.Reason);
         var load = store.Load("test.json", session);
         Assert.True(load.Success, load.Reason);
-        var restored = load.Candidate!.GameState.CampaignServices005!;
+        var restored = load.Candidate!.GameState.CampaignServices!;
         Assert.Equal(1, restored.Storage.CurrentBox);
         Assert.Equal("HOENN123", restored.BoxNames[1]);
         Assert.Equal(4, restored.Wallpapers[1]);
@@ -84,11 +84,11 @@ public sealed class PcBoxOptions005Tests
         var target = Mon(1);
         var reserve = Mon(2);
         session.Party.Add(target); session.Party.Add(reserve); session.Party.SelectActive(0);
-        var owner = session.GameState.CampaignServices005!;
+        var owner = session.GameState.CampaignServices!;
         owner.Storage.SelectBox(4);
-        var menu = session.Events!.Menus001!;
+        var menu = session.Events!.Menus!;
         Assert.False(menu.Execute("deposit-box-test", "StorageMenu"));
-        void Press(CampaignMenuCommand001 key = Confirm) => Assert.True(menu.Handle(menu.Snapshot.Revision, key));
+        void Press(CampaignMenuCommand key = Confirm) => Assert.True(menu.Handle(menu.Snapshot.Revision, key));
         Press(Down); Press(); Press(); Press();
         Assert.Equal("Deposit in which BOX?", menu.Snapshot.Storage!.BoxOptions!.Message);
         Press(Right); Press(Cancel);

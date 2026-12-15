@@ -4,7 +4,7 @@ namespace Emerald.Application;
 public enum PlayerAvatar : byte { Brendan, May }
 public enum FrontendPhase { Title, MainMenu, Options, Dialogue, Gender, NameEntry, NameConfirmation, ReadyForTruck, ContinueRequested, Opening, DeveloperScenarios }
 public enum TextSpeed : byte { Slow, Mid, Fast, Instant }
-public sealed record GameOptions(TextSpeed TextSpeed=TextSpeed.Mid,int WindowFrame=0,bool MonoSound=true,bool ShiftBattleStyle=true,bool BattleScenes=true,ButtonMode001 ButtonMode=ButtonMode001.Normal)
+public sealed record GameOptions(TextSpeed TextSpeed=TextSpeed.Mid,int WindowFrame=0,bool MonoSound=true,bool ShiftBattleStyle=true,bool BattleScenes=true,ButtonMode ButtonMode=ButtonMode.Normal)
 {
     public int CharacterDelay => TextSpeed switch { TextSpeed.Slow=>8,TextSpeed.Mid=>4,_=>1 };
     public void Validate(){if(!Enum.IsDefined(TextSpeed)||!Enum.IsDefined(ButtonMode)||WindowFrame is <0 or >19)throw new InvalidDataException("Invalid original options value.");}
@@ -30,7 +30,7 @@ public sealed class FrontendSession
     public bool DeveloperOptionsAvailable => _readDeveloperAccess?.Invoke() == true;
     private int PersonalMenuEntryCount => CanContinue ? 3 : 2;
     private int MainMenuEntryCount => (DeveloperLauncher ? 1 : PersonalMenuEntryCount) + (DeveloperOptionsAvailable ? 1 : 0);
-    public StartupSequence001 Opening {get;}=new();
+    public StartupSequence Opening {get;}=new();
     public const int ControlsOptionIndex = 6;
     public const int EnterCodeOptionIndex = 7;
     public const int SaveOptionIndex = EnterCodeOptionIndex + 1;
@@ -48,7 +48,7 @@ public sealed class FrontendSession
         {
             0=>Options with{TextSpeed=(TextSpeed)(((int)Options.TextSpeed+direction+3)%3)},
             1=>Options with{BattleScenes=!Options.BattleScenes},2=>Options with{ShiftBattleStyle=!Options.ShiftBattleStyle},
-            3=>Options with{MonoSound=!Options.MonoSound},4=>Options with{ButtonMode=(ButtonMode001)(((int)Options.ButtonMode+direction+3)%3)},
+            3=>Options with{MonoSound=!Options.MonoSound},4=>Options with{ButtonMode=(ButtonMode)(((int)Options.ButtonMode+direction+3)%3)},
             5=>Options with{WindowFrame=(Options.WindowFrame+direction+20)%20},_=>Options
         };Options.Validate();
     }
@@ -66,7 +66,7 @@ public sealed class FrontendSession
     }
     // A field caller borrows the same editor and rules; it does not enter or
     // restart the introduction, create identity, or construct a campaign owner.
-    public static FrontendSession ForFieldOptions008(FrontendContent content,GameOptions options)
+    public static FrontendSession ForFieldOptions(FrontendContent content,GameOptions options)
         =>new(content,options){_phase=FrontendPhase.Options};
 
     public bool OpenDeveloperScenarios()
@@ -88,7 +88,7 @@ public sealed class FrontendSession
     private void Message(string id){_message=id;_page=0;LoadPage();_phase=FrontendPhase.Dialogue;}
     public void Tick()
     {
-        _tick++;if(_phase==FrontendPhase.Opening){Opening.Tick();if(Opening.Scene==StartupScene001.Complete)_phase=FrontendPhase.Title;return;}if(_phase!=FrontendPhase.Dialogue)return;
+        _tick++;if(_phase==FrontendPhase.Opening){Opening.Tick();if(Opening.Scene==StartupScene.Complete)_phase=FrontendPhase.Title;return;}if(_phase!=FrontendPhase.Dialogue)return;
         _playback.Tick(Options);
     }
     public void Navigate(int direction)

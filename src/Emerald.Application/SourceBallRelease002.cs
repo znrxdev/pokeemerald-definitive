@@ -1,11 +1,11 @@
 namespace Emerald.Application;
 
-public readonly record struct SourceBallReleaseFrame002(int BallX,int BallY,int BallImage,int BallRotation,
+public readonly record struct SourceBallReleaseFrame(int BallX,int BallY,int BallImage,int BallRotation,
     int ParticleAge,int MonScale,int MonY,int MonPalette,int BackgroundPalette,string? Sound);
 
 /// <summary>Shared native singles ball arc, emerge and palette callbacks.
 /// Its local clock begins at the controller's send-out request.</summary>
-public sealed class SourceBallRelease002
+public sealed class SourceBallRelease
 {
     private readonly record struct FlightFrame(int X,int Y,int Rotation);
     private static readonly (int Mon,int Background)[] Palettes=BuildPalettes();
@@ -15,7 +15,7 @@ public sealed class SourceBallRelease002
     public int CryTick=>OpenTick+14;
     public int PaletteEndTick=>OpenTick+Palettes.Length;
 
-    public SourceBallRelease002(int delay,int startX,int startY,int targetX,int targetY)
+    public SourceBallRelease(int delay,int startX,int startY,int targetX,int targetY)
     {
         if(delay<0)throw new ArgumentOutOfRangeException(nameof(delay));
         _throwTick=delay+1;_firstBall=_throwTick+1;
@@ -23,7 +23,7 @@ public sealed class SourceBallRelease002
         OpenTick=_firstBall+_flight.Length+1;
     }
 
-    public SourceBallReleaseFrame002 At(int tick)
+    public SourceBallReleaseFrame At(int tick)
     {
         if(tick<0)throw new ArgumentOutOfRangeException(nameof(tick));
         int age=tick-OpenTick;
@@ -64,7 +64,7 @@ public sealed class SourceBallRelease002
                 if(slowSteps>0)rotation=(rotation+25)&255;
             }
             frames.Add(new(startX+((dx&1)!=0?-(x>>8):x>>8),
-                startY+((dy&1)!=0?-(y>>8):y>>8)+CaptureVisual006.Sin(phase>>8,-30),rotation));
+                startY+((dy&1)!=0?-(y>>8):y>>8)+CaptureVisual.Sin(phase>>8,-30),rotation));
         }
         return frames.ToArray();
     }
@@ -72,9 +72,9 @@ public sealed class SourceBallRelease002
     private static (int Mon,int Background)[] BuildPalettes()
     {
         var frames=new List<(int Mon,int Background)>();
-        var fade=new SourcePaletteFade005(0,16);
+        var fade=new SourcePaletteFade(0,16);
         while(fade.Active){fade.Tick();frames.Add((16,fade.Background));}
-        fade=new SourcePaletteFade005(16,0);
+        fade=new SourcePaletteFade(16,0);
         for(int age=0;fade.Active||age<=16;age++)
         {fade.Tick();frames.Add((Math.Max(0,16-age),fade.Background));}
         return frames.ToArray();

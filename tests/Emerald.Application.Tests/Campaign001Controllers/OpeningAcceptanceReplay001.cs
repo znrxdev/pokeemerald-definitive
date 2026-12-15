@@ -3,7 +3,7 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public sealed record OpeningAcceptanceDecision001(StoryReplayDecision Story,CampaignMenuCommand001? Menu=null,bool OpenMenu=false);
+public sealed record OpeningAcceptanceDecision001(StoryReplayDecision Story,CampaignMenuCommand? Menu=null,bool OpenMenu=false);
 
 /// <summary>Directed acceptance controller only. Proposes normal controls by
 /// observing the live session. Never writes party, coordinates, flags, money or RNG.</summary>
@@ -26,16 +26,16 @@ public sealed class OpeningAcceptanceReplay001(PlayerAvatar avatar,int starter=2
         ("MAP_OLDALE_TOWN_HOUSE1","OldaleTown_House1_EventScript_Woman"),
         ("MAP_OLDALE_TOWN_HOUSE2","OldaleTown_House2_EventScript_Woman"),
         ("MAP_OLDALE_TOWN_HOUSE2","OldaleTown_House2_EventScript_Man"),
-        ("MAP_OLDALE_TOWN_POKEMON_CENTER_1F",PokemonCenterMaintenance001.EventId)
+        ("MAP_OLDALE_TOWN_POKEMON_CENTER_1F",PokemonCenterMaintenance.EventId)
     ];
     private static OpeningAcceptanceDecision001 Input(StoryReplayDecision d)=>new(d);
-    private static OpeningAcceptanceDecision001 Menu(CampaignMenuCommand001 c)=>new(new(),c);
-    private static CampaignMenuCommand001 Pick(CampaignMenuSession001 menu,string prefix)
+    private static OpeningAcceptanceDecision001 Menu(CampaignMenuCommand c)=>new(new(),c);
+    private static CampaignMenuCommand Pick(CampaignMenuSession menu,string prefix)
     {
         var v=menu.Snapshot;
         int wanted=Array.FindIndex(v.Entries.ToArray(),s=>s.StartsWith(prefix,StringComparison.Ordinal));
         if(wanted<0)throw new InvalidOperationException("Missing acceptance menu entry: "+v.Page+" / "+prefix);
-        return v.Selection==wanted?CampaignMenuCommand001.Confirm:CampaignMenuCommand001.Down;
+        return v.Selection==wanted?CampaignMenuCommand.Confirm:CampaignMenuCommand.Down;
     }
     public OpeningAcceptanceDecision001 Decide(TraversalSession s,CampaignBattleSnapshot? trainer=null)
     {
@@ -46,7 +46,7 @@ public sealed class OpeningAcceptanceReplay001(PlayerAvatar avatar,int starter=2
         }
         var e=s.Events!;
         _route.ObserveOpeningEvents008(s);
-        var menus=e.Menus001??throw new InvalidOperationException("Shared campaign menus absent.");
+        var menus=e.Menus??throw new InvalidOperationException("Shared campaign menus absent.");
         if(trainer is not null||s.WildMenu is not null||_phase=="Rival"&&s.RecoveryOwnsInput)
             return Input(_route.Decide(s,trainer));
         if(_phase=="Visit"&&_visit<Visits.Length&&e.Snapshot.EventId==Visits[_visit].Script&&e.Snapshot.Dialogue is not null)_visitSeen=true;
@@ -124,57 +124,57 @@ public sealed class OpeningAcceptanceReplay001(PlayerAvatar avatar,int starter=2
         if(_phase=="Rival")return Input(_route.Decide(s,trainer));
         return Input(new());
     }
-    private OpeningAcceptanceDecision001 DrivePc(TraversalSession s,CampaignMenuSession001 menu)
+    private OpeningAcceptanceDecision001 DrivePc(TraversalSession s,CampaignMenuSession menu)
     {
-        (string Page,string? Entry,CampaignMenuCommand001? Command)[] emptyChecks=
-        [("BedroomPC","MAILBOX",null),("PcNotice",null,CampaignMenuCommand001.Confirm),
-         ("BedroomPC","DECORATION",null),("Decoration","DECORATE",null),("PcNotice",null,CampaignMenuCommand001.Confirm),
-         ("Decoration","PUT AWAY",null),("PcNotice",null,CampaignMenuCommand001.Cancel),
-         ("Decoration","TOSS",null),("PcNotice",null,CampaignMenuCommand001.Confirm),("Decoration","CANCEL",null)];
+        (string Page,string? Entry,CampaignMenuCommand? Command)[] emptyChecks=
+        [("BedroomPC","MAILBOX",null),("PcNotice",null,CampaignMenuCommand.Confirm),
+         ("BedroomPC","DECORATION",null),("Decoration","DECORATE",null),("PcNotice",null,CampaignMenuCommand.Confirm),
+         ("Decoration","PUT AWAY",null),("PcNotice",null,CampaignMenuCommand.Cancel),
+         ("Decoration","TOSS",null),("PcNotice",null,CampaignMenuCommand.Confirm),("Decoration","CANCEL",null)];
         if(_pcEmptyStep008<emptyChecks.Length)
         {
             var step=emptyChecks[_pcEmptyStep008];
             if(menu.Page!=step.Page)throw new InvalidOperationException($"Opening PC check {_pcEmptyStep008}: expected {step.Page}, got {menu.Page}.");
             var command=step.Command??Pick(menu,step.Entry!);
-            if(step.Command is not null||command==CampaignMenuCommand001.Confirm)_pcEmptyStep008++;
+            if(step.Command is not null||command==CampaignMenuCommand.Confirm)_pcEmptyStep008++;
             return Menu(command);
         }
-        _pcWithdrawn=s.GameState.PcItems001.Count(Emerald.Core.ItemId.Potion)==0&&s.GameState.Inventory.Count(Emerald.Core.ItemId.Potion)==1;
+        _pcWithdrawn=s.GameState.PcItems.Count(Emerald.Core.ItemId.Potion)==0&&s.GameState.Inventory.Count(Emerald.Core.ItemId.Potion)==1;
         return menu.Page switch
         {
             "BedroomPC"=>Menu(Pick(menu,_pcWithdrawn?"TURN OFF":"ITEM STORAGE")),
-            "ItemStorage"=>Menu(_pcWithdrawn?CampaignMenuCommand001.Cancel:Pick(menu,"WITHDRAW")),
-            "Withdraw"=>Menu(_pcWithdrawn?CampaignMenuCommand001.Cancel:Pick(menu,"Potion")),
-            "Quantity"=>Menu(CampaignMenuCommand001.Confirm),"Confirm"=>Menu(Pick(menu,"YES")),
-            "Notice"=>Menu(CampaignMenuCommand001.Confirm),_=>throw new InvalidOperationException("Unexpected source PC menu "+menu.Page)
+            "ItemStorage"=>Menu(_pcWithdrawn?CampaignMenuCommand.Cancel:Pick(menu,"WITHDRAW")),
+            "Withdraw"=>Menu(_pcWithdrawn?CampaignMenuCommand.Cancel:Pick(menu,"Potion")),
+            "Quantity"=>Menu(CampaignMenuCommand.Confirm),"Confirm"=>Menu(Pick(menu,"YES")),
+            "Notice"=>Menu(CampaignMenuCommand.Confirm),_=>throw new InvalidOperationException("Unexpected source PC menu "+menu.Page)
         };
     }
-    private OpeningAcceptanceDecision001 DriveMart(TraversalSession s,CampaignMenuSession001 menu)
+    private OpeningAcceptanceDecision001 DriveMart(TraversalSession s,CampaignMenuSession menu)
     {
         _shopInitialMoney??=s.GameState.Wallet.Money;
         _bought|=_shopInitialMoney>=200&&s.GameState.Wallet.Money==_shopInitialMoney-200;
         _sold|=_bought&&s.GameState.Wallet.Money==_shopInitialMoney-150;
-        if(menu.Page=="Notice")return Menu(CampaignMenuCommand001.Confirm);
-        if(menu.Page=="Quantity")return Menu(CampaignMenuCommand001.Confirm);
+        if(menu.Page=="Notice")return Menu(CampaignMenuCommand.Confirm);
+        if(menu.Page=="Quantity")return Menu(CampaignMenuCommand.Confirm);
         if(menu.Page=="Confirm")return Menu(Pick(menu,"YES"));
         if(menu.Page=="Mart")return Menu(Pick(menu,_sold?"QUIT":_bought?"SELL":"BUY"));
-        if(menu.Page=="Buy")return Menu(_bought?CampaignMenuCommand001.Cancel:Pick(menu,"Potion"));
-        if(menu.Page=="Sell")return Menu(_sold?CampaignMenuCommand001.Cancel:Pick(menu,"Potion"));
+        if(menu.Page=="Buy")return Menu(_bought?CampaignMenuCommand.Cancel:Pick(menu,"Potion"));
+        if(menu.Page=="Sell")return Menu(_sold?CampaignMenuCommand.Cancel:Pick(menu,"Potion"));
         throw new InvalidOperationException("Unexpected source Mart menu "+menu.Page);
     }
-    private OpeningAcceptanceDecision001 DriveFieldMenus(CampaignMenuSession001 m)
+    private OpeningAcceptanceDecision001 DriveFieldMenus(CampaignMenuSession m)
     {
-        var steps=new (string Page,CampaignMenuCommand001? Command,string? Entry)[]
+        var steps=new (string Page,CampaignMenuCommand? Command,string? Entry)[]
         {
-            ("Pause",null,"POKéMON"),("Party",CampaignMenuCommand001.Confirm,null),("PartyAction",null,"SUMMARY"),
-            ("Summary",CampaignMenuCommand001.Right,null),("Summary",CampaignMenuCommand001.Right,null),("Summary",CampaignMenuCommand001.Cancel,null),
-            ("Party",CampaignMenuCommand001.Cancel,null),("Pause",null,"BAG"),("Bag",CampaignMenuCommand001.Right,null),
-            ("Bag",CampaignMenuCommand001.Left,null),("Bag",CampaignMenuCommand001.Cancel,null),("Pause",CampaignMenuCommand001.Cancel,null)
+            ("Pause",null,"POKéMON"),("Party",CampaignMenuCommand.Confirm,null),("PartyAction",null,"SUMMARY"),
+            ("Summary",CampaignMenuCommand.Right,null),("Summary",CampaignMenuCommand.Right,null),("Summary",CampaignMenuCommand.Cancel,null),
+            ("Party",CampaignMenuCommand.Cancel,null),("Pause",null,"BAG"),("Bag",CampaignMenuCommand.Right,null),
+            ("Bag",CampaignMenuCommand.Left,null),("Bag",CampaignMenuCommand.Cancel,null),("Pause",CampaignMenuCommand.Cancel,null)
         };
         var step=steps[_menuStep];
         if(m.Page!=step.Page)throw new InvalidOperationException($"Field menu acceptance expected {step.Page}, got {m.Page} at {_menuStep}.");
         var command=step.Command??Pick(m,step.Entry!);
-        if(step.Command is not null||command==CampaignMenuCommand001.Confirm)_menuStep++;
+        if(step.Command is not null||command==CampaignMenuCommand.Confirm)_menuStep++;
         return Menu(command);
     }
     public static StoryReplayDecision ApproachOldaleNurse005(TraversalSession session)
@@ -183,7 +183,7 @@ public sealed class OpeningAcceptanceReplay001(PlayerAvatar avatar,int starter=2
         return position.Map switch
         {
             "MAP_ROUTE103" => new(position is { X: 10, Y: 21 }
-                ? Facing.Down : StoryReplay066.Toward(session, 10, 21)),
+                ? Facing.Down : StoryReplay.Toward(session, 10, 21)),
             "MAP_OLDALE_TOWN" => ToWarp(session, "MAP_OLDALE_TOWN_POKEMON_CENTER_1F"),
             "MAP_OLDALE_TOWN_POKEMON_CENTER_1F" => ToActor(session, "OldaleTown_PokemonCenter_1F_EventScript_Nurse"),
             _ => throw new NotSupportedException("The nurse probe starts from the Route 103 checkpoint.")
@@ -191,11 +191,11 @@ public sealed class OpeningAcceptanceReplay001(PlayerAvatar avatar,int starter=2
     }
     public static StoryReplayDecision ApproachMaintenance005(TraversalSession session)
         =>session.Snapshot.Map=="MAP_OLDALE_TOWN_POKEMON_CENTER_1F"
-            ?ToActor(session,PokemonCenterMaintenance001.EventId):ApproachOldaleNurse005(session);
+            ?ToActor(session,PokemonCenterMaintenance.EventId):ApproachOldaleNurse005(session);
     public static StoryReplayDecision ApproachOldalePc005(TraversalSession session)
     {
         if(session.Snapshot.Map!="MAP_OLDALE_TOWN_POKEMON_CENTER_1F")return ApproachOldaleNurse005(session);
-        var pc=session.Catalogue.Find(session.Snapshot.Map)!.Cells.Single(cell=>cell.Behavior==SourcePcUi005.PcBehavior);
+        var pc=session.Catalogue.Find(session.Snapshot.Map)!.Cells.Single(cell=>cell.Behavior==SourcePcUi.PcBehavior);
         return At(session,pc.X,pc.Y+1,Facing.Up);
     }
     public static StoryReplayDecision ApproachOldaleRegionMap008(TraversalSession session)
@@ -217,17 +217,17 @@ public sealed class OpeningAcceptanceReplay001(PlayerAvatar avatar,int starter=2
     internal static StoryReplayDecision ToWarp(TraversalSession s,string destination)
     {
         var warp=s.Catalogue.Find(s.Snapshot.Map)!.Warps.First(w=>w.DestinationMap==destination);
-        return new(StoryReplay066.Toward(s,warp.X,warp.Y));
+        return new(StoryReplay.Toward(s,warp.X,warp.Y));
     }
     internal static StoryReplayDecision At(TraversalSession s,int x,int y,Facing facing)
     {
-        if(s.Snapshot.X!=x||s.Snapshot.Y!=y)return new(StoryReplay066.Toward(s,x,y));
+        if(s.Snapshot.X!=x||s.Snapshot.Y!=y)return new(StoryReplay.Toward(s,x,y));
         return s.Snapshot.Facing==facing?new(Interact:true):new(facing);
     }
     internal static StoryReplayDecision ToActor(TraversalSession s,string script)
     {
         var map=s.Catalogue.Find(s.Snapshot.Map)!;
-        var definition=script==PokemonCenterMaintenance001.EventId?map.Objects.Single(o=>o.LocalId==PokemonCenterMaintenance001.LocalId):
+        var definition=script==PokemonCenterMaintenance.EventId?map.Objects.Single(o=>o.LocalId==PokemonCenterMaintenance.LocalId):
             map.Objects.Single(o=>ActorScript(o)==script);
         // Source entry callbacks and previous scripts can move the object far
         // from its map template. Propose controls against its live position.

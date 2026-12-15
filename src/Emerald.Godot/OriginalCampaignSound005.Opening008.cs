@@ -161,8 +161,8 @@ public partial class OriginalCampaignSound005
             AddCue(cue,_se1,"TackleFeedbackOriginal104");
         foreach(var id in new[]{"SE_M_TELEPORT","SE_M_SWAGGER","SE_M_MEGA_KICK2"})
             AddCue(id,_se1,"BounceOriginal002");
-        AddCue(SourceSurfAttack002.Sound, _se1, "SurfOriginal002");
-        _moveCues008.Add("Surf", [new(SourceSurfAttack002.SoundTick, SourceSurfAttack002.Sound)]);
+        AddCue(SourceSurfAttack.Sound, _se1, "SurfOriginal002");
+        _moveCues008.Add("Surf", [new(SourceSurfAttack.SoundTick, SourceSurfAttack.Sound)]);
     }
 
     private AudioStreamPlayer _experienceVoice008=null!;
@@ -179,12 +179,12 @@ public partial class OriginalCampaignSound005
             _cues.Add(cue.Id,(pcm,cue.Id=="SE_EXP"?_experienceVoice008:_se3Opening008));
         }
     }
-    public void ObserveExperience008(BattleVisualSample003 sample)
+    public void ObserveExperience008(BattleVisualSample sample)
     {
-        if(sample.Event?.Kind!=BattleVisualKind003.Experience)
+        if(sample.Event?.Kind!=BattleVisualKind.Experience)
         {
             if(_experienceEvent008!=0){_experienceVoice008.Stop();_experienceEvent008=0;}
-            if(sample is {Tick:0,Event.Kind:BattleVisualKind003.LevelFanfare})
+            if(sample is {Tick:0,Event.Kind:BattleVisualKind.LevelFanfare})
             {
                 _levelFanfare013=true;
                 _music.StreamPaused=_outgoingMusic008.StreamPaused=true;
@@ -197,79 +197,79 @@ public partial class OriginalCampaignSound005
     }
 
     internal Action<object>? SendOutCueObserved002 {get;set;}
-    public void ObserveBattleMove008(BattleVisualSample003 sample, int ticks, bool mono = false)
+    public void ObserveBattleMove008(BattleVisualSample sample, int ticks, bool mono = false)
     {
         ObserveAbilityAudio106(sample, ticks, mono);
-        if(sample.Event is {NativeSendOut002:{ } native} release)
+        if(sample.Event is {NativeSendOut:{ } native} release)
             for(int tick=sample.Tick;tick<sample.Tick+ticks;tick++)
-                if(native.At(tick+release.NativeSendOutOffset002).Ball.Sound is { } cue)
+                if(native.At(tick+release.NativeSendOutOffset).Ball.Sound is { } cue)
                 {
                     Play(cue);
-                    SendOutCueObserved002?.Invoke(new {Tick=tick+release.NativeSendOutOffset002,Identity=cue,
+                    SendOutCueObserved002?.Invoke(new {Tick=tick+release.NativeSendOutOffset,Identity=cue,
                         Playing=_cues[cue].Player.Playing});
                 }
-        if (sample.Event?.WallySendOut002 is { } sendOut)
+        if (sample.Event?.WallySendOut is { } sendOut)
         {
             for (int tick = sample.Tick; tick < Math.Min(sample.Tick + ticks,sendOut.Duration); tick++)
                 if (sendOut.At(tick).Sound is { } cue) Play(cue);
         }
-        if(sample.Event is {ShinyStartTick002:{} shinyStart} shiny)
+        if(sample.Event is {ShinyStartTick:{} shinyStart} shiny)
         {
-            int soundTick=shinyStart+SourceShinyPresentation002.FirstSpawn();
+            int soundTick=shinyStart+SourceShinyPresentation.FirstSpawn();
             if(sample.Tick<=soundTick&&sample.Tick+ticks>soundTick)PlayShiny002(shiny,soundTick,mono);
         }
-        if (sample.Event is { Kind: BattleVisualKind003.Faint, WallyFaint002: false } faint &&
-            sample.Tick <= SourceCryBoundary001.FaintSoundTick &&
-            sample.Tick + ticks > SourceCryBoundary001.FaintSoundTick)
+        if (sample.Event is { Kind: BattleVisualKind.Faint, WallyFaint: false } faint &&
+            sample.Tick <= SourceCryBoundary.FaintSoundTick &&
+            sample.Tick + ticks > SourceCryBoundary.FaintSoundTick)
             PlayPannedBattleCue002(faint.Sound.Cue, faint.Actor, mono);
-        if (sample.Event?.WallyRecall002 == true && sample.Tick == SourceWallyPresentation002.RecallSoundTick)
-            Play(SourceWallyPresentation002.RecallSound);
-        if (sample.Event is { Kind: BattleVisualKind003.ItemUse002 } && sample.Tick == 0)
+        if (sample.Event?.WallyRecall == true && sample.Tick == SourceWallyPresentation.RecallSoundTick)
+            Play(SourceWallyPresentation.RecallSound);
+        if (sample.Event is { Kind: BattleVisualKind.ItemUse } && sample.Tick == 0)
             Play("SE_USE_ITEM");
-        if (sample.Event?.StatChange002 is { } stat && sample.Tick <= SourceStatItemPresentation002.SoundTick &&
-            sample.Tick + ticks > SourceStatItemPresentation002.SoundTick)
+        if (sample.Event?.StatChange is { } stat && sample.Tick <= SourceStatItemPresentation.SoundTick &&
+            sample.Tick + ticks > SourceStatItemPresentation.SoundTick)
             Play(stat.Sound);
-        if(sample.Event?.Kind==BattleVisualKind003.Impact && sample.Tick==0)Play("SE_EFFECTIVE");
-        if(sample.Event is {Kind:BattleVisualKind003.HitFeedback104} feedback&&sample.Tick==0)
+        if(sample.Event?.Kind==BattleVisualKind.Impact && sample.Tick==0)Play("SE_EFFECTIVE");
+        if(sample.Event is {Kind:BattleVisualKind.HitFeedback} feedback&&sample.Tick==0)
             PlayPannedBattleCue002(feedback.Sound.Cue,feedback.Actor,mono);
-        if(sample.Event is {NativeTackle104:true} tackle)
+        if(sample.Event is {NativeTackle:true} tackle)
         {
-            if(sample.Tick<=SourceTacklePresentation104.SoundTick&&sample.Tick+ticks>SourceTacklePresentation104.SoundTick)
-                PlayPannedBattleCue002(SourceTacklePresentation104.Sound,tackle.Actor^1,mono);
+            if(sample.Tick<=SourceTacklePresentation.SoundTick&&sample.Tick+ticks>SourceTacklePresentation.SoundTick)
+                PlayPannedBattleCue002(SourceTacklePresentation.Sound,tackle.Actor^1,mono);
             return;
         }
-        if (sample.Event is { NativeGust110: true } gust)
+        if (sample.Event is { NativeGust: true } gust)
         {
             int stop = sample.Tick + ticks;
             int pan = gust.Actor == 0 ? 63 : -63;
-            if (sample.Tick <= SourceGustPresentation110.TornadoStart && stop > SourceGustPresentation110.TornadoStart)
-                PlayPannedBattleCue002(SourceGustPresentation110.WindSound, gust.Actor ^ 1, mono, pan);
-            if (sample.Tick <= SourceGustPresentation110.ImpactStart && stop > SourceGustPresentation110.ImpactStart)
-                PlayPannedBattleCue002(SourceGustPresentation110.ImpactSound, gust.Actor ^ 1, mono, pan);
-            if (stop >= gust.Duration && _se2.Stream == _cues[SourceGustPresentation110.ImpactSound].Stream)
+            if (sample.Tick <= SourceGustPresentation.TornadoStart && stop > SourceGustPresentation.TornadoStart)
+                PlayPannedBattleCue002(SourceGustPresentation.WindSound, gust.Actor ^ 1, mono, pan);
+            if (sample.Tick <= SourceGustPresentation.ImpactStart && stop > SourceGustPresentation.ImpactStart)
+                PlayPannedBattleCue002(SourceGustPresentation.ImpactSound, gust.Actor ^ 1, mono, pan);
+            if (stop >= gust.Duration && _se2.Stream == _cues[SourceGustPresentation.ImpactSound].Stream)
                 _se2.Stop();
             return;
         }
-        if (sample.Event is { Kind: BattleVisualKind003.BideCharge or BattleVisualKind003.BideRelease } bide)
+        if (sample.Event is { Kind: BattleVisualKind.BideCharge or BattleVisualKind.BideRelease } bide)
         {
             int endBide = Math.Min(sample.Tick + ticks, bide.Duration);
             foreach (int cue in BidePresentation.ChargeCues)
                 if (sample.Tick <= cue && cue < endBide)
                     PlayPannedBattleCue002(BidePresentation.ChargeSound, bide.Actor, mono);
-            if (bide.Kind == BattleVisualKind003.BideRelease)
+            if (bide.Kind == BattleVisualKind.BideRelease)
                 foreach (var impact in BidePresentation.Impacts)
                     if (sample.Tick <= impact.Tick && impact.Tick < endBide)
                         PlayPannedBattleCue002(BidePresentation.ImpactSound, bide.Actor ^ 1, mono);
             return;
         }
-        if(sample.Event is {Kind:BattleVisualKind003.BounceCharge002 or BattleVisualKind003.BounceStrike002} bounce)
+        if(sample.Event is {Kind:BattleVisualKind.BounceCharge or BattleVisualKind.BounceStrike} bounce)
         {
-            bool charging=bounce.Kind==BattleVisualKind003.BounceCharge002;
-            foreach(var cue in SourceBouncePresentation002.SoundCues(charging))
+            bool charging=bounce.Kind==BattleVisualKind.BounceCharge;
+            foreach(var cue in SourceBouncePresentation.SoundCues(charging))
                 if(cue.Tick>=sample.Tick&&cue.Tick<Math.Min(sample.Tick+ticks,bounce.Duration))Play(cue.Id);
             return;
         }
-        if (sample.Event is not { Kind: BattleVisualKind003.Move, Move: {} move } clip) return;
+        if (sample.Event is not { Kind: BattleVisualKind.Move, Move: {} move } clip) return;
         int end = Math.Min(sample.Tick + ticks, clip.Duration);
         if (clip.AnimatesPursuit && sample.Tick <= PursuitPresentation.ImpactTick && PursuitPresentation.ImpactTick < end)
             PlayPannedBattleCue002(PursuitPresentation.ImpactSound, clip.Actor ^ 1, mono);
@@ -285,8 +285,8 @@ public partial class OriginalCampaignSound005
         }
     }
 
-    internal bool WaitingForBattleEffectCue002(BattleVisualSample003 sample)
-        => sample.Event is { StatChange002: not null } or { WallyRecall002: true } &&
+    internal bool WaitingForBattleEffectCue002(BattleVisualSample sample)
+        => sample.Event is { StatChange: not null } or { WallyRecall: true } &&
            sample.Tick == sample.Event.Duration - 1 && _cues.TryGetValue(sample.Event.Sound.Cue, out var cue) &&
            cue.Player.Stream == cue.Stream && cue.Player.Playing;
 }

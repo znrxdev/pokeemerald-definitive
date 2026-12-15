@@ -16,10 +16,10 @@ public sealed class SourceWaterRipple002Tests
             (41,110,32), (64,96,-13), (79,63,-20), (80,0,33), (94,159,19)
         ];
         foreach (var (tick, line, offset) in samples)
-            Assert.Equal(offset, SourceWaterRipple002.VerticalOffset(tick, line));
+            Assert.Equal(offset, SourceWaterRipple.VerticalOffset(tick, line));
         var offsets = from tick in Enumerable.Range(0, 95)
                       from line in Enumerable.Range(0, 160)
-                      select SourceWaterRipple002.VerticalOffset(tick, line);
+                      select SourceWaterRipple.VerticalOffset(tick, line);
         Assert.Equal(-33, offsets.Min());
         Assert.Equal(33, offsets.Max());
     }
@@ -34,27 +34,27 @@ public sealed class SourceWaterRipple002Tests
             (0,0), (0,0), (4,0), (4,4), (8,4), (8,8), (12,8), (12,12),
             (16,12), (16,16), (16,16), (16,16), (16,16), (16,16), (16,16), (16,16)
         ];
-        Assert.Equal(expected, Enumerable.Range(79, 16).Select(SourceWaterRipple002.Palette));
-        Assert.Equal(143, SourceWaterRipple002.Duration);
+        Assert.Equal(expected, Enumerable.Range(79, 16).Select(SourceWaterRipple.Palette));
+        Assert.Equal(143, SourceWaterRipple.Duration);
     }
 
     [Theory]
-    [InlineData(CampaignBattleTerrain002.Pond, 10, false, true, BattleTransition003.Ripple)]
-    [InlineData(CampaignBattleTerrain002.Water, 11, false, true, BattleTransition003.Ripple)]
-    [InlineData(CampaignBattleTerrain002.Pond, 9, false, true, BattleTransition003.Wave)]
-    [InlineData(CampaignBattleTerrain002.Pond, 10, false, false, BattleTransition003.WhiteBars)]
-    [InlineData(CampaignBattleTerrain002.Pond, 10, true, true, BattleTransition003.AngledWipes)]
-    [InlineData(CampaignBattleTerrain002.Grass, 10, false, true, BattleTransition003.WhiteBars)]
+    [InlineData(CampaignBattleTerrain.Pond, 10, false, true, BattleTransition.Ripple)]
+    [InlineData(CampaignBattleTerrain.Water, 11, false, true, BattleTransition.Ripple)]
+    [InlineData(CampaignBattleTerrain.Pond, 9, false, true, BattleTransition.Wave)]
+    [InlineData(CampaignBattleTerrain.Pond, 10, false, false, BattleTransition.WhiteBars)]
+    [InlineData(CampaignBattleTerrain.Pond, 10, true, true, BattleTransition.AngledWipes)]
+    [InlineData(CampaignBattleTerrain.Grass, 10, false, true, BattleTransition.WhiteBars)]
     public void PlaybackUsesRippleForOrdinaryWaterWhenItsFieldPlanesAreAvailable(
-        CampaignBattleTerrain002 terrain, byte enemyLevel, bool trainer, bool ripple, BattleTransition003 expected)
+        CampaignBattleTerrain terrain, byte enemyLevel, bool trainer, bool ripple, BattleTransition expected)
     {
         var before = new CampaignBattleSnapshot("ripple", 0, "Actions", 0, true, 0, 0, "",
             SpeciesId.Treecko, SpeciesId.Wingull, 10, enemyLevel, 20, 20, 20, 20, [], null,
-            new Sfc32Random(5).Capture()) { Terrain002 = terrain };
-        var playback = new BattleVisualPlayback003();
-        playback.Observe(before, trainer, worldRipple002: ripple);
+            new Sfc32Random(5).Capture()) { Terrain = terrain };
+        var playback = new BattleVisualPlayback();
+        playback.Observe(before, trainer, worldRipple: ripple);
         Assert.Equal(expected, playback.Sample.Transition);
-        if (expected == BattleTransition003.Ripple) Assert.Equal(143, playback.Sample.Event!.Duration);
+        if (expected == BattleTransition.Ripple) Assert.Equal(143, playback.Sample.Event!.Duration);
         Assert.Equal(before.RandomState, playback.Sample.Snapshot!.RandomState);
     }
 }

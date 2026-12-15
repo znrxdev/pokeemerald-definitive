@@ -1,5 +1,5 @@
 using Xunit;
-using static Emerald.Application.CampaignMenuCommand001;
+using static Emerald.Application.CampaignMenuCommand;
 
 namespace Emerald.Application.Tests;
 
@@ -10,11 +10,11 @@ public sealed class PcCursor005Tests
     {
         var session=LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(session);
-        var menu=session.Events!.Menus001!;
+        var menu=session.Events!.Menus!;
         var rng=session.GameState.RandomState;
-        var storage=session.GameState.CampaignServices005!.Storage;
+        var storage=session.GameState.CampaignServices!.Storage;
         Assert.False(menu.Execute("native-cursor","StorageMenu"));
-        void Press(CampaignMenuCommand001 command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+        void Press(CampaignMenuCommand command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
         void At(string area,int slot){Assert.Equal(area,menu.Snapshot.Storage!.Area);Assert.Equal(slot,menu.Snapshot.Storage.Position);}
         Press();Press(Left);At("Box",5);
         Assert.Equal(0,storage.CurrentBox);
@@ -28,7 +28,7 @@ public sealed class PcCursor005Tests
         Press(Start);At("Title",0);Press(Left);
         Assert.NotNull(menu.Snapshot.Storage!.BoxScroll);
         Assert.Equal(0,storage.CurrentBox);
-        for(int tick=0;tick<32;tick++)menu.TickSourceUi005();
+        for(int tick=0;tick<32;tick++)menu.TickSourceUi();
         Assert.Equal(13,storage.CurrentBox);
         Assert.Equal(rng,session.GameState.RandomState);
     }
@@ -37,9 +37,9 @@ public sealed class PcCursor005Tests
     public void PartyUsesSevenLocationsAndRemembersItsRightColumn()
     {
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);
-        var menu=session.Events!.Menus001!;
+        var menu=session.Events!.Menus!;
         Assert.False(menu.Execute("native-party-cursor","StorageMenu"));
-        void Press(CampaignMenuCommand001 command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+        void Press(CampaignMenuCommand command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
         Press();for(int i=0;i<5;i++)Press(Down);Press();
         Press(Right);Assert.Equal("Party",menu.Snapshot.Storage!.Area);Assert.Equal(1,menu.Snapshot.Storage.Position);
         Press(Down);Press(Down);Press(Left);Assert.Equal(0,menu.Snapshot.Storage.Position);
@@ -67,7 +67,7 @@ public sealed class PcCursor005Tests
     public void Q8CursorVectorsUseSourceTruncationWrappingAndMidpointFlip(
         string fromArea,int from,string toArea,int to,bool holding,int tick,int x,int y,bool flipped)
     {
-        Assert.Equal(new PcCursorPoint005(x,y,flipped),SourcePcVisualRules005.CursorFrame(fromArea,from,toArea,to,holding,tick));
+        Assert.Equal(new PcCursorPoint(x,y,flipped),SourcePcVisualRules.CursorFrame(fromArea,from,toArea,to,holding,tick));
     }
 
     [Fact]
@@ -77,12 +77,12 @@ public sealed class PcCursor005Tests
         Emerald.Core.PartyPokemon Mon(uint id)=>Emerald.Core.PartyPokemon.Create(id,
             new(Emerald.Core.SpeciesId.Mudkip,5,135,Emerald.Core.NatureId.Hardy,default,default,67),[new(33,3,56)]);
         session.Party.Add(Mon(1));session.Party.SetSlot(3,Mon(2));
-        var held=Mon(3);var storage=session.GameState.CampaignServices005!.Storage;
+        var held=Mon(3);var storage=session.GameState.CampaignServices!.Storage;
         storage.PlaceFromPc(new(0,0),held);
         var random=session.GameState.RandomState;
-        var menu=session.Events!.Menus001!;
+        var menu=session.Events!.Menus!;
         Assert.False(menu.Execute("native-held-party-cursor","StorageMenu"));
-        void Press(CampaignMenuCommand001 command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+        void Press(CampaignMenuCommand command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
         Press();Press();Press();for(int i=0;i<5;i++)Press(Down);Press();
         Assert.Equal("Party",menu.Snapshot.Storage!.Area);Assert.Equal(1,menu.Snapshot.Storage.Position);
         Assert.Same(held,menu.Snapshot.Storage.Held);Assert.Same(held,storage.Get(new(0,0)));

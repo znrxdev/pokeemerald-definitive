@@ -18,11 +18,11 @@ public partial class TraversalHost
 
     private bool AdvanceEvolution105()
     {
-        bool fromBattle = _session.BattleEvolutionOwnsInput105;
+        bool fromBattle = _session.BattleEvolutionOwnsInput;
         bool advanced = _evolutionPlayback105.Advance(_session, _sourceSounds005);
         if (advanced) _held.Clear();
-        if (_session.Evolution105 is not null) EnsureEvolutionOverlay105();
-        if (fromBattle && !_session.EvolutionOwnsInput105)
+        if (_session.CurrentEvolution is not null) EnsureEvolutionOverlay105();
+        if (fromBattle && !_session.EvolutionOwnsInput)
         {
             // The evolution fade already closed the battle. A second return
             // clip here would reopen the settled battle over its continuation.
@@ -30,7 +30,7 @@ public partial class TraversalHost
             PresentBattle();
         }
         if (advanced || _evolutionOverlay105?.Visible == true)
-            _evolutionOverlay105?.Present(_session.Evolution105);
+            _evolutionOverlay105?.Present(_session.CurrentEvolution);
         return advanced;
     }
 }

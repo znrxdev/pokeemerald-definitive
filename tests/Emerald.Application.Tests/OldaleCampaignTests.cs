@@ -28,7 +28,7 @@ public sealed class OldaleCampaignTests
     private static readonly string Editable = Path.Combine(Root, "content", "authored", "maps", "OldaleCampaign", "project.json");
     private static readonly NativeProject Project = ForgeWorkspace.Open(Editable).Project;
     private static readonly WorldMap[] Sources = Project.Maps
-        .Select(map => PokemonCenterMaintenance001.Apply(LegacyWorkspace.Open(Root, map.CampaignBase!).World)).ToArray();
+        .Select(map => PokemonCenterMaintenance.Apply(LegacyWorkspace.Open(Root, map.CampaignBase!).World)).ToArray();
     private static readonly EventContentCatalog Events = HistoricalCampaign.Load(
         name => File.ReadAllBytes(Path.Combine(Root, "src", "Emerald.Godot", "Events", name))).CreateCatalog();
 
@@ -74,14 +74,14 @@ public sealed class OldaleCampaignTests
     {
         var active = Adapt(Project);
         var before = EnterTown(new(active.Maps, Events), PlayerAvatar.Brendan, []);
-        var saved = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(before));
+        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(before));
         var map = Project.Maps.Single(m => m.Id == Town);
         const string marker = "FLAG_TEST_MAP_REENTERED";
         var revised = map with { OnTransition = map.OnTransition! with { VisitedFlag = marker } };
         var edited = Adapt(Project with { Maps = Project.Maps.Select(m => m.Id == Town ? revised : m).ToArray() });
         var game = EnterTown(edited, PlayerAvatar.Brendan, []);
         Assert.Contains(marker, game.WorldSnapshot.Flags);
-        var restored = game.CreateGameSaveCandidate(saved, advanceBerryTime002: false);
+        var restored = game.CreateGameSaveCandidate(saved, advanceBerryTime: false);
         for (int tick = 0; tick < 30; tick++) restored.Tick(null);
         Assert.DoesNotContain(marker, restored.WorldSnapshot.Flags);
         Assert.Contains("FLAG_VISITED_OLDALE_TOWN", restored.WorldSnapshot.Flags);
@@ -127,7 +127,7 @@ public sealed class OldaleCampaignTests
             foreach (var (original, actor) in source.Objects.Zip(map.Objects))
             {
                 using var raw = JsonDocument.Parse(original.RawJson);
-                if (actor.LocalId == PokemonCenterMaintenance001.LocalId)
+                if (actor.LocalId == PokemonCenterMaintenance.LocalId)
                 {
                     Assert.Equal(original, actor);
                     continue;
@@ -146,7 +146,7 @@ public sealed class OldaleCampaignTests
             }
         }
         var center = adapted.Maps.Find(Town + "_POKEMON_CENTER_1F")!;
-        Assert.Contains(center.Objects, actor => actor.LocalId == PokemonCenterMaintenance001.LocalId);
+        Assert.Contains(center.Objects, actor => actor.LocalId == PokemonCenterMaintenance.LocalId);
         Assert.Equal(Town + "_POKEMON_CENTER_2F", center.Warps[2].DestinationMap);
     }
 

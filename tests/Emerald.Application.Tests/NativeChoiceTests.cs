@@ -156,8 +156,8 @@ public sealed class NativeChoiceTests
         Assert.Contains(NativeWorldAdapter.FlagKey(pending), game.WorldSnapshot.Flags);
         Assert.Equal(1, bag.Count(ItemId.Potion));
         Assert.Equal(0, bag.Count(ItemId.GreatBall));
-        var saved = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(game));
-        var restored = game.CreateGameSaveCandidate(saved, advanceBerryTime002: false);
+        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(game));
+        var restored = game.CreateGameSaveCandidate(saved, advanceBerryTime: false);
         Assert.Contains(NativeWorldAdapter.FlagKey(delivered), restored.WorldSnapshot.Flags);
         Assert.Contains(NativeWorldAdapter.FlagKey(pending), restored.WorldSnapshot.Flags);
         Assert.True(restored.GameState.Inventory.TryRemove(ItemId.PokeBall, 1));

@@ -3,7 +3,7 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record SourceBattleSpeciesAsset002(ushort Species, string Symbol, string FrontResource,
+public sealed record SourceBattleSpeciesAsset(ushort Species, string Symbol, string FrontResource,
     string BackResource, string CryResource, string FrontSha256, string BackSha256, string CrySha256)
 {
     public string? FemaleFrontResource { get; init; }
@@ -13,11 +13,11 @@ public sealed record SourceBattleSpeciesAsset002(ushort Species, string Symbol, 
 }
 
 /// <summary>Reviewed original resources shared by Battle, capture, Summary, PC and normal cries.</summary>
-public static class SourceBattleSpecies002
+public static class SourceBattleSpecies
 {
-    private sealed record Document(int Schema, SourceBattleSpeciesAsset002[] Species);
+    private sealed record Document(int Schema, SourceBattleSpeciesAsset[] Species);
 
-    public static IReadOnlyDictionary<ushort, SourceBattleSpeciesAsset002> Original { get; } = new ReadOnlyDictionary<ushort, SourceBattleSpeciesAsset002>(
+    public static IReadOnlyDictionary<ushort, SourceBattleSpeciesAsset> Original { get; } = new ReadOnlyDictionary<ushort, SourceBattleSpeciesAsset>(
         Load().ToDictionary(s => s.Species));
 
     public sealed record OpponentArt(int NationalNumber, int FrontYOffset);
@@ -30,7 +30,7 @@ public static class SourceBattleSpecies002
             [SpeciesId.Nosepass] = new(299, 12),
         });
 
-    private static SourceBattleSpeciesAsset002[] Load()
+    private static SourceBattleSpeciesAsset[] Load()
     {
         var data = ApplicationData.Read<Document>("battle-species.json");
         if (data.Schema != 1 || data.Species.Length == 0 || data.Species.Any(s => s.Species == 0
@@ -48,7 +48,7 @@ public static class SourceBattleSpecies002
         path is not null && path.StartsWith("res://", StringComparison.Ordinal)
             && sha256 is { Length: 64 } && sha256.All(char.IsAsciiHexDigit);
 
-    public static SourceBattleSpeciesAsset002? Find(SpeciesId species) => Original.GetValueOrDefault((ushort)species);
+    public static SourceBattleSpeciesAsset? Find(SpeciesId species) => Original.GetValueOrDefault((ushort)species);
 
     public static string ArtKey(SpeciesId species)
     {
@@ -59,9 +59,9 @@ public static class SourceBattleSpecies002
         throw new NotSupportedException($"No verified original art identity for species {(ushort)species}.");
     }
 
-    public static string PortraitKey(SpeciesId species, BattleDisplayGender001 gender, bool shiny)
+    public static string PortraitKey(SpeciesId species, BattleDisplayGender gender, bool shiny)
     {
-        string variant = gender == BattleDisplayGender001.Female && Find(species)?.FemaleFrontResource is not null ? "-female" : "";
+        string variant = gender == BattleDisplayGender.Female && Find(species)?.FemaleFrontResource is not null ? "-female" : "";
         return $"portrait-{ArtKey(species)}{variant}-shiny{(shiny ? 1 : 0)}";
     }
 }

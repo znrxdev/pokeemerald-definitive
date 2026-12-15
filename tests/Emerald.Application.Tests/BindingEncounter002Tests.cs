@@ -22,9 +22,9 @@ public sealed class BindingEncounter002Tests
             Member(3, SpeciesId.Treecko, 30, MoveId.Withdraw)]);
         party.SelectActive(0);
         var state = new ApplicationGameState(party, new Sfc32Random(1).Capture());
-        var encounter = new EncounterBattleSession067("binding", state,
-            Member(2, (SpeciesId)72, 25, MoveId.Wrap), new(0, 0), terrain: CampaignBattleTerrain002.Water);
-        var menu = new EncounterBattleMenu067(encounter);
+        var encounter = new EncounterBattleSession("binding", state,
+            Member(2, (SpeciesId)72, 25, MoveId.Wrap), new(0, 0), terrain: CampaignBattleTerrain.Water);
+        var menu = new EncounterBattleMenu(encounter);
         void Press(CampaignBattleCommand command)
         {
             var view = menu.Snapshot;

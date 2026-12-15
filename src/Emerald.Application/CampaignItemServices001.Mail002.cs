@@ -2,57 +2,57 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed partial class CampaignItemServices001
+public sealed partial class CampaignItemServices
 {
-    internal CampaignItemResult001 WriteHeldMail002(int slot, PartyPokemon expected, int bagSlot,
+    internal CampaignItemResult WriteHeldMail(int slot, PartyPokemon expected, int bagSlot,
         string author, IReadOnlyList<ushort> words)
     {
-        if (state.CampaignServices005 is null || state.PlayerIdentity is not { } identity ||
+        if (state.CampaignServices is null || state.PlayerIdentity is not { } identity ||
             slot is < 0 or >= PartyState.MaxPartySize || !ReferenceEquals(state.Party.Slots[slot], expected) ||
-            expected.Origin005?.IsEgg == true || !SelectedStackFits008(ItemId.OrangeMail, 1, bagSlot))
+            expected.Origin005?.IsEgg == true || !SelectedStackFits(ItemId.OrangeMail, 1, bagSlot))
             return new(false, "That MAIL can't be given.");
         var letter = new WrittenMail(ItemId.OrangeMail, WrittenMail.SpeciesOf(expected), author,
             identity.OriginalTrainerId, words);
         // The selected stack must still match, then source GIVE uses RemoveBagItem by identity.
-        return ChangeHeldItem005(slot, null, letter.Item, letter);
+        return ChangeHeldItem(slot, null, letter.Item, letter);
     }
 
-    internal CampaignItemResult001 TakeHeldMail002(int slot, bool toMailbox)
+    internal CampaignItemResult TakeHeldMail(int slot, bool toMailbox)
     {
-        if (state.CampaignServices005 is not { } owner || slot is < 0 or >= PartyState.MaxPartySize ||
+        if (state.CampaignServices is not { } owner || slot is < 0 or >= PartyState.MaxPartySize ||
             state.Party.Slots[slot]?.HeldMail002 is not { } letter)
             return new(false, "There is no written MAIL.");
         int destination = -1;
         if (toMailbox)
         {
-            destination = Array.FindIndex(owner.Mailbox002, row => row is null);
+            destination = Array.FindIndex(owner.Mailbox, row => row is null);
             if (destination < 0) return new(false, "Your PC's MAILBOX is full.");
         }
         else
         {
-            if (!CanReturnMailPaper002(letter.Item)) return new(false, "There is no room in the BAG.");
+            if (!CanReturnMailPaper(letter.Item)) return new(false, "There is no room in the BAG.");
         }
-        if (destination >= 0) owner.Mailbox002[destination] = letter;
+        if (destination >= 0) owner.Mailbox[destination] = letter;
         else if (!state.Inventory.TryAdd(letter.Item, 1))
             throw new InvalidOperationException("BAG changed after mail preflight.");
         state.Party.UpdateSlot(slot, member => member with { HeldItem = null, HeldMail002 = null });
         return new(true, destination >= 0 ? "The MAIL was sent to your PC." : "MAIL was taken from the\nPOKéMON.");
     }
 
-    internal CampaignItemResult001 MoveMailboxMailToBag002(int slot, WrittenMail expected)
+    internal CampaignItemResult MoveMailboxMailToBag(int slot, WrittenMail expected)
     {
-        if (MailboxFor002(slot, expected) is not { } mailbox)
+        if (MailboxFor(slot, expected) is not { } mailbox)
             return new(false, "There is no written MAIL.");
-        if (!CanReturnMailPaper002(expected.Item)) return new(false, "The BAG is full.");
+        if (!CanReturnMailPaper(expected.Item)) return new(false, "The BAG is full.");
         if (!state.Inventory.TryAdd(expected.Item, 1))
             throw new InvalidOperationException("BAG changed after mail preflight.");
-        RemoveMailboxLetter002(mailbox, slot);
+        RemoveMailboxLetter(mailbox, slot);
         return new(true, "The MAIL was returned to the BAG\nwith its message erased.");
     }
 
-    internal CampaignItemResult001 GiveMailboxMail002(int slot, WrittenMail expected, int recipient)
+    internal CampaignItemResult GiveMailboxMail(int slot, WrittenMail expected, int recipient)
     {
-        if (MailboxFor002(slot, expected) is not { } mailbox)
+        if (MailboxFor(slot, expected) is not { } mailbox)
             return new(false, "There is no written MAIL.");
         if (recipient is < 0 or >= PartyState.MaxPartySize || state.Party.Slots[recipient] is not { } member ||
             member.Origin005?.IsEgg == true)
@@ -62,24 +62,24 @@ public sealed partial class CampaignItemServices001
 
         var equipped = (member with { HeldItem = expected.Item, HeldMail002 = expected }).Validate();
         state.Party.UpdateSlot(recipient, _ => equipped);
-        RemoveMailboxLetter002(mailbox, slot);
+        RemoveMailboxLetter(mailbox, slot);
         return new(true, "MAIL was transferred from\nthe MAILBOX.");
     }
 
-    private WrittenMail?[]? MailboxFor002(int slot, WrittenMail expected)
+    private WrittenMail?[]? MailboxFor(int slot, WrittenMail expected)
     {
-        var mailbox = state.CampaignServices005?.Mailbox002;
+        var mailbox = state.CampaignServices?.Mailbox;
         return mailbox is not null && slot >= 0 && slot < mailbox.Length &&
             ReferenceEquals(mailbox[slot], expected) ? mailbox : null;
     }
 
-    private bool CanReturnMailPaper002(ItemId item)
+    private bool CanReturnMailPaper(ItemId item)
     {
         try { return state.Inventory.CanAdd(item, 1); }
         catch (NotSupportedException) { return false; }
     }
 
-    private static void RemoveMailboxLetter002(WrittenMail?[] mailbox, int slot)
+    private static void RemoveMailboxLetter(WrittenMail?[] mailbox, int slot)
     {
         mailbox[slot] = null;
         int destination = 0;

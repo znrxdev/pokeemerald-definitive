@@ -10,7 +10,7 @@ public sealed class BerryPlotAnimation002Tests
     {
         var sprout=new BerryTreeState(3,BerryStage.Sprouted,1,0,0,0,false,100,0);
         var tall=sprout with{Stage=BerryStage.Taller,MinutesUntilNextStage=180};
-        var animation=new BerryPlotAnimation002(sprout);
+        var animation=new BerryPlotAnimation(sprout);
         for(int i=0;i<63;i++) animation.Tick(tall);
         Assert.Equal(BerryStage.Sprouted,animation.Snapshot.Stage);
         Assert.False(animation.Snapshot.Sparkling);
@@ -36,8 +36,8 @@ public sealed class BerryPlotAnimation002Tests
     public void NaturalWitherSparklesWhileHarvestKeepsTheSoilWithoutTheWitherEffect()
     {
         var ripe=new BerryTreeState(7,BerryStage.Ripe,1,2,0,9,false,100,0);
-        var expired=new BerryPlotAnimation002(ripe);
-        var harvested=new BerryPlotAnimation002(ripe);
+        var expired=new BerryPlotAnimation(ripe);
+        var harvested=new BerryPlotAnimation(ripe);
         harvested.JustPicked();
         for(int i=0;i<192;i++)
         {

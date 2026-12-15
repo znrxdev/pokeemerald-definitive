@@ -3,7 +3,7 @@ using Godot;
 
 public partial class TraversalHost
 {
-    private CampaignMenuSession001? _pcConfirmAfterMosaic005;
+    private CampaignMenuSession? _pcConfirmAfterMosaic005;
 
     private bool HandlePcPresentationInput005(InputEventKey key, Key command)
     {
@@ -14,7 +14,7 @@ public partial class TraversalHost
         }
         if (key.Pressed && command == Key.Z &&
             _servicesOverlay001?.PcMosaicBusy005 == true &&
-            _session.Events?.Menus001 is { Page:"Storage" } menu &&
+            _session.Events?.Menus is { Page:"Storage" } menu &&
             menu.Snapshot.Storage is { QuickAction:false,Actions.Count:0,BoxOptions:null,
                 ExitPrompt:null,Release:null,Notice:null,Group:null })
         {
@@ -31,9 +31,9 @@ public partial class TraversalHost
         if (_pcConfirmAfterMosaic005 is not { } waiting ||
             _servicesOverlay001?.PcMosaicBusy005 == true) return;
         _pcConfirmAfterMosaic005 = null;
-        if (ReferenceEquals(_session.Events?.Menus001,waiting) && waiting.Page == "Storage")
+        if (ReferenceEquals(_session.Events?.Menus,waiting) && waiting.Page == "Storage")
         {
-            waiting.Handle(waiting.Snapshot.Revision,CampaignMenuCommand001.Confirm);
+            waiting.Handle(waiting.Snapshot.Revision,CampaignMenuCommand.Confirm);
             UpdateServicesOverlay001();
         }
     }

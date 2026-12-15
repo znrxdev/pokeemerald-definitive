@@ -22,7 +22,7 @@ public partial class TraversalHost
             throw new InvalidOperationException("Accelerated presentation is a private test tool, not a public option.");
     }
 
-    private void RecordBattleClip(BattleVisualSample003 sample, Sfc32State random)
+    private void RecordBattleClip(BattleVisualSample sample, Sfc32State random)
     {
         if (_evidence is null || sample.Event is not { } clip)
             return;
@@ -42,10 +42,10 @@ public partial class TraversalHost
                 clip.Before.OpponentHp,
                 PlayerAfter = clip.After.PlayerHp,
                 OpponentAfter = clip.After.OpponentHp,
-                DexFrames008 = clip.Dex008?.Frames,
-                NativeOpenTick002 = clip.NativeSendOut002?.OpenTick,
-                NativeCryTick002 = clip.NativeSendOut002?.CryTick,
-                NativeOffset002 = clip.NativeSendOutOffset002
+                DexFrames008 = clip.DexTransition?.Frames,
+                NativeOpenTick002 = clip.NativeSendOut?.OpenTick,
+                NativeCryTick002 = clip.NativeSendOut?.CryTick,
+                NativeOffset002 = clip.NativeSendOutOffset
             });
         }
         if (sample.Tick >= clip.Duration / 2 && _capturedBattleClips.Count < MaxBattleCaptures &&

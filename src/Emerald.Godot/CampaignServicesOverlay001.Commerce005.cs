@@ -14,7 +14,7 @@ public partial class CampaignServicesOverlay001
         return texture;
     }
 
-    private bool DrawSourceCommerce005(CampaignMenuView001 view)
+    private bool DrawSourceCommerce005(CampaignMenuView view)
     {
         if(view.Page=="Sprays")
         {
@@ -82,7 +82,7 @@ public partial class CampaignServicesOverlay001
         RightShopText005("¥"+amount,88,9);
     }
 
-    private void DrawShopBuy005(CampaignMenuView001 view,CampaignCommerceView005 commerce)
+    private void DrawShopBuy005(CampaignMenuView view,CampaignCommerceView commerce)
     {
         DrawTexture(ShopArt005("menu"),Vector2.Zero);
         DrawShopMoney005(commerce.Money);

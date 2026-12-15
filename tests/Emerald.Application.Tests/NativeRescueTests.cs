@@ -44,7 +44,7 @@ public sealed class NativeRescueTests
             source.Reset, source.Scripts, source.Doors, _ => new(true, "Test campaign resources"),
             new(TextSpeed.Instant), 1, new WorldClock(() => 0));
         var events = session.Events!;
-        var plan = new StoryReplay066(avatar, rescue: true);
+        var plan = new StoryReplay(avatar, rescue: true);
         for (int i = 0; i < 12000 && events.Snapshot.EventId != Id; i++)
         {
             var decision = plan.Decide(session);

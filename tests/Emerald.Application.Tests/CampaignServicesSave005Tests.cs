@@ -12,7 +12,7 @@ public sealed class CampaignServicesSave005Tests
         var session = LegalNewGameTests.New(PlayerAvatar.May);
         LegalNewGameTests.SettleTruck(session);
         var state = session.GameState;
-        var services = state.CampaignServices005!;
+        var services = state.CampaignServices!;
         var generator = new Sfc32Random(19);
         var starter = CampaignBattleRules066.Create(SpeciesId.Treecko, 5, ref generator) with
         {
@@ -49,7 +49,7 @@ public sealed class CampaignServicesSave005Tests
         var load = store.Load("campaign.json", session);
         Assert.True(load.Success, load.Reason);
         var loaded = load.Candidate!;
-        var restored = loaded.GameState.CampaignServices005!;
+        var restored = loaded.GameState.CampaignServices!;
         Assert.Equal(random, loaded.GameState.RandomState);
         Assert.Equal(order, loaded.GameState.Inventory.Snapshot().Keys);
         Assert.Equal(2, restored.Storage.CurrentBox);
@@ -81,13 +81,13 @@ public sealed class CampaignServicesSave005Tests
         var result = store.Load("legacy.json", session);
         Assert.True(result.Success, result.Reason);
         var legacy = result.Candidate!;
-        Assert.Null(legacy.GameState.CampaignServices005);
+        Assert.Null(legacy.GameState.CampaignServices);
         Assert.Empty(legacy.Party.Slots.OfType<PartyPokemon>());
         Assert.Equal(session.GameState.PlayerIdentity, legacy.GameState.PlayerIdentity);
         Assert.Equal(session.GameState.RandomState, legacy.GameState.RandomState);
         var save = store.Save("roundtrip.json", legacy);
         Assert.True(save.Success, save.Reason);
-        var resaved=GameSaveIdentityCodec001.Decode(File.ReadAllBytes(Path.Combine(dir,"roundtrip.json")));
+        var resaved=GameSaveIdentityCodec.Decode(File.ReadAllBytes(Path.Combine(dir,"roundtrip.json")));
         Assert.Equal(6,resaved.SchemaVersion);Assert.Null(resaved.Services);Assert.Null(resaved.Acquisition);
     }
 }

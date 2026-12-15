@@ -14,25 +14,25 @@ public sealed class OpeningDecoration008Tests
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);
         var state=session.GameState;
         var before=JsonSerializer.Serialize(new{state.RandomState,Items=state.Inventory.CaptureCheckpoint(),
-            Pc=state.PcItems001.Snapshot(),Party=state.Party.Snapshot()});
-        var menu=new CampaignMenuSession001(state,()=>false);
-        void Press(CampaignMenuCommand001 c=CampaignMenuCommand001.Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,c));
+            Pc=state.PcItems.Snapshot(),Party=state.Party.Snapshot()});
+        var menu=new CampaignMenuSession(state,()=>false);
+        void Press(CampaignMenuCommand c=CampaignMenuCommand.Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,c));
         Assert.False(menu.Execute("source-bedroom","BedroomPC"));
-        Press(CampaignMenuCommand001.Down);Press(CampaignMenuCommand001.Down);Press();
+        Press(CampaignMenuCommand.Down);Press(CampaignMenuCommand.Down);Press();
         Assert.Equal("Decoration",menu.Page);
         Assert.Equal(new[]{"DECORATE","PUT AWAY","TOSS","CANCEL"},menu.Snapshot.Entries);
-        for(int index=0;index<selection;index++)Press(CampaignMenuCommand001.Down);
+        for(int index=0;index<selection;index++)Press(CampaignMenuCommand.Down);
         Assert.False(string.IsNullOrEmpty(menu.Snapshot.SourcePcMessage));
         Press();Assert.Equal("PcNotice",menu.Page);
         Assert.Equal(message,menu.Snapshot.SourcePcMessage);
-        Assert.Equal(selection,menu.Snapshot.PcBackgroundSelection008);
-        Press(CampaignMenuCommand001.Cancel);
+        Assert.Equal(selection,menu.Snapshot.PcBackgroundSelection);
+        Press(CampaignMenuCommand.Cancel);
         Assert.Equal("Decoration",menu.Page);Assert.Equal(selection,menu.Snapshot.Selection);
-        Press(CampaignMenuCommand001.Cancel);
+        Press(CampaignMenuCommand.Cancel);
         Assert.Equal("BedroomPC",menu.Page);Assert.Equal(2,menu.Snapshot.Selection);
-        Press(CampaignMenuCommand001.Cancel);
+        Press(CampaignMenuCommand.Cancel);
         Assert.True(menu.Execute("source-bedroom","BedroomPC"));
         Assert.Equal(before,JsonSerializer.Serialize(new{state.RandomState,Items=state.Inventory.CaptureCheckpoint(),
-            Pc=state.PcItems001.Snapshot(),Party=state.Party.Snapshot()}));
+            Pc=state.PcItems.Snapshot(),Party=state.Party.Snapshot()}));
     }
 }

@@ -37,7 +37,7 @@ public sealed class NativeStarterTests
             source.Reset, source.Scripts, source.Doors, _ => new(true, "Test campaign resources"),
             new(TextSpeed.Instant), 1, new WorldClock(() => 0));
         var events = game.Events!;
-        var replay = new StoryReplay066(PlayerAvatar.May, rescue: true, battle: true, starter: index, nickname: index == 0);
+        var replay = new StoryReplay(PlayerAvatar.May, rescue: true, battle: true, starter: index, nickname: index == 0);
         int refusals = 0;
         uint? pid = null;
         uint? experience = null;

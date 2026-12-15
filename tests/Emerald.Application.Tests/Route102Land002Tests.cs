@@ -44,7 +44,7 @@ public sealed class Route102Land002Tests
             party.Add(lead);
             party.SelectActive(0);
             var game = new ApplicationGameState(party, before);
-            var encounters = new LandWildEncounter067(game);
+            var encounters = new LandWildEncounter(game);
             for (int i = 0; i < 4; i++)
             {
                 var immune = encounters.Step("MAP_ROUTE102", 2, lead);
@@ -70,7 +70,7 @@ public sealed class Route102Land002Tests
                 Assert.Equal((pid & 1) == 0 ? (ushort)28 : (ushort)36, opponent.Pokemon.AbilityId);
             }
 
-            var battle = new EncounterBattleSession067("route102:" + seed, game, opponent, new(0, 0, false));
+            var battle = new EncounterBattleSession("route102:" + seed, game, opponent, new(0, 0, false));
             var move = lead.Moves[0];
             var action = battle.Submit(new(battle.Id, battle.Revision, EncounterActionKind.Move,
                 (MoveId)move.MoveId));
@@ -85,7 +85,7 @@ public sealed class Route102Land002Tests
         }
         Assert.Equal(Enumerable.Range(0, 12), covered.Order());
         Assert.Equal(2, rareHerbs.Count);
-        Assert.Equal((ushort)17, LandWildEncounter067.RegionMapSection("MAP_ROUTE102"));
+        Assert.Equal((ushort)17, LandWildEncounter.RegionMapSection("MAP_ROUTE102"));
     }
 
     [Theory]
@@ -112,7 +112,7 @@ public sealed class Route102Land002Tests
             bool repelled = Reference16(ref expected) % 2 == 0;
             if (!repelled)
                 for (int i = 0; i < 3; i++) _ = ReferenceNext(ref expected); // PID, IV, item
-            var session = new LandWildEncounter067(new ApplicationGameState(new PartyState(), before));
+            var session = new LandWildEncounter(new ApplicationGameState(new PartyState(), before));
             for (int i = 0; i < 4; i++) _ = session.Step("MAP_ROUTE102", 2, lead);
             var result = session.Step("MAP_ROUTE102", 2, lead);
             Assert.Equal(repelled ? WildStepStatus.NoEncounter : WildStepStatus.Encountered, result.Status);
@@ -128,8 +128,8 @@ public sealed class Route102Land002Tests
     {
         var rng = new Sfc32Random(3);
         var lead = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref rng);
-        var regular = new LandWildEncounter067(new ApplicationGameState(new PartyState(), rng.Capture()));
-        var synchronize = new LandWildEncounter067(new ApplicationGameState(new PartyState(), rng.Capture()));
+        var regular = new LandWildEncounter(new ApplicationGameState(new PartyState(), rng.Capture()));
+        var synchronize = new LandWildEncounter(new ApplicationGameState(new PartyState(), rng.Capture()));
         var synchronizedLead = lead with { Pokemon = lead.Pokemon with { AbilityId = 28, Nature = NatureId.Adamant } };
         for (int i = 0; i < 1000; i++)
         {
@@ -168,7 +168,7 @@ public sealed class Route102Land002Tests
             uint pid = ReferenceNext(ref expected);
             _ = ReferenceNext(ref expected); // IV
             _ = Reference16(ref expected); // held item
-            var field = new LandWildEncounter067(new ApplicationGameState(new PartyState(), before));
+            var field = new LandWildEncounter(new ApplicationGameState(new PartyState(), before));
             for (int i = 0; i < 4; i++)
                 Assert.Equal(WildStepStatus.Immunity, field.Step("MAP_ROUTE102", 2, lead).Status);
             var encounter = field.Step("MAP_ROUTE102", 2, lead);

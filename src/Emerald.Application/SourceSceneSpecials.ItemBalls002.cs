@@ -7,17 +7,17 @@ namespace Emerald.Application;
 
 internal sealed partial class SourceSceneSpecials
 {
-    private sealed record ItemBallBinding002(string Execution, string Map, string LocalId, string Flag,
+    private sealed record ItemBallBinding(string Execution, string Map, string LocalId, string Flag,
         ItemId Item, ushort Amount, string Name, string Pocket, NativeObjectRegistry Objects)
     {
         public bool? HasSpace { get; set; }
         public bool Committed { get; set; }
     }
-    private ItemBallBinding002? _itemBall002;
+    private ItemBallBinding? _itemBall;
 
-    internal void BindItemBall002(string execution, SourceObjectEvent selected, NativeObjectRegistry objects)
+    internal void BindItemBall(string execution, SourceObjectEvent selected, NativeObjectRegistry objects)
     {
-        if (_itemBall002 is not null || selected.Map != world.CurrentMap ||
+        if (_itemBall is not null || selected.Map != world.CurrentMap ||
             selected.ScriptSymbol != SourceItemBallLowering002.Entry ||
             selected.GraphicsId != "OBJ_EVENT_GFX_ITEM_BALL" ||
             world.CurrentMap.StartsWith("MAP_BATTLE_PYRAMID",StringComparison.Ordinal) ||
@@ -27,7 +27,7 @@ internal sealed partial class SourceSceneSpecials
             ?? throw new InvalidOperationException("Missing selected item-ball template.");
         if (definition.Flag == "0" || !definition.Flag.StartsWith("FLAG_",StringComparison.Ordinal) ||
             world.HasFlag(definition.Flag) || world.HasRemovedSourceObject(selected.LocalId) ||
-            objects.Find(selected.LocalId) is null || world.HasCommittedItem(ItemBallKey002(selected.Map,selected.LocalId)))
+            objects.Find(selected.LocalId) is null || world.HasCommittedItem(ItemBallKey(selected.Map,selected.LocalId)))
             throw new InvalidOperationException("This item ball is absent, already claimed or has no persistent template flag.");
         using var raw = JsonDocument.Parse(definition.RawJson);
         var value = raw.RootElement.GetProperty("trainer_sight_or_berry_tree_id");
@@ -41,27 +41,27 @@ internal sealed partial class SourceSceneSpecials
             else if (BerryCatalog.Berries.SingleOrDefault(berry=>berry.ItemSymbol==symbol) is { } berry) item=(ItemId)berry.ItemId;
             else throw new NotSupportedException("Item-ball identity has no reviewed catalog join: "+symbol);
         }
-        var details=CampaignItemServices001.Describe(item);
-        if (!CampaignItemServices001.CanTransferLooseItem002(item) ||
+        var details=CampaignItemServices.Describe(item);
+        if (!CampaignItemServices.CanTransferLooseItem(item) ||
             details.Pocket is not ("POCKET_ITEMS" or "POCKET_POKE_BALLS" or "POCKET_BERRIES"))
             throw new NotSupportedException("This pickup requires another reviewed pocket or item contract.");
         ushort amount=(ushort)Math.Max(1,(int)definition.MovementRangeX);
         string name = amount == 1 ? details.Name : Emerald.Content.GiftItemNames.Plural(item, details.Name) ??
             throw new NotSupportedException("The source plural item name has not been projected for this quantity.");
         _=state.Inventory.CanAdd(item,amount); // validate projected pocket before locks, text or effects.
-        _itemBall002=new(execution,selected.Map,selected.LocalId,definition.Flag,item,amount,name,details.Pocket,objects);
+        _itemBall=new(execution,selected.Map,selected.LocalId,definition.Flag,item,amount,name,details.Pocket,objects);
     }
 
-    private static string ItemBallKey002(string map,string localId)=>"item-ball:"+map+":"+localId;
-    private ItemBallBinding002 RequireItemBall002(string execution) =>
-        _itemBall002 is { } item && item.Execution==execution && item.Map==world.CurrentMap ? item :
+    private static string ItemBallKey(string map,string localId)=>"item-ball:"+map+":"+localId;
+    private ItemBallBinding RequireItemBall(string execution) =>
+        _itemBall is { } item && item.Execution==execution && item.Map==world.CurrentMap ? item :
             throw new InvalidOperationException("The selected item-ball event no longer owns this continuation.");
-    internal void ReleaseItemBall002(string execution)
-    { if (_itemBall002?.Execution==execution) _itemBall002=null; }
+    internal void ReleaseItemBall(string execution)
+    { if (_itemBall?.Execution==execution) _itemBall=null; }
 
-    private int QueryItemBall002(string execution,string special)
+    private int QueryItemBall(string execution,string special)
     {
-        var item=RequireItemBall002(execution);
+        var item=RequireItemBall(execution);
         return special switch
         {
             "SourceItemBallId002"=>(ushort)item.Item,
@@ -72,20 +72,20 @@ internal sealed partial class SourceSceneSpecials
         };
     }
 
-    private void BufferItemBall002(string execution)
+    private void BufferItemBall(string execution)
     {
-        var item=RequireItemBall002(execution);
+        var item=RequireItemBall(execution);
         if (item.Amount!=1) world.SetTextVariable("STR_VAR_1",item.Amount.ToString(CultureInfo.InvariantCulture));
         world.SetTextVariable("STR_VAR_2",item.Name);
         world.SetTextVariable("STR_VAR_3",item.Pocket switch
         { "POCKET_ITEMS"=>"ITEMS","POCKET_POKE_BALLS"=>"POKé BALLS",_=>"BERRIES" });
     }
 
-    private void CommitItemBall002(string execution)
+    private void CommitItemBall(string execution)
     {
-        var item=RequireItemBall002(execution);
+        var item=RequireItemBall(execution);
         if (item.Committed) return;
-        string key=ItemBallKey002(item.Map,item.LocalId);
+        string key=ItemBallKey(item.Map,item.LocalId);
         var actor=item.Objects.Find(item.LocalId);
         if (item.HasSpace!=true || actor is null || world.HasFlag(item.Flag) || world.HasCommittedItem(key) ||
             !state.Inventory.CanAdd(item.Item,item.Amount))

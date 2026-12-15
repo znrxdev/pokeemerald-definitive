@@ -11,7 +11,7 @@ public sealed class SourceFaintPresentation002Tests
     [InlineData(SpeciesId.Marshtomp, 16, 82, 84)] // 80 + backYOffset 3.
     public void PlayerSlidesFivePixelsUntilTheCenterExceeds160(SpeciesId species, int steps, int destroy, int print)
     {
-        var fall = new SourceFaintPresentation002(species, true);
+        var fall = new SourceFaintPresentation(species, true);
         Assert.Equal(steps, fall.Steps);
         Assert.Equal(destroy, fall.DestroyTick);
         Assert.Equal(print, fall.Duration);
@@ -27,7 +27,7 @@ public sealed class SourceFaintPresentation002Tests
     [InlineData((SpeciesId)279, 8, 83, 86)] // Pelipper frontYOffset 2.
     public void OpponentClearsOneEightPixelStripEveryOtherCallback(SpeciesId species, int strips, int destroy, int print)
     {
-        var fall = new SourceFaintPresentation002(species, false);
+        var fall = new SourceFaintPresentation(species, false);
         Assert.Equal(strips, fall.Steps);
         Assert.Equal(destroy, fall.DestroyTick);
         Assert.Equal(print, fall.Duration);
@@ -42,17 +42,17 @@ public sealed class SourceFaintPresentation002Tests
     [Fact]
     public void WallyPlayerDoesNotAcquireTheGenericFallOrFaintEffect()
     {
-        var fall = new SourceFaintPresentation002(SpeciesId.Zigzagoon, true, true);
+        var fall = new SourceFaintPresentation(SpeciesId.Zigzagoon, true, true);
         Assert.Equal(66, fall.Duration);
         for (int tick = 0; tick < 66; tick++) Assert.Equal(new(0, 64, 64, true), fall.At(tick));
-        Assert.False(new SourceFaintPresentation002(SpeciesId.Ralts, false, true).WallyPlayer);
+        Assert.False(new SourceFaintPresentation(SpeciesId.Ralts, false, true).WallyPlayer);
     }
 
     [Fact]
     public void UnreviewedSpeciesAndSamplesOutsideTheClipAreRejected()
     {
-        Assert.Throws<NotSupportedException>(() => new SourceFaintPresentation002((SpeciesId)1, true));
-        var fall = new SourceFaintPresentation002(SpeciesId.Ralts, false);
+        Assert.Throws<NotSupportedException>(() => new SourceFaintPresentation((SpeciesId)1, true));
+        var fall = new SourceFaintPresentation(SpeciesId.Ralts, false);
         Assert.Throws<ArgumentOutOfRangeException>(() => fall.At(-1));
         Assert.Throws<ArgumentOutOfRangeException>(() => fall.At(84));
     }

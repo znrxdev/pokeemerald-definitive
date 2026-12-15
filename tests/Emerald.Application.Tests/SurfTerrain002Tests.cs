@@ -100,7 +100,7 @@ public sealed class SurfTerrain002Tests
         var random=owner.RandomState;
         var before=JsonSerializer.Serialize(world.CapturePersistentState());
         var member=owner.Party.Slots[0];
-        var result=SourceSurfEligibility002.Inspect(world,owner.Party);
+        var result=SourceSurfEligibility.Inspect(world,owner.Party);
         Assert.Equal(allowed,result.Allowed);
         Assert.Equal(allowed?0:6,result.PartySlot);
         Assert.Empty(owner.Inventory.Snapshot());
@@ -117,10 +117,10 @@ public sealed class SurfTerrain002Tests
         world.SetFlag("FLAG_BADGE05_GET");
         var party=new PartyState();
         party.SetSlot(0,Surfer(fainted:true));
-        Assert.Equal(0,SourceSurfEligibility002.Inspect(world,party).PartySlot);
+        Assert.Equal(0,SourceSurfEligibility.Inspect(world,party).PartySlot);
         party.SetSlot(0,null);
         party.SetSlot(1,Surfer());
-        Assert.Equal(6,SourceSurfEligibility002.FindMember(party));
-        Assert.False(SourceSurfEligibility002.Inspect(world,party).Allowed);
+        Assert.Equal(6,SourceSurfEligibility.FindMember(party));
+        Assert.False(SourceSurfEligibility.Inspect(world,party).Allowed);
     }
 }

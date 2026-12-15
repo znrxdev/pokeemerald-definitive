@@ -3,9 +3,9 @@ using Godot;
 
 public partial class CampaignServicesOverlay001 : INativePaletteCanvas005
 {
-    private SourcePaletteFade005? _pcFade005;
-    private CampaignMenuView001? _pcFadeFrom005;
-    private PokemonNicknameView005? _pcFadeNickname005;
+    private SourcePaletteFade? _pcFade005;
+    private CampaignMenuView? _pcFadeFrom005;
+    private PokemonNicknameView? _pcFadeNickname005;
     private bool _pcFadeIn005;
     private int _pcFadeReturnDelay005;
     private readonly NativePaletteCache008 _pcPalette005=new();
@@ -15,7 +15,7 @@ public partial class CampaignServicesOverlay001 : INativePaletteCanvas005
         PcSubscreen005(View,_nicknameView005)!,fade.Background,fade.Sprites,fade.Updates):null;
     public event Action<PcFadeFrame005>? PcFadeSampled005;
 
-    private static string? PcSubscreen005(CampaignMenuView001? view,PokemonNicknameView005? nickname)=>view?.Page switch
+    private static string? PcSubscreen005(CampaignMenuView? view,PokemonNicknameView? nickname)=>view?.Page switch
     {
         "StorageSummary"=>"Summary",
         "StorageGiveBag"=>"Bag",
@@ -23,7 +23,7 @@ public partial class CampaignServicesOverlay001 : INativePaletteCanvas005
         _=>null
     };
 
-    private void ObservePcFade005(CampaignMenuView001? next,PokemonNicknameView005? nickname)
+    private void ObservePcFade005(CampaignMenuView? next,PokemonNicknameView? nickname)
     {
         if(next is null){ResetPcFade005();return;}
         if(PcFadeBusy005)return;
@@ -73,10 +73,10 @@ public partial class CampaignServicesOverlay001 : INativePaletteCanvas005
     private int PaletteCoefficient002(bool sprite)
     {
         if (_pcFade005 is { } pc) return sprite ? pc.Sprites : pc.Background;
-        if (View?.PokedexFieldTransition002 is { } field) return sprite ? field.SpriteFade : field.BackgroundFade;
-        if (View?.KeyItemFieldTransition002 is { } item) return sprite ? item.SpriteFade : item.BackgroundFade;
-        if (View?.Pokedex?.InfoTransition002 is { } dex) return sprite ? dex.OtherSpriteFade : dex.BackgroundFade;
-        return View?.MailPreview002 is { } mail ? sprite ? mail.SpriteFade : mail.BackgroundFade : 0;
+        if (View?.PokedexFieldTransition is { } field) return sprite ? field.SpriteFade : field.BackgroundFade;
+        if (View?.KeyItemFieldTransition is { } item) return sprite ? item.SpriteFade : item.BackgroundFade;
+        if (View?.Pokedex?.InfoTransition is { } dex) return sprite ? dex.OtherSpriteFade : dex.BackgroundFade;
+        return View?.MailPreview is { } mail ? sprite ? mail.SpriteFade : mail.BackgroundFade : 0;
     }
 
     private new void DrawTexture(Texture2D texture,Vector2 position,Color? modulate=null)=>

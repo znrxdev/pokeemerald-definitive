@@ -7,7 +7,7 @@ internal sealed partial class SourceSceneSpecials
     // The original Std_ObtainItem lowering owns messages/fanfare/branches; this
     // service only mutates the existing inventory owner and its recovery ledger.
     // Keep the old special name readable for previously published lab bundles.
-    private bool ObtainSourceGift008(string special)
+    private bool ObtainSourceGift(string special)
     {
         int item = world.GetVar("VAR_0x8000"), count = world.GetVar("VAR_0x8001");
         string receipt = (item, count) switch

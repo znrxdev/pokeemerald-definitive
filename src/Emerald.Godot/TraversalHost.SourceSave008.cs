@@ -12,7 +12,7 @@ public partial class TraversalHost
         "If you save now, the other file's\nadventure will be overwritten.",
     ];
     private SourceSavePhase _sourceSave008;
-    private SaveSlotReview008? _saveReview008;
+    private SaveSlotReview? _saveReview008;
     private bool _sourceSaveYes008;
     private int _sourceSavePage008, _sourceSaveTicks008;
 
@@ -24,7 +24,7 @@ public partial class TraversalHost
         _saveReview008=null;
         try
         {
-            _saveReview008=_saveStore.ReviewSlot008(_saveSlot,_session);
+            _saveReview008=_saveStore.ReviewSlot(_saveSlot,_session);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or NotSupportedException or ArgumentException)
         {
@@ -113,7 +113,7 @@ public partial class TraversalHost
         if(_saveReview008?.Map is not {} mapId || _saveReview008.LastWriteUtc is not {} modified)
             return ["LAST SAVE",_saveReview008?.Sha256 is null && _sourceSave008!=SourceSavePhase.Error
                 ?"No saved game.":"Details unavailable."];
-        return ["LAST SAVE",_session.SaveLocationName013(mapId),_saveReview008.PlayerName??"",
+        return ["LAST SAVE",_session.SaveLocationName(mapId),_saveReview008.PlayerName??"",
             modified.ToLocalTime().ToString("yyyy-MM-dd HH:mm",CultureInfo.InvariantCulture)];
     }
 

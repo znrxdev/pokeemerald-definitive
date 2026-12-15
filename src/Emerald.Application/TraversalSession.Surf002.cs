@@ -3,16 +3,16 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public sealed record SurfFieldEffectSnapshot002(string Owner,string Phase,int Elapsed,int PartySlot,
+public sealed record SurfFieldEffectSnapshot(string Owner,string Phase,int Elapsed,int PartySlot,
     SpeciesId Species,uint Personality,int BannerX,int BannerTop,int BannerBottom,int MonX,bool MonVisible,int StreakOffset)
 {
-    public bool? Shiny002 {get;init;}
-    public BattleDisplayGender001 Gender002 {get;init;}
+    public bool? Shiny {get;init;}
+    public BattleDisplayGender Gender {get;init;}
 }
 
 public sealed partial class TraversalSession
 {
-    private sealed class SurfAction002(string owner,int slot,PartyPokemon member)
+    private sealed class SurfAction(string owner,int slot,PartyPokemon member)
     {
         internal readonly string Owner=owner;
         internal readonly int Slot=slot;
@@ -20,14 +20,14 @@ public sealed partial class TraversalSession
         internal string Phase="FieldPose";
         internal int Elapsed,StreakX;
     }
-    private SurfAction002? _surfAction002;
-    public bool IsSurfing002=>_world.IsSurfing002;
-    public bool SurfOwnsInput002=>_surfAction002 is not null;
-    public SurfFieldEffectSnapshot002? SurfEffect002
+    private SurfAction? _surfAction;
+    public bool IsSurfing=>_world.IsSurfing002;
+    public bool SurfOwnsInput=>_surfAction is not null;
+    public SurfFieldEffectSnapshot? SurfEffect
     {
         get
         {
-            if(_surfAction002 is not {} fx)return null;
+            if(_surfAction is not {} fx)return null;
             int x=0,top=40,bottom=120,monX=120;
             if(fx.Phase is "FieldPose" or "BannerInit" or "Jump") {x=240;top=80;bottom=81;}
             if(fx.Phase=="BannerOpen")
@@ -39,29 +39,29 @@ public sealed partial class TraversalSession
             return new(fx.Owner,fx.Phase,fx.Elapsed,fx.Slot,fx.Member.Pokemon.Species,fx.Member.Personality,
                 x,top,bottom,monX,show,fx.StreakX)
             {
-                Shiny002=PokemonAppearanceRules.IsShiny(fx.Member),
-                Gender002=BattleCardData001.Gender(fx.Member.Personality,SpeciesCatalog.Get(fx.Member.Pokemon.Species).GenderRatio)
+                Shiny=PokemonAppearanceRules.IsShiny(fx.Member),
+                Gender=BattleCardData.Gender(fx.Member.Personality,SpeciesCatalog.Get(fx.Member.Pokemon.Species).GenderRatio)
             };
         }
     }
 
-    private void StartSurf002(string owner,int slot)
+    private void StartSurf(string owner,int slot)
     {
-        if(_surfAction002 is not null || _remaining!=0 || _warpTicks!=0 || WildOwnsInput || RecoveryOwnsInput ||
-            Events?.Menus001?.IsOpen==true || slot<0 || slot>=PartyState.MaxPartySize || Party.Slots[slot] is not {} member ||
+        if(_surfAction is not null || _remaining!=0 || _warpTicks!=0 || WildOwnsInput || RecoveryOwnsInput ||
+            Events?.Menus?.IsOpen==true || slot<0 || slot>=PartyState.MaxPartySize || Party.Slots[slot] is not {} member ||
             !member.Moves.Any(m=>m.MoveId==SourceSurfRules002.Move))
             throw new InvalidOperationException("The Surf field effect cannot take the current controls.");
-        var permission=SourceSurfEligibility002.Inspect(_world,Party);
+        var permission=SourceSurfEligibility.Inspect(_world,Party);
         if(!permission.Allowed)throw new NotSupportedException(permission.Reason);
         _world.SaveMusic("MUS_DUMMY");
-        _surfAction002=new(owner,slot,member);
+        _surfAction=new(owner,slot,member);
         Events?.Sounds?.Music(owner,"MUS_SURF","BGM_START");
         _signals.Add(new(_tick,_step,"SurfFieldEffectStarted",_world.CurrentMap,_world.Position.X,_world.Position.Y,owner));
     }
 
-    private bool AdvanceSurf002()
+    private bool AdvanceSurf()
     {
-        if(_surfAction002 is not {} fx)return false;
+        if(_surfAction is not {} fx)return false;
         if(fx.Phase=="Jump")return false; // The ordinary traversal clock owns the jump.
         fx.Elapsed++;
         // BG0 scrolls only while the outdoor task opens the window, waits
@@ -88,7 +88,7 @@ public sealed partial class TraversalSession
             var result=_world.Move(_world.Facing,WorldTravelMode002.EnteringSurf);
             if(result is not (WorldMovementResult.Moved or WorldMovementResult.Warped))
             {
-                _surfAction002=null;
+                _surfAction=null;
                 Events?.Sounds?.Music(fx.Owner,_world.DefaultMusic,"BGM_FADE_TO_DEFAULT");
                 _signals.Add(new(_tick,_step,"SurfFieldEffectRejected",_from.Map,_from.X,_from.Y,
                     _world.LastMovementBlockReason.ToString()));

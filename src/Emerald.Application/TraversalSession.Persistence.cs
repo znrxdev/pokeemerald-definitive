@@ -6,7 +6,7 @@ namespace Emerald.Application;
 public sealed partial class TraversalSession
 {
     private EventContentCatalog? _persistentContent;
-    private TrainerCampaignConfiguration098? _persistentTrainers;
+    private TrainerCampaignConfiguration? _persistentTrainers;
 
     /// <summary>
     /// Guardar y cargar muestran el primer bloqueo. El orden importa cuando se solapan
@@ -18,11 +18,11 @@ public sealed partial class TraversalSession
         {
             if (_developerLevelUp is not null)
                 return "A level-up move decision is unsettled.";
-            if (EvolutionOwnsInput105)
+            if (EvolutionOwnsInput)
                 return "An evolution is unsettled.";
-            if (SurfOwnsInput002)
+            if (SurfOwnsInput)
                 return "A source Surf field effect is unsettled.";
-            if (Events?.Menus001?.IsOpen == true)
+            if (Events?.Menus?.IsOpen == true)
                 return "A campaign menu owns the controls.";
             if (RecoveryOwnsInput)
                 return "Original whiteout recovery is unsettled.";
@@ -35,7 +35,7 @@ public sealed partial class TraversalSession
                 return "A campaign entry callback or truck scene is unsettled.";
             if (_objects.RetainedConnectedActors002.Count != 0)
                 return "A connected source scene still owns actors from its original map.";
-            if (Events?.WallyTutorial002?.IsActive == true)
+            if (Events?.WallyTutorial?.IsActive == true)
                 return "Wally's temporary tutorial resources have not returned.";
             if (_objects.ActiveObjects.Any(actor => actor.IsInvisible))
                 return "A source actor is hidden by an unfinished scene.";
@@ -49,8 +49,8 @@ public sealed partial class TraversalSession
                 return "An event or battle is active; finish the interaction before saving.";
             if (_remaining != 0 || _warpTicks != 0 || _warpNeutral)
                 return "Movement or a map transition is not settled.";
-            if (Events?.TrainerBattles?.Phase is TrainerCampaignPhase098.Intro
-                or TrainerCampaignPhase098.Active or TrainerCampaignPhase098.DefeatText)
+            if (Events?.TrainerBattles?.Phase is TrainerCampaignPhase.Intro
+                or TrainerCampaignPhase.Active or TrainerCampaignPhase.DefeatText)
                 return "A trainer result is not confirmed.";
             if (_world.IsPlayerHidden)
                 return "The player is hidden by an unfinished scene.";
@@ -85,7 +85,7 @@ public sealed partial class TraversalSession
 
     // Al guardar, GameSaveStore descarta el candidato tras comprobar el archivo temporal.
     // Al cargar, el host sustituye la sesión activa solo si se restauraron todos los datos.
-    internal TraversalSession CreateGameSaveCandidate(DecodedGameSave001 saved, bool advanceBerryTime002 = true)
+    internal TraversalSession CreateGameSaveCandidate(DecodedGameSave saved, bool advanceBerryTime = true)
     {
         var candidate = CreateGameSaveCandidate(
             state: saved.Domain,
@@ -93,22 +93,22 @@ public sealed partial class TraversalSession
             campaign: saved.Campaign,
             services: saved.Services,
             acquisition: saved.Acquisition,
-            stacks008: saved.BagStacks008,
-            campaignBerries002: saved.CampaignBerries002,
-            advanceBerryTime002: advanceBerryTime002,
-            pokedexPreferences002: saved.PokedexPreferences002,
-            easyChatProfile002: saved.EasyChatProfile002,
-            writtenMail002: saved.WrittenMail,
-            registeredKeyItem002: saved.RegisteredKeyItem002,
-            lastBerryUpdateSeconds002: saved.LastBerryUpdateSeconds002,
-            questionnaire002: saved.Questionnaire002,
-            dailyState002: saved.DailyState002,
-            television002: saved.Television002);
+            stacks: saved.BagStacks,
+            campaignBerries: saved.CampaignBerries,
+            advanceBerryTime: advanceBerryTime,
+            pokedexPreferences: saved.PokedexPreferences,
+            easyChatProfile: saved.EasyChatProfile,
+            writtenMail: saved.WrittenMail,
+            registeredKeyItem: saved.RegisteredKeyItem,
+            lastBerryUpdateSeconds: saved.LastBerryUpdateSeconds,
+            questionnaire: saved.Questionnaire,
+            dailyState: saved.DailyState,
+            television: saved.Television);
 
-        if (saved.AbilitySlots105 is { } slots)
-            CampaignEvolutionCodec105.Restore(candidate, slots);
-        if (saved.AbilityKnowledge107 is { } knowledge)
-            CampaignAbilityKnowledgeCodec107.Restore(candidate, knowledge);
+        if (saved.AbilitySlots is { } slots)
+            CampaignEvolutionCodec.Restore(candidate, slots);
+        if (saved.AbilityKnowledge is { } knowledge)
+            CampaignAbilityKnowledgeCodec.Restore(candidate, knowledge);
         if (saved.FollowerPersonality is { } follower)
             candidate.SetFollower(follower);
         return candidate;
@@ -116,62 +116,62 @@ public sealed partial class TraversalSession
 
     internal TraversalSession CreateGameSaveCandidate(
         GameSaveStateV1 state,
-        PlayerTrainerIdentity001? identity,
+        PlayerTrainerIdentity? identity,
         CampaignStateV1? campaign = null,
-        CampaignServicesState005? services = null,
-        CampaignAcquisitionCheckpoint006? acquisition = null,
-        InventoryStack[]? stacks008 = null,
-        CampaignStateV2? campaignBerries002 = null,
-        bool advanceBerryTime002 = true,
-        PokedexSettings002? pokedexPreferences002 = null,
-        EasyChatProfile002? easyChatProfile002 = null,
-        SavedCampaignMail002? writtenMail002 = null,
-        ItemId? registeredKeyItem002 = null,
-        long? lastBerryUpdateSeconds002 = null,
-        QuestionnaireAnswer002? questionnaire002 = null,
-        CampaignDailyState002? dailyState002 = null,
-        TelevisionState? television002 = null)
+        CampaignServicesState? services = null,
+        CampaignAcquisitionCheckpoint? acquisition = null,
+        InventoryStack[]? stacks = null,
+        CampaignStateV2? campaignBerries = null,
+        bool advanceBerryTime = true,
+        PokedexSettings? pokedexPreferences = null,
+        EasyChatProfile? easyChatProfile = null,
+        SavedCampaignMail? writtenMail = null,
+        ItemId? registeredKeyItem = null,
+        long? lastBerryUpdateSeconds = null,
+        QuestionnaireAnswer? questionnaire = null,
+        CampaignDailyState? dailyState = null,
+        TelevisionState? television = null)
     {
         if (SaveBlockedReason is { } reason)
             throw new InvalidOperationException("Load unavailable: " + reason);
 
-        GameSaveValidation.Validate(state, Catalogue, stacks008);
-        bool isCampaign = campaign is not null || campaignBerries002 is not null;
-        if (campaign is not null && campaignBerries002 is not null)
+        GameSaveValidation.Validate(state, Catalogue, stacks);
+        bool isCampaign = campaign is not null || campaignBerries is not null;
+        if (campaign is not null && campaignBerries is not null)
             throw new InvalidDataException("Ambiguous campaign save versions.");
-        if (lastBerryUpdateSeconds002 is not null && campaignBerries002 is null)
+        if (lastBerryUpdateSeconds is not null && campaignBerries is null)
             throw new InvalidDataException("Exact berry time requires a campaign clock.");
         if (isCampaign && identity is null)
             throw new InvalidDataException("Campaign identity absent.");
 
         var party = PartyState.FromPersistentState(state.Party.Select(FromSaved).ToArray(), state.ActiveSlot);
-        var bag = RestoreInventory(state.Inventory, stacks008, services, isCampaign);
+        var bag = RestoreInventory(state.Inventory, stacks, services, isCampaign);
         var rng = state.WorldRandom;
         var gameState = new ApplicationGameState(
             party, new(rng.A, rng.B, rng.C, rng.Counter, rng.Stream), new(state.Money), bag);
         gameState.RestorePlayerIdentity(identity);
 
-        if (dailyState002 is not null && campaignBerries002 is null)
+        if (dailyState is not null && campaignBerries is null)
             throw new InvalidDataException("Daily state requires the explicit campaign clock.");
-        gameState.DailyState002 = dailyState002;
+        gameState.DailyState = dailyState;
 
         var world = state.World;
-        if (television002 is not null && (dailyState002 is null ||
+        if (television is not null && (dailyState is null ||
             world.Flags.Contains("FLAG_SYS_GAME_CLEAR") ||
-            !world.Variables.TryGetValue(TelevisionSteps002, out int steps) ||
+            !world.Variables.TryGetValue(TelevisionSteps, out int steps) ||
             steps is < 0 or > 0xFFFFFF))
             throw new InvalidDataException("TV records require explicit opening daily/step owners.");
-        gameState.Television002 = television002;
+        gameState.Television = television;
 
-        if (registeredKeyItem002 is not null && campaignBerries002 is null)
+        if (registeredKeyItem is not null && campaignBerries is null)
             throw new InvalidDataException("Registered Key Items require the V10 campaign contract.");
-        gameState.RestoreRegisteredKeyItem002(registeredKeyItem002);
+        gameState.RestoreRegisteredKeyItem(registeredKeyItem);
 
-        if (pokedexPreferences002 is not null)
+        if (pokedexPreferences is not null)
         {
-            if (campaignBerries002 is null || acquisition?.Pokedex is null)
+            if (campaignBerries is null || acquisition?.Pokedex is null)
                 throw new InvalidDataException("Pokédex preferences require the explicit V7 campaign owner.");
-            gameState.RememberPokedexPreferences002(pokedexPreferences002);
+            gameState.RememberPokedexPreferences(pokedexPreferences);
         }
 
         var candidate = new TraversalSession(
@@ -179,55 +179,55 @@ public sealed partial class TraversalSession
             eventContent: _persistentContent,
             warpResources: _warpResources,
             gameState: gameState,
-            trainers: isCampaign ? TrainerCampaignConfiguration098.SemanticV1() : _persistentTrainers,
+            trainers: isCampaign ? TrainerCampaignConfiguration.SemanticV1() : _persistentTrainers,
             mapScripts: _mapScripts,
             doors: _doors,
             options: _options,
             deferLifecycle: true,
-            clockState: Events?.ClockState.Fork002());
+            clockState: Events?.ClockState.Fork());
 
         candidate._world.RestorePersistentState(world);
         if (campaign is not null)
             candidate.RestoreCampaignState(campaign, state);
-        if (campaignBerries002 is not null)
-            candidate.RestoreCampaignStateV2(campaignBerries002, state, lastBerryUpdateSeconds002);
+        if (campaignBerries is not null)
+            candidate.RestoreCampaignStateV2(campaignBerries, state, lastBerryUpdateSeconds);
         if (services is not null)
-            candidate.RestoreCampaignServices005(services);
+            candidate.RestoreCampaignServices(services);
 
-        if (questionnaire002 is not null)
+        if (questionnaire is not null)
         {
-            questionnaire002.Validate();
-            if (campaignBerries002 is null || gameState.CampaignServices005 is not { } questionnaireOwner)
+            questionnaire.Validate();
+            if (campaignBerries is null || gameState.CampaignServices is not { } questionnaireOwner)
                 throw new InvalidDataException("A questionnaire requires the explicit campaign owner.");
-            questionnaireOwner.Questionnaire002 = questionnaire002;
+            questionnaireOwner.Questionnaire = questionnaire;
         }
 
-        if (writtenMail002 is not null)
-            candidate.RestoreWrittenMail(writtenMail002, hasCampaignClock: campaignBerries002 is not null);
+        if (writtenMail is not null)
+            candidate.RestoreWrittenMail(writtenMail, hasCampaignClock: campaignBerries is not null);
 
-        if (easyChatProfile002 is not null)
+        if (easyChatProfile is not null)
         {
-            easyChatProfile002.Validate();
-            if (campaignBerries002 is null || gameState.CampaignServices005 is not { } profileOwner ||
-                !world.Flags.Contains(CampaignEasyChatSaveCodec002.ProfileFlag, StringComparer.Ordinal))
+            easyChatProfile.Validate();
+            if (campaignBerries is null || gameState.CampaignServices is not { } profileOwner ||
+                !world.Flags.Contains(CampaignEasyChatSaveCodec.ProfileFlag, StringComparer.Ordinal))
                 throw new InvalidDataException("Easy Chat profile requires its V8 campaign owner and flag.");
-            profileOwner.EasyChatProfile002 = easyChatProfile002;
+            profileOwner.EasyChatProfile = easyChatProfile;
         }
 
         if (acquisition is not null)
         {
-            if (gameState.CampaignServices005 is not { } owner)
+            if (gameState.CampaignServices is not { } owner)
                 throw new InvalidDataException("Acquisition requires campaign services.");
-            owner.Acquisition006 = CampaignAcquisitionState006.FromCheckpoint(acquisition,
+            owner.Acquisition = CampaignAcquisitionState.FromCheckpoint(acquisition,
                 world.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
         }
 
-        candidate.RestoreMapEntry(state, campaign, campaignBerries002, advanceBerryTime002);
+        candidate.RestoreMapEntry(state, campaign, campaignBerries, advanceBerryTime);
         return candidate;
     }
 
     private static InventoryState RestoreInventory(
-        SavedInventoryV1 inventory, InventoryStack[]? stacks, CampaignServicesState005? services, bool isCampaign)
+        SavedInventoryV1 inventory, InventoryStack[]? stacks, CampaignServicesState? services, bool isCampaign)
     {
         // El archivo enumera los objetos por ID. La campaña conserva por separado su orden en la mochila.
         var items = inventory.Items.ToDictionary(item => (ItemId)item.Id, item => item.Count);
@@ -246,11 +246,11 @@ public sealed partial class TraversalSession
         });
     }
 
-    private void RestoreWrittenMail(SavedCampaignMail002 mail, bool hasCampaignClock)
+    private void RestoreWrittenMail(SavedCampaignMail mail, bool hasCampaignClock)
     {
-        if (!hasCampaignClock || GameState.CampaignServices005 is not { } services ||
+        if (!hasCampaignClock || GameState.CampaignServices is not { } services ||
             mail.Party.Length != PartyState.MaxPartySize ||
-            mail.Mailbox.Length != CampaignServicesStateOwner005.MailboxCapacity002)
+            mail.Mailbox.Length != CampaignServicesStateOwner.MailboxCapacity)
             throw new InvalidDataException("Written mail requires its V9 campaign slots.");
 
         for (int slot = 0; slot < PartyState.MaxPartySize; slot++)
@@ -259,8 +259,8 @@ public sealed partial class TraversalSession
                 Party.UpdateSlot(slot, member => member with { HeldMail002 = saved.ToLetter() });
         }
 
-        for (int slot = 0; slot < services.Mailbox002.Length; slot++)
-            services.Mailbox002[slot] = mail.Mailbox[slot]?.ToLetter();
+        for (int slot = 0; slot < services.Mailbox.Length; slot++)
+            services.Mailbox[slot] = mail.Mailbox[slot]?.ToLetter();
     }
 
     private void RestoreMapEntry(
@@ -277,7 +277,7 @@ public sealed partial class TraversalSession
         {
             _world.RestoreSceneStateV2(campaignWithClock.Scene);
             if (advanceBerryTime)
-                ProcessBerryTime002();
+                ProcessBerryTime();
         }
 
         _to = _world.Position;

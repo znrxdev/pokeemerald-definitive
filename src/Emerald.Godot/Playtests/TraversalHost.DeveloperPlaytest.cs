@@ -64,7 +64,7 @@ public partial class TraversalHost
         if (LastResolvedBattleTurn() is not { Player: { Executed: true, Move: MoveId.NightShade } } turn ||
             before.OpponentHp - turn.OpponentHp != before.PlayerLevel)
             throw new InvalidOperationException("Night Shade did not apply damage equal to Duskull's level: " + _session.WildMenu.Diagnostic);
-        await WaitDeveloperFrame(() => _battleVisual003.Sample.Event is { Kind: BattleVisualKind003.Hp, Actor: 1 },
+        await WaitDeveloperFrame(() => _battleVisual003.Sample.Event is { Kind: BattleVisualKind.Hp, Actor: 1 },
             "render the fixed damage");
         await CaptureDeveloperViewport("battle-night-shade");
     }
@@ -90,7 +90,7 @@ public partial class TraversalHost
         int expectedLevel = restoredProgress ? 16 : 15;
         if (_session.Party.Active?.Pokemon.Species != expectedSpecies || _session.Party.Active?.Pokemon.Level != expectedLevel ||
             _session.Snapshot.Map != (restoredProgress ? "MAP_ROUTE102" : "MAP_PETALBURG_CITY") ||
-            _session.GameState.Wallet.Money < 200_000 || _session.GameState.CampaignServices005?.Storage.Count < 1)
+            _session.GameState.Wallet.Money < 200_000 || _session.GameState.CampaignServices?.Storage.Count < 1)
             throw new InvalidOperationException("The scenario did not load its expected saved state.");
         if (restoredProgress && !_session.Party.Active!.Moves.Any(move => move.MoveId == (int)MoveId.Pursuit))
             throw new InvalidOperationException("The trained move did not survive loading the scenario.");
@@ -135,7 +135,7 @@ public partial class TraversalHost
         TypeDeveloperNumber(7);
         await CaptureDeveloperViewport("developer-give-exp");
         TrainerProofKey(Key.Enter);
-        if (_session.Party.Slots[slot]!.Pokemon.Experience != exp + 7 || _session.EvolutionOwnsInput105)
+        if (_session.Party.Slots[slot]!.Pokemon.Experience != exp + 7 || _session.EvolutionOwnsInput)
             throw new InvalidOperationException("Give EXP did not apply the requested amount to the reserve slot.");
 
         TrainerProofKey(Key.X);
@@ -147,7 +147,7 @@ public partial class TraversalHost
         var updated = _session.Party.Slots[slot]!;
         if (updated.Pokemon.Level != target || updated.Pokemon.Experience !=
                 ExperienceTables.For(updated.Pokemon.GetSpeciesFacts().GrowthRate, target) ||
-            !updated.Moves.SequenceEqual(before.Moves) || updated.MaxHp <= before.MaxHp || _session.EvolutionOwnsInput105)
+            !updated.Moves.SequenceEqual(before.Moves) || updated.MaxHp <= before.MaxHp || _session.EvolutionOwnsInput)
             throw new InvalidOperationException("Set Level did not update the requested level and stats while keeping the moves.");
         TrainerProofKey(Key.F10);
     }
@@ -179,24 +179,24 @@ public partial class TraversalHost
         await CaptureDeveloperViewport("developer-tools");
         SelectDeveloperEntry(DeveloperText.UseRareCandy);
         SelectDeveloperEntry(DeveloperMemberLabel(before));
-        await WaitDeveloperFrame(() => _session.Evolution105?.Phase == EvolutionPhase105.YesNo, "offer a move replacement", 500);
+        await WaitDeveloperFrame(() => _session.CurrentEvolution?.Phase == EvolutionPhase.YesNo, "offer a move replacement", 500);
         if (_session.Party.Active?.Pokemon is not { Species: SpeciesId.Treecko, Level: 16 } ||
             _session.GameState.Inventory.Count(ItemId.RareCandy) != candies - 1)
             throw new InvalidOperationException("The candy did not raise Treecko by one level and consume one item.");
         await CaptureDeveloperViewport("developer-rare-candy-choice");
         TrainerProofKey(Key.Z);
-        await WaitDeveloperFrame(() => _session.Evolution105?.MoveSummary?.Summary?.LearningMove is not null,
+        await WaitDeveloperFrame(() => _session.CurrentEvolution?.MoveSummary?.Summary?.LearningMove is not null,
             "render the move summary picker");
         TrainerProofKey(Key.Down);
-        if (_session.Evolution105?.SelectedMove != 1)
+        if (_session.CurrentEvolution?.SelectedMove != 1)
             throw new InvalidOperationException("The Summary picker did not select the second move.");
         await CaptureDeveloperViewport("developer-rare-candy-summary");
         TrainerProofKey(Key.Z);
-        await WaitDeveloperFrame(() => _session.Evolution105?.Phase == EvolutionPhase105.IntroText, "start the real evolution", 750);
+        await WaitDeveloperFrame(() => _session.CurrentEvolution?.Phase == EvolutionPhase.IntroText, "start the real evolution", 750);
         if (_session.Party.Active!.Moves[0] != moves[0] || _session.Party.Active.Moves[1].MoveId != (int)MoveId.Pursuit)
             throw new InvalidOperationException("Treecko did not replace only the requested move before evolution.");
         await CaptureDeveloperViewport("developer-evolution");
-        await WaitDeveloperFrame(() => !_session.EvolutionOwnsInput105, "finish the real evolution", 1800);
+        await WaitDeveloperFrame(() => !_session.EvolutionOwnsInput, "finish the real evolution", 1800);
         if (_session.Party.Active.Pokemon is not { Species: SpeciesId.Grovyle, Level: 16 } ||
             _session.Party.Active.Personality != before.Personality)
             throw new InvalidOperationException("The candy did not commit the actual evolution by identity.");
@@ -208,14 +208,14 @@ public partial class TraversalHost
         var profile = ProjectSettings.GlobalizePath("user://");
         var developer = GameLaunchStorage.Resolve(profile, arguments);
         var normal = GameLaunchStorage.Resolve(profile, arguments.Where(argument => argument != "--developer-mode").ToArray());
-        var developerStore = new FrontendPreferencesStore001(developer.PreferencesDirectory);
-        var normalStore = new FrontendPreferencesStore001(normal.PreferencesDirectory);
+        var developerStore = new FrontendPreferencesStore(developer.PreferencesDirectory);
+        var normalStore = new FrontendPreferencesStore(normal.PreferencesDirectory);
         byte[] ReadNormal() => System.IO.File.Exists(normalStore.Path) ? System.IO.File.ReadAllBytes(normalStore.Path) : [];
         var normalBefore = ReadNormal();
-        var speed = _session.EffectiveOptions008.TextSpeed;
+        var speed = _session.EffectiveOptions.TextSpeed;
 
         TrainerProofKey(Key.Enter);
-        var menu = _session.Events!.Menus001!;
+        var menu = _session.Events!.Menus!;
         int remaining = menu.Snapshot.Entries.Count;
         while (remaining-- > 0 && menu.Snapshot.Entries[menu.Snapshot.Selection] != "OPTION") TrainerProofKey(Key.Down);
         TrainerProofKey(Key.Z);
@@ -256,7 +256,7 @@ public partial class TraversalHost
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (ready()) return;
-            if (_battleVisual003.WaitingForConfirmation || _session.Evolution105?.WaitingForConfirmation == true ||
+            if (_battleVisual003.WaitingForConfirmation || _session.CurrentEvolution?.WaitingForConfirmation == true ||
                 (!_battleVisual003.Busy && _session.WildMenu?.Phase is "Message" or "Result"))
                 TrainerProofKey(Key.Z);
         }

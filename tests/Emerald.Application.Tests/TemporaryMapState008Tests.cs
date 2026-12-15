@@ -34,7 +34,7 @@ public sealed class TemporaryMapState008Tests
         domain=domain with{World=domain.World with{Flags=domain.World.Flags.Append("FLAG_TEMP_1").Order(StringComparer.Ordinal).ToArray(),
             Variables=new(domain.World.Variables){{"VAR_TEMP_1",7}}}};
         var copy=s.CreateGameSaveCandidate(domain,s.GameState.PlayerIdentity,s.CaptureCampaignState(),
-            s.CaptureCampaignServices005(),s.GameState.CampaignServices005!.Acquisition006!.Capture());
+            s.CaptureCampaignServices(),s.GameState.CampaignServices!.Acquisition!.Capture());
         Assert.Contains("FLAG_TEMP_1",copy.WorldSnapshot.Flags);Assert.Equal(7,copy.WorldSnapshot.Vars["VAR_TEMP_1"]);
         Assert.Equal(s.GameState.RandomState,copy.GameState.RandomState);
         Assert.Equal(JsonSerializer.Serialize(domain),JsonSerializer.Serialize(copy.CaptureGameSave()));

@@ -35,7 +35,7 @@ public sealed partial class TraversalSession
     public void PrepareDeveloperScenario(DeveloperScenario scenario, Func<PartyPokemon, bool> hasFollowerArt,
         (BattleFormRule Rule, bool Shiny)? mega = null, bool runMapEntry = false)
     {
-        if (Truck is null || !IsCampaign || Party.Count != 0 || GameState.CampaignServices005 is not { } services)
+        if (Truck is null || !IsCampaign || Party.Count != 0 || GameState.CampaignServices is not { } services)
             throw new InvalidOperationException("A developer scenario requires a fresh campaign factory session.");
         if (scenario.Id == DeveloperScenarioId.Mega && mega is null)
             throw new InvalidOperationException(DeveloperText.MegaArtMissing);
@@ -69,7 +69,7 @@ public sealed partial class TraversalSession
         }
         _world.SetRespawn("HEAL_LOCATION_PETALBURG_CITY");
         Events!.ClockState.Configure(12, 0);
-        services.Acquisition006!.ReceiveSourcePokedex();
+        services.Acquisition!.ReceiveSourcePokedex();
         Truck = null;
         RelocateDeveloperPlayer(scenario.Spawn, scenario.Facing, runMapEntry);
         RestockDeveloperSupplies();
@@ -227,7 +227,7 @@ public sealed partial class TraversalSession
     public IReadOnlyList<DeveloperDestination> DeveloperDestinations() => Catalogue.Maps
         .Where(map => map.Id != "MAP_INSIDE_OF_TRUCK" && _warpResources?.Invoke(map).Ready == true &&
             _lifecycle?.RequiresStorySetupForDeveloperTravel(map.Id) != true)
-        .Select(map => (Name: SaveLocationName013(map.Id), Position: FindDeveloperArrival(map)))
+        .Select(map => (Name: SaveLocationName(map.Id), Position: FindDeveloperArrival(map)))
         .Where(destination => destination.Position.HasValue)
         .Select(destination => new DeveloperDestination(destination.Name, destination.Position!.Value))
         .OrderBy(destination => destination.Name, StringComparer.OrdinalIgnoreCase).ToArray();
@@ -235,7 +235,7 @@ public sealed partial class TraversalSession
     public void TravelForDevelopment(MapPosition destination)
     {
         RequireDeveloperField();
-        if (IsSurfing002) throw new InvalidOperationException(DeveloperText.NeedDryLand);
+        if (IsSurfing) throw new InvalidOperationException(DeveloperText.NeedDryLand);
         if (_lifecycle?.RequiresStorySetupForDeveloperTravel(destination.Map) == true)
             throw new InvalidOperationException(DeveloperText.MapStorySetup);
         if (Catalogue.Find(destination.Map) is not { } map || map.Id == "MAP_INSIDE_OF_TRUCK" ||
@@ -300,7 +300,7 @@ public sealed partial class TraversalSession
         uint personality;
         do { personality = GameState.Random.Next32(); }
         while (Party.Slots.Any(member => member?.Personality == personality) ||
-            GameState.CampaignServices005!.Storage.Contains(personality));
+            GameState.CampaignServices!.Storage.Contains(personality));
         int ability = abilitySlot ?? (data.Abilities[1] != 0 ? (byte)(personality & 1) : (byte)0);
         var pokemon = new PersistentPokemon(species, level, ExperienceTables.For(data.GrowthRate, level),
             (NatureId)(personality % 25), IndividualValues.Max, new(), (ushort)data.Abilities[ability]);
@@ -322,7 +322,7 @@ public sealed partial class TraversalSession
 
     private bool PlaceDeveloperPokemon(PartyPokemon member, bool box = false)
     {
-        var services = GameState.CampaignServices005!;
+        var services = GameState.CampaignServices!;
         bool stored = box || Party.Count == PartyState.MaxPartySize;
         if (stored)
         {
@@ -334,7 +334,7 @@ public sealed partial class TraversalSession
             Party.Add(member);
             if (Party.ActiveSlot < 0) Party.SelectActive(Party.UsableSlots()[0]);
         }
-        services.Acquisition006!.Pokedex!.RegisterCaught(member.Pokemon.Species);
+        services.Acquisition!.Pokedex!.RegisterCaught(member.Pokemon.Species);
         return stored;
     }
 }

@@ -10,7 +10,7 @@ public partial class AbilityGallery106 : Control
     private SubViewport _view = null!;
     private BattleOverlay066 _overlay = null!;
     private OriginalCampaignSound005 _sound = null!;
-    private readonly BattleVisualPlayback003 _playback = new() { TextOptions106 = new(TextSpeed.Instant) };
+    private readonly BattleVisualPlayback _playback = new() { TextOptions = new(TextSpeed.Instant) };
     private readonly List<object> _results = [], _frames = [], _audio = [];
     private PartyState _party = null!;
     private Sfc32Random _random;
@@ -78,7 +78,7 @@ public partial class AbilityGallery106 : Control
                 "Actions", 0, true, 0, 0, "Choose an action.", own.Pokemon.Species, foe.Pokemon.Species,
                 20, 20, session.Battle.PlayerHp, own.MaxHp, session.Battle.OpponentHp, foe.MaxHp,
                 [new(MoveId.Harden, "Harden", session.Battle.PlayerPp[MoveId.Harden], 30)], null, _random.Capture())
-            { PlayerIdentity003 = 1, OpponentIdentity003 = 2, PlayerName = own.Nickname, OpponentName = foe.Nickname,
+            { PlayerIdentity = 1, OpponentIdentity = 2, PlayerName = own.Nickname, OpponentName = foe.Nickname,
                 PlayerStatus = session.Battle.PlayerStatus.Condition, OpponentStatus = session.Battle.OpponentStatus.Condition };
             var before = Snapshot(1);
             var beforeParty = _party.Slots.ToArray();
@@ -111,9 +111,9 @@ public partial class AbilityGallery106 : Control
             if (_random.Capture() != _confirmed || JsonSerializer.Serialize(_party.Slots) != _partyConfirmed)
                 throw new InvalidOperationException("Ability presentation changed the confirmed Party or RNG.");
             var sample = _playback.Sample; Render();
-            if (sample.AbilityPopups106?.Any(view => Samples.Contains(view.Tick)) == true)
+            if (sample.AbilityPopups?.Any(view => Samples.Contains(view.Tick)) == true)
             { Capture(sample); return; }
-            if (!_playback.Busy && sample.AbilityPopups106 is null)
+            if (!_playback.Busy && sample.AbilityPopups is null)
             {
                 if (sample.Snapshot != _after) throw new InvalidOperationException("Ability continuation did not settle.");
                 _case++; StartCase(); return;
@@ -124,25 +124,25 @@ public partial class AbilityGallery106 : Control
         catch (Exception error) { Fail(error); }
     }
 
-    private async void Capture(BattleVisualSample003 sample)
+    private async void Capture(BattleVisualSample sample)
     {
         _capturing = true;
         try
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            string suffix = string.Join("-", sample.AbilityPopups106!.Select(view => $"{view.Actor}-{view.Tick:D3}"));
+            string suffix = string.Join("-", sample.AbilityPopups!.Select(view => $"{view.Actor}-{view.Tick:D3}"));
             string label = _name + "-" + suffix;
             using var image = _view.GetTexture().GetImage();
             if (image.SavePng(Path.Combine(_output, label + ".png")) != Error.Ok) throw new IOException(label);
             var geometry = _overlay.Geometry.ToArray();
-            _overlay.Visual003 = sample with { AbilityPopups106 = null };
+            _overlay.Visual003 = sample with { AbilityPopups = null };
             _overlay.Present(sample.Snapshot);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             using var background = _view.GetTexture().GetImage();
             if (background.SavePng(Path.Combine(_output, label + "-base.png")) != Error.Ok) throw new IOException(label);
             Render();
             _frames.Add(new { Case = _name, Label = label, sample.Tick, sample.Snapshot,
-                Popups = sample.AbilityPopups106, Geometry = geometry });
+                Popups = sample.AbilityPopups, Geometry = geometry });
             _sound.ObserveBattleMove008(sample, 1);
             _playback.Advance();
         }

@@ -15,7 +15,7 @@ public partial class TraversalHost
         TrainerProofKey(Key.Right);
         TrainerProofKey(Key.Z);
         TrainerProofKey(Key.Right);
-        var bag = _session.WildMenu.Snapshot.Bag005!;
+        var bag = _session.WildMenu.Snapshot.BattleBag!;
         int target = Array.FindIndex(bag.Items!.ToArray(), item => item.Id == ItemId.MasterBall);
         if (target < 0) throw new InvalidOperationException("The isolated capture scenario lacks a Master Ball.");
         for (int row = bag.BagSelection; row < target; row++) TrainerProofKey(Key.Down);

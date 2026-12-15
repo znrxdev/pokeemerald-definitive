@@ -205,7 +205,7 @@ public partial class FrontendCanvas001
                 _font.Draw(this,lines[i],16,121+i*16);
             if (view.Phase==FrontendPhase.Dialogue && view.PauseRemaining==0 && message==Session.CurrentPage && lines.Length>0)
             {
-                int offset=BattleMessagePrompt008.ArrowOffset(view.Tick);
+                int offset=BattleMessagePrompt.ArrowOffset(view.Tick);
                 var arrow=Texture("res://BattleOriginal008/continue-arrow008.png");
                 DrawTextureRectRegion(arrow,new(Math.Min(225,18+_font.Measure(lines[^1])),121+(lines.Length-1)*16,8,16),
                     new(0,offset,8,16));

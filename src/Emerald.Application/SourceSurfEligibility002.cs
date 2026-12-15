@@ -3,14 +3,14 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public sealed record SurfEligibility002(int PartySlot,string Reason)
+public sealed record SurfEligibility(int PartySlot,string Reason)
 {
     public bool Allowed=>PartySlot>=0 && PartySlot<PartyState.MaxPartySize;
 }
 
 /// <summary>Read-only field preflight. The active Application party owns the
 /// learned move; the source badge flag owns the field permission.</summary>
-internal static class SourceSurfEligibility002
+internal static class SourceSurfEligibility
 {
     internal static int FindMember(PartyState party)
     {
@@ -23,9 +23,9 @@ internal static class SourceSurfEligibility002
         return PartyState.MaxPartySize;
     }
 
-    internal static SurfEligibility002 Inspect(WorldState world,PartyState party)
+    internal static SurfEligibility Inspect(WorldState world,PartyState party)
     {
-        SurfEligibility002 Reject(string reason)=>new(PartyState.MaxPartySize,reason);
+        SurfEligibility Reject(string reason)=>new(PartyState.MaxPartySize,reason);
         if(world.IsSurfing002) return Reject("AlreadySurfing");
         if(!world.HasFlag(SourceSurfRules002.Badge)) return Reject("FieldMoveBadgeRequired");
         int slot=FindMember(party);
@@ -52,11 +52,11 @@ internal static class SourceSurfEligibility002
 
 public sealed partial class TraversalSession
 {
-    public SurfEligibility002 InspectSurf002()
+    public SurfEligibility InspectSurf()
     {
         if(!IsCampaign || FieldInputBlocked() || Events?.IsActive==true || Events?.RequiresNeutralInput==true ||
-            Events?.Menus001?.IsOpen==true)
+            Events?.Menus?.IsOpen==true)
             return new(PartyState.MaxPartySize,"FieldControlsUnavailable");
-        return SourceSurfEligibility002.Inspect(_world,Party);
+        return SourceSurfEligibility.Inspect(_world,Party);
     }
 }

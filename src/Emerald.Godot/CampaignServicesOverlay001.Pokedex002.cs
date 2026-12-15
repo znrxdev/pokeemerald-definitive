@@ -43,66 +43,66 @@ public partial class CampaignServicesOverlay001
     private void DexCenter(string text, int y)
         => DexText(text, Math.Max(0, (240 - _source.Measure(text)) / 2), y);
 
-    private void DrawPokedex002(PlayerAvatar avatar, PokedexView002 dex)
+    private void DrawPokedex002(PlayerAvatar avatar, PokedexView dex)
     {
-        string mode = dex.SearchResults ? "results" : dex.Settings.Mode == PokedexMode002.National ? "national" : "hoenn";
-        if (dex.InfoTransition002 is { Phase: PokedexInfoTransitionPhase002.Loading } loading)
+        string mode = dex.SearchResults ? "results" : dex.Settings.Mode == PokedexMode.National ? "national" : "hoenn";
+        if (dex.InfoTransition is { Phase: PokedexInfoTransitionPhase.Loading } loading)
         {
             base.DrawRect(new Rect2(0, 0, 240, 160), Colors.Black);
-            if (loading.Kind == PokedexInfoTransitionKind002.Open) DrawDexOpeningMon002(dex, loading);
-            else if (loading.Kind == PokedexInfoTransitionKind002.SubPage)
+            if (loading.Kind == PokedexInfoTransitionKind.Open) DrawDexOpeningMon002(dex, loading);
+            else if (loading.Kind == PokedexInfoTransitionKind.SubPage)
                 DrawDexTabBar002(loading.DestinationBar ? loading.Destination!.Value : dex.Page, mode, dex.InfoTab);
             return;
         }
         switch (dex.Page)
         {
-            case PokedexPage002.List:
-            case PokedexPage002.Results:
-            case PokedexPage002.StartMenu:
+            case PokedexPage.List:
+            case PokedexPage.Results:
+            case PokedexPage.StartMenu:
                 DrawDexList(dex, mode);
-                if (dex.InfoTransition002 is { Phase: PokedexInfoTransitionPhase002.Moving } moving)
+                if (dex.InfoTransition is { Phase: PokedexInfoTransitionPhase.Moving } moving)
                     DrawDexOpeningMon002(dex, moving);
                 break;
-            case PokedexPage002.Search:
+            case PokedexPage.Search:
                 DrawDexSearch(dex.Search!, dex.NationalUnlocked);
                 break;
-            case PokedexPage002.Info:
+            case PokedexPage.Info:
                 DrawDexInfo(dex.Info!, mode, dex.InfoTab, dex.NationalUnlocked,
-                    dex.InfoTransition002?.Kind == PokedexInfoTransitionKind002.Open);
+                    dex.InfoTransition?.Kind == PokedexInfoTransitionKind.Open);
                 break;
-            case PokedexPage002.Area:
-                DrawDexArea(dex.Habitat!, dex.AreaGlow002!, dex.PlayerMarker002, avatar);
-                DrawDexTabBar002(PokedexPage002.Area, mode, 0);
+            case PokedexPage.Area:
+                DrawDexArea(dex.Habitat!, dex.AreaGlow!, dex.PlayerMarker, avatar);
+                DrawDexTabBar002(PokedexPage.Area, mode, 0);
                 break;
-            case PokedexPage002.Cry:
+            case PokedexPage.Cry:
                 DrawDexCry(dex, mode);
                 break;
-            case PokedexPage002.Size:
+            case PokedexPage.Size:
                 DrawDexSize(dex.Info!, mode, avatar);
                 break;
         }
     }
 
-    private void DrawDexTabBar002(PokedexPage002 page, string mode, int infoTab)
+    private void DrawDexTabBar002(PokedexPage page, string mode, int infoTab)
     {
-        string name = page == PokedexPage002.Info ? $"bar-main-{mode}-{infoTab}"
-            : $"bar-submenu-{mode}-{page - PokedexPage002.Area}";
+        string name = page == PokedexPage.Info ? $"bar-main-{mode}-{infoTab}"
+            : $"bar-submenu-{mode}-{page - PokedexPage.Area}";
         var texture = DexTexture(name);
         // Source palettes 2 and 4 are excluded while switching these pages.
-        if (View?.Pokedex?.InfoTransition002?.Kind == PokedexInfoTransitionKind002.SubPage)
+        if (View?.Pokedex?.InfoTransition?.Kind == PokedexInfoTransitionKind.SubPage)
             base.DrawTexture(texture, Vector2.Zero);
         else
             DrawTexture(texture, Vector2.Zero);
     }
 
-    private void DrawDexOpeningMon002(PokedexView002 dex, PokedexInfoTransitionView002 opening)
+    private void DrawDexOpeningMon002(PokedexView dex, PokedexInfoTransitionView opening)
     {
         // The selected OBJ moves in front of BG1 and keeps its palette.
         int number = dex.Rows[dex.Selection].NationalNumber;
         base.DrawTexture(DexTexture($"species/{number}"), new Vector2(opening.CenterX - 32, opening.CenterY - 32));
     }
 
-    private void DrawDexList(PokedexView002 dex, string mode)
+    private void DrawDexList(PokedexView dex, string mode)
     {
         DexArt("underlay-r34-" + mode, 0, 0);
         for (int i = Math.Max(0, dex.Selection - 5); i <= Math.Min(dex.Rows.Count - 1, dex.Selection + 5); i++)
@@ -117,8 +117,8 @@ public partial class CampaignServicesOverlay001
                 DexText(row.Name, dex.NationalUnlocked ? 181 : 176, y, dex.NationalUnlocked ? 44 : 50, narrow: true);
             }
 
-            if (i == dex.Selection && dex.InfoTransition002 is { Phase: PokedexInfoTransitionPhase002.Moving }) continue;
-            var pose=SourcePokedexMotion002.Carousel(i-dex.Selection,dex.ScrollOffset);
+            if (i == dex.Selection && dex.InfoTransition is { Phase: PokedexInfoTransitionPhase.Moving }) continue;
+            var pose=SourcePokedexMotion.Carousel(i-dex.Selection,dex.ScrollOffset);
             if(!pose.Visible)continue;
             float height=64*256f/pose.AffineY;
             var destination = new Rect2(64, pose.CenterY - height / 2, 64, height);
@@ -159,10 +159,10 @@ public partial class CampaignServicesOverlay001
             DexObjArt("button-select", 0, 136);
             DexObjArt("label-search", 32, 136);
         }
-        if (dex.MenuOffset == 0 && dex.Page!=PokedexPage002.StartMenu)
+        if (dex.MenuOffset == 0 && dex.Page!=PokedexPage.StartMenu)
         {
             // Keep the original 16x8 sprites within the 12-pixel strips above and below the list.
-            int offset = SourcePokedexMotion002.ArrowOffset(dex.ListAnimationTick002, false) / 2;
+            int offset = SourcePokedexMotion.ArrowOffset(dex.ListAnimationTick, false) / 2;
             if (dex.Selection > 0) DexObjArt("arrow", 176, 2 + offset);
             if (dex.Selection < dex.Rows.Count - 1)
             {
@@ -176,7 +176,7 @@ public partial class CampaignServicesOverlay001
         {
             int y = 160 - dex.MenuOffset;
             DexArt((dex.SearchResults ? "start-results-full-" : "start-main-") + mode, 0, y);
-            if (dex.Page == PokedexPage002.StartMenu)
+            if (dex.Page == PokedexPage.StartMenu)
                 DexObjArt("start-cursor", 135, y + 8 + dex.MenuSelection * 16);
         }
     }
@@ -190,10 +190,10 @@ public partial class CampaignServicesOverlay001
         }
     }
 
-    private void DrawDexInfo(PokedexInfo002 info, string mode, int tab, bool national, bool preserveMonPalette)
+    private void DrawDexInfo(PokedexInfo info, string mode, int tab, bool national, bool preserveMonPalette)
     {
         DexArt("info-" + mode, 0, 0);
-        DrawDexTabBar002(PokedexPage002.Info, mode, tab);
+        DrawDexTabBar002(PokedexPage.Info, mode, tab);
         var species = DexTexture($"species/{info.NationalNumber}");
         var speciesPosition = new Vector2(16, 24);
         if (preserveMonPalette) base.DrawTexture(species, speciesPosition);
@@ -230,7 +230,7 @@ public partial class CampaignServicesOverlay001
         }
     }
 
-    private void DrawDexArea(PokedexHabitatView habitat, PokedexAreaGlowView002 glow,
+    private void DrawDexArea(PokedexHabitatView habitat, PokedexAreaGlowView glow,
         PokedexHabitatMarker? player, PlayerAvatar avatar)
     {
 #if DEBUG
@@ -269,31 +269,31 @@ public partial class CampaignServicesOverlay001
         DrawObjTexture005(icon, new(position.X - 8, position.Y - 8));
     }
 
-    private void DrawDexCry(PokedexView002 dex, string mode)
+    private void DrawDexCry(PokedexView dex, string mode)
     {
         var info = dex.Info!;
         DexArt("cry-" + mode, 0, 0);
-        if (dex.CryArrowActive002 is { } active)
+        if (dex.CryArrowActive is { } active)
         {
             Color color = active ? new("94e700") : new("7bad00");
             // LoadPalette writes this BG entry before the alternating fade.
             // A sprite-only fade update leaves the newly written color intact.
-            bool spriteFadeTick = dex.InfoTransition002 is { Phase: PokedexInfoTransitionPhase002.FadingIn } fade &&
+            bool spriteFadeTick = dex.InfoTransition is { Phase: PokedexInfoTransitionPhase.FadingIn } fade &&
                 fade.BackgroundFade == fade.OtherSpriteFade;
             base.DrawTexture(DexTexture("cry-play-arrow-mask"), new Vector2(113, 74),
                 spriteFadeTick ? color : PaletteColor005(color));
         }
-        DrawDexTabBar002(PokedexPage002.Cry, mode, 0);
+        DrawDexTabBar002(PokedexPage.Cry, mode, 0);
         DexObjArt($"species/{info.NationalNumber}", 16, 24);
         DexText("CRY OF", 82, 33, 70);
         DexText(info.Name, 82, 49, 70, narrow: true);
         DrawPokedexCryVisual002();
     }
 
-    private void DrawDexSize(PokedexInfo002 info, string mode, PlayerAvatar avatar)
+    private void DrawDexSize(PokedexInfo info, string mode, PlayerAvatar avatar)
     {
         DexArt("size-" + mode, 0, 0);
-        DrawDexTabBar002(PokedexPage002.Size, mode, 0);
+        DrawDexTabBar002(PokedexPage.Size, mode, 0);
         DexSilhouette(DexTexture($"species/{info.NationalNumber}"), 88, info.PokemonScale, info.PokemonOffset);
         DexSilhouette(DexTexture(avatar == PlayerAvatar.May ? "size-may" : "size-brendan"), 152, info.TrainerScale, info.TrainerOffset);
         DexCenter("SIZE COMPARED TO " + PokedexPlayerName002, 121);
@@ -312,7 +312,7 @@ public partial class CampaignServicesOverlay001
                 visible.Size * (scale / 256f)), Colors.Black);
     }
 
-    private void DrawDexSearch(PokedexSearchView002 search, bool national)
+    private void DrawDexSearch(PokedexSearchView search, bool national)
     {
         DexArt(national ? "search-national" : "search-hoenn", 0, 0);
         Rect2[] fields = [new(0,16,40,16),new(0,32,40,16),new(0,48,40,16),

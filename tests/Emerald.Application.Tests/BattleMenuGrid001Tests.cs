@@ -21,14 +21,14 @@ public sealed class BattleMenuGrid001Tests
                 int selected = start;
                 for (int step = 0; step < 2 && selected != target; step++)
                 {
-                    var command = BattleMenuGrid001.Toward(selected, target);
-                    int next = BattleMenuGrid001.Navigate(selected, count, command);
+                    var command = BattleMenuGrid.Toward(selected, target);
+                    int next = BattleMenuGrid.Navigate(selected, count, command);
                     Assert.NotEqual(selected, next);
                     selected = next;
                 }
 
                 Assert.Equal(target, selected);
-                Assert.Equal(CampaignBattleCommand.Confirm, BattleMenuGrid001.Toward(selected, target));
+                Assert.Equal(CampaignBattleCommand.Confirm, BattleMenuGrid.Toward(selected, target));
             }
         }
     }
@@ -42,7 +42,7 @@ public sealed class BattleMenuGrid001Tests
     {
         // Independently tabulated source predicates, order L/R/U/D for every cell.
         CampaignBattleCommand[] directions=[CampaignBattleCommand.Left,CampaignBattleCommand.Right,CampaignBattleCommand.Up,CampaignBattleCommand.Down];
-        var actual=Enumerable.Range(0,count).SelectMany(i=>directions.Select(d=>BattleMenuGrid001.Navigate(i,count,d))).ToArray();
+        var actual=Enumerable.Range(0,count).SelectMany(i=>directions.Select(d=>BattleMenuGrid.Navigate(i,count,d))).ToArray();
         Assert.Equal(expected,actual);
     }
 
@@ -56,7 +56,7 @@ public sealed class BattleMenuGrid001Tests
         };
         var state=new ApplicationGameState(new([mon]),random.Capture());state.Party.SelectActive(0);
         var foe=CampaignBattleRules066.Create(SpeciesId.Zigzagoon,2,ref random);
-        var encounter=new EncounterBattleSession067("grid-input",state,foe,new(0,0));var menu=new EncounterBattleMenu067(encounter);
+        var encounter=new EncounterBattleSession("grid-input",state,foe,new(0,0));var menu=new EncounterBattleMenu(encounter);
         string before=JsonSerializer.Serialize(state.Party.Snapshot());var rng=state.RandomState;
         void Press(CampaignBattleCommand c){var v=menu.Snapshot;Assert.True(menu.Handle(v.ExecutionId,v.Revision,c));}
         Press(CampaignBattleCommand.Confirm);Assert.Equal("Moves",menu.Phase);
@@ -74,12 +74,12 @@ public sealed class BattleMenuGrid001Tests
     [Fact]
     public void FourLabelsShareRowsPaddingAndSeparateDetailRail()
     {
-        var cells=Enumerable.Range(0,4).Select(BattleLayout001.MoveLabel).ToArray();
+        var cells=Enumerable.Range(0,4).Select(BattleLayout.MoveLabel).ToArray();
         Assert.Equal(new[]{120,120,136,136},cells.Select(c=>c.Y));
         Assert.Equal(new[]{15,101,15,101},cells.Select(c=>c.X));
-        Assert.All(cells,c=>{Assert.True(BattleLayout001.Commands.Contains(c));Assert.False(c.Intersects(BattleLayout001.MoveDetails));});
-        Assert.Equal(cells[0].Y,BattleLayout001.MoveDetails.Y);
-        Assert.Equal(8,cells[0].Y-BattleLayout001.Commands.Y);
-        Assert.Equal(8,BattleLayout001.Commands.Bottom-cells[3].Bottom);
+        Assert.All(cells,c=>{Assert.True(BattleLayout.Commands.Contains(c));Assert.False(c.Intersects(BattleLayout.MoveDetails));});
+        Assert.Equal(cells[0].Y,BattleLayout.MoveDetails.Y);
+        Assert.Equal(8,cells[0].Y-BattleLayout.Commands.Y);
+        Assert.Equal(8,BattleLayout.Commands.Bottom-cells[3].Bottom);
     }
 }

@@ -12,7 +12,7 @@ public sealed class ShopBattleItems002Tests
     private static PartyPokemon Member(uint identity,MoveId move,ushort hp=79) =>
         PartyPokemon.Create(identity,new(SpeciesId.Mudkip,30,21760,NatureId.Hardy,IndividualValues.Max,new(),67),
             [new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],currentHp:hp);
-    private static void Press(EncounterBattleMenu067 menu,CampaignBattleCommand command) =>
+    private static void Press(EncounterBattleMenu menu,CampaignBattleCommand command) =>
         Assert.True(menu.Handle(menu.Snapshot.ExecutionId,menu.Snapshot.Revision,command));
 
     [Theory]
@@ -27,16 +27,16 @@ public sealed class ShopBattleItems002Tests
         var party=new PartyState([member]);
         party.SelectActive(0);
         var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(5000),InventoryState.CreateSourcePockets());
-        Assert.True(new CampaignItemServices001(state).Buy([item],item,1).Accepted);
-        var encounter=new EncounterBattleSession067("shop-item002",state,Member(2,MoveId.Withdraw),new(0,0,false),
+        Assert.True(new CampaignItemServices(state).Buy([item],item,1).Accepted);
+        var encounter=new EncounterBattleSession("shop-item002",state,Member(2,MoveId.Withdraw),new(0,0,false),
             regionMapSection:16);
-        var menu=new EncounterBattleMenu067(encounter);
+        var menu=new EncounterBattleMenu(encounter);
         Press(menu,CampaignBattleCommand.Right);
         Press(menu,CampaignBattleCommand.Confirm);
-        Assert.Equal("Bag",menu.Snapshot.Bag005!.Page);
-        Assert.Equal(item,Assert.Single(menu.Snapshot.Bag005.Items).Id);
+        Assert.Equal("Bag",menu.Snapshot.BattleBag!.Page);
+        Assert.Equal(item,Assert.Single(menu.Snapshot.BattleBag.Items).Id);
         Press(menu,CampaignBattleCommand.Confirm);
-        Assert.Equal(new[]{"USE","CANCEL"},menu.Snapshot.Bag005!.Entries);
+        Assert.Equal(new[]{"USE","CANCEL"},menu.Snapshot.BattleBag!.Entries);
         Press(menu,CampaignBattleCommand.Confirm);
         if (stat is null)
         {
@@ -77,7 +77,7 @@ public sealed class ShopBattleItems002Tests
         Assert.True(session.Interact().Accepted);
         var dialogue=session.Events!.Snapshot.Dialogue!;
         Assert.True(session.Events.Confirm(dialogue.ExecutionId,dialogue.Revision).Accepted);
-        var menu=new TrainerBattleMenu098(session.Events);
+        var menu=new TrainerBattleMenu(session.Events);
         void Command(CampaignBattleCommand command)
         {
             var snapshot=menu.Snapshot!;
@@ -98,10 +98,10 @@ public sealed class ShopBattleItems002Tests
         save.Party.Add(updated with { OriginalTrainerId=save.GameState.PlayerIdentity!.OriginalTrainerId });
         save.Party.SelectActive(0);
         var random=save.GameState.RandomState;
-        var encoded=GameSaveIdentityCodec001.Encode(save);
-        var decoded=GameSaveIdentityCodec001.Decode(encoded);
+        var encoded=GameSaveIdentityCodec.Encode(save);
+        var decoded=GameSaveIdentityCodec.Decode(encoded);
         Assert.Equal(14,decoded.SchemaVersion);
-        var loaded=save.CreateGameSaveCandidate(decoded,advanceBerryTime002:false);
+        var loaded=save.CreateGameSaveCandidate(decoded,advanceBerryTime:false);
         Assert.Equal(updated.Origin005,loaded.Party.Active!.Origin005);
         Assert.Equal(updated.Personality,loaded.Party.Active.Personality);
         Assert.Equal(random,loaded.GameState.RandomState);
@@ -114,8 +114,8 @@ public sealed class ShopBattleItems002Tests
         party.SelectActive(0);
         var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(5000),InventoryState.CreateSourcePockets());
         Assert.True(state.Inventory.TryAdd(ItemId.XAttack,4));
-        var battle=new EncounterBattleSession067("capped-item002",state,Member(2,MoveId.Withdraw),new(0,0,false));
-        var menu=new EncounterBattleMenu067(battle);
+        var battle=new EncounterBattleSession("capped-item002",state,Member(2,MoveId.Withdraw),new(0,0,false));
+        var menu=new EncounterBattleMenu(battle);
         Press(menu,CampaignBattleCommand.Right);
         for(int i=0;i<3;i++)
         {
@@ -132,7 +132,7 @@ public sealed class ShopBattleItems002Tests
         Press(menu,CampaignBattleCommand.Confirm);
         Press(menu,CampaignBattleCommand.Confirm);
         Assert.Equal("Bag",menu.Phase);
-        var notice=menu.Snapshot.Bag005!;
+        var notice=menu.Snapshot.BattleBag!;
         Assert.Equal("Notice",notice.Page);
         Assert.Equal("It won't have any effect.",Assert.Single(notice.Details));
         Assert.False(menu.Results.Last().Accepted);
@@ -141,7 +141,7 @@ public sealed class ShopBattleItems002Tests
         Assert.Equal(random,state.RandomState);
         Assert.Equal(37,battle.Battle.OpponentPp[MoveId.Withdraw]);
         Press(menu,CampaignBattleCommand.Cancel);
-        Assert.Equal("Bag",menu.Snapshot.Bag005!.Page);
+        Assert.Equal("Bag",menu.Snapshot.BattleBag!.Page);
     }
 
     [Fact]
@@ -151,15 +151,15 @@ public sealed class ShopBattleItems002Tests
         party.SelectActive(0);
         var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(3000),InventoryState.CreateSourcePockets());
         var rng=state.RandomState;
-        Assert.True(new CampaignItemServices001(state).Buy([ItemId.SuperPotion],ItemId.SuperPotion,2).Accepted);
-        var menu=new CampaignMenuSession001(state,()=>true);
+        Assert.True(new CampaignItemServices(state).Buy([ItemId.SuperPotion],ItemId.SuperPotion,2).Accepted);
+        var menu=new CampaignMenuSession(state,()=>true);
         menu.OpenField();
-        void Command(CampaignMenuCommand001 command)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
-        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Command(CampaignMenuCommand001.Down);
-        Command(CampaignMenuCommand001.Confirm);
-        Command(CampaignMenuCommand001.Confirm);
-        Command(CampaignMenuCommand001.Confirm);
-        Command(CampaignMenuCommand001.Confirm);
+        void Command(CampaignMenuCommand command)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));
+        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Command(CampaignMenuCommand.Down);
+        Command(CampaignMenuCommand.Confirm);
+        Command(CampaignMenuCommand.Confirm);
+        Command(CampaignMenuCommand.Confirm);
+        Command(CampaignMenuCommand.Confirm);
         Assert.Equal("Notice",menu.Page);
         Assert.Equal("Bag",menu.Snapshot.ParentPage);
         Assert.Equal(79,party.Active!.CurrentHp);

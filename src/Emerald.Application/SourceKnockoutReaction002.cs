@@ -2,11 +2,11 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record SourceKnockoutReactionView002(SourceKnockoutReaction002 Reaction, int Tick);
+public sealed record SourceKnockoutReactionView(SourceKnockoutReaction Reaction, int Tick);
 
 /// <summary>Source requests for the surviving actor. Translation callbacks and
 /// verified front image tracks share one lifetime. Other families retain a gap.</summary>
-public sealed class SourceKnockoutReaction002
+public sealed class SourceKnockoutReaction
 {
     private sealed record SpeciesFamily(ushort Species, string Front, string Back);
     private sealed record Document(int Schema, bool AfterKo, SpeciesFamily[] Species);
@@ -17,10 +17,10 @@ public sealed class SourceKnockoutReaction002
             ??throw new NotSupportedException("Source animation family unavailable for "+species);
         return(row.Front,row.Back);
     }
-    private readonly SourceBackMotion002? _motion;
-    private readonly SourceFrontMotion002? _frontMotion;
-    private readonly SourceFrontFrameTrack002? _frontTrack;
-    private readonly SourceAffineMotion002? _affine;
+    private readonly SourceBackMotion? _motion;
+    private readonly SourceFrontMotion? _frontMotion;
+    private readonly SourceFrontFrameTrack? _frontTrack;
+    private readonly SourceAffineMotion? _affine;
     public readonly record struct Pose(int X, int Y, int CallbackCounter, bool CallbackEnded);
     public int Actor { get; }
     public SpeciesId Species { get; }
@@ -35,36 +35,36 @@ public sealed class SourceKnockoutReaction002
     public int GraphicFrameAt(int tick) => _frontTrack?.FrameAt(tick) ?? 0;
     public bool GraphicEndedAt(int tick) => _frontTrack is null || tick < 65 || tick >= _frontTrack.EndTick;
     public string? FrameResourceAt(int tick, bool shiny, bool female = false) => _frontTrack?.ResourceAt(tick, shiny, female);
-    public SourceAffinePose002? AffineAt(int tick) => _affine is null ? null : tick < 66
-        ? SourceAffinePose002.Identity : tick == 66 ? SourceAffinePose002.Identity with { DoubleSize = true }
+    public SourceAffinePose? AffineAt(int tick) => _affine is null ? null : tick < 66
+        ? SourceAffinePose.Identity : tick == 66 ? SourceAffinePose.Identity with { DoubleSize = true }
         : _affine.At(tick - 67);
 
-    private SourceKnockoutReaction002(int actor, SpeciesId species, uint personality, long sequence, SpeciesFamily family)
+    private SourceKnockoutReaction(int actor, SpeciesId species, uint personality, long sequence, SpeciesFamily family)
     {
         Actor = actor; Species = species; Personality = personality; Sequence = sequence;
         Family = actor == 0 ? family.Back : family.Front;
-        if (actor == 0 && SourceBackMotion002.Supports(Family)) _motion = new(Family, personality);
+        if (actor == 0 && SourceBackMotion.Supports(Family)) _motion = new(Family, personality);
         if (actor == 1)
         {
-            _frontTrack = SourceFrontFrameTrack002.For(species, Family);
-            if (_frontTrack is not null && SourceFrontMotion002.Supports(Family))
+            _frontTrack = SourceFrontFrameTrack.For(species, Family);
+            if (_frontTrack is not null && SourceFrontMotion.Supports(Family))
                 _frontMotion = new(Family);
         }
         if ((actor == 0 && Family is ("BACK_ANIM_V_STRETCH" or "BACK_ANIM_JOLT_RIGHT" or
             "BACK_ANIM_H_SPRING_REPEATED" or "BACK_ANIM_SHRINK_GROW_VIBRATE" or "BACK_ANIM_DIP_RIGHT_SIDE")) ||
-            (actor == 1 && _frontTrack is not null && SourceAffineMotion002.SupportsFront(Family)))
+            (actor == 1 && _frontTrack is not null && SourceAffineMotion.SupportsFront(Family)))
             _affine = new(Family, personality);
     }
 
-    public static SourceKnockoutReaction002? For(BattleVisualEvent003 clip)
+    public static SourceKnockoutReaction? For(BattleVisualEvent clip)
     {
-        if (clip.Kind != BattleVisualKind003.Faint || clip.WallyFaint002) return null;
+        if (clip.Kind != BattleVisualKind.Faint || clip.WallyFaint) return null;
         var view = clip.Before;
         int actor = clip.Actor ^ 1;
         var species = actor == 0 ? view.Player : view.Opponent;
         int hp = actor == 0 ? view.PlayerHp : view.OpponentHp;
         if (actor is not (0 or 1) || species is null || hp <= 0) return null;
-        uint personality = actor == 0 ? view.PlayerIdentity003 : view.OpponentIdentity003;
+        uint personality = actor == 0 ? view.PlayerIdentity : view.OpponentIdentity;
         var family = Data.Species.SingleOrDefault(row => row.Species == (ushort)species.Value);
         return family is null ? null : new(actor, species.Value, personality, clip.Id, family);
     }
@@ -94,12 +94,12 @@ public sealed class SourceKnockoutReaction002
     {
         var data = ApplicationData.Read<Document>("knockout-reactions.json");
         data = data with { Species = [..data.Species,
-            ..SourceEvolutionResources105.ConsumerRows<SpeciesFamily>("KnockoutReactions")] };
+            ..SourceEvolutionResources.ConsumerRows<SpeciesFamily>("KnockoutReactions")] };
         if (data.Schema != 1 || !data.AfterKo || data.Species.Any(row => row.Species == 0 ||
             !row.Front.StartsWith("ANIM_", StringComparison.Ordinal) || !row.Back.StartsWith("BACK_ANIM_", StringComparison.Ordinal)) ||
             data.Species.Select(row => row.Species).Distinct().Count() != data.Species.Length ||
             !data.Species.Select(row => row.Species).Order().SequenceEqual(
-                SourceBattleAppearance002.Original.Select(row => row.Species).Distinct().Order()))
+                SourceBattleAppearance.Original.Select(row => row.Species).Distinct().Order()))
             throw new InvalidDataException("Unreviewed source KO family contract.");
         return data;
     }

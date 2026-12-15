@@ -2,15 +2,15 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record TrainerPartySummary002(IReadOnlyList<int> Player, IReadOnlyList<int> Opponent);
-public sealed record PartySummaryView002(bool Player, int Tick, int? ExitTick, IReadOnlyList<int> Icons);
-public readonly record struct PartySummaryBall002(int X, int Y, int Tile, bool Visible, string? Sound);
-public sealed record PartySummaryFrame002(int BarX, int BarY, int Blend, bool Exiting,
-    IReadOnlyList<PartySummaryBall002> Balls);
+public sealed record TrainerPartySummary(IReadOnlyList<int> Player, IReadOnlyList<int> Opponent);
+public sealed record PartySummaryView(bool Player, int Tick, int? ExitTick, IReadOnlyList<int> Icons);
+public readonly record struct PartySummaryBall(int X, int Y, int Tile, bool Visible, string? Sound);
+public sealed record PartySummaryFrame(int BarX, int BarY, int Blend, bool Exiting,
+    IReadOnlyList<PartySummaryBall> Balls);
 
 /// <summary>Original singles party-summary callbacks and slot ordering.
 /// These values belong to presentation and never change party or RNG.</summary>
-public static class SourcePartySummary002
+public static class SourcePartySummary
 {
     public const int EntranceTicks = 120;
     public const int SetupTicks = 4;
@@ -26,7 +26,7 @@ public static class SourcePartySummary002
         return members.AsReadOnly();
     }
 
-    public static PartySummaryFrame002 At(PartySummaryView002 view)
+    public static PartySummaryFrame At(PartySummaryView view)
     {
         if (view.Tick < 0 || view.ExitTick < 0 || view.Icons.Count != 6 || view.Icons.Any(tile => tile is < 0 or > 3))
             throw new ArgumentOutOfRangeException(nameof(view));
@@ -42,7 +42,7 @@ public static class SourcePartySummary002
             barOffset += Math.Min(exit + 1,32) * (view.Player ? -2 : 2);
             visible &= exit < 32;
         }
-        var balls = new PartySummaryBall002[6];
+        var balls = new PartySummaryBall[6];
         for (int i = 0; i < balls.Length; i++)
         {
             int delay = (view.Player ? i : 6 - i) * 7 + 10;

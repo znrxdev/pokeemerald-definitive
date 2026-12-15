@@ -2,13 +2,13 @@ using System.Text.Json;
 
 namespace Emerald.Application;
 
-public readonly record struct BounceSpriteFrame002(bool BallVisible,bool PokemonVisible,
+public readonly record struct BounceSpriteFrame(bool BallVisible,bool PokemonVisible,
     int MatrixX,int MatrixY,int Y,int ShakeY);
-public sealed record BounceSoundCue002(int Tick,string Id);
+public sealed record BounceSoundCue(int Tick,string Id);
 
 /// <summary>Pure presentation sampling of the effective native Bounce callbacks.
 /// No battle rule, entropy, party value or scene timer is mutated here.</summary>
-public static class SourceBouncePresentation002
+public static class SourceBouncePresentation
 {
     private sealed record Profile(int Schema,int Move,int[][] ChargeFrames,int LandingStep,
         int InitialY,int LandingScaleX,int LandingScaleY,int LandingClipTicks,
@@ -31,10 +31,10 @@ public static class SourceBouncePresentation002
             throw new InvalidDataException("Unreviewed Bounce source presentation.");
         return d;
     }
-    public static IReadOnlyList<BounceSoundCue002> SoundCues(bool charging)
+    public static IReadOnlyList<BounceSoundCue> SoundCues(bool charging)
         =>Array.AsReadOnly(Data.SoundCues[charging?"Charge":"Strike"].Select(row=>
-            new BounceSoundCue002(row[0].GetInt32(),row[1].GetString()!)).ToArray());
-    public static BounceSpriteFrame002 Charge(int tick)
+            new BounceSoundCue(row[0].GetInt32(),row[1].GetString()!)).ToArray());
+    public static BounceSpriteFrame Charge(int tick)
     {
         if(tick<0)throw new ArgumentOutOfRangeException(nameof(tick));
         if(tick>=ChargeTicks)return new(false,false,256,256,0,0);
@@ -42,7 +42,7 @@ public static class SourceBouncePresentation002
         // Native ConvertScaleParam and ObjAffineSet at rotation zero.
         return new(true,false,65536/f[0],65536/f[1],0,0);
     }
-    public static BounceSpriteFrame002 Strike(int tick,int targetY)
+    public static BounceSpriteFrame Strike(int tick,int targetY)
     {
         if(tick<0||targetY is <0 or >160)throw new ArgumentOutOfRangeException(nameof(tick));
         int y=Data.InitialY,phase=1;bool visible=true;

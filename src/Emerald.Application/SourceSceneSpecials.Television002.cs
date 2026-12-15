@@ -2,7 +2,7 @@ namespace Emerald.Application;
 
 internal sealed partial class SourceSceneSpecials
 {
-    private bool ExecuteTelevision002(string special)
+    private bool ExecuteTelevision(string special)
     {
         Emerald.World.SourceTelevisionLowering002.ValidateContext(world);
         if (special == "IncrementWatchedTv002")

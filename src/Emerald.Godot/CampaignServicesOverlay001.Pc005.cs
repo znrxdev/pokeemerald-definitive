@@ -9,7 +9,7 @@ public partial class CampaignServicesOverlay001
     private readonly Dictionary<(int Species,int Scale),Texture2D> _storageReleaseTextures005=[];
     private readonly Dictionary<(ItemId Item,int Scale),Texture2D> _storageItemAffine005=[];
     private static readonly int[] ItemSwitchArc005 = [0,3,6,8,11,13,14,15,16,15,14,13];
-    private void DrawStorageIcon005(StorageView005 model,bool party,int slot,int species,int x,int y,bool held=false)
+    private void DrawStorageIcon005(StorageView model,bool party,int slot,int species,int x,int y,bool held=false)
     {
         var texture=NicknameTexture005("icon-"+species);
         if(model.Release is {} release&&release.FromHand==held&&(held||release.Party==party&&release.Position==slot))
@@ -38,7 +38,7 @@ public partial class CampaignServicesOverlay001
                 ??throw new InvalidDataException("Original storage art is absent: "+name);
         return texture;
     }
-    private Texture2D StorageGroupIcon005(int species)
+    private Texture2D StorageGroupIcon(int species)
     {
         if(_storageGroupIcons005.TryGetValue(species,out var cached))return cached;
         using var original=NicknameTexture005("icon-"+species).GetImage();
@@ -59,7 +59,7 @@ public partial class CampaignServicesOverlay001
         }
         return _storageGroupIcons005[species]=ImageTexture.CreateFromImage(icon);
     }
-    private bool DrawSourcePc005(CampaignMenuView001 view,string? listMessage=null,CampaignItemDefinition001? actedItem=null)
+    private bool DrawSourcePc005(CampaignMenuView view,string? listMessage=null,CampaignItemDefinition? actedItem=null)
     {
         if(view.Page is "Storage" or "StorageSummary")return DrawSourceStorage005(view);
         bool list=view.Page is "Withdraw" or "TossPc";
@@ -97,7 +97,7 @@ public partial class CampaignServicesOverlay001
             if(view.Selection<view.PcItems.Count||actedItem is not null)
             {
                 var selected=actedItem is null ? view.PcItems[view.Selection] :
-                    new CampaignMenuItemView001(actedItem.Item,actedItem.Name,0,actedItem.Description);
+                    new CampaignMenuItemView(actedItem.Item,actedItem.Name,0,actedItem.Description);
                 SourceText(listMessage??selected.Description,8,105,standard:true);
                 if(ItemIcon001(selected.Id) is {} icon)DrawTexture(_source.Texture("source-icon-"+icon),new(8,64));
                 else if(selected.Id==ItemId.PokeBall)DrawTexture(ShopArt005("poke-ball"),new(8,64));
@@ -105,11 +105,11 @@ public partial class CampaignServicesOverlay001
             return true;
         }
         string message=view.SourcePcMessage??"";
-        bool decoration=view.Page=="Decoration"||view.PcBackgroundSelection008 is not null;
+        bool decoration=view.Page=="Decoration"||view.PcBackgroundSelection is not null;
         if(view.Page=="PcNotice"&&!decoration)
         { _source.Window(this,new(8,120,224,32),WindowFrame);SourceText(message,8,121,standard:true);return true; }
-        var entries=decoration?SourcePcUi005.DecorationEntries008:view.Entries;
-        int selection=view.PcBackgroundSelection008??view.Selection;
+        var entries=decoration?SourcePcUi.DecorationEntries:view.Entries;
+        int selection=view.PcBackgroundSelection??view.Selection;
         int width=((entries.Select(text=>_source.Measure(text)).DefaultIfEmpty().Max()+8+7)/8)*8;
         width=Math.Clamp(width,72,224);
         _source.Window(this,new(8,8,width,entries.Count*16),WindowFrame);
@@ -118,7 +118,7 @@ public partial class CampaignServicesOverlay001
         _source.Window(this,new(8,120,224,32),WindowFrame);SourceText(message,8,121,standard:true);
         return true;
     }
-    private bool DrawSourceStorage005(CampaignMenuView001 view)
+    private bool DrawSourceStorage005(CampaignMenuView view)
     {
         if(view.Storage is not {} model)return false;
         EnsureSummaryArt005();
@@ -140,7 +140,7 @@ public partial class CampaignServicesOverlay001
             _source.Text(this,model.BoxName,160-_source.Measure(model.BoxName)/2,21,"normal",Colors.White,new Color(shadow,shadow,shadow),sprite:true);
         }
         DrawBoxArrows005(model);
-        var cursor=PcCursorPosition005??SourcePcVisualRules005.CursorPoint(model.Area,model.Position,model.Held is not null);
+        var cursor=PcCursorPosition005??SourcePcVisualRules.CursorPoint(model.Area,model.Position,model.Held is not null);
         int cursorX=cursor.X,cursorY=cursor.Y;
         if(model.Group is {} cursorGroup){cursorX+=cursorGroup.OffsetX;cursorY+=cursorGroup.OffsetY;}
         if(model.Withdrawal is {} withdrawal)cursorY+=withdrawal.HandOffsetY;
@@ -152,12 +152,12 @@ public partial class CampaignServicesOverlay001
             if(model.Held?.Personality==row.Member.Personality)continue;
             int species=(int)row.Member.Pokemon.Species,x=84+slot%6*24,y=28+slot/6*24;
             if(model.Group?.Highlighted.Contains(slot)==true)
-                DrawObjTexture005(StorageGroupIcon005(species),new(x,y));
+                DrawObjTexture005(StorageGroupIcon(species),new(x,y));
             else DrawStorageIcon005(model,false,slot,species,x,y);
         }
         if(model.Group is {} group)
             foreach(var groupIcon in group.Icons)
-                DrawObjTexture005(StorageGroupIcon005((int)groupIcon.Species),
+                DrawObjTexture005(StorageGroupIcon((int)groupIcon.Species),
                     new(84+groupIcon.Position%6*24+group.OffsetX,28+groupIcon.Position/6*24+group.OffsetY-group.Lift));
         if(model.PartyVisible)
         {
@@ -183,13 +183,13 @@ public partial class CampaignServicesOverlay001
             var hand=model.ItemHand;
             bool reserved=hand is not null&&hand.Party==(model.Area=="Party")&&hand.Slot==model.Position&&
                 (hand.Party||hand.Box==model.Box);
-            if(!reserved&&member.HeldItem is {} item)SourceText(CampaignItemServices001.Describe(item).Name,6,131,"small_narrower",standard:true);
+            if(!reserved&&member.HeldItem is {} item)SourceText(CampaignItemServices.Describe(item).Name,6,131,"small_narrower",standard:true);
             if(member.Origin005 is {} origin)DrawObjRegion005(StorageTexture005("markings"),new(24,146,32,8),new(0,origin.Markings*8,32,8));
         }
         int handFrame=model.Group is {} groupCursor?groupCursor.Selecting?2:3:
             model.Held is null&&model.ItemHand is null?(_sourceTicks/31)%2==0?0:1:3;
         if(PcCursorBusy005&&!model.QuickAction&&model.Held is null&&model.ItemHand is null)handFrame=0;
-        if(model.ItemMotion?.Kind is StorageItemMotionKind005.Take or StorageItemMotionKind005.Give or StorageItemMotionKind005.Switch)
+        if(model.ItemMotion?.Kind is StorageItemMotionKind.Take or StorageItemMotionKind.Give or StorageItemMotionKind.Switch)
             handFrame=2;
         DrawSetTransform(new(cursorX,cursorY),0,new(1,cursor.Flipped?-1:1));
         DrawObjRegion005(StorageTexture005(model.QuickAction?"hand":"hand-normal"),new(-16,-16,32,32),new(0,handFrame*32,32,32));
@@ -228,21 +228,21 @@ public partial class CampaignServicesOverlay001
         if (model.ExitPrompt is {} exitPrompt)
         {
             _source.Window(this,new(88,136,144,16),WindowFrame);
-            SourceText(SourcePcUi005.StorageMessage005(exitPrompt.ContinueQuestion?"MSG_CONTINUE_BOX":"MSG_EXIT_BOX"),
+            SourceText(SourcePcUi.FormatStorageMessage(exitPrompt.ContinueQuestion?"MSG_CONTINUE_BOX":"MSG_EXIT_BOX"),
                 88,137,"narrow",standard:true);
             DrawStorageYesNo005(exitPrompt.Yes);
         }
         if(model.ItemHand is { PutInBag:true } itemPrompt)
         {
             _source.Window(this,new(88,136,144,16),WindowFrame);
-            SourceText(SourcePcUi005.StorageMessage005("MSG_PUT_IN_BAG"),88,137,"narrow",standard:true);
+            SourceText(SourcePcUi.FormatStorageMessage("MSG_PUT_IN_BAG"),88,137,"narrow",standard:true);
             DrawStorageYesNo005(itemPrompt.Yes);
         }
         if(model.ItemInfo is {} info) DrawStorageItemInfo005(info);
         return true;
     }
 
-    private static int PartyMemberInHand005(StorageView005 model) =>
+    private static int PartyMemberInHand005(StorageView model) =>
         model.Held is {} held&&model.Party.Any(mon=>mon.Personality==held.Personality)?1:0;
 
     private void DrawStorageItemSprite005(ItemId item,int x,int y,int scale)
@@ -269,32 +269,32 @@ public partial class CampaignServicesOverlay001
         DrawObjTexture005(affine,new(x-16,y-16));
     }
 
-    private void DrawStorageItemMotion005(StorageItemMotion005 motion,int x,int y)
+    private void DrawStorageItemMotion005(StorageItemMotion motion,int x,int y)
     {
         int frame=motion.Frame,dx=(frame*10)>>4,dy=(frame*21)>>4;
         int liftX=(frame*10+15)>>4,liftY=(frame*21+15)>>4;
         switch(motion.Kind)
         {
-            case StorageItemMotionKind005.Take:
+            case StorageItemMotionKind.Take:
                 DrawStorageItemSprite005(motion.Item,x+12-liftX,y+24-liftY,128+10*frame);
                 break;
-            case StorageItemMotionKind005.Switch:
-            case StorageItemMotionKind005.Give:
+            case StorageItemMotionKind.Switch:
+            case StorageItemMotionKind.Give:
                 int arc=motion.Incoming.HasValue?ItemSwitchArc005[frame]:0;
                 DrawStorageItemSprite005(motion.Item,x+4+dx-arc,y+8+dy,256-10*frame);
                 if(motion.Incoming is {} incoming)
                     DrawStorageItemSprite005(incoming,x+12-liftX+arc,y+24-liftY,128+10*frame);
                 break;
-            case StorageItemMotionKind005.Bag:
+            case StorageItemMotionKind.Bag:
                 DrawStorageItemSprite005(motion.Item,x+12,y+24,128-5*frame);
                 break;
-            case StorageItemMotionKind005.PutAway:
+            case StorageItemMotionKind.PutAway:
                 DrawStorageItemSprite005(motion.Item,x+4,y+8,256-5*frame);
                 break;
         }
     }
 
-    private void DrawStorageItemInfo005(StorageItemInfo005 info)
+    private void DrawStorageItemInfo005(StorageItemInfo info)
     {
         var tiles=StorageTexture005("item-info-frame");
         int edge=info.Columns*8;

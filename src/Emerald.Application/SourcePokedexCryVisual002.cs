@@ -2,7 +2,7 @@ namespace Emerald.Application;
 
 /// <summary>Transient classic Pokédex waveform and needle callbacks. Input is
 /// the 16 unsigned amplitude bytes read by the original visual task.</summary>
-public sealed class SourcePokedexCryVisual002
+public sealed class SourcePokedexCryVisual
 {
     public const int BufferWidth = 256, VisibleWidth = 240, Height = 56;
     private static readonly byte[] Gradient = [15, 14, 13, 12, 11, 10, 9, 8, 8, 9, 10, 11, 12, 13, 14, 15];
@@ -13,11 +13,11 @@ public sealed class SourcePokedexCryVisual002
     public int Head { get; private set; }
     public int CryState { get; private set; }
     public int Rotation => _rotation;
-    public int NeedleX => 184 + CaptureVisual006.Sin((_rotation + 127) & 255, 256) * 24 / 256;
-    public int NeedleY => 80 + CaptureVisual006.Sin(((_rotation + 127) & 255) + 64, 256) * 24 / 256;
+    public int NeedleX => 184 + CaptureVisual.Sin((_rotation + 127) & 255, 256) * 24 / 256;
+    public int NeedleY => 80 + CaptureVisual.Sin(((_rotation + 127) & 255) + 64, 256) * 24 / 256;
     public ReadOnlySpan<byte> Pixels => _visible;
 
-    public SourcePokedexCryVisual002(ReadOnlySpan<byte> backgroundTile)
+    public SourcePokedexCryVisual(ReadOnlySpan<byte> backgroundTile)
     {
         if (backgroundTile.Length != 64 || backgroundTile.ContainsAnyExceptInRange((byte)0, (byte)15))
             throw new ArgumentException("The source waveform needs one 8×8 palette tile.", nameof(backgroundTile));

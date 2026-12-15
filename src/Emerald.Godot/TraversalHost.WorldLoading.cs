@@ -49,7 +49,7 @@ public partial class TraversalHost
         if (extensions is null)
             return new WorldMapCatalogue(worldMaps);
 
-        return extensions.Apply(worldMaps.Select(map => PokemonCenterMaintenance001.Apply(map)));
+        return extensions.Apply(worldMaps.Select(map => PokemonCenterMaintenance.Apply(map)));
     }
 
     private CampaignResources LoadCampaignResources(WorldMapCatalogue maps)
@@ -65,7 +65,7 @@ public partial class TraversalHost
         var history = HistoricalCampaign.Load(ReadEventResource, stories);
         var bundles = history.Bundles;
         var centers = ProjectPokemonCenters.Bind(maps, history.CenterBindings, bundles);
-        var events = history.CreateCatalog(centers.Bundle, PokemonCenterMaintenance001.Content());
+        var events = history.CreateCatalog(centers.Bundle, PokemonCenterMaintenance.Content());
         SourceMapScriptDefinition[] scripts = [.. history.Scripts, .. centers.MapScripts];
 
         IReadOnlyList<IReadOnlyDictionary<string, NativePoint>> nativePlacements = [];

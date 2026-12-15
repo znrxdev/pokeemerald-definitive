@@ -6,7 +6,7 @@ namespace Emerald.Application;
 /// before RunTasks changes sprite visibility or matrices. Text, cries, audio
 /// guards, species commitment and gameplay RNG belong to the caller.
 /// </summary>
-public static class SourceEvolutionPresentation105
+public static class SourceEvolutionPresentation
 {
     public const int ArcStart = 163;
     public const int AffineStart = 262;
@@ -42,7 +42,7 @@ public static class SourceEvolutionPresentation105
         public int X => FrontX;
         public int Y => FrontY;
         public (int X, int Y) SourcePixel(int dx, int dy) =>
-            SourceObjAffine002.Sample(dx, dy, PA, PD, 64, 64);
+            SourceObjAffine.Sample(dx, dy, PA, PD, 64, 64);
     }
 
     public readonly record struct BackgroundFrame(
@@ -62,7 +62,7 @@ public static class SourceEvolutionPresentation105
     {
         public int Priority => 1;
         public (int X, int Y) SourcePixel(int dx, int dy) =>
-            SourceObjAffine002.Sample(dx, dy, MatrixCoefficient, MatrixCoefficient, 8, 8);
+            SourceObjAffine.Sample(dx, dy, MatrixCoefficient, MatrixCoefficient, 8, 8);
     }
 
     public readonly record struct CancellationFrame(
@@ -321,8 +321,8 @@ public static class SourceEvolutionPresentation105
     private static ParticleFrame Particle(ParticleKind kind, int ordinal, int x, int y, int matrix, int subpriority) =>
         new(kind, ordinal, x, y, matrix, SparkleMatrices[matrix - 20], subpriority);
 
-    private static int Sin(int phase, int amplitude) => CaptureVisual006.Sin(phase, amplitude);
-    private static int Cos(int phase, int amplitude) => CaptureVisual006.Sin(phase + 64, amplitude);
+    private static int Sin(int phase, int amplitude) => CaptureVisual.Sin(phase, amplitude);
+    private static int Cos(int phase, int amplitude) => CaptureVisual.Sin(phase + 64, amplitude);
 
     private static CycleFrame[] BuildCycle()
     {

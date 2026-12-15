@@ -14,7 +14,7 @@ public sealed class CampaignSceneTests
     private static readonly string Root = FindRoot();
     private static readonly HistoricalCampaign History = HistoricalCampaign.Load(
         file => File.ReadAllBytes(Path.Combine(Root, "src", "Emerald.Godot", "Events", file)));
-    private static readonly EventContentCatalog Events = History.CreateCatalog(PokemonCenterMaintenance001.Content());
+    private static readonly EventContentCatalog Events = History.CreateCatalog(PokemonCenterMaintenance.Content());
     private static readonly NativeTraversalContent TownContent = Adapt();
 
     private static string FindRoot()
@@ -29,7 +29,7 @@ public sealed class CampaignSceneTests
     {
         var workspace = ForgeWorkspace.Open(Path.Combine(Root, "content", "authored", "maps", "OldaleCampaign", "project.json"));
         // El rival termina su recorrido sobre la franja vecina de Ruta 101.
-        var maps = LegalNewGameTests.Content().Maps.Maps.Select(map => PokemonCenterMaintenance001.Apply(map));
+        var maps = LegalNewGameTests.Content().Maps.Maps.Select(map => PokemonCenterMaintenance.Apply(map));
         var stories = workspace.Project.Maps.SelectMany(map => map.Events).Where(entry => entry.Story is not null)
             .Select(entry => entry.Id).ToHashSet(StringComparer.Ordinal);
         stories.Add("OldaleTown_OnTransition");
@@ -41,7 +41,7 @@ public sealed class CampaignSceneTests
         Assert.DoesNotContain(active.Merged.Events, entry => stories.Contains(entry.Id));
         Assert.Contains(active.Merged.Events, entry => entry.Id == "Route103_EventScript_Rival");
         return NativeWorldAdapter.Adapt(workspace.Project, workspace.Fingerprint, maps,
-            active.CreateCatalog(PokemonCenterMaintenance001.Content()), scopeProgressToPackage: true);
+            active.CreateCatalog(PokemonCenterMaintenance.Content()), scopeProgressToPackage: true);
     }
 
     private static TraversalSession Session(ushort x, ushort y, Facing facing, bool full = false,
@@ -122,8 +122,8 @@ public sealed class CampaignSceneTests
     {
         var before = Session(13, 15, Facing.Up, historical: true);
         Assert.Contains("gText_ObtainedTheItem", Talk(before));
-        var saved = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(before));
-        var restored = Session(13, 15, Facing.Up).CreateGameSaveCandidate(saved, advanceBerryTime002: false);
+        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(before));
+        var restored = Session(13, 15, Facing.Up).CreateGameSaveCandidate(saved, advanceBerryTime: false);
         Assert.Equal(new[] { Explanation }, Talk(restored));
         Assert.Equal(1, restored.GameState.Inventory.Count(ItemId.Potion));
         Assert.Contains(Gift, restored.WorldSnapshot.Flags);

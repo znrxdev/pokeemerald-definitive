@@ -6,7 +6,7 @@ using Godot;
 public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
 {
     private const string Root = "res://EvolutionOriginal105/";
-    private EvolutionScene105? _scene;
+    private EvolutionScene? _scene;
     private readonly Dictionary<ulong, Image> _images = [];
     private readonly Dictionary<string, Texture2D> _frames = [];
     private SourceMenuArt001 _art = null!;
@@ -16,7 +16,7 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
     private readonly List<object> _geometry = [];
     private readonly NativePaletteCache008 _palette = new();
     private int _globalBlack;
-    internal Func<SpeciesId, BattleDisplayGender001, bool, Texture2D?>? BattleFront { get; init; }
+    internal Func<SpeciesId, BattleDisplayGender, bool, Texture2D?>? BattleFront { get; init; }
 
     public Texture2D PaletteTexture005(Texture2D texture, bool sprite = false) =>
         _palette.Texture(texture, _globalBlack);
@@ -42,7 +42,7 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         Present(null);
     }
 
-    public void Present(EvolutionScene105? scene)
+    public void Present(EvolutionScene? scene)
     {
         if (!ReferenceEquals(_scene, scene))
         {
@@ -59,12 +59,12 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
     {
         if (_scene is not { } scene) return;
         _geometry.Clear();
-        _globalBlack = scene.Phase is EvolutionPhase105.FadeIn or EvolutionPhase105.FadeOut
-            ? SourceEvolutionPresentation105.FadeCoefficientAt(scene.PhaseTick, 0,
-                scene.Phase == EvolutionPhase105.FadeIn ? 16 : 0,
-                scene.Phase == EvolutionPhase105.FadeIn ? 0 : 16) : 0;
+        _globalBlack = scene.Phase is EvolutionPhase.FadeIn or EvolutionPhase.FadeOut
+            ? SourceEvolutionPresentation.FadeCoefficientAt(scene.PhaseTick, 0,
+                scene.Phase == EvolutionPhase.FadeIn ? 16 : 0,
+                scene.Phase == EvolutionPhase.FadeIn ? 0 : 16) : 0;
         DrawRect(new(Vector2.Zero, Size), Colors.Black);
-        if (scene.Phase == EvolutionPhase105.Transformation && scene.Graphics is { } frame)
+        if (scene.Phase == EvolutionPhase.Transformation && scene.Graphics is { } frame)
         {
             DrawCreature(scene.AfterArt, scene.After, frame.Post);
             DrawCreature(scene.BeforeArt, scene.Before, frame.Pre);
@@ -89,9 +89,9 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
             int x = Math.Min(224, 12 + _art.Measure(line));
             int y = text.Contains('\n') ? 133 : 117;
             DrawTextureRectRegion(_arrow, new(x, y, 8, 16),
-                new(0, BattleMessagePrompt008.ArrowOffset(scene.PhaseTick), 8, 16));
+                new(0, BattleMessagePrompt.ArrowOffset(scene.PhaseTick), 8, 16));
         }
-        if (scene.Phase == EvolutionPhase105.YesNo)
+        if (scene.Phase == EvolutionPhase.YesNo)
         {
             _art.Window(this, new(184, 80, 48, 32), 0);
             _art.Text(this, "YES\nNO", 194, 80, "normal", new("606060"), new("d8d8d8"));
@@ -99,8 +99,8 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         }
     }
 
-    private void DrawCreature(EvolutionSpeciesArt105? art, PartyPokemon member,
-        SourceEvolutionPresentation105.CreatureFrame frame)
+    private void DrawCreature(EvolutionSpeciesArt? art, PartyPokemon member,
+        SourceEvolutionPresentation.CreatureFrame frame)
     {
         if (!frame.Visible || FrontTexture(art, member, false) is not { } texture) return;
         DrawTexture(Sprite(texture, 64, 64, frame.PA, 0, 0, frame.PD, frame.WhiteCoefficient), new(88, 32));
@@ -108,12 +108,12 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
             frame.X, frame.Y, frame.PA, frame.PD, frame.WhiteCoefficient });
     }
 
-    private void DrawCurrentFront(EvolutionScene105 scene)
+    private void DrawCurrentFront(EvolutionScene scene)
     {
         bool after = scene.AfterVisible;
         var member = after ? scene.After : scene.Before;
         var art = after ? scene.AfterArt : scene.BeforeArt;
-        int age = scene.Phase is EvolutionPhase105.BeforeAnimation or EvolutionPhase105.AfterAnimation
+        int age = scene.Phase is EvolutionPhase.BeforeAnimation or EvolutionPhase.AfterAnimation
             ? scene.PhaseTick : -1;
         int trackAge = age - 1, graphic = 0;
         foreach (var step in art?.FrontAnimFrames ?? [])
@@ -129,7 +129,7 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
             _geometry.Add(new { Kind = "front-static", Species = (ushort)member.Pokemon.Species, texture.ResourcePath });
             return;
         }
-        var motion = new SourceEntryMotion002(member.Pokemon.Species, false, member.Personality, age >= 0);
+        var motion = new SourceEntryMotion(member.Pokemon.Species, false, member.Personality, age >= 0);
         if (motion.AffineAt(age) is { } affine)
             DrawTexture(Sprite(texture, 64, 128, affine.PA, affine.PB, affine.PC, affine.PD, 0),
                 new(56 + affine.X, affine.Y));
@@ -141,17 +141,17 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
         _geometry.Add(new { Kind = "front-animation", Species = (ushort)member.Pokemon.Species, age, graphic });
     }
 
-    private Texture2D? FrontTexture(EvolutionSpeciesArt105? art, PartyPokemon member, bool second)
+    private Texture2D? FrontTexture(EvolutionSpeciesArt? art, PartyPokemon member, bool second)
     {
         bool shiny = PokemonAppearanceRules.IsShiny(member) == true;
         var species = member.Pokemon.Species;
-        var gender = BattleCardData001.Gender(member.Personality, SpeciesCatalog.Get(species).GenderRatio);
+        var gender = BattleCardData.Gender(member.Personality, SpeciesCatalog.Get(species).GenderRatio);
         string? resource = null;
         if (art is not null)
         {
             resource = second ? shiny ? art.ShinyFrontSecondResource : art.FrontSecondResource
                 : shiny ? art.ShinyFrontResource : art.FrontResource;
-            if (gender == BattleDisplayGender001.Female && art.FemaleFrontResource is not null)
+            if (gender == BattleDisplayGender.Female && art.FemaleFrontResource is not null)
                 resource = second ? shiny ? art.ShinyFemaleFrontSecondResource : art.FemaleFrontSecondResource
                     : shiny ? art.ShinyFemaleFrontResource : art.FemaleFrontResource;
         }

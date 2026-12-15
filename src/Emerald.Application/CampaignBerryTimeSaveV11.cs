@@ -6,7 +6,7 @@ internal sealed record GameSaveStateV11BerryTime(JsonElement BaseSave, long Last
 internal sealed record GameSaveV11BerryTime(string Format, int SchemaVersion, string Compatibility,
     GameSaveStateV11BerryTime State, string IntegritySha256);
 
-internal static class CampaignBerryTimeCodec002
+internal static class CampaignBerryTimeCodec
 {
     internal const string Compatibility = "canonical-domain-v11-berry-clock-seconds-v1";
 
@@ -19,7 +19,7 @@ internal static class CampaignBerryTimeCodec002
             GameSaveJson.Options);
     }
 
-    internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
     {
         var state = root.GetProperty("state");
         GameSaveJson.Shape(state, "baseSave lastBerryUpdateSeconds");
@@ -31,11 +31,11 @@ internal static class CampaignBerryTimeCodec002
         if (envelope?.State is not { } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V11 berry time payload.");
 
-        var decoded = GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(
+        var decoded = GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(
             payload.BaseSave, GameSaveJson.Options));
-        if (decoded.CampaignBerries002 is not { } campaign)
+        if (decoded.CampaignBerries is not { } campaign)
             throw new InvalidDataException("V11 requires the existing campaign clock.");
-        WorldClock.ValidateBerryCursor002(campaign.Clock, payload.LastBerryUpdateSeconds);
-        return decoded with { SchemaVersion = 11, LastBerryUpdateSeconds002 = payload.LastBerryUpdateSeconds };
+        WorldClock.ValidateBerryCursor(campaign.Clock, payload.LastBerryUpdateSeconds);
+        return decoded with { SchemaVersion = 11, LastBerryUpdateSeconds = payload.LastBerryUpdateSeconds };
     }
 }

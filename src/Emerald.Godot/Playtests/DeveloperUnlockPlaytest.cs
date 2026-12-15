@@ -11,7 +11,7 @@ public partial class DeveloperUnlockPlaytest : Node
     private const string ProofNodeName = "DeveloperUnlockPlaytest";
     private GameLaunchStorage _personal = null!, _developer = null!;
     private string _mode = "", _evidence = "", _saveHash = "";
-    private FrontendPreferencesStore001 PersonalPreferences => new(_personal.PreferencesDirectory);
+    private FrontendPreferencesStore PersonalPreferences => new(_personal.PreferencesDirectory);
     private OverworldSessionOwner SessionOwner => GetTree().Root.GetNode<OverworldSessionOwner>("OverworldSessionOwner");
 
     internal static void Attach(SceneTree tree, string[] args)
@@ -103,7 +103,7 @@ public partial class DeveloperUnlockPlaytest : Node
         {
             await VerifyUnreadableScenario(personalSession);
             Require(PersonalPreferences.Load() == personalSettings, "Recovery changed personal preferences.");
-            Require(personalSession.EffectiveOptions008 == personalSettings.EffectiveOptions,
+            Require(personalSession.EffectiveOptions == personalSettings.EffectiveOptions,
                 "Recovery did not restore the personal runtime options.");
             return;
         }
@@ -132,7 +132,7 @@ public partial class DeveloperUnlockPlaytest : Node
         selector = await Scene<BootHost>();
         var scenario = await StartScenario(selector);
         Require(!ReferenceEquals(SessionOwner.Session, personalSession) && SessionOwner.HasParkedPersonalSession &&
-            SessionOwner.Session!.EffectiveOptions008 != personalSettings.EffectiveOptions &&
+            SessionOwner.Session!.EffectiveOptions != personalSettings.EffectiveOptions &&
             PersonalSaveHash() == _saveHash && PersistentState(personalSession) == unsaved,
             "Scenario entry did not isolate the development state.");
 
@@ -141,7 +141,7 @@ public partial class DeveloperUnlockPlaytest : Node
         await ChooseListEntry(scenario, DeveloperText.Scenario);
         await ChooseListEntry(scenario, DeveloperText.ReturnToPersonalPlay);
         field = await ConfirmReturnToPersonalPlay(scenario, DeveloperText.ReturnToPersonalPlay, personalSession, unsaved);
-        Require(personalSession.EffectiveOptions008 == personalSettings.EffectiveOptions,
+        Require(personalSession.EffectiveOptions == personalSettings.EffectiveOptions,
             "The resumed session did not restore its runtime options.");
         Require(PersonalPreferences.Load() == personalSettings, "The scenario changed personal preferences on disk.");
         await Capture("resumed-unsaved-play");
@@ -239,7 +239,7 @@ public partial class DeveloperUnlockPlaytest : Node
     private async Task VerifyPersonalPokemonEditor(TraversalHost field, TraversalSession personal)
     {
         int originalCount = personal.Party.Count;
-        int originalPc = personal.GameState.CampaignServices005!.Storage.Count;
+        int originalPc = personal.GameState.CampaignServices!.Storage.Count;
         var before = personal.Snapshot;
         await Press(Key.F10);
         await ChooseListEntry(field, DeveloperText.Pokemon);
@@ -268,7 +268,7 @@ public partial class DeveloperUnlockPlaytest : Node
             Require(personal.Party.Count == originalCount + 1 && prepared.Pokemon.AbilityId == 65 &&
                 prepared.Moves.Single().MoveId == (int)MoveId.QuickAttack, "The active party did not retain the configured Pokémon.");
         }
-        else Require(personal.GameState.CampaignServices005.Storage.Count == originalPc + 1,
+        else Require(personal.GameState.CampaignServices.Storage.Count == originalPc + 1,
             "Party overflow did not go to the active PC.");
         await Press(Key.Escape);
         await Press(Key.Escape);
@@ -365,7 +365,7 @@ public partial class DeveloperUnlockPlaytest : Node
 
     private async Task UnlockFromField(TraversalHost field)
     {
-        var preferences = new FrontendPreferencesStore001(_mode == "cli" ? _developer.PreferencesDirectory : _personal.PreferencesDirectory);
+        var preferences = new FrontendPreferencesStore(_mode == "cli" ? _developer.PreferencesDirectory : _personal.PreferencesDirectory);
         string? before = File.Exists(preferences.Path) ? File.ReadAllText(preferences.Path) : null;
         await ChooseFieldEntry("OPTION");
         await Press(Key.Up);
@@ -435,7 +435,7 @@ public partial class DeveloperUnlockPlaytest : Node
         throw new InvalidOperationException("No ordinary unsaved movement was possible in the QA save.");
     }
 
-    private CampaignMenuSession001 FieldMenus() => SessionOwner.Session!.Events!.Menus001!;
+    private CampaignMenuSession FieldMenus() => SessionOwner.Session!.Events!.Menus!;
 
     private async Task ChooseFieldEntry(string label)
     {

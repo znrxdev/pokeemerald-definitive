@@ -4,7 +4,7 @@ using Emerald.Application;
 /// <summary>Native-resolution view of Application menus; never mutates campaign values.</summary>
 public partial class CampaignServicesOverlay001 : Control
 {
-    public CampaignMenuView001? View {get;private set;}
+    public CampaignMenuView? View {get;private set;}
     private SourceBitmapFont066 _font=null!;
     private NativeWindow001 _window=null!;
     public int WindowFrame {get;set;}
@@ -12,11 +12,11 @@ public partial class CampaignServicesOverlay001 : Control
     internal PokedexFieldTransitionView002? PokedexFieldRenderedFrame002 { get; private set; }
 #endif
     public override void _Ready(){Size=new(240,160);TextureFilter=TextureFilterEnum.Nearest;MouseFilter=MouseFilterEnum.Ignore;_font=new();_window=new();_source=new();Visible=false;}
-    public void Present(CampaignMenuView001? view,PokemonNicknameView005? nickname=null)
+    public void Present(CampaignMenuView? view,PokemonNicknameView? nickname=null)
     {
-        if (View?.MailPreview002 is not null && view?.MailPreview002 is null) _pcPalette005.Clear();
-        if (View?.Pokedex?.InfoTransition002 is not null && view?.Pokedex?.InfoTransition002 is null) _pcPalette005.Clear();
-        if (View?.PokedexFieldTransition002 is not null && view?.PokedexFieldTransition002 is null) _pcPalette005.Clear();
+        if (View?.MailPreview is not null && view?.MailPreview is null) _pcPalette005.Clear();
+        if (View?.Pokedex?.InfoTransition is not null && view?.Pokedex?.InfoTransition is null) _pcPalette005.Clear();
+        if (View?.PokedexFieldTransition is not null && view?.PokedexFieldTransition is null) _pcPalette005.Clear();
         ObservePcFade005(view,nickname??view?.Nickname);
         ObservePcPresentation005(view);
         if(view?.Page is "Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"&&View?.Page is not("Bag"or"GiveBag"or"BagAction"or"BattleBagAction"or"Deposit"or"Sell"or"MoveBag"or"SortBag"or"BagSortNotice"or"BerryPlantBag002"))_bagEpoch001=_sourceTicks;
@@ -28,7 +28,7 @@ public partial class CampaignServicesOverlay001 : Control
         "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld" or "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld" or
         "PartyMail002" or "MailSend002" or "MailDiscard002" or "MailboxGive002";
 
-    private void Text(string value,int x,int y,int width,bool light=false)=>_font.Draw(this,BattleLayout001.Fit(value,width,_font.Measure),x,y,light:light);
+    private void Text(string value,int x,int y,int width,bool light=false)=>_font.Draw(this,BattleLayout.Fit(value,width,_font.Measure),x,y,light:light);
     public override void _Draw()
     {
         if(_font is null)return;
@@ -42,12 +42,12 @@ public partial class CampaignServicesOverlay001 : Control
         DrawPage005(view,PcFadeBusy005&&!_pcFadeIn005?_pcFadeNickname005:_nicknameView005);
         DrawPcScreenWindow005();
     }
-    private void DrawPage005(CampaignMenuView001? view,PokemonNicknameView005? nickname)
+    private void DrawPage005(CampaignMenuView? view,PokemonNicknameView? nickname)
     {
         if(DrawSourceNickname005(nickname))return;
         if(view is not{} v)return;
         if(v.Page=="KeyItemField002")return;
-        if (v.PokedexFieldTransition002?.Phase is PokedexFieldPhase002.LoadingDex or PokedexFieldPhase002.RestoringField)
+        if (v.PokedexFieldTransition?.Phase is PokedexFieldPhase.LoadingDex or PokedexFieldPhase.RestoringField)
         {
             base.DrawRect(new Rect2(0, 0, 240, 160), Colors.Black);
             return;

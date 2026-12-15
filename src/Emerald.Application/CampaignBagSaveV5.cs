@@ -3,8 +3,8 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-internal sealed record GameSaveStateV5Bag(GameSaveStateV1 Domain, PlayerTrainerIdentity001 PlayerIdentity,
-    CampaignStateV1 Campaign, CampaignServicesState005 Services, CampaignAcquisitionCheckpoint006? Acquisition,
+internal sealed record GameSaveStateV5Bag(GameSaveStateV1 Domain, PlayerTrainerIdentity PlayerIdentity,
+    CampaignStateV1 Campaign, CampaignServicesState Services, CampaignAcquisitionCheckpoint? Acquisition,
     InventoryStack[] BagStacks);
 internal sealed record GameSaveV5Bag(string Format, int SchemaVersion, string Compatibility,
     GameSaveStateV5Bag State, string IntegritySha256);
@@ -12,24 +12,24 @@ internal sealed record GameSaveV5Bag(string Format, int SchemaVersion, string Co
 /// <summary>V5 records the actual physical bag layout once multiple piles occur.
 /// Older domain versions keep their exact contracts and never invent a layout
 /// for aggregate quantities which their representation could not have saved.</summary>
-internal static class CampaignBagSaveCodec008
+internal static class CampaignBagSaveCodec
 {
     internal const string Compatibility = "canonical-domain-v5-campaign-bag-stacks-v1";
 
     internal static byte[] Encode(TraversalSession session)
     {
-        if (!session.GameState.Inventory.UsesSourcePockets || session.GameState.CampaignServices005 is not {} owner)
+        if (!session.GameState.Inventory.UsesSourcePockets || session.GameState.CampaignServices is not {} owner)
             throw new InvalidDataException("Physical BAG persistence requires campaign services and source pockets.");
         var payload = new GameSaveStateV5Bag(session.CaptureGameSave(),
             session.GameState.PlayerIdentity ?? throw new InvalidDataException("Campaign OTID unavailable."),
             session.CaptureCampaignState() ?? throw new InvalidDataException("Campaign state unavailable."),
-            session.CaptureCampaignServices005(), owner.Acquisition006?.Capture(),
+            session.CaptureCampaignServices(), owner.Acquisition?.Capture(),
             session.GameState.Inventory.StackSnapshot().ToArray());
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV5Bag(GameSaveJson.Format, 5, Compatibility,
             payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
     }
 
-    internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
     {
         var state = root.GetProperty("state");
         GameSaveJson.Shape(state, "domain playerIdentity campaign services acquisition bagStacks");
@@ -56,11 +56,11 @@ internal static class CampaignBagSaveCodec008
             throw new InvalidDataException("Physical BAG order differs from the campaign service order.");
         CampaignSaveCodec.Validate(payload.Campaign, payload.Domain);
         if (payload.Acquisition is {} history)
-            _ = CampaignAcquisitionState006.FromCheckpoint(history,
+            _ = CampaignAcquisitionState.FromCheckpoint(history,
                 payload.Domain.World.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
         // Shape and integrity are followed by domain validation in the isolated
         // load candidate. Invalid totals or capacity cannot replace the session.
         return new(payload.Domain, payload.PlayerIdentity, 5, payload.Campaign, payload.Services, payload.Acquisition)
-        { BagStacks008 = payload.BagStacks };
+        { BagStacks = payload.BagStacks };
     }
 }

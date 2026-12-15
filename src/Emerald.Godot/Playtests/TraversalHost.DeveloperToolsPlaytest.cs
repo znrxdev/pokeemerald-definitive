@@ -19,7 +19,7 @@ public partial class TraversalHost
             throw new InvalidOperationException("The scenario needs a Rare Candy to check restocking.");
 
         TrainerProofKey(Key.Enter);
-        var pause = _session.Events!.Menus001!;
+        var pause = _session.Events!.Menus!;
         for (int item = 0; item < pause.Snapshot.Entries.Count && pause.Snapshot.Entries[pause.Snapshot.Selection] != DeveloperText.DevOptions; item++)
             TrainerProofKey(Key.Down);
         if (pause.Snapshot.Entries[pause.Snapshot.Selection] != DeveloperText.DevOptions)
@@ -95,18 +95,18 @@ public partial class TraversalHost
         for (int frame = 0; frame < 3600; frame++)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            var scene = _session.Evolution105;
+            var scene = _session.CurrentEvolution;
             if (scene is not null)
             {
                 bool resultOwnsField = trainer
-                    ? _session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase098.Evolving105 : _session.WildOwnsInput;
-                if (!_session.BattleEvolutionOwnsInput105 || !resultOwnsField ||
+                    ? _session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase.Evolving : _session.WildOwnsInput;
+                if (!_session.BattleEvolutionOwnsInput || !resultOwnsField ||
                     _trainerOverlay?.Visible != true || _evolutionOverlay105?.Visible != true ||
                     scene.Proposal.Before.Pokemon.Level != 16)
                     throw new InvalidOperationException("Evolution lost the originating battle or the level-16 proposal.");
                 evolutionFrames++;
                 using var image = _viewport.GetTexture().GetImage();
-                var particles = scene.Phase == EvolutionPhase105.Transformation ? scene.Graphics?.Particles : null;
+                var particles = scene.Phase == EvolutionPhase.Transformation ? scene.Graphics?.Particles : null;
                 foreach (var point in blackEdges)
                 {
                     if (particles?.Any(particle => Math.Abs(particle.X - point.X) <= 4 &&
@@ -116,7 +116,7 @@ public partial class TraversalHost
                     image.SavePng(Path.Combine(_evidence!, "evolution-backdrop-failure.png"));
                     throw new InvalidOperationException($"Evolution backdrop was {pixel} at {point} during {scene.Phase}.");
                 }
-                if (!capturedGrovyle && scene is { Phase: EvolutionPhase105.Congratulations, TextComplete: true })
+                if (!capturedGrovyle && scene is { Phase: EvolutionPhase.Congratulations, TextComplete: true })
                 {
                     bool hasSprite = Enumerable.Range(88, 64).Any(x => Enumerable.Range(32, 64)
                         .Any(y => image.GetPixel(x, y) != Colors.Black));
@@ -129,7 +129,7 @@ public partial class TraversalHost
             }
             else if (evolutionFrames > 0)
             {
-                if (_session.EvolutionOwnsInput105 || _session.WildOwnsInput || _trainerOverlay?.Visible == true ||
+                if (_session.EvolutionOwnsInput || _session.WildOwnsInput || _trainerOverlay?.Visible == true ||
                     _evolutionOverlay105?.Visible == true || _battleVisual003.Busy)
                     throw new InvalidOperationException("The battle or evolution reopened at the field continuation.");
                 break;
@@ -141,7 +141,7 @@ public partial class TraversalHost
                     resultFrames++;
                     using var image = _viewport.GetTexture().GetImage();
                     if (_trainerOverlay?.Visible != true || LooksLikeField(image) ||
-                        _battleVisual003.Sample.Event?.Kind == BattleVisualKind003.Return)
+                        _battleVisual003.Sample.Event?.Kind == BattleVisualKind.Return)
                         throw new InvalidOperationException("The world appeared before battle evolution.");
                 }
                 var view = CurrentBattleSnapshot();
@@ -160,7 +160,7 @@ public partial class TraversalHost
             }
         }
         bool returned = trainer
-            ? _session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase098.Completed
+            ? _session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase.Completed
             : _session.Signals.Count(signal => signal.Kind == "WildBattleReturned") == returns + 1;
         if (resultFrames < 15 || evolutionFrames < 15 || !capturedGrovyle || !returned ||
             _session.Party.Active is not { Pokemon: { Species: SpeciesId.Grovyle, Level: 16 } } grovyle ||

@@ -2,78 +2,78 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public enum KeyItemFieldPhase002 { BagOut, RestoringField, FieldIn }
-public sealed record KeyItemFieldTransitionView002(KeyItemFieldPhase002 Phase, int Tick, int BackgroundFade, int SpriteFade);
+public enum KeyItemFieldPhase { BagOut, RestoringField, FieldIn }
+public sealed record KeyItemFieldTransitionView(KeyItemFieldPhase Phase, int Tick, int BackgroundFade, int SpriteFade);
 
-public sealed partial class CampaignMenuSession001
+public sealed partial class CampaignMenuSession
 {
-    private SourceTextPlayback? _fieldNoticeText002;
+    private SourceTextPlayback? _fieldNoticeText;
 
-    private void FieldItemNotice002(string text)
+    private void FieldItemNotice(string text)
     {
         Notice(text,"Bag");
-        _fieldNoticeText002=new();
-        _fieldNoticeText002.Load(text);
+        _fieldNoticeText=new();
+        _fieldNoticeText.Load(text);
     }
 
-    private string VisibleNotice002()
+    private string VisibleNotice()
     {
-        if(_fieldNoticeText002 is not {} playback || _page!="Notice")return _notice;
+        if(_fieldNoticeText is not {} playback || _page!="Notice")return _notice;
         // Original \l continues by scrolling the two-line bag message window.
         // Reuse the source text clock; never draw a third row over the frame.
         string[] lines=playback.Text[..playback.VisibleCharacters].Split('\n');
         return string.Join('\n',lines.Skip(Math.Max(0,lines.Length-2)));
     }
 
-    internal Func<ItemId, EventCommandResult>? PrepareKeyItemUse002 { get; set; }
-    internal Func<EventCommandResult>? FinishKeyItemUse002 { get; set; }
-    private KeyItemFieldPhase002? _keyItemPhase002;
-    private SourcePaletteFade005? _keyItemFade002;
-    private int _keyItemTick002;
-    private KeyItemFieldTransitionView002? KeyItemFieldTransition002 => _keyItemPhase002 is { } phase
-        ? new(phase, _keyItemTick002, _keyItemFade002?.Background ?? 16, _keyItemFade002?.Sprites ?? 16) : null;
+    internal Func<ItemId, EventCommandResult>? PrepareKeyItemUse { get; set; }
+    internal Func<EventCommandResult>? FinishKeyItemUse { get; set; }
+    private KeyItemFieldPhase? _keyItemPhase;
+    private SourcePaletteFade? _keyItemFade;
+    private int _keyItemTick;
+    private KeyItemFieldTransitionView? KeyItemFieldTransition => _keyItemPhase is { } phase
+        ? new(phase, _keyItemTick, _keyItemFade?.Background ?? 16, _keyItemFade?.Sprites ?? 16) : null;
 
-    private void UseBagKeyItem002()
+    private void UseBagKeyItem()
     {
-        var result = PrepareKeyItemUse002?.Invoke(_item) ?? new(false, "FieldOwnerUnavailable");
+        var result = PrepareKeyItemUse?.Invoke(_item) ?? new(false, "FieldOwnerUnavailable");
         if (!result.Accepted)
         {
-            if (result.Reason == "CannotUseHere") FieldItemNotice002(SourceFieldItemText002.DadsAdvice(playerName?.Invoke() ?? ""));
+            if (result.Reason == "CannotUseHere") FieldItemNotice(SourceFieldItemText.DadsAdvice(playerName?.Invoke() ?? ""));
             else Notice("Field use unavailable: " + result.Reason, "Bag");
             return;
         }
-        _keyItemPhase002 = KeyItemFieldPhase002.BagOut;
-        _keyItemTick002 = 0;
-        _keyItemFade002 = new(0, 16);
-        _keyItemFade002.Tick();
+        _keyItemPhase = KeyItemFieldPhase.BagOut;
+        _keyItemTick = 0;
+        _keyItemFade = new(0, 16);
+        _keyItemFade.Tick();
         _revision++;
     }
 
-    private bool TickKeyItemField002()
+    private bool TickKeyItemField()
     {
-        if (_keyItemPhase002 is not { } phase) return false;
-        _keyItemTick002++;
-        if (phase == KeyItemFieldPhase002.RestoringField)
+        if (_keyItemPhase is not { } phase) return false;
+        _keyItemTick++;
+        if (phase == KeyItemFieldPhase.RestoringField)
         {
             // The existing host retains the map resources. Rebind them under
             // black, then wait for the shared field fade before the callback.
-            _keyItemPhase002 = KeyItemFieldPhase002.FieldIn;
-            _keyItemFade002 = new(16, 0, simultaneous: PokedexNaturalLight002?.Invoke() == true);
-            _keyItemFade002.Tick();
+            _keyItemPhase = KeyItemFieldPhase.FieldIn;
+            _keyItemFade = new(16, 0, simultaneous: PokedexNaturalLight?.Invoke() == true);
+            _keyItemFade.Tick();
         }
-        else if (_keyItemFade002!.Active) _keyItemFade002.Tick();
-        else if (phase == KeyItemFieldPhase002.BagOut)
+        else if (_keyItemFade!.Active) _keyItemFade.Tick();
+        else if (phase == KeyItemFieldPhase.BagOut)
         {
             Set("KeyItemField002");
-            _keyItemPhase002 = KeyItemFieldPhase002.RestoringField;
-            _keyItemFade002 = null;
+            _keyItemPhase = KeyItemFieldPhase.RestoringField;
+            _keyItemFade = null;
         }
         else
         {
-            _keyItemPhase002 = null;
-            _keyItemFade002 = null;
+            _keyItemPhase = null;
+            _keyItemFade = null;
             Close();
-            _ = (FinishKeyItemUse002 ?? throw new InvalidOperationException("Missing prepared field callback."))();
+            _ = (FinishKeyItemUse ?? throw new InvalidOperationException("Missing prepared field callback."))();
         }
         _revision++;
         return true;

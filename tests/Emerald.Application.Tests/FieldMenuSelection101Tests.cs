@@ -8,23 +8,23 @@ namespace Emerald.Application.Tests;
 /// <summary>Owner-requested transient field-menu return behavior, not save history.</summary>
 public sealed class FieldMenuSelection101Tests
 {
-    private static void Press(CampaignMenuSession001 menu, CampaignMenuCommand001 command)
+    private static void Press(CampaignMenuSession menu, CampaignMenuCommand command)
         => Assert.True(menu.Handle(menu.Snapshot.Revision, command));
 
-    private static string Selected(CampaignMenuSession001 menu)
+    private static string Selected(CampaignMenuSession menu)
         => menu.Snapshot.Entries[menu.Snapshot.Selection];
 
-    private static void Pick(CampaignMenuSession001 menu, string entry)
+    private static void Pick(CampaignMenuSession menu, string entry)
     {
         Assert.Contains(entry, menu.Snapshot.Entries);
         int available = menu.Snapshot.Entries.Count;
         for (int i = 0; i < available && Selected(menu) != entry; i++)
-            Press(menu, CampaignMenuCommand001.Down);
+            Press(menu, CampaignMenuCommand.Down);
         Assert.Equal(entry, Selected(menu));
-        Press(menu, CampaignMenuCommand001.Confirm);
+        Press(menu, CampaignMenuCommand.Confirm);
     }
 
-    private static CampaignMenuSession001 WithParty(ApplicationGameState state, Func<string, bool>? flags = null)
+    private static CampaignMenuSession WithParty(ApplicationGameState state, Func<string, bool>? flags = null)
     {
         var random = new Sfc32Random(42);
         state.Party.Add(CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref random)
@@ -33,12 +33,12 @@ public sealed class FieldMenuSelection101Tests
         return new(state, () => true, hasFlag: flags);
     }
 
-    private static void SettlePokedex(CampaignMenuSession001 menu)
+    private static void SettlePokedex(CampaignMenuSession menu)
     {
-        for (int i = 0; i < 240 && (menu.Snapshot.PokedexFieldTransition002 is not null ||
-            menu.Snapshot.Pokedex?.InfoTransition002 is not null); i++) menu.TickSourceUi005();
-        Assert.Null(menu.Snapshot.PokedexFieldTransition002);
-        Assert.Null(menu.Snapshot.Pokedex?.InfoTransition002);
+        for (int i = 0; i < 240 && (menu.Snapshot.PokedexFieldTransition is not null ||
+            menu.Snapshot.Pokedex?.InfoTransition is not null); i++) menu.TickSourceUi();
+        Assert.Null(menu.Snapshot.PokedexFieldTransition);
+        Assert.Null(menu.Snapshot.Pokedex?.InfoTransition);
     }
 
     [Theory]
@@ -54,14 +54,14 @@ public sealed class FieldMenuSelection101Tests
         Assert.Equal("POKéDEX", Selected(menu));
         Pick(menu, action);
         Assert.Equal(page, menu.Page);
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         Assert.Equal("Pause", menu.Page);
         Assert.Equal(action, Selected(menu));
         // The retained arrow must also be the action Confirm executes.
-        Press(menu, CampaignMenuCommand001.Confirm);
+        Press(menu, CampaignMenuCommand.Confirm);
         Assert.Equal(page, menu.Page);
-        Press(menu, CampaignMenuCommand001.Cancel);
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         Assert.False(menu.IsOpen);
         menu.OpenField();
         Assert.Equal("POKéDEX", Selected(menu));
@@ -77,19 +77,19 @@ public sealed class FieldMenuSelection101Tests
         Assert.True(session.GameState.Inventory.TryAdd(ItemId.Potion, 1));
         menu.OpenField();
         Pick(menu, "POKéMON");
-        Press(menu, CampaignMenuCommand001.Confirm);
+        Press(menu, CampaignMenuCommand.Confirm);
         Pick(menu, "SUMMARY");
         Assert.Equal("Summary", menu.Page);
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         Assert.Equal("Party", menu.Page);
         Pick(menu, "CANCEL");
         Assert.Equal("POKéMON", Selected(menu));
         Pick(menu, "BAG");
-        Press(menu, CampaignMenuCommand001.Confirm);
+        Press(menu, CampaignMenuCommand.Confirm);
         Assert.Equal("BagAction", menu.Page);
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         Assert.Equal("Bag", menu.Page);
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         Assert.Equal("BAG", Selected(menu));
     }
 
@@ -100,17 +100,17 @@ public sealed class FieldMenuSelection101Tests
         var menu = WithParty(session.GameState);
         menu.OpenField();
         Pick(menu, "BAG");
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         Assert.Equal("BAG", Selected(menu));
         Pick(menu, "POKéDEX");
         SettlePokedex(menu);
         Assert.Equal("Pokedex", menu.Page);
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         SettlePokedex(menu);
         Assert.Equal("Pause", menu.Page);
         Assert.Equal("POKéDEX", Selected(menu));
         Pick(menu, "POKéMON");
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         Assert.Equal("POKéMON", Selected(menu));
     }
 
@@ -127,10 +127,10 @@ public sealed class FieldMenuSelection101Tests
         Pick(menu, "BAG");
         // Component change of the conditional menu catalogue, not legal story progression.
         obtained = true;
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         Assert.Equal("BAG", Selected(menu));
         Assert.Equal(2, menu.Snapshot.Selection);
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         menu.OpenField();
         Assert.Equal("POKéDEX", Selected(menu));
     }
@@ -140,17 +140,17 @@ public sealed class FieldMenuSelection101Tests
     {
         var state = new ApplicationGameState(new PartyState(), new Sfc32Random(1).Capture(),
             new(3000), InventoryState.CreateSourcePockets());
-        var menu = new CampaignMenuSession001(state, () => false);
+        var menu = new CampaignMenuSession(state, () => false);
         var random = state.RandomState;
         menu.OpenField();
         Assert.Equal("BAG", Selected(menu));
         Assert.DoesNotContain("POKéDEX", menu.Snapshot.Entries);
         Assert.DoesNotContain("POKéMON", menu.Snapshot.Entries);
-        Press(menu, CampaignMenuCommand001.Confirm);
+        Press(menu, CampaignMenuCommand.Confirm);
         Assert.Equal("Bag", menu.Page);
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         Assert.Equal("BAG", Selected(menu));
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         menu.OpenField();
         Assert.Equal("BAG", Selected(menu));
         Assert.Equal(0, state.Party.Count);
@@ -165,10 +165,10 @@ public sealed class FieldMenuSelection101Tests
         menu.OpenField();
         Pick(menu, "OPTION");
         Assert.False(menu.IsOpen);
-        Assert.True(menu.OptionsRequested008);
-        menu.ReturnFromFieldOptions008();
+        Assert.True(menu.OptionsRequested);
+        menu.ReturnFromFieldOptions();
         Assert.Equal("OPTION", Selected(menu));
-        Press(menu, CampaignMenuCommand001.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
         menu.OpenField();
         Assert.Equal("POKéDEX", Selected(menu));
     }

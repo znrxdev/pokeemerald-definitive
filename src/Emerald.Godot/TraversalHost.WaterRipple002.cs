@@ -31,7 +31,7 @@ public partial class TraversalHost
         var masks = new Dictionary<CanvasItem, uint>();
         var viewports = new List<SubViewport>();
         var images = new List<Image>();
-        const int margin = SourceWaterRipple002.VerticalMargin;
+        const int margin = SourceWaterRipple.VerticalMargin;
         try
         {
             var transform = _viewport.CanvasTransform;

@@ -20,7 +20,7 @@ public static class NativeObjAffineSampler002
         for (int py = 0; py < canvasHeight; py++)
         for (int px = 0; px < canvasWidth; px++)
         {
-            var (sx, sy) = SourceObjAffine002.Sample(px - canvasWidth / 2, py - canvasHeight / 2,
+            var (sx, sy) = SourceObjAffine.Sample(px - canvasWidth / 2, py - canvasHeight / 2,
                 pa, pb, pc, pd, sourceWidth, sourceHeight);
             if (sx >= 0 && sx < sourceWidth && sy >= 0 && sy < sourceHeight)
                 image.SetPixel(px, py, original.GetPixel(sx, sy));

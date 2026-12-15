@@ -25,7 +25,7 @@ internal static class SharedBattleFrontFrames
             if (!PokedexCatalog.Original.TrySpecies(species, out var entry) || !entry.IsCanonical)
                 throw new InvalidDataException($"Battle front frame {id} needs a canonical species.");
             var front = sprites.GetProperty(entry.NationalNumber.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            string sourceFolder = $"graphics/pokemon/{SourceBattleSpecies002.ArtKey(species)}";
+            string sourceFolder = $"graphics/pokemon/{SourceBattleSpecies.ArtKey(species)}";
             if (front.GetProperty("Front").GetString() != sourceFolder + "/anim_front.png" ||
                 front.GetProperty("Palette").GetString() != sourceFolder + "/normal.pal")
                 throw new InvalidDataException($"Battle front frame {id} does not use the registered normal battle source.");

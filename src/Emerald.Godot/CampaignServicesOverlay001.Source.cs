@@ -34,7 +34,7 @@ public partial class CampaignServicesOverlay001
         ItemId.MysticWater=>"mystic_water",ItemId.PoisonBarb=>"poison_barb",
         ItemId.WailmerPail=>"wailmer_pail",_=>null
     };
-    private bool DrawSourceBag001(CampaignMenuView001 view,string? descriptionOverride=null)
+    private bool DrawSourceBag001(CampaignMenuView view,string? descriptionOverride=null)
     {
         bool sorting = view.Page == "SortBag";
         bool moving = view.Page == "MoveBag";
@@ -58,7 +58,7 @@ public partial class CampaignServicesOverlay001
             {
                 if(view.Pocket==4)
                 {
-                    if(view.RegisteredKeyItem002==view.Items[index].Id)
+                    if(view.RegisteredKeyItem==view.Items[index].Id)
                         DrawTexture(_source.Texture("source-registered-key-"+gender+"-003"),new(208,y-1));
                 }
                 else
@@ -130,7 +130,7 @@ public partial class CampaignServicesOverlay001
         : NicknameTexture005("icon-"+(int)species);
     private void PartyText001(string text,int x,int y,string font="small",int foreground=51,int shadow=50)
         =>_source.Text(this,text,x,y,font,_source.Color("Party",foreground),_source.Color("Party",shadow));
-    private bool DrawSourceParty001(CampaignMenuView001 view)
+    private bool DrawSourceParty001(CampaignMenuView view)
     {
         if (!IsSourcePartyPage001(view.Page)) return false;
         DrawTexture(_source.Texture("party-background"),Vector2.Zero);
@@ -146,7 +146,7 @@ public partial class CampaignServicesOverlay001
             string variant=mon.Fainted?chosen?"fainted-selected":"fainted":chosen?"selected":"normal";
             DrawTexture(_source.Texture("party-"+(main?"main":"wide")+"-"+variant),new(left,top));
             int iconX=main?16:104,iconY=main?40:18+(slot-1)*24;
-            var icon=CampaignSourceUi001.PartyIcon(mon.Hp,mon.MaxHp,chosen,slot,_sourceTicks-_partyEpoch001);
+            var icon=CampaignSourceUi.PartyIcon(mon.Hp,mon.MaxHp,chosen,slot,_sourceTicks-_partyEpoch001);
             int ballX=main?16:102,ballY=main?34:25+(slot-1)*24;
             DrawTextureRectRegion(_source.Texture("party-pokeball-source"),new(ballX-16,ballY-16,32,32),new(0,chosen?32:0,32,32));
             DrawTextureRectRegion(PartyIcon006(mon.Species),new(iconX-16+icon.X,iconY-16+icon.Y,32,32),new(0,icon.Frame*32,32,32));
@@ -155,20 +155,20 @@ public partial class CampaignServicesOverlay001
             if(_source.Measure(name,font)>50)font="small_narrow";
             if(_source.Measure(name,font)>50)font="small_narrower";
             PartyText001(name,left+(main?24:22),top+(main?11:3),font);
-            if(CampaignSourceUi001.StatusIcon(mon.Hp,mon.Status.Condition)<0)
+            if(CampaignSourceUi.StatusIcon(mon.Hp,mon.Status.Condition)<0)
             {
                 int levelX=left+(main?32:30),levelY=top+(main?20:12);
                 _source.Glyph(this,0x34,levelX,levelY,"small",_source.Color("Party",51),_source.Color("Party",50));
                 PartyText001(mon.Level.ToString(),levelX+8,levelY);
             }
-            var gender=BattleCardData001.Gender(mon.Personality,SpeciesCatalog.Get(mon.Species).GenderRatio);
-            if(gender!=BattleDisplayGender001.Genderless)PartyText001(gender==BattleDisplayGender001.Female?"♀":"♂",left+(main?64:62),top+(main?20:12),foreground:gender==BattleDisplayGender001.Female?75:59,shadow:gender==BattleDisplayGender001.Female?76:60);
+            var gender=BattleCardData.Gender(mon.Personality,SpeciesCatalog.Get(mon.Species).GenderRatio);
+            if(gender!=BattleDisplayGender.Genderless)PartyText001(gender==BattleDisplayGender.Female?"♀":"♂",left+(main?64:62),top+(main?20:12),foreground:gender==BattleDisplayGender.Female?75:59,shadow:gender==BattleDisplayGender.Female?76:60);
             int textY=top+(main?37:12);
             PartyText001(mon.Hp.ToString().PadLeft(3,'\uE077')+"/",left+(main?38:102),textY);
             PartyText001("/"+mon.MaxHp.ToString().PadLeft(3,'\uE077'),left+(main?53:117),textY);
             int hpX=left+(main?24:88),hpY=top+(main?35:10);
-            int filled=CampaignSourceUi001.HpPixels(mon.Hp,mon.MaxHp);
-            int color=CampaignSourceUi001.HpColor(mon.Hp,mon.MaxHp) switch{0=>57,1=>73,_=>89};
+            int filled=CampaignSourceUi.HpPixels(mon.Hp,mon.MaxHp);
+            int color=CampaignSourceUi.HpColor(mon.Hp,mon.MaxHp) switch{0=>57,1=>73,_=>89};
             for(int y=0;y<3;y++)
             {
                 DrawRect(new(hpX,hpY+y,48,1),_source.Color("Party",y==0?61:50));
@@ -176,8 +176,8 @@ public partial class CampaignServicesOverlay001
             }
             if (mon.HeldItem is { } item)
                 DrawTextureRectRegion(_source.Texture("party-held-icons-source"), new(iconX, iconY + 6, 8, 8),
-                    new(0, SourceStorageReleaseRules005.IsMail(item) ? 8 : 0, 8, 8));
-            int status=CampaignSourceUi001.StatusIcon(mon.Hp,mon.Status.Condition);
+                    new(0, SourceStorageReleaseRules.IsMail(item) ? 8 : 0, 8, 8));
+            int status=CampaignSourceUi.StatusIcon(mon.Hp,mon.Status.Condition);
             if(status>=0)
             {
                 int x=main?50:136,y=main?52:27+(slot-1)*24;

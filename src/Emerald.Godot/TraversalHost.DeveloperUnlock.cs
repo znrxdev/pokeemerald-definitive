@@ -33,9 +33,9 @@ public partial class TraversalHost
 
     private void OpenDeveloperScenariosFromField()
     {
-        _overworldOwner!.RequestDeveloperScenarios(_productOptions ?? _session.EffectiveOptions008, _productBindings);
-        if (_session.Events?.Menus001 is { } menus)
-            menus.ReadPokedexCryPlaying002 = null;
+        _overworldOwner!.RequestDeveloperScenarios(_productOptions ?? _session.EffectiveOptions, _productBindings);
+        if (_session.Events?.Menus is { } menus)
+            menus.ReadPokedexCryPlaying = null;
         ChangeDeveloperHost("res://BootHost.tscn");
     }
 

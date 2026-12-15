@@ -28,7 +28,7 @@ public sealed partial class TraversalSession : IEventWildBattles
             return current.Outcome;
         }
 
-        if (WildOwnsInput || EvolutionOwnsInput105 || RecoveryOwnsInput || SurfOwnsInput002 ||
+        if (WildOwnsInput || EvolutionOwnsInput || RecoveryOwnsInput || SurfOwnsInput ||
             Party.UsableSlots().Count == 0)
             throw new InvalidOperationException("An authored wild encounter requires control of the field and a usable Pokémon.");
 
@@ -38,8 +38,8 @@ public sealed partial class TraversalSession : IEventWildBattles
         var opponent = SourceProgressionRules067.CreateOrdinaryWild((SpeciesId)request.Species, request.Level, ref candidateRandom)
             with { OriginalTrainerId = GameState.PlayerIdentity?.OriginalTrainerId };
         GameState.Random = candidateRandom;
-        ushort origin = CampaignSummaryMetadata005.Instance.LocationId(Catalogue.Find(_world.CurrentMap)) ?? ushort.MaxValue;
-        BeginFieldEncounter(opponent, CampaignBattleTerrain002.Grass, origin, request.AllowCapture, request.AllowEscape);
+        ushort origin = CampaignSummaryMetadata.Instance.LocationId(Catalogue.Find(_world.CurrentMap)) ?? ushort.MaxValue;
+        BeginFieldEncounter(opponent, CampaignBattleTerrain.Grass, origin, request.AllowCapture, request.AllowEscape);
         return EventWildBattleOutcome.Pending;
     }
 
@@ -49,7 +49,7 @@ public sealed partial class TraversalSession : IEventWildBattles
             return;
         _authoredWildBattle = null;
         GameState.RestoreBattleRollback(authored.Checkpoint);
-        if (WildBattle is not null && BattleEvolutionOwnsInput105)
+        if (WildBattle is not null && BattleEvolutionOwnsInput)
             ReleaseEvolutionControl();
         WildBattle = null;
         WildMenu = null;
@@ -68,7 +68,7 @@ public sealed partial class TraversalSession : IEventWildBattles
                 {
                     _authoredWildBattle = null;
                     Events!.ReleaseWildBattleForWhiteout(authored.EventId);
-                    battle.CompleteNormalReturn123();
+                    battle.CompleteNormalReturn();
                 });
             }
             catch (Exception error) when (error is NotSupportedException or InvalidOperationException or InvalidDataException)

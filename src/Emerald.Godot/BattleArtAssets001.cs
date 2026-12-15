@@ -15,17 +15,17 @@ public static class BattleArtAssets001
     {
         string target = ProjectSettings.GlobalizePath("res://BattlePresentation001"); Directory.CreateDirectory(target);
         var background = Image.LoadFromFile(Path.Combine(sources, "background-source.png"));
-        background.Resize(BattleLayout001.Width, BattleLayout001.Height, Image.Interpolation.Nearest);
-        background = background.GetRegion(new(0, 0, BattleLayout001.Width, BattleLayout001.Commands.Y));
+        background.Resize(BattleLayout.Width, BattleLayout.Height, Image.Interpolation.Nearest);
+        background = background.GetRegion(new(0, 0, BattleLayout.Width, BattleLayout.Commands.Y));
         Normalize(background); Save(background, target, "background.png");
-        foreach (var (name, rect) in new[] { ("player", BattleLayout001.PlayerPlatform), ("opponent", BattleLayout001.OpponentPlatform) })
+        foreach (var (name, rect) in new[] { ("player", BattleLayout.PlayerPlatform), ("opponent", BattleLayout.OpponentPlatform) })
         {
             var image = Image.LoadFromFile(Path.Combine(sources, $"platform-{name}-source.png")); Normalize(image);
             image = image.GetRegion(image.GetUsedRect()); image.Resize(rect.Width, rect.Height, Image.Interpolation.Nearest);
             Save(image, target, $"platform-{name}.png");
         }
         Save(Frame(112, 38), target, "hud-frame.png");
-        Save(Frame(BattleLayout001.Width, BattleLayout001.CommandHeight), target, "command-frame.png");
+        Save(Frame(BattleLayout.Width, BattleLayout.CommandHeight), target, "command-frame.png");
         System.IO.File.WriteAllText(Path.Combine(target,"sprites.json"),System.Text.Json.JsonSerializer.Serialize(DirAccess.GetFilesAt("res://Battle066").Where(f=>f.EndsWith(".png",StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToArray()));
         GD.Print("BATTLE_ART001_BUILT background/platforms/frames; no Pokemon extraction");
     }

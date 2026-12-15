@@ -44,8 +44,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         session.Party.Add(active ?? Wurmple(0x00050000));
         if (second) session.Party.Add(Wurmple(0x00040000, shared: true));
         session.Party.SelectActive(0);
-        session.GameState.CampaignServices005 = new(session.Party)
-            { Acquisition006 = CampaignAcquisitionState006.Fresh() };
+        session.GameState.CampaignServices = new(session.Party)
+            { Acquisition = CampaignAcquisitionState.Fresh() };
         for (int tick = 0; tick < 4000 && session.WildMenu is null; tick++)
             session.Tick(session.Snapshot.X == 14 ? Facing.Right : Facing.Left);
         Assert.Null(session.WildFailure);
@@ -65,17 +65,17 @@ public sealed class PostBattleEvolutionIntegration105Tests
         {
             Assert.NotNull(session.WildBattle);
             Assert.Equal(EncounterOutcome.Won, session.WildBattle.Outcome);
-            Assert.True(session.EvolutionOwnsInput105);
-            Assert.True(session.BattleEvolutionOwnsInput105);
-            var result = Assert.IsType<CampaignBattleSnapshot>(session.WildEvolutionResult105);
+            Assert.True(session.EvolutionOwnsInput);
+            Assert.True(session.BattleEvolutionOwnsInput);
+            var result = Assert.IsType<CampaignBattleSnapshot>(session.WildEvolutionResult);
             Assert.Equal(session.WildBattle.Id, result.ExecutionId);
             Assert.Equal("Won", result.Outcome);
         }
         else
         {
             Assert.Null(session.WildBattle);
-            Assert.False(session.EvolutionOwnsInput105);
-            Assert.Null(session.WildEvolutionResult105);
+            Assert.False(session.EvolutionOwnsInput);
+            Assert.Null(session.WildEvolutionResult);
             Assert.Equal(EncounterOutcome.Won.ToString(),
                 Assert.Single(session.Signals, signal => signal.Kind == "WildBattleReturned").Detail);
         }
@@ -88,7 +88,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
     {
         var session = Wild(second, UnknownIntermediate107());
         FinishWild(session, expectScene: second);
-        var deferred = Assert.Single(session.EvolutionDeferred107);
+        var deferred = Assert.Single(session.EvolutionDeferred);
         Assert.Equal(0, deferred.Slot);
         Assert.Equal(0x00090000u, deferred.Personality);
         var member = session.Party.Slots[0]!;
@@ -105,47 +105,47 @@ public sealed class PostBattleEvolutionIntegration105Tests
         }
         Assert.Equal(random.Capture(), session.GameState.RandomState);
         Assert.Same(member, session.Party.Slots[0]);
-        Assert.Equal(deferred, Assert.Single(session.EvolutionDeferred107));
-        Assert.Null(session.Evolution105);
+        Assert.Equal(deferred, Assert.Single(session.EvolutionDeferred));
+        Assert.Null(session.CurrentEvolution);
         Assert.Single(session.Signals, signal => signal.Kind == "WildBattleReturned");
         session.Tick(null);
         Assert.Null(session.SaveBlockedReason);
-        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session)),
-            advanceBerryTime002: false);
+        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)),
+            advanceBerryTime: false);
         Assert.Equal(JsonSerializer.Serialize(member), JsonSerializer.Serialize(restored.Party.Slots[0]));
         Assert.Equal(random.Capture(), restored.GameState.RandomState);
         Assert.True(session.TryCommand(session.Snapshot.Facing == Facing.Down ? Facing.Up : Facing.Down));
     }
 
-    private static IReadOnlyList<EvolutionScene105> CompleteEvolution(TraversalSession session, bool cancel = false,
+    private static IReadOnlyList<EvolutionScene> CompleteEvolution(TraversalSession session, bool cancel = false,
         int? replacement = null)
     {
-        var scenes = new List<EvolutionScene105>();
+        var scenes = new List<EvolutionScene>();
         var position = session.WorldSnapshot.Position;
-        session.StartEvolutionScene105();
-        for (int tick = 0; tick < 9000 && session.EvolutionOwnsInput105; tick++)
+        session.StartEvolutionScene();
+        for (int tick = 0; tick < 9000 && session.EvolutionOwnsInput; tick++)
         {
-            var current = Assert.IsType<EvolutionScene105>(session.Evolution105);
+            var current = Assert.IsType<EvolutionScene>(session.CurrentEvolution);
             if (!scenes.Contains(current)) scenes.Add(current);
             Assert.NotNull(session.SaveBlockedReason);
             Assert.Throws<InvalidOperationException>(() => session.CaptureGameSave());
             Assert.False(session.TryCommand(Facing.Down));
             session.Tick(Facing.Down);
             Assert.Equal(position, session.WorldSnapshot.Position);
-            bool effect = current.Phase == EvolutionPhase105.Transformation &&
-                current.AnimationTick == SourceEvolutionPresentation105.ExpSoundTick;
+            bool effect = current.Phase == EvolutionPhase.Transformation &&
+                current.AnimationTick == SourceEvolutionPresentation.ExpSoundTick;
             bool cancellation = cancel && current.AnimationTick + 1 == 263;
-            session.TickEvolution105(new(current.Cues.Count, effect, false), cancellation);
-            if (session.Evolution105 is { WaitingForConfirmation: true } waiting)
-                Assert.True(waiting.Handle(CampaignMenuCommand001.Confirm));
-            else if (current.Phase == EvolutionPhase105.YesNo)
-                Assert.True(current.Handle(replacement.HasValue ? CampaignMenuCommand001.Confirm : CampaignMenuCommand001.Cancel));
-            else if (current.Phase == EvolutionPhase105.Summary)
+            session.TickEvolution(new(current.Cues.Count, effect, false), cancellation);
+            if (session.CurrentEvolution is { WaitingForConfirmation: true } waiting)
+                Assert.True(waiting.Handle(CampaignMenuCommand.Confirm));
+            else if (current.Phase == EvolutionPhase.YesNo)
+                Assert.True(current.Handle(replacement.HasValue ? CampaignMenuCommand.Confirm : CampaignMenuCommand.Cancel));
+            else if (current.Phase == EvolutionPhase.Summary)
                 Assert.True(current.Handle(current.SelectedMove == replacement
-                    ? CampaignMenuCommand001.Confirm : CampaignMenuCommand001.Down));
+                    ? CampaignMenuCommand.Confirm : CampaignMenuCommand.Down));
         }
-        Assert.False(session.EvolutionOwnsInput105, session.EvolutionFailure105);
-        Assert.Null(session.Evolution105);
+        Assert.False(session.EvolutionOwnsInput, session.EvolutionFailure);
+        Assert.Null(session.CurrentEvolution);
         return scenes;
     }
 
@@ -165,8 +165,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var random = session.GameState.Random;
         var scene = Assert.Single(CompleteEvolution(session, cancel, replace ? 1 : null));
         Assert.Equal(SpeciesId.Marshtomp, scene.Proposal.After.Pokemon.Species);
-        var art = Assert.IsType<EvolutionSpeciesArt105>(scene.AfterArt);
-        Assert.Equal(SourceCryBoundary001.Resource(SpeciesId.Marshtomp), art.CryResource);
+        var art = Assert.IsType<EvolutionSpeciesArt>(scene.AfterArt);
+        Assert.Equal(SourceCryBoundary.Resource(SpeciesId.Marshtomp), art.CryResource);
         Assert.Equal("ANIM_V_STRETCH", art.FrontAnimId);
         Assert.Contains(art.FrontAnimFrames, frame => frame.Frame == 1);
 
@@ -191,8 +191,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal(random.Capture(), session.GameState.RandomState);
 
         session.Tick(null);
-        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session)),
-            advanceBerryTime002: false);
+        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)),
+            advanceBerryTime: false);
         Assert.Equal(JsonSerializer.Serialize(member), JsonSerializer.Serialize(loaded.Party.Active));
         Assert.Equal(random.Capture(), loaded.GameState.RandomState);
     }
@@ -211,8 +211,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal((SpeciesId)279, member.Pokemon.Species);
         Assert.Equal(nextAbility, member.Pokemon.AbilityId);
         Assert.Equal(slot, member.AbilitySlot105);
-        var art = Assert.IsType<EvolutionSpeciesArt105>(scene.AfterArt);
-        Assert.Equal(SourceCryBoundary001.Resource((SpeciesId)279), art.CryResource);
+        var art = Assert.IsType<EvolutionSpeciesArt>(scene.AfterArt);
+        Assert.Equal(SourceCryBoundary.Resource((SpeciesId)279), art.CryResource);
         Assert.Contains(art.FrontAnimFrames, frame => frame.Frame == 1);
 
         // The evolved member can lead the next ordinary encounter, including
@@ -221,7 +221,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         for (int tick = 0; tick < 4000 && session.WildMenu is null; tick++)
             session.Tick(session.Snapshot.X == 14 ? Facing.Right : Facing.Left);
         Assert.Null(session.WildFailure);
-        var battle = Assert.IsType<EncounterBattleSession067>(session.WildBattle);
+        var battle = Assert.IsType<EncounterBattleSession>(session.WildBattle);
         Assert.Equal(nextAbility == 2 ? (byte)5 : (byte)0, battle.Battle.RainTurns);
     }
 
@@ -255,20 +255,20 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal(mask, session.Party.Active.AbilitySlotMask107);
         Assert.Null(session.Party.Active.AbilitySlot105);
         Assert.Equal(new MoveState((int)MoveId.Gust, 35, 35), session.Party.Active.Moves[2]);
-        Assert.True(SourceSendOut002.Supports((SpeciesId)evolved));
-        Assert.NotNull(SourceBattleSpecies002.Find((SpeciesId)evolved)!.FemaleBackResource);
-        Assert.Contains("EvolutionAdults107", SourceEvolutionResources105.CryResource((SpeciesId)evolved, "Faint"));
+        Assert.True(SourceSendOut.Supports((SpeciesId)evolved));
+        Assert.NotNull(SourceBattleSpecies.Find((SpeciesId)evolved)!.FemaleBackResource);
+        Assert.Contains("EvolutionAdults107", SourceEvolutionResources.CryResource((SpeciesId)evolved, "Faint"));
 
         session.Tick(null);
-        var saved = GameSaveIdentityCodec001.Encode(session);
-        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(saved), advanceBerryTime002: false);
-        Assert.Equal(saved, GameSaveIdentityCodec001.Encode(loaded));
+        var saved = GameSaveIdentityCodec.Encode(session);
+        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(saved), advanceBerryTime: false);
+        Assert.Equal(saved, GameSaveIdentityCodec.Encode(loaded));
         Assert.Equal(session.GameState.RandomState, loaded.GameState.RandomState);
         Assert.Equal(member.Personality, loaded.Party.Active!.Personality);
         for (int tick = 0; tick < 4000 && loaded.WildMenu is null; tick++)
             loaded.Tick(loaded.Snapshot.X == 14 ? Facing.Right : Facing.Left);
         Assert.Null(loaded.WildFailure);
-        var menu = Assert.IsType<EncounterBattleMenu067>(loaded.WildMenu);
+        var menu = Assert.IsType<EncounterBattleMenu>(loaded.WildMenu);
         var view = menu.Snapshot;
         Assert.Equal((SpeciesId)evolved, view.Player);
         foreach (var command in new[] { CampaignBattleCommand.Confirm, CampaignBattleCommand.Down, CampaignBattleCommand.Confirm })
@@ -298,8 +298,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var member = NearEvolution((SpeciesId)before, level, ability, slot, [new(33, 29, 35)])
             with { AbilitySlotMask107 = (byte)(1 << slot) };
         state.Party.Add(member);
-        var batch = new BattleEvolutionBatch105(state, [new(0, member.Personality, (SpeciesId)before, (byte)(level - 1))]);
-        var proposal = Assert.IsType<EvolutionProposal105>(batch.Current);
+        var batch = new BattleEvolutionBatch(state, [new(0, member.Personality, (SpeciesId)before, (byte)(level - 1))]);
+        var proposal = Assert.IsType<EvolutionProposal>(batch.Current);
         Assert.Equal((SpeciesId)after, proposal.After.Pokemon.Species);
         Assert.Equal(evolvedAbility, proposal.After.Pokemon.AbilityId);
         Assert.Equal(slot, proposal.After.AbilitySlot105);
@@ -322,9 +322,9 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var scene = Assert.Single(CompleteEvolution(session));
 
         Assert.Null(session.WildBattle);
-        Assert.Empty(session.EvolutionDeferred107);
+        Assert.Empty(session.EvolutionDeferred);
         Assert.Null(scene.AfterArt);
-        Assert.False(SourceSendOut002.Supports((SpeciesId)after));
+        Assert.False(SourceSendOut.Supports((SpeciesId)after));
         var current = session.Party.Active!;
         Assert.Equal((SpeciesId)after, current.Pokemon.Species);
         Assert.Equal(afterAbility, current.Pokemon.AbilityId);
@@ -334,11 +334,11 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Contains(current.Moves, m => m.MoveId == (int)move);
 
         session.Tick(null);
-        var saved = GameSaveIdentityCodec001.Encode(session);
+        var saved = GameSaveIdentityCodec.Encode(session);
         using var data = JsonDocument.Parse(saved);
         Assert.Equal(16, data.RootElement.GetProperty("schemaVersion").GetInt32());
-        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(saved), advanceBerryTime002: false);
-        Assert.Equal(saved, GameSaveIdentityCodec001.Encode(loaded));
+        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(saved), advanceBerryTime: false);
+        Assert.Equal(saved, GameSaveIdentityCodec.Encode(loaded));
         Assert.Equal(session.GameState.RandomState, loaded.GameState.RandomState);
         Assert.Equal(member.Personality, loaded.Party.Active!.Personality);
     }
@@ -363,7 +363,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
 
         var scene = Assert.Single(CompleteEvolution(session, cancel));
         Assert.Null(scene.AfterArt);
-        Assert.Empty(session.EvolutionDeferred107);
+        Assert.Empty(session.EvolutionDeferred);
         Assert.Equal(SpeciesId.Grovyle, scene.Proposal.After.Pokemon.Species);
         var current = Assert.IsType<PartyPokemon>(session.Party.Active);
         var expected = cancel ? SpeciesId.Treecko : SpeciesId.Grovyle;
@@ -378,24 +378,24 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal(leveled.Moves, current.Moves);
         Assert.Equal(!cancel, current.MaxHp > leveled.MaxHp);
         Assert.Equal(!cancel, current.Pokemon.CalculateStats().Speed > leveled.Pokemon.CalculateStats().Speed);
-        var dex = session.GameState.CampaignServices005!.Acquisition006!.Pokedex!;
+        var dex = session.GameState.CampaignServices!.Acquisition!.Pokedex!;
         Assert.Equal(!cancel, dex.Caught.Contains(SpeciesId.Grovyle));
         Assert.Equal(cancel ? 0 : 160, scene.ExplicitDraws);
         for (int draw = 0; draw < scene.ExplicitDraws; draw++) rng.Next16();
         Assert.Equal(rng.Capture(), session.GameState.RandomState);
 
         session.Tick(null);
-        byte[] bytes = GameSaveIdentityCodec001.Encode(session);
-        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(bytes), advanceBerryTime002: false);
-        Assert.Equal(bytes, GameSaveIdentityCodec001.Encode(restored));
+        byte[] bytes = GameSaveIdentityCodec.Encode(session);
+        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(bytes), advanceBerryTime: false);
+        Assert.Equal(bytes, GameSaveIdentityCodec.Encode(restored));
         Assert.Equal(current.Personality, restored.FollowerPersonality);
         Assert.Equal(cancel ? "before" : "after", followerArt.Find(restored.Party.Active!)!.Actor.GraphicsId);
         for (int tick = 0; tick < 4000 && restored.WildMenu is null; tick++)
             restored.Tick(restored.Snapshot.X == 14 ? Facing.Right : Facing.Left);
-        var menu = Assert.IsType<EncounterBattleMenu067>(restored.WildMenu);
+        var menu = Assert.IsType<EncounterBattleMenu>(restored.WildMenu);
         var before = menu.Snapshot;
         Assert.Equal(expected, before.Player);
-        var presentation = new BattleVisualPlayback003();
+        var presentation = new BattleVisualPlayback();
         presentation.Observe(before, trainer: false);
         presentation.CompleteForTest();
 
@@ -423,14 +423,14 @@ public sealed class PostBattleEvolutionIntegration105Tests
     [Fact]
     public void GustUsesTheSourcePaletteImpactAndReturnBoundaries()
     {
-        Assert.Equal(124, SourceGustPresentation110.Duration);
-        Assert.Equal(new SourceGustPresentation110.Frame(true, -32, 0, 0, false, 0), SourceGustPresentation110.At(3));
-        Assert.Equal(new SourceGustPresentation110.Frame(true, 17, 6, 34, false, 0), SourceGustPresentation110.At(71));
-        Assert.Equal(new SourceGustPresentation110.Frame(false, 0, 0, 35, true, -1), SourceGustPresentation110.At(73));
-        Assert.True(SourceGustPresentation110.At(82).ImpactVisible);
-        Assert.False(SourceGustPresentation110.At(83).ImpactVisible);
-        Assert.Equal(0, SourceGustPresentation110.At(85).TargetX);
-        Assert.Equal(new SourceGustPresentation110.Frame(false, 0, 0, 35, false, 0), SourceGustPresentation110.At(123));
+        Assert.Equal(124, SourceGustPresentation.Duration);
+        Assert.Equal(new SourceGustPresentation.Frame(true, -32, 0, 0, false, 0), SourceGustPresentation.At(3));
+        Assert.Equal(new SourceGustPresentation.Frame(true, 17, 6, 34, false, 0), SourceGustPresentation.At(71));
+        Assert.Equal(new SourceGustPresentation.Frame(false, 0, 0, 35, true, -1), SourceGustPresentation.At(73));
+        Assert.True(SourceGustPresentation.At(82).ImpactVisible);
+        Assert.False(SourceGustPresentation.At(83).ImpactVisible);
+        Assert.Equal(0, SourceGustPresentation.At(85).TargetX);
+        Assert.Equal(new SourceGustPresentation.Frame(false, 0, 0, 35, false, 0), SourceGustPresentation.At(123));
     }
 
     [Theory]
@@ -465,7 +465,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Single(session.Signals, signal => signal.Kind == "WildBattleReturned");
         session.Tick(null);
         Assert.Null(session.SaveBlockedReason);
-        Assert.False(session.EvolutionOwnsInput105);
+        Assert.False(session.EvolutionOwnsInput);
     }
 
     [Fact]
@@ -483,7 +483,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal(random, session.GameState.RandomState);
         session.Tick(null);
         Assert.Null(session.SaveBlockedReason);
-        Assert.Null(session.Evolution105);
+        Assert.Null(session.CurrentEvolution);
         Assert.Single(session.Signals, signal => signal.Kind == "WildBattleReturned");
     }
 
@@ -509,18 +509,18 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.True(session.Events.Confirm(dialogue.ExecutionId, dialogue.Revision).Accepted);
     }
 
-    private static TrainerCampaignSession098 ReachTrainerResult(TraversalSession session)
+    private static TrainerCampaignSession ReachTrainerResult(TraversalSession session)
     {
         Assert.True(session.Interact().Accepted);
         ConfirmTrainer(session);
         var trainer = session.Events!.TrainerBattles!;
-        var menu = new TrainerBattleMenu098(session.Events);
-        for (int command = 0; command < 96 && trainer.Phase == TrainerCampaignPhase098.Active; command++)
+        var menu = new TrainerBattleMenu(session.Events);
+        for (int command = 0; command < 96 && trainer.Phase == TrainerCampaignPhase.Active; command++)
         {
             var view = Assert.IsType<CampaignBattleSnapshot>(menu.Snapshot);
             Assert.True(menu.Handle(view.ExecutionId, view.Revision, CampaignBattleCommand.Confirm));
         }
-        Assert.Equal(TrainerCampaignPhase098.DefeatText, trainer.Phase);
+        Assert.Equal(TrainerCampaignPhase.DefeatText, trainer.Phase);
         return trainer;
     }
 
@@ -534,17 +534,17 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var random = session.GameState.RandomState;
         ConfirmTrainer(session);
         session.Tick(null);
-        Assert.False(session.EvolutionOwnsInput105);
-        Assert.Equal(member.Personality, Assert.Single(session.EvolutionDeferred107).Personality);
+        Assert.False(session.EvolutionOwnsInput);
+        Assert.Equal(member.Personality, Assert.Single(session.EvolutionDeferred).Personality);
         for (int tick = 0; tick < 32 && session.Events!.IsActive; tick++)
         {
             if (session.Events.Snapshot.Dialogue is not null) ConfirmTrainer(session);
             session.Tick(null);
         }
         session.Tick(null);
-        Assert.Equal(TrainerCampaignPhase098.Completed, trainer.Phase);
-        Assert.Empty(trainer.Evolutions105!.Results);
-        Assert.Single(session.EvolutionDeferred107);
+        Assert.Equal(TrainerCampaignPhase.Completed, trainer.Phase);
+        Assert.Empty(trainer.Evolutions!.Results);
+        Assert.Single(session.EvolutionDeferred);
         Assert.Same(member, session.Party.Slots[0]);
         Assert.Equal(64u, session.GameState.Wallet.Money);
         Assert.Equal(random, session.GameState.RandomState);
@@ -556,7 +556,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
     {
         var session = Trainer();
         var trainer = ReachTrainerResult(session);
-        var menu = new TrainerBattleMenu098(session.Events!);
+        var menu = new TrainerBattleMenu(session.Events!);
         var result = Assert.IsType<CampaignBattleSnapshot>(menu.Snapshot);
         Assert.Equal(trainer.Request!.ExecutionId, result.ExecutionId);
         Assert.Equal("Won", result.Outcome);
@@ -564,17 +564,17 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.All(session.Party.Slots.OfType<PartyPokemon>(), member => Assert.True(member.Pokemon.Level >= 7));
         Assert.Equal(0u, session.GameState.Wallet.Money);
         ConfirmTrainer(session);
-        Assert.Equal(TrainerCampaignPhase098.Evolving105, trainer.Phase);
+        Assert.Equal(TrainerCampaignPhase.Evolving, trainer.Phase);
         Assert.Equal(64u, session.GameState.Wallet.Money);
         Assert.Contains("FLAG_NATIVE_BIT_1895", session.WorldSnapshot.Flags);
         session.Tick(null);
-        Assert.True(session.EvolutionOwnsInput105);
-        Assert.True(session.BattleEvolutionOwnsInput105);
+        Assert.True(session.EvolutionOwnsInput);
+        Assert.True(session.BattleEvolutionOwnsInput);
         Assert.Equal(result.ExecutionId, menu.Snapshot?.ExecutionId);
         var random = session.GameState.Random;
         for (int draw = 0; draw < 320; draw++) random.Next16();
         Assert.Equal(2, CompleteEvolution(session).Count);
-        Assert.False(session.BattleEvolutionOwnsInput105);
+        Assert.False(session.BattleEvolutionOwnsInput);
         Assert.Null(menu.Snapshot);
         for (int tick = 0; tick < 32 && session.Events!.IsActive; tick++)
         {
@@ -582,7 +582,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
             session.Tick(null);
         }
         Assert.False(session.Events!.IsActive);
-        Assert.Equal(TrainerCampaignPhase098.Completed, trainer.Phase);
+        Assert.Equal(TrainerCampaignPhase.Completed, trainer.Phase);
         Assert.Equal(64u, session.GameState.Wallet.Money);
         Assert.Equal(random.Capture(), session.GameState.RandomState);
         Assert.All(session.Party.Slots.OfType<PartyPokemon>(), member => Assert.Contains(member.Moves, move => move.MoveId == 106));
@@ -591,7 +591,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.True(session.Interact().Accepted);
         while (session.Events.Snapshot.Dialogue is not null) ConfirmTrainer(session);
         Assert.False(session.Events.IsActive);
-        Assert.False(session.EvolutionOwnsInput105);
+        Assert.False(session.EvolutionOwnsInput);
         Assert.Equal(64u, session.GameState.Wallet.Money);
         Assert.Equal(random.Capture(), session.GameState.RandomState);
         Assert.Equal(before, JsonSerializer.Serialize(session.Party.Snapshot()));
@@ -604,31 +604,31 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.True(session.Interact().Accepted);
         var events = session.Events!;
         var trainer = events.TrainerBattles!;
-        for (int page = 0; page < 12 && trainer.Phase == TrainerCampaignPhase098.Intro; page++)
+        for (int page = 0; page < 12 && trainer.Phase == TrainerCampaignPhase.Intro; page++)
             ConfirmTrainer(session);
-        Assert.Equal(TrainerCampaignPhase098.Active, trainer.Phase);
+        Assert.Equal(TrainerCampaignPhase.Active, trainer.Phase);
         string execution = trainer.Request!.ExecutionId;
-        Assert.True(events.SubmitTrainerMove098(execution, MoveId.Flamethrower).HasValue, events.Snapshot.LastResult);
+        Assert.True(events.SubmitTrainerMove(execution, MoveId.Flamethrower).HasValue, events.Snapshot.LastResult);
         Assert.Single(trainer.ActiveSession!.TrainerParty.UsableSlots());
         Assert.True(session.Party.Slots[0]!.Pokemon.Level >= 7);
-        for (int turn = 0; turn < 12 && trainer.Phase == TrainerCampaignPhase098.Active; turn++)
-            Assert.True(events.SubmitTrainerMove098(execution, MoveId.Growl).HasValue, events.Snapshot.LastResult);
-        Assert.Equal(TrainerCampaignPhase098.Lost, trainer.Phase);
+        for (int turn = 0; turn < 12 && trainer.Phase == TrainerCampaignPhase.Active; turn++)
+            Assert.True(events.SubmitTrainerMove(execution, MoveId.Growl).HasValue, events.Snapshot.LastResult);
+        Assert.Equal(TrainerCampaignPhase.Lost, trainer.Phase);
         Assert.True(session.Party.Slots[0]!.IsFainted);
         uint money = session.GameState.Wallet.Money;
         var random = session.GameState.Random;
 
         session.Tick(null);
-        Assert.True(session.EvolutionOwnsInput105);
+        Assert.True(session.EvolutionOwnsInput);
         Assert.Null(session.Whiteout);
-        Assert.False(session.ReturnFromTrainerLoss098(execution));
+        Assert.False(session.ReturnFromTrainerLoss(execution));
         Assert.Equal(money, session.GameState.Wallet.Money);
         Assert.Single(CompleteEvolution(session));
         Assert.Equal((SpeciesId)266, session.Party.Slots[0]!.Pokemon.Species);
         Assert.Equal((byte)3, session.Party.Slots[0]!.AbilitySlotMask107);
         Assert.Equal(session.Party.Slots[0]!.MaxHp, session.Party.Slots[0]!.CurrentHp);
-        Assert.False(session.ReturnFromTrainerLoss098(execution));
-        var recovery = Assert.IsType<WhiteoutSnapshot067>(session.Whiteout);
+        Assert.False(session.ReturnFromTrainerLoss(execution));
+        var recovery = Assert.IsType<WhiteoutSnapshot>(session.Whiteout);
         Assert.True(recovery.MoneyLost > 0);
         Assert.Equal(money - recovery.MoneyLost, session.GameState.Wallet.Money);
         for (int draw = 0; draw < 160; draw++) random.Next16();
@@ -646,9 +646,9 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.DoesNotContain("FLAG_NATIVE_BIT_1895", session.WorldSnapshot.Flags);
         Assert.Single(session.Signals, signal => signal.Kind == "WhiteoutPrepared");
         Assert.Single(session.Signals, signal => signal.Kind == "WhiteoutControlReleased");
-        var save = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session));
+        var save = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
         Assert.Equal(16, save.SchemaVersion);
-        var restored = session.CreateGameSaveCandidate(save, advanceBerryTime002: false);
+        var restored = session.CreateGameSaveCandidate(save, advanceBerryTime: false);
         Assert.Equal((byte)3, restored.Party.Slots[0]!.AbilitySlotMask107);
         Assert.Equal(session.GameState.RandomState, restored.GameState.RandomState);
     }
@@ -695,13 +695,13 @@ public sealed class PostBattleEvolutionIntegration105Tests
             ExperienceTables.For(SpeciesCatalog.Get(SpeciesId.Mudkip).GrowthRate, 20), NatureId.Hardy,
             IndividualValues.Max, new(), 67);
         var opponent = PartyPokemon.Create(800, target, [new((int)MoveId.Growl, 40, 40)], currentHp: 1);
-        var encounter = new EncounterBattleSession067("multi-level-fixture", state, opponent, new(0, 0));
+        var encounter = new EncounterBattleSession("multi-level-fixture", state, opponent, new(0, 0));
         var result = encounter.Submit(new(encounter.Id, encounter.Revision, EncounterActionKind.Move, MoveId.Tackle));
         Assert.True(result.Accepted, result.Reason);
         Assert.Equal(EncounterOutcome.Won, encounter.Outcome);
         Assert.True(state.Party.Active!.Pokemon.Level >= member.Pokemon.Level + 2);
         Assert.True(state.Party.Active.Pokemon.Level >= 7);
-        var batch = new BattleEvolutionBatch105(state, encounter.EvolutionEntry105);
+        var batch = new BattleEvolutionBatch(state, encounter.EvolutionEntry);
         Assert.Equal((SpeciesId)266, batch.Current!.After.Pokemon.Species);
         batch.Commit();
         while (batch.BeginNextMove() is not null) batch.ResolveMove();

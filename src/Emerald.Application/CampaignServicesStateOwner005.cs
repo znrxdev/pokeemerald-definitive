@@ -4,20 +4,20 @@ namespace Emerald.Application;
 
 public sealed partial class ApplicationGameState
 {
-    public CampaignServicesStateOwner005? CampaignServices005 { get; internal set; }
+    public CampaignServicesStateOwner? CampaignServices { get; internal set; }
 
-    internal void HealPlayerParty005()
+    internal void HealPlayerParty()
     {
         Party.HealAll();
         if (Party.Active is null && Party.UsableSlots().FirstOrDefault(-1) is int slot && slot >= 0)
             Party.SelectActive(slot);
         // Effective OW_PC_HEAL is GEN9. HealPlayerParty heals BoxPokemon too.
-        CampaignServices005?.Storage.HealAll();
+        CampaignServices?.Storage.HealAll();
     }
 }
 
 /// <summary>One campaign owner for the existing Pokémon storage and its box metadata.</summary>
-public sealed class CampaignServicesStateOwner005
+public sealed class CampaignServicesStateOwner
 {
     private readonly PartyState _party;
     private readonly string[] _boxNames;
@@ -25,19 +25,19 @@ public sealed class CampaignServicesStateOwner005
     public PokemonStorageState Storage { get; }
     public IReadOnlyList<string> BoxNames { get; }
     public IReadOnlyList<byte> Wallpapers { get; }
-    public WaldaWallpaper005 Walda { get; internal set; } = WaldaWallpaper005.Initial;
-    public CampaignAcquisitionState006? Acquisition006 { get; internal set; }
-    public EasyChatProfile002? EasyChatProfile002 { get; internal set; }
-    public QuestionnaireAnswer002? Questionnaire002 { get; internal set; }
-    internal const int MailboxCapacity002 = 10;
-    internal WrittenMail?[] Mailbox002 { get; } = new WrittenMail?[MailboxCapacity002];
-    public IReadOnlyList<WrittenMail?> MailboxSnapshot002() => Array.AsReadOnly(Mailbox002.ToArray());
+    public WaldaWallpaper Walda { get; internal set; } = WaldaWallpaper.Initial;
+    public CampaignAcquisitionState? Acquisition { get; internal set; }
+    public EasyChatProfile? EasyChatProfile { get; internal set; }
+    public QuestionnaireAnswer? Questionnaire { get; internal set; }
+    internal const int MailboxCapacity = 10;
+    internal WrittenMail?[] Mailbox { get; } = new WrittenMail?[MailboxCapacity];
+    public IReadOnlyList<WrittenMail?> MailboxSnapshot() => Array.AsReadOnly(Mailbox.ToArray());
 
-    internal CampaignServicesStateOwner005(PartyState party) : this(party, new PokemonStorageState(),
+    internal CampaignServicesStateOwner(PartyState party) : this(party, new PokemonStorageState(),
         Enumerable.Range(1, PokemonStorageRules.BoxCount).Select(box => $"BOX{box}").ToArray(),
         Enumerable.Range(0, PokemonStorageRules.BoxCount).Select(box => (byte)(box % 4)).ToArray()) { }
 
-    internal CampaignServicesStateOwner005(PartyState party, PokemonStorageState storage,
+    internal CampaignServicesStateOwner(PartyState party, PokemonStorageState storage,
         string[] names, byte[] wallpapers)
     {
         if (names is null || names.Length != PokemonStorageRules.BoxCount ||
@@ -54,17 +54,17 @@ public sealed class CampaignServicesStateOwner005
         Wallpapers = Array.AsReadOnly(_wallpapers);
     }
 
-    internal void RenameCurrentBox005(string name)
+    internal void RenameCurrentBox(string name)
     {
         if (name.Length > 8) throw new ArgumentException("The original box name accepts up to eight characters.", nameof(name));
         NicknameRules.Validate(name);
         _boxNames[Storage.CurrentBox] = name;
     }
 
-    internal void SetWallpaper005(byte wallpaper)
+    internal void SetWallpaper(byte wallpaper)
     {
-        if (wallpaper > WaldaWallpaper005.Friends ||
-            (wallpaper == WaldaWallpaper005.Friends && !Walda.Unlocked))
+        if (wallpaper > WaldaWallpaper.Friends ||
+            (wallpaper == WaldaWallpaper.Friends && !Walda.Unlocked))
             throw new ArgumentOutOfRangeException(nameof(wallpaper));
         _wallpapers[Storage.CurrentBox] = wallpaper;
     }
@@ -86,7 +86,7 @@ public sealed class CampaignServicesStateOwner005
         _party.Add(member);
         Storage.Remove(source);
     }
-    public void WithdrawToSlot005(StorageSlot source,int partySlot)
+    public void WithdrawToSlot(StorageSlot source,int partySlot)
     {
         if(partySlot is <0 or >=PartyState.MaxPartySize||_party.Slots[partySlot] is not null)
             throw new InvalidOperationException("Select an empty party slot.");
@@ -96,7 +96,7 @@ public sealed class CampaignServicesStateOwner005
     }
 
     public void Move(StorageSlot source, StorageSlot destination) => Storage.Move(source, destination);
-    public void SetMarkings005(int? partySlot, StorageSlot? boxSlot, PartyPokemon expected, byte markings)
+    public void SetMarkings(int? partySlot, StorageSlot? boxSlot, PartyPokemon expected, byte markings)
     {
         if (partySlot.HasValue == boxSlot.HasValue) throw new ArgumentException("Select one Pokémon owner.");
         if (markings > 15) throw new ArgumentOutOfRangeException(nameof(markings));
@@ -111,7 +111,7 @@ public sealed class CampaignServicesStateOwner005
         if (partySlot is { } target) _party.UpdateSlot(target, _ => updated);
         else Storage.ReplaceFromPc(boxSlot!.Value, current, updated);
     }
-    public void SwapPartyWithBox005(int partySlot,StorageSlot boxSlot)
+    public void SwapPartyWithBox(int partySlot,StorageSlot boxSlot)
     {
         if(partySlot is <0 or >=PartyState.MaxPartySize||_party.Slots[partySlot] is not {} party)
             throw new InvalidOperationException("Select an occupied party slot.");

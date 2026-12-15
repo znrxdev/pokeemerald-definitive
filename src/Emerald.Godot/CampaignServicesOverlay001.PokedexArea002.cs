@@ -10,7 +10,7 @@ public partial class CampaignServicesOverlay001
     private byte[]? _dexAreaMapPixels002, _dexAreaGlowPixels002;
     private int _dexAreaGlowWidth002;
 
-    private void DrawPokedexAreaGlow002(Dictionary<(int X, int Y), int> flags, PokedexAreaGlowView002 glow)
+    private void DrawPokedexAreaGlow002(Dictionary<(int X, int Y), int> flags, PokedexAreaGlowView glow)
     {
         if (flags.Count == 0) return;
         if (_dexAreaMapPixels002 is null)
@@ -38,8 +38,8 @@ public partial class CampaignServicesOverlay001
                     int target = (dy * 240 + dx) * 4;
                     for (int c = 0; c < 3; c++)
                     {
-                        int front = SourcePaletteFade005.BlendChannel(_dexAreaGlowPixels002[source + c], fade) >> 3;
-                        int back = SourcePaletteFade005.BlendChannel(_dexAreaMapPixels002[target + c], fade) >> 3;
+                        int front = SourcePaletteFade.BlendChannel(_dexAreaGlowPixels002[source + c], fade) >> 3;
+                        int back = SourcePaletteFade.BlendChannel(_dexAreaMapPixels002[target + c], fade) >> 3;
                         int rgb5 = Math.Min(31, (front * glow.GlowAlpha + back * glow.MapAlpha) >> 4);
                         output[target + c] = (byte)((rgb5 << 3) | (rgb5 >> 2));
                     }

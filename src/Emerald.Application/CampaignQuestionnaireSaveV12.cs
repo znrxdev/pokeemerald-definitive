@@ -3,7 +3,7 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed record QuestionnaireAnswer002(ushort First, ushort Second, ushort Third, ushort Fourth)
+public sealed record QuestionnaireAnswer(ushort First, ushort Second, ushort Third, ushort Fourth)
 {
     internal ushort[] Words() => [First, Second, Third, Fourth];
     internal void Validate()
@@ -12,23 +12,23 @@ public sealed record QuestionnaireAnswer002(ushort First, ushort Second, ushort 
                 !EasyChatCatalog.Original.Words.ContainsKey(id)))
             throw new InvalidDataException("The questionnaire contains an unknown source word.");
     }
-    internal static QuestionnaireAnswer002 FromPhrase(IReadOnlyList<ushort> words)
+    internal static QuestionnaireAnswer FromPhrase(IReadOnlyList<ushort> words)
     {
         if (words.Count != 4) throw new InvalidDataException("Expected four questionnaire words.");
-        var answer = new QuestionnaireAnswer002(words[0],words[1],words[2],words[3]);
+        var answer = new QuestionnaireAnswer(words[0],words[1],words[2],words[3]);
         answer.Validate();
         return answer;
     }
 }
 
-internal sealed record GameSaveStateV12Questionnaire(JsonElement BaseSave, QuestionnaireAnswer002 Questionnaire);
+internal sealed record GameSaveStateV12Questionnaire(JsonElement BaseSave, QuestionnaireAnswer Questionnaire);
 internal sealed record GameSaveV12Questionnaire(string Format, int SchemaVersion, string Compatibility,
     GameSaveStateV12Questionnaire State, string IntegritySha256);
 
-internal static class CampaignQuestionnaireCodec002
+internal static class CampaignQuestionnaireCodec
 {
     internal const string Compatibility = "canonical-domain-v12-questionnaire-v1";
-    internal static byte[] Encode(byte[] baseSave, QuestionnaireAnswer002 answer)
+    internal static byte[] Encode(byte[] baseSave, QuestionnaireAnswer answer)
     {
         answer.Validate();
         using var document = JsonDocument.Parse(baseSave);
@@ -36,7 +36,7 @@ internal static class CampaignQuestionnaireCodec002
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV12Questionnaire(GameSaveJson.Format,12,
             Compatibility,payload,GameSaveJson.Digest(payload)),GameSaveJson.Options);
     }
-    internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
     {
         var state = root.GetProperty("state");
         GameSaveJson.Shape(state,"baseSave questionnaire");
@@ -49,9 +49,9 @@ internal static class CampaignQuestionnaireCodec002
         if (envelope?.State is not { Questionnaire:not null } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid V12 questionnaire payload.");
         payload.Questionnaire.Validate();
-        var decoded = GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave,GameSaveJson.Options));
-        if (decoded.CampaignBerries002 is null || decoded.Services is null)
+        var decoded = GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave,GameSaveJson.Options));
+        if (decoded.CampaignBerries is null || decoded.Services is null)
             throw new InvalidDataException("The questionnaire requires its campaign services owner.");
-        return decoded with { SchemaVersion=12, Questionnaire002=payload.Questionnaire };
+        return decoded with { SchemaVersion=12, Questionnaire=payload.Questionnaire };
     }
 }

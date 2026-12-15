@@ -16,10 +16,10 @@ public partial class TraversalHost
 
     private bool PresentSurf002(TraversalSnapshot world, Facing facing, bool walking)
     {
-        var effect = _session.SurfEffect002;
+        var effect = _session.SurfEffect;
         bool mounting = world.Phase == "SurfMount";
         bool dismounting = world.Phase == "SurfDismount";
-        bool onWater = _session.IsSurfing002 || mounting || dismounting;
+        bool onWater = _session.IsSurfing || mounting || dismounting;
         PresentSurfBanner002(effect);
         if (effect is null && !onWater)
         {
@@ -107,7 +107,7 @@ public partial class TraversalHost
         _surfBlob002.Visible = _avatar.Visible;
     }
 
-    private void PresentSurfBanner002(SurfFieldEffectSnapshot002? effect)
+    private void PresentSurfBanner002(SurfFieldEffectSnapshot? effect)
     {
         if (effect is null || effect.BannerX >= 240 || effect.Phase == "BannerRestore")
         {
@@ -146,9 +146,9 @@ public partial class TraversalHost
         if (!PokedexCatalog.Original.TrySpecies(effect.Species, out var species))
             throw new InvalidDataException("Surf Pokémon has no source presentation identity.");
         int national = species.NationalNumber;
-        string resource=effect.Shiny002==true
-            ? SourceBattleAppearance002.ShinyResource(effect.Species,false,effect.Gender002)
-            : effect.Gender002==BattleDisplayGender001.Female&&SourceBattleSpecies002.Find(effect.Species)?.FemaleFrontResource is {} female
+        string resource=effect.Shiny==true
+            ? SourceBattleAppearance.ShinyResource(effect.Species,false,effect.Gender)
+            : effect.Gender==BattleDisplayGender.Female&&SourceBattleSpecies.Find(effect.Species)?.FemaleFrontResource is {} female
                 ? female : $"res://PokedexOriginal002/species/{national}.png";
         if (!_surfMonTextures002.TryGetValue(resource, out var texture))
         {

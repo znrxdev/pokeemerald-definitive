@@ -3,7 +3,7 @@ using Emerald.Core;
 namespace Emerald.Application;
 
 /// <summary>Presentation commands for the existing trainer session. No combat, reward or RNG rules live here.</summary>
-public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerIdentity001? ownerIdentity=null,string? playerName=null,PlayerAvatar avatar=PlayerAvatar.Brendan)
+public sealed class TrainerBattleMenu(WorldEventSession events,PlayerTrainerIdentity? ownerIdentity=null,string? playerName=null,PlayerAvatar avatar=PlayerAvatar.Brendan)
 {
     private string? _owner;
     private string _phase="Actions",_message="";
@@ -12,25 +12,25 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
     private long _revision;
     private ItemId _item;
     private int _itemTarget;
-    private BattleBagMenu005 _bag = new();
-    private BattlePartyMenu005? _partyMenu005;
+    private BattleBagMenu _bag = new();
+    private BattlePartyMenu? _partyMenu;
     private int[] ItemTargets=>Enumerable.Range(0,PartyState.MaxPartySize).Where(slot=>events.TrainerBattles!.Party.Slots[slot] is not null).ToArray();
     public CampaignBattleSnapshot? Snapshot
     {
         get
         {
             if (!events.IsActive || events.TrainerBattles is not { ActiveSession: { } session } campaign) return null;
-            bool postBattle = campaign.Phase != TrainerCampaignPhase098.Active;
-            if (postBattle && (campaign.Phase is not (TrainerCampaignPhase098.DefeatText or TrainerCampaignPhase098.Evolving105 or TrainerCampaignPhase098.Lost) ||
-                campaign.Evolutions105?.Current is null)) return null;
+            bool postBattle = campaign.Phase != TrainerCampaignPhase.Active;
+            if (postBattle && (campaign.Phase is not (TrainerCampaignPhase.DefeatText or TrainerCampaignPhase.Evolving or TrainerCampaignPhase.Lost) ||
+                campaign.Evolutions?.Current is null)) return null;
             string owner=events.Snapshot.ExecutionId!;
-            if(_owner!=owner){_owner=owner;_phase="Actions";_action=_move=0;_megaSelected=false;_bag=new();_partyMenu005=null;_revision++;}
+            if(_owner!=owner){_owner=owner;_phase="Actions";_action=_move=0;_megaSelected=false;_bag=new();_partyMenu=null;_revision++;}
             var battle=session.Battle;
             if(session.Phase==TrainerBattlePhase.AwaitingProgression){_phase="ProgressionGap";_message=session.ProgressionGap??"Trainer progression is blocked.";}
             var moves=battle.PlayerActionMoves.Select(id=>new CampaignMoveView(id,MoveCatalog.Get(id).Name,id==MoveId.Struggle?(byte)1:battle.PlayerPp[id],id==MoveId.Struggle?(byte)1:campaign.Party.Active!.Moves.First(m=>m.MoveId==(int)id).MaxPp){Type=MoveCatalog.Get(id).Type}).ToArray();
             if(session.Phase is TrainerBattlePhase.AwaitingForcedPlayerSwitch or TrainerBattlePhase.AwaitingSimultaneousReplacement && _phase!="Forced"){_phase="Forced";_selection=0;}
-            if(_phase is "Party" or "Forced"&&(_partyMenu005 is null||_partyMenu005.Forced!=(_phase=="Forced")))
-                _partyMenu005=new(campaign.Party,_phase=="Forced",ownerIdentity,playerName,avatar);
+            if(_phase is "Party" or "Forced"&&(_partyMenu is null||_partyMenu.Forced!=(_phase=="Forced")))
+                _partyMenu=new(campaign.Party,_phase=="Forced",ownerIdentity,playerName,avatar);
             if(session.Phase==TrainerBattlePhase.AwaitingMoveLearning&&_phase is not("Learn" or "Replace")){_phase="Learn";_selection=0;}
             string[] choices=_phase switch
             {
@@ -49,32 +49,32 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 battle.Player.Species,battle.Opponent.Species,battle.Player.Level,battle.Opponent.Level,battle.PlayerHp,battle.Player.CalculateStats().Hp,battle.OpponentHp,battle.Opponent.CalculateStats().Hp,moves,session.Phase.ToString(),campaign.RandomState,
                 postBattle || choices.Length == 0 ? null : choices.Skip(_selection / 4 * 4).Take(4).ToArray(), _selection % 4)
             {
-                PlayerAirborne002=battle.PlayerAirborne002,OpponentAirborne002=battle.OpponentAirborne002,
+                PlayerAirborne=battle.PlayerAirborne002,OpponentAirborne=battle.OpponentAirborne002,
                 MegaAvailable=megaAvailable,MegaSelected=megaAvailable && _megaSelected,
-                PlayerIdentity003=campaign.Party.Active!.Personality,OpponentIdentity003=session.TrainerParty.Active!.Personality,
-                PlayerShiny002=PokemonAppearanceRules.IsShiny(campaign.Party.Active!),
-                PlayerBall002=(ItemId?)campaign.Party.Active!.Origin005?.BallId,
-                OpponentBall002=(ItemId?)session.TrainerParty.Active!.Origin005?.BallId,
+                PlayerIdentity=campaign.Party.Active!.Personality,OpponentIdentity=session.TrainerParty.Active!.Personality,
+                PlayerShiny=PokemonAppearanceRules.IsShiny(campaign.Party.Active!),
+                PlayerBall=(ItemId?)campaign.Party.Active!.Origin005?.BallId,
+                OpponentBall=(ItemId?)session.TrainerParty.Active!.Origin005?.BallId,
                 // Reviewed normal trainer profiles use the source default isShiny=FALSE;
                 // trainer_util.c explicitly overrides the no-shiny OTID creation value.
-                OpponentShiny002=false,
-                TrainerSummary002=new(SourcePartySummary002.Icons(campaign.Party,true),
-                    SourcePartySummary002.Icons(session.TrainerParty,false)),
+                OpponentShiny=false,
+                TrainerSummary=new(SourcePartySummary.Icons(campaign.Party,true),
+                    SourcePartySummary.Icons(session.TrainerParty,false)),
                 PlayerName=campaign.Party.Active!.Nickname??battle.Player.GetSpeciesFacts().Name,
                 OpponentName=session.TrainerParty.Active!.Nickname??battle.Opponent.GetSpeciesFacts().Name,
                 PlayerStatus=battle.PlayerPersistentStatus.Condition,OpponentStatus=battle.OpponentPersistentStatus.Condition,
-                PlayerExperience=BattleExperienceView001.From(campaign.Party.Active!.Pokemon),
-                PlayerGender=BattleCardData001.Gender(campaign.Party.Active!.Personality,battle.Player.GetSpeciesFacts().GenderRatio),
-                OpponentGender=BattleCardData001.Gender(session.TrainerParty.Active!.Personality,battle.Opponent.GetSpeciesFacts().GenderRatio),
-                Bag005=phase=="Bag"?_bag.View(campaign.Inventory!,campaign.RegisteredKeyItem002):null,
-                ItemTargetSlot005=phase=="ItemTarget"?ItemTargets[_selection]:null,
-                Party005=phase is "Party" or "Forced"?_partyMenu005!.Snapshot(_revision):null
+                PlayerExperience=BattleExperienceView.From(campaign.Party.Active!.Pokemon),
+                PlayerGender=BattleCardData.Gender(campaign.Party.Active!.Personality,battle.Player.GetSpeciesFacts().GenderRatio),
+                OpponentGender=BattleCardData.Gender(session.TrainerParty.Active!.Personality,battle.Opponent.GetSpeciesFacts().GenderRatio),
+                BattleBag=phase=="Bag"?_bag.View(campaign.Inventory!,campaign.RegisteredKeyItem):null,
+                ItemTargetSlot=phase=="ItemTarget"?ItemTargets[_selection]:null,
+                Party=phase is "Party" or "Forced"?_partyMenu!.Snapshot(_revision):null
             };
         }
     }
     public bool Handle(string owner,long revision,CampaignBattleCommand command)
     {
-        if (events.TrainerBattles?.Phase != TrainerCampaignPhase098.Active) return false;
+        if (events.TrainerBattles?.Phase != TrainerCampaignPhase.Active) return false;
         var snapshot=Snapshot;
         if(snapshot is null||snapshot.ExecutionId!=owner||snapshot.Revision!=revision||snapshot.Phase=="ProgressionGap")return false;
         if (command == CampaignBattleCommand.ToggleMega)
@@ -94,19 +94,19 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
                 _revision++;
                 return true;
             }
-            _action=BattleMenuGrid001.Navigate(_action,4,command);
+            _action=BattleMenuGrid.Navigate(_action,4,command);
             if(command==CampaignBattleCommand.Confirm)
             {
                 if(_action==0){_phase="Moves";_move=0;_megaSelected=false;}
                 else if(_action==1&&campaign.Inventory is not null){_phase="Bag";_selection=0;}
-                else if(_action==2){_phase="Party";_selection=0;_partyMenu005=new(campaign.Party,false,ownerIdentity,playerName,avatar);}
+                else if(_action==2){_phase="Party";_selection=0;_partyMenu=new(campaign.Party,false,ownerIdentity,playerName,avatar);}
                 else{_phase="Message";_message=_action==3?"No running from a TRAINER battle!":_action==1?"Your BAG is empty.":"No other POKéMON can battle.";}
             }
         }
         else if(_phase=="Moves")
         {
             int count=snapshot.Moves.Count;
-            _move=BattleMenuGrid001.Navigate(_move,count,command);
+            _move=BattleMenuGrid.Navigate(_move,count,command);
             if(command==CampaignBattleCommand.Cancel)_phase="Actions";
             if(command==CampaignBattleCommand.Confirm)
             {
@@ -155,17 +155,17 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
         }
         else if(_phase is "Party" or "Forced")
         {
-            var decision=_partyMenu005!.Handle(command);
-            if(decision.Closed){_phase="Actions";_partyMenu005=null;}
+            var decision=_partyMenu!.Handle(command);
+            if(decision.Closed){_phase="Actions";_partyMenu=null;}
             else if(decision.SwitchSlot is {} slot)
             {
-                if(events.SwitchTrainerPlayer098(owner,slot,forced:_phase=="Forced"))
-                {_phase="Message";_message="The party change has resolved.";_partyMenu005=null;}
+                if(events.SwitchTrainerPlayer(owner,slot,forced:_phase=="Forced"))
+                {_phase="Message";_message="The party change has resolved.";_partyMenu=null;}
                 else
                 {
                     _message="The party change was rejected.";
                     var active=campaign.Party.Active!;
-                    _partyMenu005.RejectSwitch((active.Nickname??SpeciesCatalog.Get(active.Pokemon.Species).Name)+" can't be switched\nout!");
+                    _partyMenu.RejectSwitch((active.Nickname??SpeciesCatalog.Get(active.Pokemon.Species).Name)+" can't be switched\nout!");
                 }
             }
         }
@@ -201,7 +201,7 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
     {
         bool activateForm = _phase == "Moves" && _megaSelected;
         _megaSelected = false;
-        var turn = events.SubmitTrainerMove098(owner, move, activateForm, out string? rejectedReason);
+        var turn = events.SubmitTrainerMove(owner, move, activateForm, out string? rejectedReason);
         _phase = "Message";
         _message = turn is null && activateForm ? "Mega Evolution is unavailable for this turn."
             : turn is { Player.LoafedAround: true } ? "Your Pokémon is loafing around!"
@@ -216,11 +216,11 @@ public sealed class TrainerBattleMenu098(WorldEventSession events,PlayerTrainerI
     {
         if(replacement is {} slot&&!SourceMoveLearningRules005.CanForget((MoveId)LearningMember(events.TrainerBattles!.ActiveSession!).Moves[slot].MoveId))
         { _message="HM moves can't be forgotten.";return; }
-        var campaign=events.TrainerBattles!;events.ResolveTrainerLearning098(owner,InactiveLearner(campaign.ActiveSession!),replacement,decline);_phase="Actions";_selection=0;
+        var campaign=events.TrainerBattles!;events.ResolveTrainerLearning(owner,InactiveLearner(campaign.ActiveSession!),replacement,decline);_phase="Actions";_selection=0;
     }
     private void ApplyItem(string owner,int moveSlot=-1)
     {
-        var result=events.SubmitTrainerItem103(owner,_item,_itemTarget,moveSlot);
+        var result=events.SubmitTrainerItem(owner,_item,_itemTarget,moveSlot);
         _phase="Message";_message=result.Reason;_selection=0;
         if(!result.Accepted && BattleItemEffects.StatBoost(_item) is not null)
         {

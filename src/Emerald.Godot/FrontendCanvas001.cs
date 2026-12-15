@@ -7,8 +7,8 @@ public partial class FrontendCanvas001 : Control
     public static readonly Vector2 LogicalSize=new(320,200);
     public FrontendSession Session {get;set;}=null!;
     public SavedAdventureSummary? SaveSummary { get; init; }
-    public NamingKeyboard001 Naming {get;set;}=null!;
-    public GameKeyBindings001 Bindings {get;set;}=new();
+    public NamingKeyboard Naming {get;set;}=null!;
+    public GameKeyBindings Bindings {get;set;}=new();
     public bool Controls {get;set;}
     public int ControlSelection {get;set;}
     public bool CapturingBinding {get;set;}
@@ -19,7 +19,7 @@ public partial class FrontendCanvas001 : Control
     public override void _Ready(){Size=LogicalSize;TextureFilter=TextureFilterEnum.Nearest;MouseFilter=MouseFilterEnum.Ignore;_font=new();_window=new();}
     private Texture2D Texture(string path)
     {if(!_textures.TryGetValue(path,out var value)){value=GD.Load<Texture2D>(path)??throw new InvalidDataException(path);_textures[path]=value;}return value;}
-    private void Text(string text,int x,int y,int width=296,bool light=false)=>_font.Draw(this,BattleLayout001.Fit(text,width,_font.Measure),x,y,maxY:200,light:light);
+    private void Text(string text,int x,int y,int width=296,bool light=false)=>_font.Draw(this,BattleLayout.Fit(text,width,_font.Measure),x,y,maxY:200,light:light);
     private void Center(string text,int y,bool light=false)=>Text(text,(320-_font.Measure(text))/2,y,320,light);
     private void Box(int x,int y,int w,int h)=>_window.Draw(this,new(x,y,w,h),Session.Options.WindowFrame);
     private void Pointer(int x,int y)=>DrawColoredPolygon([new Vector2(x,y+4),new(x+4,y+8),new(x,y+12)],new Color("b65b50"));
@@ -94,7 +94,7 @@ public partial class FrontendCanvas001 : Control
     {
         MenuBackground();Header("OPTIONS");var o=Session.Options;
         string[] names=["TEXT SPEED","BATTLE SCENE","BATTLE STYLE","SOUND","BUTTON MODE","TEXT FRAME","KEY MAPPING"];
-        string[] values=[o.TextSpeed.ToString().ToUpperInvariant(),o.BattleScenes?"ON":"OFF",o.ShiftBattleStyle?"SHIFT":"SET",o.MonoSound?"MONO":"STEREO",o.ButtonMode==ButtonMode001.LEqualsA?"L=A":o.ButtonMode.ToString().ToUpperInvariant(),"TYPE "+(o.WindowFrame+1),"EDIT CONTROLS"];
+        string[] values=[o.TextSpeed.ToString().ToUpperInvariant(),o.BattleScenes?"ON":"OFF",o.ShiftBattleStyle?"SHIFT":"SET",o.MonoSound?"MONO":"STEREO",o.ButtonMode==ButtonMode.LEqualsA?"L=A":o.ButtonMode.ToString().ToUpperInvariant(),"TYPE "+(o.WindowFrame+1),"EDIT CONTROLS"];
         string[] hints=["LEFT / RIGHT: CHANGE VALUE","BATTLE ANIMATION PREFERENCE","SWITCH PROMPT PREFERENCE","AUDIO OUTPUT PREFERENCE","L / R BUTTON BEHAVIOUR","SELECT A TEXT WINDOW STYLE","SET YOUR OWN KEY BINDINGS"];
         names = [.. names, DeveloperText.EnterCode];
         values = [.. values, ""];
@@ -115,7 +115,7 @@ public partial class FrontendCanvas001 : Control
         MenuBackground();Header("KEY MAPPING");int start=Math.Clamp(ControlSelection-5,0,3);
         string[] names=["MOVE UP","MOVE DOWN","MOVE LEFT","MOVE RIGHT","CONFIRM / A","CANCEL / B","MENU / START","SELECT","L","R"];
         for(int i=start;i<Math.Min(10,start+7);i++)
-        {int y=34+(i-start)*19;if(i==ControlSelection){DrawRect(new(7,y,306,18),new Color("d0e2e4"));Pointer(10,y);}Text(names[i],23,y,164);Text(CapturingBinding&&i==ControlSelection?"PRESS KEY...":Bindings.KeyFor((GameAction001)i).ToUpperInvariant(),203,y,100);}
+        {int y=34+(i-start)*19;if(i==ControlSelection){DrawRect(new(7,y,306,18),new Color("d0e2e4"));Pointer(10,y);}Text(names[i],23,y,164);Text(CapturingBinding&&i==ControlSelection?"PRESS KEY...":Bindings.KeyFor((GameAction)i).ToUpperInvariant(),203,y,100);}
         Footer(Notice.Length>0?Notice:CapturingBinding?"ESC: CANCEL REBIND":Bindings.A.ToUpperInvariant()+": REBIND   "+Bindings.B.ToUpperInvariant()+": BACK");
     }
     private void NamingScreen(string hero)

@@ -4,18 +4,18 @@ using Emerald.World;
 namespace Emerald.Application;
 
 public enum CampaignBattleCommand { Up,Down,Left,Right,Confirm,Cancel,ToggleMega }
-public enum CampaignBattleTerrain002 { Grass, Pond, Water }
+public enum CampaignBattleTerrain { Grass, Pond, Water }
 
-public static class CampaignBattleTerrainRules002
+public static class CampaignBattleTerrainRules
 {
     /// <summary>Normal outdoor water used by the current Surf/encounter contract.
     /// Source BattleSetup_GetEnvironmentId checks the destination metatile.</summary>
-    public static CampaignBattleTerrain002 ForSurfTile(int behavior)
+    public static CampaignBattleTerrain ForSurfTile(int behavior)
     {
         if (!SourceSurfRules002.IsOrdinaryWater(behavior))
             throw new NotSupportedException("Battle terrain requires a reviewed ordinary Surf destination.");
         // MetatileBehavior_IsDeepOrOceanWater: interior deep, deep, ocean.
-        return behavior is 17 or 18 or 21 ? CampaignBattleTerrain002.Water : CampaignBattleTerrain002.Pond;
+        return behavior is 17 or 18 or 21 ? CampaignBattleTerrain.Water : CampaignBattleTerrain.Pond;
     }
 }
 public sealed record CampaignMoveView(MoveId Id,string Name,byte Pp,byte MaxPp)
@@ -29,49 +29,72 @@ public sealed record CampaignBattleSnapshot(string ExecutionId,long Revision,str
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool MegaSelected { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    public CampaignBattleTerrain002 Terrain002 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("Terrain002")]
+    public CampaignBattleTerrain Terrain {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    public bool PlayerAirborne002 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("PlayerAirborne002")]
+    public bool PlayerAirborne {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    public bool OpponentAirborne002 {get;init;}
-    public uint PlayerIdentity003 {get;init;}
-    public uint OpponentIdentity003 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("OpponentAirborne002")]
+    public bool OpponentAirborne {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("PlayerIdentity003")]
+    public uint PlayerIdentity {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("OpponentIdentity003")]
+    public uint OpponentIdentity {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public bool? PlayerShiny002 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("PlayerShiny002")]
+    public bool? PlayerShiny {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public bool? OpponentShiny002 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("OpponentShiny002")]
+    public bool? OpponentShiny {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public ItemId? PlayerBall002 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("PlayerBall002")]
+    public ItemId? PlayerBall {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public ItemId? OpponentBall002 {get;init;}
-    public string? PlayerTrainerSymbol002 {get;init;}
-    public bool CatchTutorial002 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("OpponentBall002")]
+    public ItemId? OpponentBall {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("PlayerTrainerSymbol002")]
+    public string? PlayerTrainerSymbol {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("CatchTutorial002")]
+    public bool CatchTutorial {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public TrainerPartySummary002? TrainerSummary002 { get; init; }
+    [System.Text.Json.Serialization.JsonPropertyName("TrainerSummary002")]
+    public TrainerPartySummary? TrainerSummary { get; init; }
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    public bool PlayerTrainerStanding002 {get;init;}
-    public ushort? PlayerEntryHp003 {get;init;}
-    public ushort? OpponentEntryHp003 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("PlayerTrainerStanding002")]
+    public bool PlayerTrainerStanding {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("PlayerEntryHp003")]
+    public ushort? PlayerEntryHp {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("OpponentEntryHp003")]
+    public ushort? OpponentEntryHp {get;init;}
     [System.Text.Json.Serialization.JsonIgnore]
-    public PrimaryStatusCondition? PlayerEntryStatus002 { get; init; }
+    public PrimaryStatusCondition? PlayerEntryStatus { get; init; }
     [System.Text.Json.Serialization.JsonIgnore]
-    public PrimaryStatusCondition? OpponentEntryStatus002 { get; init; }
+    public PrimaryStatusCondition? OpponentEntryStatus { get; init; }
     public string? PlayerName {get;init;}
     public string? OpponentName {get;init;}
     public PrimaryStatusCondition PlayerStatus {get;init;}
     public PrimaryStatusCondition OpponentStatus {get;init;}
-    public BattleExperienceView001? PlayerExperience {get;init;}
-    public BattleDisplayGender001? PlayerGender {get;init;}
-    public BattleDisplayGender001? OpponentGender {get;init;}
-    public CampaignMenuView001? Bag005 {get;init;}
-    public int? ItemTargetSlot005 {get;init;}
-    public CampaignMenuView001? Party005 {get;init;}
-    public SpeciesId? CaptureDex006 {get;init;}
-    public SpeciesId? CaptureDisplay008 {get;init;}
+    public BattleExperienceView? PlayerExperience {get;init;}
+    public BattleDisplayGender? PlayerGender {get;init;}
+    public BattleDisplayGender? OpponentGender {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("Bag005")]
+    public CampaignMenuView? BattleBag {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("ItemTargetSlot005")]
+    public int? ItemTargetSlot {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("Party005")]
+    public CampaignMenuView? Party {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("CaptureDex006")]
+    public SpeciesId? CaptureDex {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("CaptureDisplay008")]
+    public SpeciesId? CaptureDisplay {get;init;}
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EventPokemonSelectionView? PokemonSelection { get; init; }
-    public bool CaptureYesNo006 {get;init;}
-    public int CaptureChoice006 {get;init;}
-    public PokemonNicknameView005? CaptureNickname006 {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("CaptureYesNo006")]
+    public bool CaptureYesNo {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("CaptureChoice006")]
+    public int CaptureChoice {get;init;}
+    [System.Text.Json.Serialization.JsonPropertyName("CaptureNickname006")]
+    public PokemonNicknameView? CaptureNickname {get;init;}
 }
-public sealed record CampaignTurn066(int Number,MoveId PlayerMove,MoveId? OpponentMove,TurnResult? Result,string Outcome,Sfc32State Before,Sfc32State After);
+public sealed record CampaignTurn(int Number,MoveId PlayerMove,MoveId? OpponentMove,TurnResult? Result,string Outcome,Sfc32State Before,Sfc32State After);

@@ -37,7 +37,7 @@ public partial class TraversalHost
             throw new InvalidOperationException("The evolution lost its species, ability or original field position.");
 
         _session.StartDeveloperEncounter(new DeveloperPokemonSetup(SpeciesId.Slakoth, 5) { Moves = [MoveId.Scratch, MoveId.Yawn] });
-        await WaitDeveloperFrame(() => _battleVisual003.Sample.Event?.Kind == BattleVisualKind003.WildEntrance ||
+        await WaitDeveloperFrame(() => _battleVisual003.Sample.Event?.Kind == BattleVisualKind.WildEntrance ||
             !_battleVisual003.Busy && _session.WildMenu?.Phase == "Actions", "see wild Slakoth", 1500);
         TrainerProofKey(Key.Z);
         await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Phase is "Actions" or "Moves",
@@ -56,7 +56,7 @@ public partial class TraversalHost
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (_battleVisual003.WaitingForConfirmation)
             {
-                if (_battleVisual003.Sample.Event?.MessageTag008 is { } message)
+                if (_battleVisual003.Sample.Event?.MessageTag is { } message)
                 {
                     seen.Add(message);
                     if (expectedMessages.Contains(message))

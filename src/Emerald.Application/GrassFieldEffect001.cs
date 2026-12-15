@@ -2,9 +2,9 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
-public enum SourceGrassKind001 { Tall, Long }
-public sealed record GrassActorSample001(string ActorId, MapPosition Position, bool Visible = true, bool Walking = false);
-public sealed record GrassFieldPose001(string Id, string ActorId, MapPosition Position, SourceGrassKind001 Kind,
+public enum SourceGrassKind { Tall, Long }
+public sealed record GrassActorSample(string ActorId, MapPosition Position, bool Visible = true, bool Walking = false);
+public sealed record GrassFieldPose(string Id, string ActorId, MapPosition Position, SourceGrassKind Kind,
     int Frame, int AnimationCommand, long StartedTick, bool AnimationEnded);
 
 /// <summary>
@@ -13,10 +13,10 @@ public sealed record GrassFieldPose001(string Id, string ActorId, MapPosition Po
 /// UpdateTall/LongGrassFieldEffect. A grass patch survives until its owning
 /// actor has left both current and previous cells AND its animation has ended.
 /// </summary>
-public sealed class GrassFieldEffect001
+public sealed class GrassFieldEffect
 {
     private sealed record Actor(MapPosition Current, MapPosition Previous);
-    private sealed record Effect(string Id, string ActorId, MapPosition Position, SourceGrassKind001 Kind,
+    private sealed record Effect(string Id, string ActorId, MapPosition Position, SourceGrassKind Kind,
         long StartedTick, bool SpawnedAtRest, bool ActorMoved = false);
     private readonly Dictionary<string, Actor> _actors = new(StringComparer.Ordinal);
     private readonly Dictionary<string, Effect> _effects = new(StringComparer.Ordinal);
@@ -24,7 +24,7 @@ public sealed class GrassFieldEffect001
     private static readonly (int Frame, int Duration)[] Tall = [(1, 10), (2, 10), (3, 10), (4, 10), (0, 10)];
     private static readonly (int Frame, int Duration)[] Long = [(1, 3), (2, 3), (0, 4), (3, 4), (0, 4), (3, 4), (0, 4)];
 
-    public IReadOnlyList<GrassFieldPose001> Sample(long tick, IReadOnlyList<GrassActorSample001> samples,
+    public IReadOnlyList<GrassFieldPose> Sample(long tick, IReadOnlyList<GrassActorSample> samples,
         Func<MapPosition, int?> behaviorAt)
     {
         if (tick < 0) throw new ArgumentOutOfRangeException(nameof(tick));
@@ -52,7 +52,7 @@ public sealed class GrassFieldEffect001
                 }
             }
         }
-        var result = new List<GrassFieldPose001>();
+        var result = new List<GrassFieldPose>();
         foreach (var pair in _effects.ToArray())
         {
             var e = pair.Value;
@@ -68,12 +68,12 @@ public sealed class GrassFieldEffect001
     }
 
     // metatile_behavior.c explicitly also treats cycling-road pull-down as tall.
-    public static SourceGrassKind001? Kind(int? behavior) => behavior switch
-    { 0x02 or 0xC9 => SourceGrassKind001.Tall, 0x03 => SourceGrassKind001.Long, _ => null };
+    public static SourceGrassKind? Kind(int? behavior) => behavior switch
+    { 0x02 or 0xC9 => SourceGrassKind.Tall, 0x03 => SourceGrassKind.Long, _ => null };
 
-    private static (int Frame, int Index, bool Ended) Command(SourceGrassKind001 kind, long elapsed, bool atRest)
+    private static (int Frame, int Index, bool Ended) Command(SourceGrassKind kind, long elapsed, bool atRest)
     {
-        var commands = kind == SourceGrassKind001.Tall ? Tall : Long;
+        var commands = kind == SourceGrassKind.Tall ? Tall : Long;
         if (atRest) elapsed += commands.Take(commands.Length - 1).Sum(c => c.Duration);
         for (int i = 0; i < commands.Length; i++)
         {

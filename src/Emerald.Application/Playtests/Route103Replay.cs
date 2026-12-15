@@ -11,7 +11,7 @@ public sealed class Route103Replay(PlayerAvatar avatar, int starter = 2)
     private const string RestCount = "GAME_STAT_GAME_STAT_RESTED_AT_HOME";
     private const string BirchLab = "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB";
 
-    private readonly StoryReplay066 _opening = new(avatar, rescue: true, battle: true, starter: starter);
+    private readonly StoryReplay _opening = new(avatar, rescue: true, battle: true, starter: starter);
     private bool _trainingEast;
     private bool _returningHome;
     private bool _healedForRival;
@@ -45,7 +45,7 @@ public sealed class Route103Replay(PlayerAvatar avatar, int starter = 2)
             return TrainOrEscape(wild.Snapshot, session.Party.Active!);
         if (session.RecoveryOwnsInput)
             return RecoverFromLoss(session);
-        if (events.IsActive && events.TrainerBattles?.Phase == TrainerCampaignPhase098.Lost)
+        if (events.IsActive && events.TrainerBattles?.Phase == TrainerCampaignPhase.Lost)
             return new(Stage: "Await trainer loss recovery");
 
         var state = session.Snapshot;
@@ -116,9 +116,9 @@ public sealed class Route103Replay(PlayerAvatar avatar, int starter = 2)
     private StoryReplayDecision ContinueRoute(TraversalSession session, TraversalSnapshot state, bool ready)
     {
         if (state.Map.EndsWith("HOUSE_1F", StringComparison.Ordinal))
-            return new(StoryReplay066.Toward(session, avatar == PlayerAvatar.Brendan ? 8 : 2, 8), Stage: Stage);
+            return new(StoryReplay.Toward(session, avatar == PlayerAvatar.Brendan ? 8 : 2, 8), Stage: Stage);
         if (state.Map == BirchLab)
-            return new(StoryReplay066.Toward(session, 6, 12), Stage: Stage);
+            return new(StoryReplay.Toward(session, 6, 12), Stage: Stage);
         if (state.Map == "MAP_LITTLEROOT_TOWN")
             return new(CrossBoundary(session, state, 11, 0, Facing.Up), Stage: Stage);
 
@@ -127,7 +127,7 @@ public sealed class Route103Replay(PlayerAvatar avatar, int starter = 2)
             // Alternate between two grass tiles until an ordinary encounter starts.
             if (state.X == (_trainingEast ? 15 : 14) && state.Y == 12)
                 _trainingEast = !_trainingEast;
-            return new(StoryReplay066.Toward(session, _trainingEast ? 15 : 14, 12), Stage: Stage);
+            return new(StoryReplay.Toward(session, _trainingEast ? 15 : 14, 12), Stage: Stage);
         }
         if (state.Map is "MAP_ROUTE101" or "MAP_OLDALE_TOWN")
             return new(CrossBoundary(session, state, 10, 0, Facing.Up), Stage: Stage);
@@ -135,7 +135,7 @@ public sealed class Route103Replay(PlayerAvatar avatar, int starter = 2)
         if (state.Map == "MAP_ROUTE103")
         {
             if (state.X != 10 || state.Y != 4)
-                return new(StoryReplay066.Toward(session, 10, 4), Stage: Stage);
+                return new(StoryReplay.Toward(session, 10, 4), Stage: Stage);
             if (state.Facing != Facing.Up)
                 return new(Facing.Up, Stage: Stage);
             return new(Interact: true, Stage: "Original rival interaction");
@@ -152,9 +152,9 @@ public sealed class Route103Replay(PlayerAvatar avatar, int starter = 2)
         if (state.Map is "MAP_OLDALE_TOWN" or "MAP_ROUTE101")
             return new(CrossBoundary(session, state, 10, 19, Facing.Down));
         if (state.Map == "MAP_LITTLEROOT_TOWN")
-            return new(StoryReplay066.Toward(session, brendan ? 5 : 14, 8));
+            return new(StoryReplay.Toward(session, brendan ? 5 : 14, 8));
         if (state.Map == BirchLab)
-            return new(StoryReplay066.Toward(session, 6, 12));
+            return new(StoryReplay.Toward(session, 6, 12));
         if (state.Map == home)
             return TalkToMother(session, state);
         throw new NotSupportedException("Unexpected recovery map " + state.Map);
@@ -164,7 +164,7 @@ public sealed class Route103Replay(PlayerAvatar avatar, int starter = 2)
     {
         if (state.X == x && state.Y == y)
             return exit;
-        return StoryReplay066.Toward(session, x, y);
+        return StoryReplay.Toward(session, x, y);
     }
 
     private static StoryReplayDecision TalkToMother(TraversalSession session, TraversalSnapshot state)
@@ -188,7 +188,7 @@ public sealed class Route103Replay(PlayerAvatar avatar, int starter = 2)
 
             try
             {
-                return new(StoryReplay066.Toward(session, x, y));
+                return new(StoryReplay.Toward(session, x, y));
             }
             catch (InvalidOperationException failure)
             {
@@ -202,14 +202,14 @@ public sealed class Route103Replay(PlayerAvatar avatar, int starter = 2)
     public static CampaignBattleCommand ControlWild(CampaignBattleSnapshot view, bool flee)
     {
         if (view.Phase == "Actions" && flee)
-            return BattleMenuGrid001.Toward(view.ActionSelection, 3);
+            return BattleMenuGrid.Toward(view.ActionSelection, 3);
         return Fight(view);
     }
 
     private static CampaignBattleCommand Fight(CampaignBattleSnapshot view)
     {
         if (view.Phase == "Moves")
-            return BattleMenuGrid001.Toward(view.MoveSelection, BestMoveSlot(view));
+            return BattleMenuGrid.Toward(view.MoveSelection, BestMoveSlot(view));
         if (view.Phase == "Learn" && view.ChoiceSelection != 1)
             return CampaignBattleCommand.Right;
         return CampaignBattleCommand.Confirm;

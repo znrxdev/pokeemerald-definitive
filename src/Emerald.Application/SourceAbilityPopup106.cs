@@ -3,11 +3,11 @@ using Emerald.Battle;
 
 namespace Emerald.Application;
 
-public sealed record AbilityPopupFrame106(bool Visible, int X, int Y, bool Sound);
-public sealed record AbilityPopupView106(long Sequence, int Actor, string Name, string Ability, int Tick);
+public sealed record AbilityPopupFrame(bool Visible, int X, int Y, bool Sound);
+public sealed record AbilityPopupView(long Sequence, int Actor, string Name, string Ability, int Tick);
 
 /// <summary>Shared native two-OBJ popup, independent of any specific ability's rules.</summary>
-public static class SourceAbilityPopup106
+public static class SourceAbilityPopup
 {
     private static readonly JsonDocument Manifest = Load();
     public static JsonElement Source => Manifest.RootElement;
@@ -17,7 +17,7 @@ public static class SourceAbilityPopup106
     public static int IntroPause => Source.GetProperty("IntroPause").GetInt32();
     public static int MessageTimeout => Source.GetProperty("MessageTimeout").GetInt32();
 
-    public static AbilityPopupFrame106 At(int actor, int tick, bool doubles = false)
+    public static AbilityPopupFrame At(int actor, int tick, bool doubles = false)
     {
         if (actor < 0 || actor >= (doubles ? 4 : 2)) throw new ArgumentOutOfRangeException(nameof(actor));
         var position = Source.GetProperty(doubles ? "Doubles" : "Singles")[actor];
@@ -43,10 +43,10 @@ public static class SourceAbilityPopup106
 }
 
 /// <summary>Source pause, existing text clock and timeout before status-icon acknowledgement.</summary>
-public sealed class AbilityCurePresentation106
+public sealed class AbilityCurePresentation
 {
     private readonly string[] _printing;
-    public AbilityCurePresentation106(EndTurnAbility106 result, string nickname, string prefix, GameOptions options)
+    public AbilityCurePresentation(EndTurnAbility106 result, string nickname, string prefix, GameOptions options)
     {
         if (!result.Check.Cured) throw new ArgumentException("Only a committed cure has a presentation.", nameof(result));
         Result = result;
@@ -73,8 +73,8 @@ public sealed class AbilityCurePresentation106
     };
     public string Message { get; }
     public int PrintTicks => _printing.Length - 1;
-    public int IconTick => SourceAbilityPopup106.IntroPause + PrintTicks + SourceAbilityPopup106.MessageTimeout;
+    public int IconTick => SourceAbilityPopup.IntroPause + PrintTicks + SourceAbilityPopup.MessageTimeout;
     public int Duration => IconTick + 1;
-    public string TextAt(int tick, string previous) => tick < SourceAbilityPopup106.IntroPause ? previous
-        : _printing[Math.Clamp(tick - SourceAbilityPopup106.IntroPause, 0, _printing.Length - 1)];
+    public string TextAt(int tick, string previous) => tick < SourceAbilityPopup.IntroPause ? previous
+        : _printing[Math.Clamp(tick - SourceAbilityPopup.IntroPause, 0, _printing.Length - 1)];
 }

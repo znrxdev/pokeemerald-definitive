@@ -1,6 +1,6 @@
 namespace Emerald.Application;
 
-public static partial class CaptureVisual006
+public static partial class CaptureVisual
 {
     // Expansion src/trig.c, Q8.8 gSineTable, first full turn.
     private static readonly short[] Sine =

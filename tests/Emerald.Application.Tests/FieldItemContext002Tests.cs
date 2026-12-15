@@ -7,17 +7,17 @@ namespace Emerald.Application.Tests;
 
 public sealed class FieldItemContext002Tests
 {
-    private static void Press(CampaignMenuSession001 menu,CampaignMenuCommand001 command)=>
+    private static void Press(CampaignMenuSession menu,CampaignMenuCommand command)=>
         Assert.True(menu.Handle(menu.Snapshot.Revision,command));
 
-    private static void SelectUse(CampaignMenuSession001 menu,ItemId item)
+    private static void SelectUse(CampaignMenuSession menu,ItemId item)
     {
         menu.OpenField();
-        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(menu,CampaignMenuCommand001.Down);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        if(item==ItemId.EscapeRope)Press(menu,CampaignMenuCommand001.Left);
+        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(menu,CampaignMenuCommand.Down);
+        Press(menu,CampaignMenuCommand.Confirm);
+        if(item==ItemId.EscapeRope)Press(menu,CampaignMenuCommand.Left);
         Assert.Equal(item,Assert.Single(menu.Snapshot.Items).Id);
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
     }
 
     [Theory]
@@ -27,17 +27,17 @@ public sealed class FieldItemContext002Tests
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);
         Assert.True(session.GameState.Inventory.TryAdd(item,1));
         var random=session.GameState.RandomState;
-        var menu=session.Events!.Menus001!;
-        SelectUse(menu,item);Press(menu,CampaignMenuCommand001.Confirm);
+        var menu=session.Events!.Menus!;
+        SelectUse(menu,item);Press(menu,CampaignMenuCommand.Confirm);
         Assert.Equal("Notice",menu.Page);
         Assert.Equal("Bag",menu.Snapshot.ParentPage);
-        Assert.Equal("DAD's advice…\nHOENN, there's a time and place for\neverything!",menu.Snapshot.FullFieldNotice002);
+        Assert.Equal("DAD's advice…\nHOENN, there's a time and place for\neverything!",menu.Snapshot.FullFieldNotice);
         Assert.Equal(1,session.GameState.Inventory.Count(item));
         Assert.Empty(session.Party.Slots.OfType<PartyPokemon>());
         Assert.Equal(random,session.GameState.RandomState);
-        session.Events.TickFieldMenuFrame005(); // Instant text uses the same World UI tick.
+        session.Events.TickFieldMenuFrame(); // Instant text uses the same World UI tick.
         Assert.Equal("HOENN, there's a time and place for\neverything!",menu.Snapshot.Details[0]);
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
         Assert.Equal("Bag",menu.Page);
     }
 
@@ -53,10 +53,10 @@ public sealed class FieldItemContext002Tests
             Assert.True(state.Inventory.TryAdd(ItemId.EscapeRope,1));
             var random=state.RandomState;
             var before=world.Snapshot();
-            var menu=new WorldEventSession(world,new(),content.Events,state).Menus001!;
-            SelectUse(menu,ItemId.EscapeRope);Press(menu,CampaignMenuCommand001.Confirm);
+            var menu=new WorldEventSession(world,new(),content.Events,state).Menus!;
+            SelectUse(menu,ItemId.EscapeRope);Press(menu,CampaignMenuCommand.Confirm);
             Assert.Equal("Notice",menu.Page);
-            Assert.Contains("MAY, there's a time and place for",menu.Snapshot.FullFieldNotice002!);
+            Assert.Contains("MAY, there's a time and place for",menu.Snapshot.FullFieldNotice!);
             Assert.Equal(before.Position,world.Position);
             Assert.Equal(random,state.RandomState);
             Assert.Equal(1,state.Inventory.Count(ItemId.EscapeRope));
@@ -76,9 +76,9 @@ public sealed class FieldItemContext002Tests
         var state=ApplicationGameState.Empty(7);
         state.Inventory.TryAdd(ItemId.EscapeRope,1);
         var random=state.RandomState;
-        var menu=new WorldEventSession(world,new(),content.Events,state).Menus001!;
+        var menu=new WorldEventSession(world,new(),content.Events,state).Menus!;
         SelectUse(menu,ItemId.EscapeRope);
-        Assert.Throws<NotSupportedException>(()=>menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand001.Confirm));
+        Assert.Throws<NotSupportedException>(()=>menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand.Confirm));
         Assert.Equal(1,state.Inventory.Count(ItemId.EscapeRope));
         Assert.Equal(random,state.RandomState);
         Assert.Equal("BagAction",menu.Page);

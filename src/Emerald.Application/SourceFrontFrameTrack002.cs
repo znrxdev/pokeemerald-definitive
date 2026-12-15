@@ -4,18 +4,18 @@ namespace Emerald.Application;
 
 /// <summary>Verified source front image tracks. Frame zero keeps the approved
 /// anchor; a separate image never recalculates the sprite's placement.</summary>
-public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
-    SourceFrontFrameStep002[] Steps, string NormalSecondResource, string ShinySecondResource,
+public sealed record SourceFrontFrameTrack(ushort Species, string Family,
+    SourceFrontFrameStep[] Steps, string NormalSecondResource, string ShinySecondResource,
     string NormalSecondSHA256, string ShinySecondSHA256)
 {
-    private sealed record Document(int Schema, SourceFrontFrameTrack002[] Species);
-    private static readonly IReadOnlyList<SourceFrontFrameTrack002> Tracks = Load();
+    private sealed record Document(int Schema, SourceFrontFrameTrack[] Species);
+    private static readonly IReadOnlyList<SourceFrontFrameTrack> Tracks = Load();
     public string? FemaleNormalSecondResource { get; init; }
     public string? FemaleShinySecondResource { get; init; }
     public string? FemaleNormalSecondSHA256 { get; init; }
     public string? FemaleShinySecondSHA256 { get; init; }
     public int EndTick => 66 + Steps.Sum(step => step.Duration);
-    public static SourceFrontFrameTrack002? For(SpeciesId species, string family) =>
+    public static SourceFrontFrameTrack? For(SpeciesId species, string family) =>
         Tracks.SingleOrDefault(row => row.Species == (ushort)species && row.Family == family);
 
     public int FrameAt(int tick)
@@ -42,9 +42,9 @@ public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
         path is not null && path.StartsWith("res://", StringComparison.Ordinal) &&
         hash is { Length: 64 } && hash.All(char.IsAsciiHexDigit);
 
-    private static bool ValidFemaleResources(SourceFrontFrameTrack002 row)
+    private static bool ValidFemaleResources(SourceFrontFrameTrack row)
     {
-        bool distinctAppearance = SourceBattleAppearance002.Original.Any(asset =>
+        bool distinctAppearance = SourceBattleAppearance.Original.Any(asset =>
             asset.Species == row.Species && !asset.Player && asset.Female);
         return distinctAppearance
             ? Resource(row.FemaleNormalSecondResource, row.FemaleNormalSecondSHA256) &&
@@ -53,15 +53,15 @@ public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
                row.FemaleShinySecondResource, row.FemaleShinySecondSHA256) is (null, null, null, null);
     }
 
-    private static IReadOnlyList<SourceFrontFrameTrack002> Load()
+    private static IReadOnlyList<SourceFrontFrameTrack> Load()
     {
         var document = ApplicationData.Read<Document>("front-frame-tracks.json");
         document = document with { Species = [..document.Species,
-            ..SourceEvolutionResources105.ConsumerRows<SourceFrontFrameTrack002>("FrontFrameTracks")] };
+            ..SourceEvolutionResources.ConsumerRows<SourceFrontFrameTrack>("FrontFrameTracks")] };
         if (document.Schema != 1 || document.Species.Length == 0 ||
             document.Species.Select(row => row.Species).Distinct().Count() != document.Species.Length ||
             document.Species.Any(row => row.Species == 0 ||
-                !(SourceFrontMotion002.Supports(row.Family) || SourceAffineMotion002.SupportsFront(row.Family)) ||
+                !(SourceFrontMotion.Supports(row.Family) || SourceAffineMotion.SupportsFront(row.Family)) ||
                 row.Steps.Length == 0 || row.Steps.Any(step => step.Duration <= 0 || step.Frame is < 0 or > 1) ||
                 row.Steps.Sum(step => step.Duration) > 512 || row.Steps[0].Frame != 0 || row.Steps[^1].Frame != 0 ||
                 !Resource(row.NormalSecondResource, row.NormalSecondSHA256) ||
@@ -71,4 +71,4 @@ public sealed record SourceFrontFrameTrack002(ushort Species, string Family,
     }
 }
 
-public sealed record SourceFrontFrameStep002(int Frame, int Duration);
+public sealed record SourceFrontFrameStep(int Frame, int Duration);

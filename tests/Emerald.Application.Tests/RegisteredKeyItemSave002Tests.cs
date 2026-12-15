@@ -12,7 +12,7 @@ public sealed class RegisteredKeyItemSave002Tests
     {
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);return LegacyDailyFixture002.PreDailyNewGame(session);
     }
-    private static void Press(CampaignMenuSession001 menu,CampaignMenuCommand001 command)=>
+    private static void Press(CampaignMenuSession menu,CampaignMenuCommand command)=>
         Assert.True(menu.Handle(menu.Snapshot.Revision,command));
 
     [Fact]
@@ -20,21 +20,21 @@ public sealed class RegisteredKeyItemSave002Tests
     {
         var session=New();var state=session.GameState;var random=state.RandomState;
         state.Inventory.TryAdd(ItemId.WailmerPail,1);state.Inventory.TryAdd(ItemId.EscapeRope,1);
-        var menu=session.Events!.Menus001!;menu.OpenField();
-        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(menu,CampaignMenuCommand001.Down);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        while(menu.Snapshot.Pocket!=4)Press(menu,CampaignMenuCommand001.Right);
+        var menu=session.Events!.Menus!;menu.OpenField();
+        while(menu.Snapshot.Entries[menu.Snapshot.Selection]!="BAG")Press(menu,CampaignMenuCommand.Down);
+        Press(menu,CampaignMenuCommand.Confirm);
+        while(menu.Snapshot.Pocket!=4)Press(menu,CampaignMenuCommand.Right);
         Assert.Equal(ItemId.WailmerPail,menu.Snapshot.Items[0].Id);
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
         Assert.Equal(new[]{"USE","REGISTER","","CANCEL"},menu.Snapshot.Entries);
-        Press(menu,CampaignMenuCommand001.Right);Press(menu,CampaignMenuCommand001.Confirm);
-        Assert.Equal("Bag",menu.Page);Assert.Equal(ItemId.WailmerPail,menu.Snapshot.RegisteredKeyItem002);
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Right);Press(menu,CampaignMenuCommand.Confirm);
+        Assert.Equal("Bag",menu.Page);Assert.Equal(ItemId.WailmerPail,menu.Snapshot.RegisteredKeyItem);
+        Press(menu,CampaignMenuCommand.Confirm);
         Assert.Equal(new[]{"USE","DESELECT","","CANCEL"},menu.Snapshot.Entries);
-        Press(menu,CampaignMenuCommand001.Right);Press(menu,CampaignMenuCommand001.Confirm);
-        Assert.Equal((ItemId)0,state.RegisteredKeyItem002);
-        state.ToggleRegisteredKeyItem002(ItemId.WailmerPail);state.ToggleRegisteredKeyItem002(ItemId.EscapeRope);
-        Assert.Equal(ItemId.EscapeRope,state.RegisteredKeyItem002);
+        Press(menu,CampaignMenuCommand.Right);Press(menu,CampaignMenuCommand.Confirm);
+        Assert.Equal((ItemId)0,state.RegisteredKeyItem);
+        state.ToggleRegisteredKeyItem(ItemId.WailmerPail);state.ToggleRegisteredKeyItem(ItemId.EscapeRope);
+        Assert.Equal(ItemId.EscapeRope,state.RegisteredKeyItem);
         Assert.Equal(1,state.Inventory.Count(ItemId.WailmerPail));Assert.Equal(1,state.Inventory.Count(ItemId.EscapeRope));
         Assert.Equal(random,state.RandomState);
     }
@@ -45,13 +45,13 @@ public sealed class RegisteredKeyItemSave002Tests
     public void RegistrationAndKnownNoneRoundTripThroughTheExistingStore(bool deselect)
     {
         var session=New();session.GameState.Inventory.TryAdd(ItemId.WailmerPail,1);
-        session.GameState.ToggleRegisteredKeyItem002(ItemId.WailmerPail);
-        if(deselect)session.GameState.ToggleRegisteredKeyItem002(ItemId.WailmerPail);
+        session.GameState.ToggleRegisteredKeyItem(ItemId.WailmerPail);
+        if(deselect)session.GameState.ToggleRegisteredKeyItem(ItemId.WailmerPail);
         string before=JsonSerializer.Serialize(session.CaptureGameSave());
         var store=new GameSaveStore(Path.Combine(Path.GetTempPath(),"RegisteredItemV10",Guid.NewGuid().ToString("N")));
         Assert.True(store.Save("registered.json",session).Success);
         var loaded=store.Load("registered.json",New());Assert.True(loaded.Success,loaded.Reason);
-        Assert.Equal(deselect?(ItemId)0:ItemId.WailmerPail,loaded.Candidate!.GameState.RegisteredKeyItem002);
+        Assert.Equal(deselect?(ItemId)0:ItemId.WailmerPail,loaded.Candidate!.GameState.RegisteredKeyItem);
         Assert.Equal(before,JsonSerializer.Serialize(loaded.Candidate.CaptureGameSave()));
         Assert.Equal(session.GameState.PlayerIdentity,loaded.Candidate.GameState.PlayerIdentity);
     }
@@ -60,12 +60,12 @@ public sealed class RegisteredKeyItemSave002Tests
     public void LegacyV6AndV7RemainReadableAndDoNotInventRegistration()
     {
         var session=New();
-        foreach(var bytes in new[]{CampaignBerrySaveCodec002.Encode(session),CampaignPokedexSaveCodec002.Encode(session)})
+        foreach(var bytes in new[]{CampaignBerrySaveCodec.Encode(session),CampaignPokedexSaveCodec.Encode(session)})
         {
-            var decoded=GameSaveIdentityCodec001.Decode(bytes);Assert.Null(decoded.RegisteredKeyItem002);
-            var candidate=session.CreateGameSaveCandidate(decoded,advanceBerryTime002:false);
-            Assert.Null(candidate.GameState.RegisteredKeyItem002);
-            Assert.Equal(decoded.SchemaVersion,GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(candidate)).SchemaVersion);
+            var decoded=GameSaveIdentityCodec.Decode(bytes);Assert.Null(decoded.RegisteredKeyItem);
+            var candidate=session.CreateGameSaveCandidate(decoded,advanceBerryTime:false);
+            Assert.Null(candidate.GameState.RegisteredKeyItem);
+            Assert.Equal(decoded.SchemaVersion,GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(candidate)).SchemaVersion);
         }
     }
 
@@ -76,16 +76,16 @@ public sealed class RegisteredKeyItemSave002Tests
     {
         var session=mail?WrittenMail002Tests.WithCarrier(legacyRegistration:false):New();
         if(mail)WrittenMail002Tests.WriteLetter(session);
-        else session=session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(CampaignBerrySaveCodec002.Encode(session)),advanceBerryTime002:false);
-        session.GameState.Inventory.TryAdd(ItemId.WailmerPail,1);session.GameState.ToggleRegisteredKeyItem002(ItemId.WailmerPail);
-        var encoded=GameSaveIdentityCodec001.Encode(session);
+        else session=session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(CampaignBerrySaveCodec.Encode(session)),advanceBerryTime:false);
+        session.GameState.Inventory.TryAdd(ItemId.WailmerPail,1);session.GameState.ToggleRegisteredKeyItem(ItemId.WailmerPail);
+        var encoded=GameSaveIdentityCodec.Encode(session);
         using var document=JsonDocument.Parse(encoded);
         Assert.Equal(mail?9:6,document.RootElement.GetProperty("state").GetProperty("baseSave").GetProperty("schemaVersion").GetInt32());
-        var decoded=GameSaveIdentityCodec001.Decode(encoded);
-        var copy=New().CreateGameSaveCandidate(decoded,advanceBerryTime002:false);
-        Assert.Equal(ItemId.WailmerPail,copy.GameState.RegisteredKeyItem002);
+        var decoded=GameSaveIdentityCodec.Decode(encoded);
+        var copy=New().CreateGameSaveCandidate(decoded,advanceBerryTime:false);
+        Assert.Equal(ItemId.WailmerPail,copy.GameState.RegisteredKeyItem);
         Assert.Equal(JsonSerializer.Serialize(session.CaptureGameSave()),JsonSerializer.Serialize(copy.CaptureGameSave()));
-        Assert.Equal(session.GameState.PokedexPreferences002,copy.GameState.PokedexPreferences002);
+        Assert.Equal(session.GameState.PokedexPreferences,copy.GameState.PokedexPreferences);
         if(mail)Assert.Equal(session.Party.Active!.HeldMail002!.Words,copy.Party.Active!.HeldMail002!.Words);
     }
 
@@ -95,9 +95,9 @@ public sealed class RegisteredKeyItemSave002Tests
     [InlineData(ItemId.WailmerPail)]
     public void InvalidOrAbsentSelectionCannotChangeTheRegisteredOwner(ItemId item)
     {
-        var state=New().GameState;var before=state.RegisteredKeyItem002;
-        Assert.ThrowsAny<Exception>(()=>state.ToggleRegisteredKeyItem002(item));
-        Assert.Equal(before,state.RegisteredKeyItem002);
+        var state=New().GameState;var before=state.RegisteredKeyItem;
+        Assert.ThrowsAny<Exception>(()=>state.ToggleRegisteredKeyItem(item));
+        Assert.Equal(before,state.RegisteredKeyItem);
     }
 
     [Theory]
@@ -114,7 +114,7 @@ public sealed class RegisteredKeyItemSave002Tests
     [InlineData("duplicate")]
     public void CorruptV10AndNestedCampaignFailAtomicallyEvenWhenResigned(string mutation)
     {
-        var session=New();var before=GameSaveIdentityCodec001.Encode(session);
+        var session=New();var before=GameSaveIdentityCodec.Encode(session);
         var root=JsonNode.Parse(before)!;var payload=root["state"]!;var inner=payload["baseSave"]!;
         switch(mutation)
         {
@@ -135,7 +135,7 @@ public sealed class RegisteredKeyItemSave002Tests
         File.WriteAllText(Path.Combine(directory,"bad.json"),json);
         var result=new GameSaveStore(directory).Load("bad.json",session);
         Assert.False(result.Success,result.Reason);Assert.Null(result.Candidate);
-        Assert.Equal(before,GameSaveIdentityCodec001.Encode(session));
+        Assert.Equal(before,GameSaveIdentityCodec.Encode(session));
     }
 
     private static string Digest(JsonNode state)=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));

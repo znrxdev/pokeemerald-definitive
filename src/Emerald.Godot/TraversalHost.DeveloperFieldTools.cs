@@ -34,7 +34,7 @@ public partial class TraversalHost
     {
         var current = _session.Snapshot;
         if (_session.Catalogue.Find(current.Map) is not { } map) return;
-        string name = _session.SaveLocationName013(map.Id);
+        string name = _session.SaveLocationName(map.Id);
         _developerFieldMenu!.ShowNumber(DeveloperText.WarpX, name, current.X, 0, map.Width - 1, x =>
             _developerFieldMenu.ShowNumber(DeveloperText.WarpY, name, current.Y, 0, map.Height - 1,
                 y => DeveloperWarp(new(map.Id, (ushort)x, (ushort)y)), ShowDeveloperCoordinates), ShowDeveloperMap);
@@ -63,7 +63,7 @@ public partial class TraversalHost
     }
 
     private string DeveloperMapName(string map) =>
-        _session.Catalogue.Find(map) is null ? map : _session.SaveLocationName013(map);
+        _session.Catalogue.Find(map) is null ? map : _session.SaveLocationName(map);
 
     private void ToggleDeveloperCollision()
     {
@@ -128,7 +128,7 @@ public partial class TraversalHost
             _developerFieldMenu.Status(DeveloperText.MoneySet);
         }, ShowDeveloperInventory);
 
-    private void ShowDeveloperItems(string title, Func<CampaignItemDefinition001, bool> include, bool remove = false)
+    private void ShowDeveloperItems(string title, Func<CampaignItemDefinition, bool> include, bool remove = false)
     {
         void CloseItem() => ShowDeveloperItems(title, include, remove);
         var bag = _session.GameState.Inventory;
@@ -138,7 +138,7 @@ public partial class TraversalHost
             .ToArray(), ShowDeveloperInventory, DeveloperText.NoItems, filterable: true);
     }
 
-    private void ShowDeveloperItemQuantity(CampaignItemDefinition001 item, bool remove, Action back)
+    private void ShowDeveloperItemQuantity(CampaignItemDefinition item, bool remove, Action back)
     {
         ushort count = _session.GameState.Inventory.Count(item.Item);
         if (!remove && item.Pocket == "POCKET_KEY_ITEMS" && count > 0)

@@ -1,6 +1,6 @@
 using Emerald.Core;
 using Xunit;
-using static Emerald.Application.CampaignMenuCommand001;
+using static Emerald.Application.CampaignMenuCommand;
 
 namespace Emerald.Application.Tests;
 
@@ -15,14 +15,14 @@ public sealed class PcStorageItemHand005Tests
             new(SpeciesId.Mudkip,5,135,NatureId.Hardy,default,default,67),[new(33,3,56)],heldItem:item);
         var first=Mon(1,ItemId.Potion);
         var other=Mon(2,ItemId.Awakening);
-        var storage=session.GameState.CampaignServices005!.Storage;
+        var storage=session.GameState.CampaignServices!.Storage;
         storage.PlaceFromPc(new(0,0),first);
         storage.PlaceFromPc(new(0,1),other);
-        var menu=session.Events!.Menus001!;
+        var menu=session.Events!.Menus!;
         Assert.False(menu.Execute("move-items-test","StorageMenu"));
         var random=session.GameState.RandomState;
-        void Press(CampaignMenuCommand001 key=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,key));
-        void FinishMotion(){while(menu.Snapshot.Storage?.ItemMotion is not null)menu.TickSourceUi005();}
+        void Press(CampaignMenuCommand key=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,key));
+        void FinishMotion(){while(menu.Snapshot.Storage?.ItemMotion is not null)menu.TickSourceUi();}
         var initialBag=session.GameState.Inventory.Count(ItemId.Awakening);
         Press(Down);Press(Down);Press(Down);Press();
         Press();
@@ -30,12 +30,12 @@ public sealed class PcStorageItemHand005Tests
         Press(Down);Press(Down);Press();
         Assert.Equal(0,menu.Snapshot.Storage!.ItemInfo!.Columns);
         Press(Cancel); // Opening cannot be interrupted.
-        for (int i=0; i<21; i++) menu.TickSourceUi005();
+        for (int i=0; i<21; i++) menu.TickSourceUi();
         Assert.Equal(21,menu.Snapshot.Storage!.ItemInfo!.Columns);
         Assert.Equal("Restores the HP of\na Pokémon by\n20 points.",menu.Snapshot.Storage.ItemInfo.Description);
         Assert.Equal(first,storage.Get(new(0,0)));
         Press(Right);
-        for (int i=0; i<21; i++) menu.TickSourceUi005();
+        for (int i=0; i<21; i++) menu.TickSourceUi();
         Assert.Null(menu.Snapshot.Storage!.ItemInfo);
         Assert.Equal(0,menu.Snapshot.Storage.Position);
         Assert.Equal(random,session.GameState.RandomState);
@@ -43,7 +43,7 @@ public sealed class PcStorageItemHand005Tests
         Assert.True(menu.Snapshot.Storage!.QuickAction);
         Press();
         Assert.Equal(ItemId.Potion,menu.Snapshot.Storage!.ItemHand!.Item);
-        Assert.Equal(StorageItemMotionKind005.Take,menu.Snapshot.Storage.ItemMotion!.Kind);
+        Assert.Equal(StorageItemMotionKind.Take,menu.Snapshot.Storage.ItemMotion!.Kind);
         FinishMotion();
         Assert.Empty(menu.Snapshot.Storage!.Actions);
         Press(Select);
@@ -53,7 +53,7 @@ public sealed class PcStorageItemHand005Tests
         Press();
         Assert.Equal(ItemId.Potion,storage.Get(new(0,1))!.HeldItem);
         Assert.Equal(ItemId.Awakening,menu.Snapshot.Storage!.ItemHand!.Item);
-        Assert.Equal(StorageItemMotionKind005.Switch,menu.Snapshot.Storage.ItemMotion!.Kind);
+        Assert.Equal(StorageItemMotionKind.Switch,menu.Snapshot.Storage.ItemMotion!.Kind);
         Assert.Null(menu.Snapshot.Storage.Notice);
         FinishMotion();
         Assert.Equal(initialBag,session.GameState.Inventory.Count(ItemId.Awakening));
@@ -62,7 +62,7 @@ public sealed class PcStorageItemHand005Tests
         Press(Cancel);Assert.False(menu.Snapshot.Storage!.ItemHand!.PutInBag);
         Assert.Equal(initialBag,session.GameState.Inventory.Count(ItemId.Awakening));
         Press(Cancel);Press();
-        Assert.Equal(StorageItemMotionKind005.PutAway,menu.Snapshot.Storage!.ItemMotion!.Kind);
+        Assert.Equal(StorageItemMotionKind.PutAway,menu.Snapshot.Storage!.ItemMotion!.Kind);
         FinishMotion();
         Assert.Null(menu.Snapshot.Storage!.ItemHand);
         Assert.Null(storage.Get(new(0,0))!.HeldItem);

@@ -79,7 +79,7 @@ public partial class TraversalHost
         await WalkToService(14, 11);
         await ForgeStep(Facing.Right);
         if (_session.Snapshot is not { Map: OldaleTown, X: 15, Y: 11 } ||
-            _session.SourceMapMusic005 != "MUS_OLDALE" ||
+            _session.SourceMapMusic != "MUS_OLDALE" ||
             !_session.Actors.Any(actor => actor.LocalId == "LOCALID_1" && actor.X == 16 && actor.Y == 11))
             throw new InvalidOperationException($"The registered town, music or actor changed: {_session.Snapshot}.");
         string text = mode == "oldale-edited" || mode == "oldale-reload" && _forgeLaunch is not null

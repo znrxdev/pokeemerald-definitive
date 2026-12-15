@@ -63,7 +63,7 @@ public sealed class GameSaveV1Tests
     private static void Win(TraversalSession s)
     {
         Assert.True(s.Interact().Accepted); string id = s.Events!.Snapshot.ExecutionId!; Confirm(s);
-        for (int i = 0; i < 2; i++) Assert.NotNull(s.Events.SubmitTrainerMove098(id, MoveId.QuickAttack));
+        for (int i = 0; i < 2; i++) Assert.NotNull(s.Events.SubmitTrainerMove(id, MoveId.QuickAttack));
         Confirm(s); Confirm(s); s.Tick(null);
         Assert.Null(s.SaveBlockedReason); Assert.Equal(64u, s.GameState.Wallet.Money);
     }
@@ -252,7 +252,7 @@ public sealed class GameSaveV1Tests
     public void AConfirmedLossCanPersistItsFaintedActiveSlotWithoutHealingOrReward()
     {
         var s = Create(lose: true); Assert.True(s.Interact().Accepted); string id = s.Events!.Snapshot.ExecutionId!; Confirm(s);
-        s.Events.SubmitTrainerMove098(id, MoveId.Growl); s.Tick(null);
+        s.Events.SubmitTrainerMove(id, MoveId.Growl); s.Tick(null);
         var store = new GameSaveStore(FreshDirectory()); Assert.True(store.Save("loss.json", s).Success);
         var loaded = store.Load("loss.json", Create()); Assert.True(loaded.Success, loaded.Reason);
         Assert.True(loaded.Candidate!.Party.Active!.IsFainted); Assert.Equal(0, loaded.Candidate.Party.ActiveSlot);
@@ -302,7 +302,7 @@ public sealed class GameSaveV1Tests
         foreach (var session in new[] { continuous, loaded.Candidate! })
         {
             Assert.True(session.Interact().Accepted); string execution = session.Events!.Snapshot.ExecutionId!;
-            Confirm(session); Assert.NotNull(session.Events.SubmitTrainerMove098(execution, MoveId.QuickAttack));
+            Confirm(session); Assert.NotNull(session.Events.SubmitTrainerMove(execution, MoveId.QuickAttack));
         }
         Assert.Equal(continuous.GameState.RandomState, loaded.Candidate!.GameState.RandomState);
         Assert.Equal(JsonSerializer.Serialize(continuous.Party.Snapshot()), JsonSerializer.Serialize(loaded.Candidate.Party.Snapshot()));
@@ -315,7 +315,7 @@ public sealed class GameSaveV1Tests
     {
         var s = Create(); Win(s); string dir = FreshDirectory(); var store = new GameSaveStore(dir);
         Assert.True(store.Save("safe.json", s).Success); byte[] previous = File.ReadAllBytes(Path.Combine(dir, "safe.json"));
-        Assert.True(s.Interact().Accepted); Assert.Equal(TrainerCampaignPhase098.Completed, s.Events!.TrainerBattles!.Phase);
+        Assert.True(s.Interact().Accepted); Assert.Equal(TrainerCampaignPhase.Completed, s.Events!.TrainerBattles!.Phase);
         Assert.Equal("Route102_Text_RickPostBattle", s.Events.Snapshot.Dialogue!.MessageId);
         Assert.False(store.Save("safe.json", s).Success); Assert.Equal(previous, File.ReadAllBytes(Path.Combine(dir, "safe.json")));
         Confirm(s); Assert.True(store.Save("safe.json", s).Success);

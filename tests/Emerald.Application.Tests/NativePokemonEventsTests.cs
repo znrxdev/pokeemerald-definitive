@@ -121,13 +121,13 @@ public sealed class NativePokemonEventsTests
         if (submit)
         {
             foreach (char character in "BUD")
-                Assert.True(naming.Editor005.Type(character));
-            naming.Editor005.Submit();
+                Assert.True(naming.Editor.Type(character));
+            naming.Editor.Submit();
         }
         else
-            naming.Editor005.Abandon();
+            naming.Editor.Abandon();
 
-        Assert.True(game.Events.SubmitNickname(naming.ExecutionId, naming.Editor005.Result));
+        Assert.True(game.Events.SubmitNickname(naming.ExecutionId, naming.Editor.Result));
         Assert.False(game.Events.SubmitNickname(naming.ExecutionId, "AGAIN"));
         game.Tick(null);
         Assert.Null(game.Events.Nickname);
@@ -186,7 +186,7 @@ public sealed class NativePokemonEventsTests
         world.MarkFreshNewGame();
         var state = ApplicationGameState.Empty(42);
         state.InitializeExplicitDiagnosticIdentity(0xAABBCCDD);
-        state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
+        state.CampaignServices = new(state.Party) { Acquisition = CampaignAcquisitionState.Fresh() };
         var party = new AuthoredPartyEvents(state, world, new(state.Party));
 
         var expectedRandom = state.Random;
@@ -207,7 +207,7 @@ public sealed class NativePokemonEventsTests
             0, 0, false, false), member.Origin005);
         Assert.Equal((byte)0, member.Pokerus);
         Assert.Equal(member.Personality, party.ReceivedPokemon(Receipt));
-        Assert.Contains(species, state.CampaignServices005.Acquisition006.Pokedex!.Caught);
+        Assert.Contains(species, state.CampaignServices.Acquisition.Pokedex!.Caught);
         Assert.False(world.Vars.ContainsKey("VAR_STARTER_MON"));
         Assert.False(party.TryGivePokemon((ushort)species, 5, Receipt));
         Assert.Equal(1, state.Party.Count);
@@ -223,7 +223,7 @@ public sealed class NativePokemonEventsTests
         world.MarkFreshNewGame();
         var state = game.GameState;
         state.InitializeExplicitDiagnosticIdentity(0xAABBCCDD);
-        state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
+        state.CampaignServices = new(state.Party) { Acquisition = CampaignAcquisitionState.Fresh() };
         var party = new AuthoredPartyEvents(state, world, new(state.Party));
 
         Assert.True(party.TryGivePokemon(Species, 5, Receipt));
@@ -234,7 +234,7 @@ public sealed class NativePokemonEventsTests
         Assert.Equal("TEST", origin.TrainerName);
         Assert.Equal(1, origin.TrainerGender);
         Assert.Equal((byte)ItemId.PokeBall, origin.BallId);
-        Assert.Contains(SpeciesId.Treecko, state.CampaignServices005.Acquisition006.Pokedex!.Caught);
+        Assert.Contains(SpeciesId.Treecko, state.CampaignServices.Acquisition.Pokedex!.Caught);
     }
 
     [Fact]
@@ -270,8 +270,8 @@ public sealed class NativePokemonEventsTests
     {
         var game = Prepare([new UnlockPokedexAction(), new UnlockPokedexAction()]);
         var state = game.GameState;
-        state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
-        var dex = state.CampaignServices005.Acquisition006.Pokedex!;
+        state.CampaignServices = new(state.Party) { Acquisition = CampaignAcquisitionState.Fresh() };
+        var dex = state.CampaignServices.Acquisition.Pokedex!;
         dex.RegisterCaught(SpeciesId.Treecko);
         dex.RegisterSeen(SpeciesId.Zigzagoon);
         var before = state.RandomState;

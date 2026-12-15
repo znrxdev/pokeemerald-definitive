@@ -177,15 +177,15 @@ public sealed class FollowerTests
     public void PartyMenuSelectsAndStopsFollowingThroughItsOrdinaryCommands()
     {
         var session = Create(withMenus: true);
-        var menu = session.Events!.Menus001!;
+        var menu = session.Events!.Menus!;
         var personality = session.Party.Active!.Personality;
         session.ConfigureFollowerMenu(member => member.Personality == personality);
         menu.OpenField();
         Select(menu, "POKéMON");
-        Press(menu, CampaignMenuCommand001.Confirm);
+        Press(menu, CampaignMenuCommand.Confirm);
         Select(menu, "FOLLOW");
         Assert.Equal(personality, session.FollowerPersonality);
-        Press(menu, CampaignMenuCommand001.Confirm);
+        Press(menu, CampaignMenuCommand.Confirm);
         Select(menu, "STOP FOLLOW");
         Assert.Null(session.FollowerPersonality);
     }
@@ -261,14 +261,14 @@ public sealed class FollowerTests
         Assert.Equal(new FollowerPose(expected.To, expected.To, expected.Facing), session.Follower!.Value.Pose);
     }
 
-    private static void Press(CampaignMenuSession001 menu, CampaignMenuCommand001 command) =>
+    private static void Press(CampaignMenuSession menu, CampaignMenuCommand command) =>
         Assert.True(menu.Handle(menu.Snapshot.Revision, command));
 
-    private static void Select(CampaignMenuSession001 menu, string label)
+    private static void Select(CampaignMenuSession menu, string label)
     {
         Assert.Contains(label, menu.Snapshot.Entries);
-        while (menu.Snapshot.Entries[menu.Snapshot.Selection] != label) Press(menu, CampaignMenuCommand001.Down);
-        Press(menu, CampaignMenuCommand001.Confirm);
+        while (menu.Snapshot.Entries[menu.Snapshot.Selection] != label) Press(menu, CampaignMenuCommand.Down);
+        Press(menu, CampaignMenuCommand.Confirm);
     }
 
     private static TraversalSession Create(bool withMenus = false)

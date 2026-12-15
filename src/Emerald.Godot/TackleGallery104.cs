@@ -10,7 +10,7 @@ public partial class TackleGallery104 : Control
     private SubViewport _view=null!;
     private BattleOverlay066 _overlay=null!;
     private OriginalCampaignSound005 _sound=null!;
-    private readonly BattleVisualPlayback003 _playback=new();
+    private readonly BattleVisualPlayback _playback=new();
     private readonly List<object> _results=[],_frames=[],_audio=[];
     private string _output="",_name="";
     private int _case;
@@ -59,7 +59,7 @@ public partial class TackleGallery104 : Control
             player.Species,foe.Species,player.Level,foe.Level,battle.PlayerHp,player.CalculateStats().Hp,
             battle.OpponentHp,foe.CalculateStats().Hp,
             [new(own,MoveCatalog.Get(own).Name,battle.PlayerPp[own],MoveCatalog.Get(own).Pp)],null,_random.Capture())
-            {PlayerIdentity003=100,OpponentIdentity003=200,PlayerName="MUDKIP",OpponentName="ZIGZAGOON"};
+            {PlayerIdentity=100,OpponentIdentity=200,PlayerName="MUDKIP",OpponentName="ZIGZAGOON"};
         _before=Snapshot(1);
         _playback.Observe(_before,false,battleScenes:c.Scenes);_playback.CompleteForTest();
         TurnResult turn;
@@ -100,14 +100,14 @@ public partial class TackleGallery104 : Control
                 _case++;StartCase();return;
             }
             var sample=_playback.Sample;Render();
-            if(sample.Event is {NativeTackle104:true} or {Kind:BattleVisualKind003.HitFeedback104})
+            if(sample.Event is {NativeTackle:true} or {Kind:BattleVisualKind.HitFeedback})
             {Capture(sample);return;}
             _sound.ObserveBattleMove008(sample,1);
             if(!_playback.ConfirmMessage())_playback.Advance();
         }
         catch(Exception ex){Fail(ex);}
     }
-    private async void Capture(BattleVisualSample003 sample)
+    private async void Capture(BattleVisualSample sample)
     {
         _capturing=true;
         try
@@ -117,12 +117,12 @@ public partial class TackleGallery104 : Control
             using var image=_view.GetTexture().GetImage();
             if(image.SavePng(Path.Combine(_output,label+".png"))!=Error.Ok)throw new IOException(label);
             _frames.Add(new{Case=_name,Label=label,Kind=sample.Event.Kind.ToString(),sample.Tick,
-                Frame=sample.Event.NativeTackle104?SourceTacklePresentation104.At(sample.Tick,sample.Event.Actor):(object?)null,
+                Frame=sample.Event.NativeTackle?SourceTacklePresentation.At(sample.Tick,sample.Event.Actor):(object?)null,
                 Geometry=_overlay.Geometry.ToArray(),Snapshot=sample.Snapshot});
-            if(sample.Event.NativeTackle104&&sample.Tick==SourceTacklePresentation104.SoundTick)
-                _audio.Add(new{Case=_name,Tick=sample.Tick,Cue=SourceTacklePresentation104.Sound,
+            if(sample.Event.NativeTackle&&sample.Tick==SourceTacklePresentation.SoundTick)
+                _audio.Add(new{Case=_name,Tick=sample.Tick,Cue=SourceTacklePresentation.Sound,
                     Actor=sample.Event.Actor^1});
-            if(sample.Event.Kind==BattleVisualKind003.HitFeedback104&&sample.Tick==0)
+            if(sample.Event.Kind==BattleVisualKind.HitFeedback&&sample.Tick==0)
                 _audio.Add(new{Case=_name,Tick=sample.Tick,Cue=sample.Event.Sound.Cue,Actor=sample.Event.Actor});
             _sound.ObserveBattleMove008(sample,1);
             _playback.Advance();

@@ -16,14 +16,14 @@ public partial class BattleOverlay066
     private bool DrawTrainerIntroduction002()
     {
         if (Visual003 is not { Event: { } clip } sample ||
-            SourceTrainerIntroduction002.For(sample.TrainerSymbol) is not { } source) return false;
-        bool entrance = clip.Kind == BattleVisualKind003.TrainerEntrance && clip.Actor == 1;
-        bool waiting = clip.Kind == BattleVisualKind003.TrainerPartySummary002 || clip.MessageTag008 == "TrainerChallenge";
-        bool leaving = clip.Kind == BattleVisualKind003.TrainerExit;
-        bool enemySend = clip is { Kind: BattleVisualKind003.SendOut, Actor: 1 } || clip.MessageTag008 == "TrainerSendOut";
+            SourceTrainerIntroduction.For(sample.TrainerSymbol) is not { } source) return false;
+        bool entrance = clip.Kind == BattleVisualKind.TrainerEntrance && clip.Actor == 1;
+        bool waiting = clip.Kind == BattleVisualKind.TrainerPartySummary || clip.MessageTag == "TrainerChallenge";
+        bool leaving = clip.Kind == BattleVisualKind.TrainerExit;
+        bool enemySend = clip is { Kind: BattleVisualKind.SendOut, Actor: 1 } || clip.MessageTag == "TrainerSendOut";
         if (enemySend && sample.PlayerVisible) return false;
         if (!entrance && !waiting && !leaving && !enemySend) return false;
-        var centers = entrance ? SourcePartySummary002.TrainerCenters(sample.Tick) : (PlayerX:80,OpponentX:176);
+        var centers = entrance ? SourcePartySummary.TrainerCenters(sample.Tick) : (PlayerX:80,OpponentX:176);
         if (leaving)
         {
             int delta = ((104 << 8) / 35) | 1;
@@ -45,7 +45,7 @@ public partial class BattleOverlay066
 
     private void DrawPartySummary002()
     {
-        if (Visual003?.PartySummary002 is not { } views) return;
+        if (Visual003?.PartySummary is not { } views) return;
         _summaryBar002 ??= GD.Load<Texture2D>("res://TrainerIntroOriginal002/ball_status_bar.png");
         _summaryBalls002 ??= GD.Load<Texture2D>("res://TrainerIntroOriginal002/ball_display.png");
         ulong background = _background.GetInstanceId();
@@ -53,7 +53,7 @@ public partial class BattleOverlay066
             _summaryBackgrounds002[background] = back = _background.GetImage();
         foreach (var view in views)
         {
-            var frame = SourcePartySummary002.At(view);
+            var frame = SourcePartySummary.At(view);
             _geometry.Add(new { kind="partySummary",view.Player,view.Tick,view.ExitTick,view.Icons,Frame=frame });
             if (frame.Blend == 0) continue;
             string key = $"{background}/{view.Player}/{Math.Min(view.Tick,90)}/{view.ExitTick}/{string.Join(',',view.Icons)}";

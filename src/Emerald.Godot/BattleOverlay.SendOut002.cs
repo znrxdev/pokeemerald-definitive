@@ -4,17 +4,17 @@ using Godot;
 
 public partial class BattleOverlay066
 {
-    private (SourceSendOut002 Animation,SourceSendOutFrame002 Frame,int Tick)? NativeSendOut002 =>
-        Visual003 is {Event.NativeSendOut002:{ } source} sample
-            ?(source,source.At(sample.Tick+sample.Event.NativeSendOutOffset002),sample.Tick+sample.Event.NativeSendOutOffset002):null;
+    private (SourceSendOut Animation,SourceSendOutFrame Frame,int Tick)? NativeSendOut =>
+        Visual003 is {Event.NativeSendOut:{ } source} sample
+            ?(source,source.At(sample.Tick+sample.Event.NativeSendOutOffset),sample.Tick+sample.Event.NativeSendOutOffset):null;
 
     private void DrawNativeSendOut002()
     {
-        if(NativeSendOut002 is not { } current)return;
+        if(NativeSendOut is not { } current)return;
         var (source,frame,tick)=current;
-        if(source.Player&&source.InitialTrainer&&SourceWallyPresentation002.SendingTrainerX(tick) is { } x)
+        if(source.Player&&source.InitialTrainer&&SourceWallyPresentation.SendingTrainerX(tick) is { } x)
         {
-            int image=SourceWallyPresentation002.BackFrame(tick);
+            int image=SourceWallyPresentation.BackFrame(tick);
             DrawPlayerTrainerBack002(Visual003!.PlayerGender,x,image);
             _geometry.Add(new{kind="sendingTrainer",source.Player,Frame=image,CenterX=x,CenterY=80});
         }
@@ -28,7 +28,7 @@ public partial class BattleOverlay066
 
     private bool DrawNativeSendOutBattler002(Texture2D original,int x,int y,bool player)
     {
-        if(NativeSendOut002 is not { } current||current.Animation.Player!=player)return false;
+        if(NativeSendOut is not { } current||current.Animation.Player!=player)return false;
         var (animation,frame,tick)=current;
         if(frame.Ball.MonScale==0)return true;
         var ball=animation.Ball;

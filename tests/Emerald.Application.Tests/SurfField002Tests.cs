@@ -28,7 +28,7 @@ public sealed class SurfField002Tests
         NativeTraversalContent worldContent = native is null ? new(original.Catalogue, content) :
             NativeWorldAdapter.Adapt(native, new string('a', 64), original.Catalogue.Maps, content);
         var shell = new TraversalSession(worldContent.Maps, map, x, y, Facing.Right, eventContent: worldContent.Events,
-            options: new(TextSpeed.Instant), clockState: original.Events!.ClockState.Fork002());
+            options: new(TextSpeed.Instant), clockState: original.Events!.ClockState.Fork());
         var random = new Sfc32Random(7);
         var mon = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref random);
         if (learned) mon = mon with { Moves = [.. mon.Moves, new(57, 15, 15)] };
@@ -37,7 +37,7 @@ public sealed class SurfField002Tests
         var flags = badge ? new List<string> { "FLAG_BADGE05_GET" } : [];
         if (native is not null)
         {
-            original.GameState.CampaignServices005!.Acquisition006!.ReceiveSourcePokedex();
+            original.GameState.CampaignServices!.Acquisition!.ReceiveSourcePokedex();
             Assert.True(original.GameState.Inventory.TryAdd(ItemId.MasterBall, 1));
             flags.AddRange(["FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED"]);
         }
@@ -51,10 +51,10 @@ public sealed class SurfField002Tests
             Variables = owner.World.Variables, Flags = flags.ToArray()
         };
         return shell.CreateGameSaveCandidate(owner with { World = world, Actors = location.Actors },
-            original.GameState.PlayerIdentity, services: original.CaptureCampaignServices005(),
-            acquisition: original.GameState.CampaignServices005!.Acquisition006!.Capture(),
-            stacks008: original.GameState.Inventory.StackSnapshot().ToArray(),
-            campaignBerries002: original.CaptureCampaignStateV2());
+            original.GameState.PlayerIdentity, services: original.CaptureCampaignServices(),
+            acquisition: original.GameState.CampaignServices!.Acquisition!.Capture(),
+            stacks: original.GameState.Inventory.StackSnapshot().ToArray(),
+            campaignBerries: original.CaptureCampaignStateV2());
     }
 
     private static void AnswerShore(TraversalSession session, bool accept)
@@ -69,10 +69,10 @@ public sealed class SurfField002Tests
                 Assert.True(events.SelectChoice(choice.ExecutionId, choice.Revision, accept).Accepted);
             else if (dialogue is not null && events.CanConfirmDialogue)
                 Assert.True(EventProductCommands.Activate(session).Accepted);
-            if (!session.SurfOwnsInput002) session.Tick(null);
+            if (!session.SurfOwnsInput) session.Tick(null);
         }
         Assert.False(events.IsActive, events.Snapshot.LastResult);
-        Assert.Equal(accept, session.SurfOwnsInput002);
+        Assert.Equal(accept, session.SurfOwnsInput);
     }
 
     [Theory]
@@ -86,7 +86,7 @@ public sealed class SurfField002Tests
         Assert.False(EventProductCommands.Activate(session).Accepted);
         Assert.True(session.TryCommand(Facing.Right));
         for (int i = 0; i < 8; i++) session.Tick(null);
-        Assert.False(session.IsSurfing002);
+        Assert.False(session.IsSurfing);
         Assert.Equal((39, 2), (session.Snapshot.X, session.Snapshot.Y));
         Assert.Equal(before, session.GameState.RandomState);
     }
@@ -121,7 +121,7 @@ public sealed class SurfField002Tests
             Assert.Null(session.Follower);
             session.Tick(null);
         }
-        Assert.True(session.IsSurfing002);
+        Assert.True(session.IsSurfing);
         Assert.Equal(personality, session.FollowerPersonality);
 
         Assert.True(session.TryCommand(Facing.Left));
@@ -133,7 +133,7 @@ public sealed class SurfField002Tests
             Assert.Null(session.Follower);
             session.Tick(null);
         }
-        Assert.False(session.IsSurfing002);
+        Assert.False(session.IsSurfing);
         Assert.True(session.TryCommand(Facing.Left));
         for (int tick = 0; tick < TraversalSession.WalkTicks; tick++) session.Tick(null);
         Assert.Equal(personality, session.Follower!.Value.Member.Personality);
@@ -150,10 +150,10 @@ public sealed class SurfField002Tests
         var member = session.Party.Active;
         AnswerShore(session, true);
         var durations = new Dictionary<string, int>();
-        var windows = new Dictionary<(string Phase,int Elapsed),SurfFieldEffectSnapshot002>();
-        while (session.SurfOwnsInput002)
+        var windows = new Dictionary<(string Phase,int Elapsed),SurfFieldEffectSnapshot>();
+        while (session.SurfOwnsInput)
         {
-            var effect = session.SurfEffect002!;
+            var effect = session.SurfEffect!;
             string phase = effect.Phase;
             if (phase != "Jump") windows.Add((phase,effect.Elapsed),effect);
             durations[phase] = durations.GetValueOrDefault(phase) + 1;
@@ -171,8 +171,8 @@ public sealed class SurfField002Tests
         Assert.Equal(-80, windows[("MonExit",11)].MonX);
         Assert.Equal(windows[("BannerRestore",0)].StreakOffset, windows[("BannerRestore",1)].StreakOffset);
         Assert.Equal((40, 2, 1), (session.Snapshot.X, session.Snapshot.Y, (int)session.Snapshot.Elevation));
-        Assert.True(session.IsSurfing002);
-        Assert.Equal("MUS_SURF", session.SourceMapMusic005);
+        Assert.True(session.IsSurfing);
+        Assert.Equal("MUS_SURF", session.SourceMapMusic);
         Assert.Same(member, session.Party.Active);
         Assert.Equal(before, session.GameState.RandomState);
 
@@ -182,8 +182,8 @@ public sealed class SurfField002Tests
         var loaded = store.Load("surf.json", session);
         Assert.True(loaded.Success, loaded.Reason);
         var copy = loaded.Candidate!;
-        Assert.True(copy.IsSurfing002);
-        Assert.Equal("MUS_SURF", copy.SourceMapMusic005);
+        Assert.True(copy.IsSurfing);
+        Assert.Equal("MUS_SURF", copy.SourceMapMusic);
         Assert.Equal(before, copy.GameState.RandomState);
         Assert.Equal(session.GameState.PlayerIdentity, copy.GameState.PlayerIdentity);
         Assert.Equal(member!.Moves.ToArray(), copy.Party.Active!.Moves.ToArray());
@@ -194,9 +194,9 @@ public sealed class SurfField002Tests
         Assert.Equal("SurfDismount", copy.Snapshot.Phase);
         Assert.Equal(32, copy.Snapshot.RemainingTicks);
         for (int i = 0; i < 32; i++) copy.Tick(null);
-        Assert.False(copy.IsSurfing002);
+        Assert.False(copy.IsSurfing);
         Assert.Equal((39, 2, 3), (copy.Snapshot.X, copy.Snapshot.Y, (int)copy.Snapshot.Elevation));
-        Assert.Equal("MUS_ROUTE101", copy.SourceMapMusic005);
+        Assert.Equal("MUS_ROUTE101", copy.SourceMapMusic);
         Assert.Null(copy.SaveBlockedReason);
     }
 
@@ -204,24 +204,24 @@ public sealed class SurfField002Tests
     public void PartyActionStartsTheSameEffectWithItsOwnSelectedMember()
     {
         var session = AtShore(PlayerAvatar.May, true, true, "MAP_ROUTE103", 21, 8);
-        var menu = session.Events!.Menus001!;
-        void Command(CampaignMenuCommand001 command) => Assert.True(menu.Handle(menu.Snapshot.Revision, command));
+        var menu = session.Events!.Menus!;
+        void Command(CampaignMenuCommand command) => Assert.True(menu.Handle(menu.Snapshot.Revision, command));
         void Choose(string entry)
         {
             for (int i = 0; i < 12 && menu.Snapshot.Entries[menu.Snapshot.Selection] != entry; i++)
-                Command(CampaignMenuCommand001.Down);
+                Command(CampaignMenuCommand.Down);
             Assert.Equal(entry, menu.Snapshot.Entries[menu.Snapshot.Selection]);
-            Command(CampaignMenuCommand001.Confirm);
+            Command(CampaignMenuCommand.Confirm);
         }
         menu.OpenField();
         Choose("POKéMON");
-        Command(CampaignMenuCommand001.Confirm);
+        Command(CampaignMenuCommand.Confirm);
         Choose("SURF");
         Assert.False(menu.IsOpen);
         Assert.Null(session.Events.Choice);
-        Assert.Equal(SpeciesId.Mudkip, session.SurfEffect002?.Species);
+        Assert.Equal(SpeciesId.Mudkip, session.SurfEffect?.Species);
         for (int i = 0; i < 139; i++) session.Tick(null);
-        Assert.True(session.IsSurfing002);
+        Assert.True(session.IsSurfing);
         Assert.Equal((22, 8), (session.Snapshot.X, session.Snapshot.Y));
         Assert.True(session.TryCommand(Facing.Right, runHeld: true));
         Assert.Equal(8, session.Snapshot.RemainingTicks);
@@ -229,10 +229,10 @@ public sealed class SurfField002Tests
     }
 
     [Theory]
-    [InlineData("MAP_ROUTE102",39,2,16,183,21,CampaignBattleTerrain002.Pond)]
-    [InlineData("MAP_ROUTE103",21,8,21,72,26,CampaignBattleTerrain002.Water)]
+    [InlineData("MAP_ROUTE102",39,2,16,183,21,CampaignBattleTerrain.Pond)]
+    [InlineData("MAP_ROUTE103",21,8,21,72,26,CampaignBattleTerrain.Water)]
     public void ACompletedOrdinarySurfStepStartsTheSharedBattleWithTheSourceWaterProfile(
-        string map, ushort shoreX, ushort y, int behavior, ushort species, byte level, CampaignBattleTerrain002 terrain)
+        string map, ushort shoreX, ushort y, int behavior, ushort species, byte level, CampaignBattleTerrain terrain)
     {
         var session = AtShore(PlayerAvatar.Brendan, true, true, map, shoreX, y, seed: 3,
             encounterRandom: new Sfc32State(999046198, 352751775, 428208637, 17, 1));
@@ -240,7 +240,7 @@ public sealed class SurfField002Tests
         var member = session.Party.Active;
         AnswerShore(session, true);
         for (int i = 0; i < 139; i++) session.Tick(null);
-        Assert.True(session.IsSurfing002);
+        Assert.True(session.IsSurfing);
         Assert.Empty(session.WildObservations);
         Assert.Equal(before, session.GameState.RandomState);
         for (int i = 0; i < 12; i++) session.Tick(null);
@@ -286,10 +286,10 @@ public sealed class SurfField002Tests
         Assert.Equal(45, result.RateRoll);
         Assert.Equal(25, result.SlotRoll);
         Assert.Equal(1817935988u, result.Opponent!.Personality);
-        var view = Assert.IsType<EncounterBattleMenu067>(session.WildMenu).Snapshot;
+        var view = Assert.IsType<EncounterBattleMenu>(session.WildMenu).Snapshot;
         Assert.Equal((SpeciesId)species, view.Opponent);
         Assert.Equal(level, view.OpponentLevel);
-        Assert.Equal(terrain, view.Terrain002);
+        Assert.Equal(terrain, view.Terrain);
         Assert.True(session.WildOwnsInput);
         Assert.NotNull(session.SaveBlockedReason);
         Assert.False(session.TryCommand(Facing.Left));
@@ -297,10 +297,10 @@ public sealed class SurfField002Tests
     }
 
     [Theory]
-    [InlineData(NativeTerrain.Water, CampaignBattleTerrain002.Pond)]
-    [InlineData(NativeTerrain.DeepWater, CampaignBattleTerrain002.Water)]
-    [InlineData(NativeTerrain.OceanWater, CampaignBattleTerrain002.Water)]
-    public void NativeWaterTableUsesNormalSurfCaptureAndSaveReturn(NativeTerrain water, CampaignBattleTerrain002 battleTerrain)
+    [InlineData(NativeTerrain.Water, CampaignBattleTerrain.Pond)]
+    [InlineData(NativeTerrain.DeepWater, CampaignBattleTerrain.Water)]
+    [InlineData(NativeTerrain.OceanWater, CampaignBattleTerrain.Water)]
+    public void NativeWaterTableUsesNormalSurfCaptureAndSaveReturn(NativeTerrain water, CampaignBattleTerrain battleTerrain)
     {
         const string map = "MAP_TEST_NATIVE_POND";
         var terrain = Enumerable.Repeat(NativeTerrain.Walk, 25).ToArray();
@@ -327,7 +327,7 @@ public sealed class SurfField002Tests
         var before = session.GameState.RandomState;
         AnswerShore(session, true);
         for (int tick = 0; tick < 139; tick++) session.Tick(null);
-        Assert.True(session.IsSurfing002);
+        Assert.True(session.IsSurfing);
         Assert.Equal(before, session.GameState.RandomState);
         Assert.Empty(session.WildObservations);
 
@@ -349,7 +349,7 @@ public sealed class SurfField002Tests
         Assert.Equal(WildStepStatus.Encountered, encounter.Status);
         Assert.Equal(before, encounter.Before);
         Assert.Equal("Authored MAP_TEST_NATIVE_POND water encounter", encounter.Reason);
-        Assert.Equal(battleTerrain, session.WildMenu!.Snapshot.Terrain002);
+        Assert.Equal(battleTerrain, session.WildMenu!.Snapshot.Terrain);
         Assert.Equal((SpeciesId)72, session.WildMenu.Snapshot.Opponent);
         Assert.InRange(session.WildMenu.Snapshot.OpponentLevel, (byte)5, (byte)7);
         Assert.False(session.TryCommand(Facing.Left));
@@ -367,7 +367,7 @@ public sealed class SurfField002Tests
         for (int i = 0; session.WildMenu is { } menu && i < 10; i++)
             Press(menu.Phase == "CaptureNameQuestion" ? CampaignBattleCommand.Cancel : CampaignBattleCommand.Confirm);
         Assert.Null(session.WildMenu);
-        Assert.True(session.IsSurfing002);
+        Assert.True(session.IsSurfing);
         Assert.Equal((4, 2), (session.Snapshot.X, session.Snapshot.Y));
         var caught = session.Party.Slots[1]!;
         Assert.Equal(encounter.Opponent!.Personality, caught.Personality);
@@ -382,11 +382,11 @@ public sealed class SurfField002Tests
         var loaded = store.Load("surf.json", session);
         Assert.True(loaded.Success, loaded.Reason);
         session = loaded.Candidate!;
-        Assert.True(session.IsSurfing002);
+        Assert.True(session.IsSurfing);
         Assert.Equal(caught.Origin005, session.Party.Slots[1]!.Origin005);
         Step(Facing.Left, SourceSurfRules002.StepTicks);
         Step(Facing.Left, SourceSurfRules002.JumpTicks);
-        Assert.False(session.IsSurfing002);
+        Assert.False(session.IsSurfing);
         Assert.Equal((2, 2), (session.Snapshot.X, session.Snapshot.Y));
         Assert.Null(session.SaveBlockedReason);
     }

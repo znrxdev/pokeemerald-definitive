@@ -14,9 +14,9 @@ public partial class CampaignServicesOverlay001
     private Texture2D? _wallpaperFadeSource005;
     private readonly Dictionary<int, Texture2D> _wallpaperFades005 = [];
 
-    private Texture2D BoxWallpaper005(int wallpaper, WaldaWallpaper005? walda, int fade = 0)
+    private Texture2D BoxWallpaper005(int wallpaper, WaldaWallpaper? walda, int fade = 0)
     {
-        Texture2D texture = wallpaper == WaldaWallpaper005.Friends
+        Texture2D texture = wallpaper == WaldaWallpaper.Friends
             ? FriendsTexture005(walda ?? throw new InvalidDataException("Missing Walda wallpaper state."))
             : StorageTexture005("wallpaper-" + wallpaper);
         if (fade == 0) return texture;
@@ -64,7 +64,7 @@ public partial class CampaignServicesOverlay001
         foreach (var texture in _staticPartyIcons) texture.Dispose();
     }
 
-    private Texture2D FriendsTexture005(WaldaWallpaper005 walda)
+    private Texture2D FriendsTexture005(WaldaWallpaper walda)
     {
         var key = (walda.Pattern, walda.Icon, walda.Background, walda.Foreground);
         if (_friendsColors005 == key) return _friendsTexture005!;

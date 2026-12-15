@@ -14,8 +14,8 @@ public partial class EvolutionGallery105 : Control
     private readonly List<object> _results = [], _frames = [];
     private readonly HashSet<string> _captured = [];
     private ApplicationGameState _state = null!;
-    private EvolutionScene105 _scene = null!;
-    private BattleEvolutionBatch105 _batch = null!;
+    private EvolutionScene _scene = null!;
+    private BattleEvolutionBatch _batch = null!;
     private SubViewport _view = null!;
     private EvolutionOverlay105 _overlay = null!;
     private OriginalCampaignSound005 _sound = null!;
@@ -99,11 +99,11 @@ public partial class EvolutionGallery105 : Control
             }
             string? label = _scene.WaitingForConfirmation ? "ready-" + _scene.Phase :
                 _scene.Phase != before ? _scene.Phase.ToString() :
-                _scene.Phase == EvolutionPhase105.Transformation &&
+                _scene.Phase == EvolutionPhase.Transformation &&
                 _scene.AnimationTick is 0 or 63 or 102 or 163 or 262 or 263 or 405 or 500 or 668 or 672 or 723 or 756 or 906 or 907 or 908 or 930
                     ? "anim-" + _scene.AnimationTick : null;
             if (label is not null && _captured.Add(label)) { Capture(label); return; }
-            if (_scene.WaitingForConfirmation) _scene.Handle(CampaignMenuCommand001.Confirm);
+            if (_scene.WaitingForConfirmation) _scene.Handle(CampaignMenuCommand.Confirm);
         }
         catch (Exception error) { Fail(error); }
     }

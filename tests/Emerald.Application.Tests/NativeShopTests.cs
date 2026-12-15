@@ -3,7 +3,7 @@ using Emerald.Content;
 using Emerald.Core;
 using Emerald.World;
 using Xunit;
-using static Emerald.Application.CampaignMenuCommand001;
+using static Emerald.Application.CampaignMenuCommand;
 
 namespace Emerald.Application.Tests;
 
@@ -62,10 +62,10 @@ public sealed class NativeShopTests
         var clock = new WorldClock(() => 10000);
         var services = new SourceSceneSpecials(world, new(clock), clock, new(world, owner), owner,
             new(), new(), new());
-        var menu = services.Menus001;
+        var menu = services.Menus;
         var stage = SourceShopCatalog.Select(Oldale, world.HasFlag);
         bool ContinueShop() => services.Execute("clerk", "Pokemart:" + stage.Label, JsonSerializer.Serialize(stage.Items));
-        void Press(CampaignMenuCommand001 command) => Assert.True(menu.Handle(menu.Snapshot.Revision, command));
+        void Press(CampaignMenuCommand command) => Assert.True(menu.Handle(menu.Snapshot.Revision, command));
 
         Assert.False(ContinueShop());
         Press(Confirm);
@@ -125,19 +125,19 @@ public sealed class NativeShopTests
         var scenario = DeveloperScenario.All.Single(entry => entry.Id == DeveloperScenarioId.General);
         before.PrepareDeveloperScenario(scenario with { Spawn = position }, _ => false);
         LegalNewGameTests.SettleTruck(after);
-        var save = GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(before));
+        var save = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(before));
         var loaded = after.CreateGameSaveCandidate(save);
         Assert.Equal(position, loaded.WorldSnapshot.Position);
         var stock = loaded.Catalogue.Find(Oldale)!.StockForStage(null)!;
         Assert.Equal(ItemId.Repel, Assert.Single(stock));
 
         var state = loaded.GameState;
-        var transactions = new CampaignItemServices001(state);
+        var transactions = new CampaignItemServices(state);
         ushort count = state.Inventory.Count(ItemId.Repel);
         uint money = state.Wallet.Money;
         Assert.True(transactions.Buy(stock, ItemId.Repel, 2).Accepted);
         Assert.True(transactions.Sell(ItemId.Repel, 1).Accepted);
-        var restored = after.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(loaded)));
+        var restored = after.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(loaded)));
         Assert.Equal(position, restored.WorldSnapshot.Position);
         Assert.Equal(count + 1, restored.GameState.Inventory.Count(ItemId.Repel));
         Assert.Equal(money - 700, restored.GameState.Wallet.Money);
@@ -145,7 +145,7 @@ public sealed class NativeShopTests
         var full = new InventoryState(1);
         Assert.True(full.TryAdd(ItemId.Potion, 1));
         var limited = new ApplicationGameState(new(), new Sfc32Random(42).Capture(), new(1000), full);
-        var rejected = new CampaignItemServices001(limited).Buy(stock, ItemId.Repel, 1);
+        var rejected = new CampaignItemServices(limited).Buy(stock, ItemId.Repel, 1);
         Assert.False(rejected.Accepted);
         Assert.Contains("room", rejected.Reason);
         Assert.Equal(1000u, limited.Wallet.Money);

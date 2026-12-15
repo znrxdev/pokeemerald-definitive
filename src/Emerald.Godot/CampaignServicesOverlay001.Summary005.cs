@@ -9,7 +9,7 @@ public partial class CampaignServicesOverlay001
     private const string SummaryRoot005 = "res://SummaryArt005/";
     private JsonDocument? _summaryLayout005;
     private readonly Dictionary<string, Texture2D> _summaryTextures005 = [];
-    private readonly Dictionary<(SpeciesId, BattleDisplayGender001, bool), Texture2D?> _speciesPortraits = [];
+    private readonly Dictionary<(SpeciesId, BattleDisplayGender, bool), Texture2D?> _speciesPortraits = [];
     private static readonly int[][] SummaryColors005 = [[1,2],[3,4],[5,6],[7,8],[9,10],[11,12],[13,14],[7,8]];
     private void EnsureSummaryArt005()
     {
@@ -27,7 +27,7 @@ public partial class CampaignServicesOverlay001
         return texture;
     }
 
-    private Texture2D? SpeciesPortrait(SpeciesId species, BattleDisplayGender001 gender, bool shiny)
+    private Texture2D? SpeciesPortrait(SpeciesId species, BattleDisplayGender gender, bool shiny)
     {
         var key = (species, gender, shiny);
         if (!_speciesPortraits.TryGetValue(key, out var texture))
@@ -60,14 +60,14 @@ public partial class CampaignServicesOverlay001
         DrawTextureRectRegion(SummaryTexture005("tiles-p"+bank), new(x,y,8,8), new(number%columns*8,number/columns*8,8,8));
     }
 
-    private bool DrawSourceSummary005(CampaignMenuView001 view)
+    private bool DrawSourceSummary005(CampaignMenuView view)
     {
         if (view.Page is not ("Summary" or "SummaryRelearnPick") || view.Summary is not { } summary) return false;
         EnsureSummaryArt005();
         var member = summary.Member;
         bool selecting = summary.SelectedMove is not null;
         bool details = selecting && (summary.SelectedMove != 4 || summary.LearningMove is not null);
-        int status = CampaignSourceUi001.StatusIcon(member.CurrentHp,member.Status.Condition);
+        int status = CampaignSourceUi.StatusIcon(member.CurrentHp,member.Status.Condition);
         if (status < 0 && (member.Pokerus.GetValueOrDefault() & 15) != 0) status = 5;
         int shiny = summary.Shiny == true ? 1 : 0;
         DrawTexture(SummaryTexture005($"page-{summary.Page}-select{(details?1:0)}-shiny{shiny}-status{(status>=0?1:0)}"),Vector2.Zero);
@@ -83,9 +83,9 @@ public partial class CampaignServicesOverlay001
             SummaryText005("/",8,113,1);
             SummaryText005(summary.SpeciesName,14,113,1,63);
             SummaryText005("\uE034"+member.Pokemon.Level,32,129,1);
-            if (summary.Gender != BattleDisplayGender001.Genderless)
-                SummaryText005(summary.Gender==BattleDisplayGender001.Male?"♂":"♀",65,129,
-                    summary.Gender==BattleDisplayGender001.Male?3:4);
+            if (summary.Gender != BattleDisplayGender.Genderless)
+                SummaryText005(summary.Gender==BattleDisplayGender.Male?"♂":"♀",65,129,
+                    summary.Gender==BattleDisplayGender.Male?3:4);
         }
         if (member.Origin005?.BallId == 1 && !details) DrawObjTexture005(SummaryTexture005("poke-ball"),new(8,128));
         if (status >= 0 && !details)
@@ -94,7 +94,7 @@ public partial class CampaignServicesOverlay001
             DrawObjRegion005(_source.Texture("party-status-icons-source"),new(48,148,32,8),new(0,status*8,32,8));
         }
         if (member.Pokerus is > 0 && (member.Pokerus.Value & 15) == 0) SummaryTile005(0x2C,0,24,136);
-        string title = CampaignSummaryMetadata005.Instance.Text(new[]{"gText_PkmnInfo","gText_PkmnSkills","gText_BattleMoves","gText_ContestMoves"}[summary.Page]);
+        string title = CampaignSummaryMetadata.Instance.Text(new[]{"gText_PkmnInfo","gText_PkmnSkills","gText_BattleMoves","gText_ContestMoves"}[summary.Page]);
         SummaryText005(title,2,1,1);
         if (summary.Page == 0) DrawSummaryInfo005(summary);
         else if (summary.Page == 1) DrawSummarySkills005(summary);
@@ -104,7 +104,7 @@ public partial class CampaignServicesOverlay001
         return true;
     }
 
-    private void DrawSummaryInfo005(CampaignPokemonSummary005 summary)
+    private void DrawSummaryInfo005(CampaignPokemonSummary summary)
     {
         string prompt=summary.CanRename?"RENAME":"CANCEL";
         int promptX=176+Math.Max(0,62-_source.Measure(prompt));
@@ -123,7 +123,7 @@ public partial class CampaignServicesOverlay001
             SummaryText005("Acquisition data absent\nin this legacy save.",88,113,0,144);
             return;
         }
-        string memo=CampaignSummaryMetadata005.Instance.Text(summary.MemoTemplate)
+        string memo=CampaignSummaryMetadata.Instance.Text(summary.MemoTemplate)
             .Replace("{DYNAMIC 2}",summary.Nature.Name,StringComparison.Ordinal)
             .Replace("{DYNAMIC 3}",origin.MetLevel.ToString(),StringComparison.Ordinal)
             .Replace("{DYNAMIC 4}",summary.MetLocation??"",StringComparison.Ordinal)
@@ -138,10 +138,10 @@ public partial class CampaignServicesOverlay001
         }
     }
 
-    private void DrawSummarySkills005(CampaignPokemonSummary005 summary)
+    private void DrawSummarySkills005(CampaignPokemonSummary summary)
     {
         var member=summary.Member;var stats=summary.Stats;
-        string held=member.HeldItem is {} item?CampaignItemServices001.Describe(item).Name:"NONE";
+        string held=member.HeldItem is {} item?CampaignItemServices.Describe(item).Name:"NONE";
         SummaryText005(held,80,33,0,72);
         SummaryText005(member.Origin005 is {RibbonCount:>0} origin?origin.RibbonCount.ToString():"NONE",160,33,0,72);
         string[] labels=["HP","ATTACK","DEFENSE","SP. ATK","SP. DEF","SPEED"];
@@ -163,7 +163,7 @@ public partial class CampaignServicesOverlay001
         for(int i=0;i<8;i++){SummaryTile005(0x62+Math.Clamp(ticks,0,8),2,168+i*8,144);ticks=Math.Max(0,ticks-8);}
     }
 
-    private void DrawSummaryMoves005(CampaignPokemonSummary005 summary,bool details)
+    private void DrawSummaryMoves005(CampaignPokemonSummary summary,bool details)
     {
         if(summary.SelectedMove is {} activeSelection)
         {
@@ -174,7 +174,7 @@ public partial class CampaignServicesOverlay001
         int promptX=176+Math.Max(0,62-_source.Measure(prompt));
         DrawTexture(SummaryTexture005(summary.LearningMove is not null||summary.LockedMoves&&summary.SelectedMove is not null?"b_button":"a_button"),new(Math.Max(176,promptX-16),0));
         SummaryText005(prompt,promptX,1,0,bank:7);
-        if(!summary.LockedMoves && summary.SelectedMove is null && CampaignMenuSession001.EligibleReminders005(summary.Member).Count>0)
+        if(!summary.LockedMoves && summary.SelectedMove is null && CampaignMenuSession.EligibleReminders(summary.Member).Count>0)
         {
             string relearn=" RELEARN";
             int left=232-_source.Measure(relearn,"small");

@@ -2,14 +2,14 @@ using Emerald.Battle;
 
 namespace Emerald.Application;
 
-public sealed record SourceTrainerIntroduction002(
+public sealed record SourceTrainerIntroduction(
     string Symbol, string Name, string ClassSymbol, string ClassName, string FrontResource)
 {
-    private sealed record Document(int Schema, SourceTrainerIntroduction002[] Trainers,
+    private sealed record Document(int Schema, SourceTrainerIntroduction[] Trainers,
         Dictionary<string, string> Text);
     private static readonly Document Data = Load();
-    private static readonly IReadOnlyDictionary<string, SourceTrainerIntroduction002> Entries =
-        Data.Trainers.Concat(ProjectTrainerCatalog.Trainers.Select(profile => new SourceTrainerIntroduction002(
+    private static readonly IReadOnlyDictionary<string, SourceTrainerIntroduction> Entries =
+        Data.Trainers.Concat(ProjectTrainerCatalog.Trainers.Select(profile => new SourceTrainerIntroduction(
             profile.Symbol, profile.Name, profile.ClassSymbol, profile.ClassName, profile.FrontResource)))
             .ToDictionary(profile => profile.Symbol, StringComparer.Ordinal);
     public string DisplayName => ClassName + " " + Name;
@@ -18,7 +18,7 @@ public sealed record SourceTrainerIntroduction002(
     public string SendOut(string pokemonName) => Data.Text["SendOut"]
         .Replace("{B_TRAINER1_NAME_WITH_CLASS}", DisplayName, StringComparison.Ordinal)
         .Replace("{B_OPPONENT_MON1_NAME}", pokemonName, StringComparison.Ordinal);
-    public static SourceTrainerIntroduction002? For(string? symbol) =>
+    public static SourceTrainerIntroduction? For(string? symbol) =>
         symbol is null ? null : Entries.GetValueOrDefault(symbol);
 
     private static Document Load()

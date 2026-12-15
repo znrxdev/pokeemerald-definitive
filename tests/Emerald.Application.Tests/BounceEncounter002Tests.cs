@@ -16,9 +16,9 @@ public sealed class BounceEncounter002Tests
         state.Party.SelectActive(0);
         var foe=new PersistentPokemon(SpeciesId.Mudkip,58,ExperienceTables.For(GrowthRate.MediumSlow,58),
             NatureId.Hardy,IndividualValues.Max,new(),0);
-        var encounter=new EncounterBattleSession067("bounce-menu",state,PartyPokemon.Create(2,foe,
+        var encounter=new EncounterBattleSession("bounce-menu",state,PartyPokemon.Create(2,foe,
             [new((int)MoveId.FocusEnergy,30,30)]),new(0,0));
-        var menu=new EncounterBattleMenu067(encounter);
+        var menu=new EncounterBattleMenu(encounter);
         bool Send(CampaignBattleCommand command)
         {
             var view=menu.Snapshot;return menu.Handle(view.ExecutionId,view.Revision,command);
@@ -26,14 +26,14 @@ public sealed class BounceEncounter002Tests
         Assert.True(Send(CampaignBattleCommand.Confirm));Assert.True(Send(CampaignBattleCommand.Confirm));
         Assert.True(Send(CampaignBattleCommand.Confirm));
         Assert.Equal("LockedMove",menu.Snapshot.Phase);
-        Assert.True(menu.Snapshot.PlayerAirborne002);
+        Assert.True(menu.Snapshot.PlayerAirborne);
         Assert.Equal(MoveId.Bounce,Assert.Single(menu.Snapshot.Moves).Id);
         var before=state.RandomState;
         Assert.False(Send(CampaignBattleCommand.Cancel));Assert.False(Send(CampaignBattleCommand.Right));
         Assert.False(encounter.Submit(new(encounter.Id,encounter.Revision,EncounterActionKind.Run)).Accepted);
         Assert.Equal(before,state.RandomState);
         Assert.True(Send(CampaignBattleCommand.Confirm));Assert.True(Send(CampaignBattleCommand.Confirm));
-        Assert.False(menu.Snapshot.PlayerAirborne002);Assert.Equal("Actions",menu.Snapshot.Phase);
+        Assert.False(menu.Snapshot.PlayerAirborne);Assert.Equal("Actions",menu.Snapshot.Phase);
         Assert.Equal((byte)0,state.Party.Active!.Moves[0].CurrentPp);
         Assert.Equal(2,menu.Results.Count);Assert.Same(state.Party,encounter.Party);
         Assert.Equal(state.RandomState,encounter.RandomState);
@@ -47,7 +47,7 @@ public sealed class BounceEncounter002Tests
         var player=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Mudkip,5,ref generator) with
             { Moves=[new((int)MoveId.FocusEnergy,30,30)] };
         state.Party.Add(player);state.Party.SelectActive(0);
-        state.CampaignServices005!.Acquisition006!.ReceiveSourcePokedex();
+        state.CampaignServices!.Acquisition!.ReceiveSourcePokedex();
         Assert.True(state.Inventory.TryAdd(ItemId.MasterBall,1));
         var wild=SourceProgressionRules067.CreateOrdinaryWild((SpeciesId)183,25,ref generator) with
         {
@@ -55,7 +55,7 @@ public sealed class BounceEncounter002Tests
             OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId,
             Origin005=new("HOENN",0,25,16,3,1,70,0,0,false,false)
         };
-        var encounter=new EncounterBattleSession067("air-capture",state,wild,new(0,1),captureAllowed:true);
+        var encounter=new EncounterBattleSession("air-capture",state,wild,new(0,1),captureAllowed:true);
         Assert.True(encounter.Submit(new(encounter.Id,0,EncounterActionKind.Move,Move:MoveId.FocusEnergy)).Accepted);
         Assert.True(encounter.Battle.OpponentAirborne002);
         var before=state.RandomState;long revision=encounter.Revision;

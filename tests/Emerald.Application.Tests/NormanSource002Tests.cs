@@ -76,7 +76,7 @@ public sealed class NormanSource002Tests
         Assert.Equal("EventCompleted",session.Events.Snapshot.LastResult);
         Assert.Equal((Gym,4,108),(session.Snapshot.Map,session.Snapshot.X,session.Snapshot.Y));
         Assert.Equal(2,session.WorldSnapshot.Vars["VAR_PETALBURG_GYM_STATE"]);
-        Assert.Equal(TrainerCampaignPhase098.Idle,session.Events.TrainerBattles!.Phase);
+        Assert.Equal(TrainerCampaignPhase.Idle,session.Events.TrainerBattles!.Phase);
         Assert.Null(session.Events.TrainerBattles.ActiveSession);Assert.Null(session.Events.TrainerBattles.GenerationTrace);
     }
     [Theory][InlineData(4)][InlineData(5)]
@@ -86,7 +86,7 @@ public sealed class NormanSource002Tests
         Assert.Equal((byte)0,session.EffectiveCell(column,110)!.Elevation);
         Assert.Equal((byte)3,session.EffectiveCell(column,111)!.Elevation);
         Assert.Equal(0x65,session.EffectiveCell(column,111)!.Behavior);
-        Assert.Equal(Facing.Down,StoryReplay066.Toward(session,column,111));
+        Assert.Equal(Facing.Down,StoryReplay.Toward(session,column,111));
         var random=session.GameState.RandomState;
         for(int tick=0;tick<220&&session.Snapshot.Map==Gym;tick++)session.Tick(Facing.Down);
         for(int tick=0;tick<100&&session.WarpSnapshot.InputLocked;tick++)session.Tick(null);

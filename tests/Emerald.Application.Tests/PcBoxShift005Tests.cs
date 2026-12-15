@@ -1,6 +1,6 @@
 using Emerald.Core;
 using Xunit;
-using static Emerald.Application.CampaignMenuCommand001;
+using static Emerald.Application.CampaignMenuCommand;
 
 namespace Emerald.Application.Tests;
 
@@ -13,15 +13,15 @@ public sealed class PcBoxShift005Tests
         LegalNewGameTests.SettleTruck(session);
         PartyPokemon Mon(uint id) => PartyPokemon.Create(id,
             new(SpeciesId.Mudkip,5,135,NatureId.Hardy,default,default,67), [new(33,3,56)]);
-        var storage = session.GameState.CampaignServices005!.Storage;
+        var storage = session.GameState.CampaignServices!.Storage;
         var a = Mon(1); var b = Mon(2); var c = Mon(3);
         storage.PlaceFromPc(new(0, 0), a);
         storage.PlaceFromPc(new(0, 1), b);
         storage.PlaceFromPc(new(0, 2), c);
         var random = session.GameState.RandomState;
-        var menu = session.Events!.Menus001!;
+        var menu = session.Events!.Menus!;
         Assert.False(menu.Execute("box-shift-test", "StorageMenu"));
-        void Press(CampaignMenuCommand001 key = Confirm) => Assert.True(menu.Handle(menu.Snapshot.Revision, key));
+        void Press(CampaignMenuCommand key = Confirm) => Assert.True(menu.Handle(menu.Snapshot.Revision, key));
         Press(); Press(); Press();
         Assert.Same(a, menu.Snapshot.Storage!.Held);
         Press(Right); Press(Cancel);
@@ -64,11 +64,11 @@ public sealed class PcBoxShift005Tests
         var boxed=Mon(12,33);
         session.Party.Add(partyMember);
         session.Party.SelectActive(0);
-        var storage=session.GameState.CampaignServices005!.Storage;
+        var storage=session.GameState.CampaignServices!.Storage;
         storage.PlaceFromPc(new(0,0),boxed);
-        var menu=session.Events!.Menus001!;
+        var menu=session.Events!.Menus!;
         Assert.False(menu.Execute("cross-shift-test","StorageMenu"));
-        void Press(CampaignMenuCommand001 key=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,key));
+        void Press(CampaignMenuCommand key=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,key));
         Press(); Press(); Press();
         for(int i=0;i<5;i++)Press(Down);
         Press(); Press(Left); Press(); Press();

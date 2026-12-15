@@ -8,7 +8,7 @@ using File = System.IO.File;
 
 public partial class TraversalHost
 {
-    private StoryReplay066? _newGamePath;
+    private StoryReplay? _newGamePath;
     private readonly List<object> _newGameObservations = [];
     private bool _newGameProbeStarted, _newGameSaved, _newGameEnding;
     private string? _newGameProbe;
@@ -39,12 +39,12 @@ public partial class TraversalHost
             });
             if (_newGameProbe == "opening")
             {
-                if (_session.Party.Count != 0 || _session.GameState.IdentityOrigin != PlayerIdentityOrigin001.NewGameBoundary || _session.Snapshot.Map != "MAP_INSIDE_OF_TRUCK")
+                if (_session.Party.Count != 0 || _session.GameState.IdentityOrigin != PlayerIdentityOrigin.NewGameBoundary || _session.Snapshot.Map != "MAP_INSIDE_OF_TRUCK")
                     throw new InvalidOperationException("Normal NewGame origin/party incorrect.");
             }
             else
             {
-                if (_session.GameState.IdentityOrigin != PlayerIdentityOrigin001.RestoredV2 || !_session.IsCampaign)
+                if (_session.GameState.IdentityOrigin != PlayerIdentityOrigin.RestoredV2 || !_session.IsCampaign)
                     throw new InvalidOperationException("Continue did not load a campaign V2.");
                 _newGameInitialLoadedFingerprint = CampaignFingerprint(_session);
             }
@@ -187,9 +187,9 @@ public partial class TraversalHost
                 campaign,
                 clock,
                 rng = _session.GameState.RandomState,
-                daily = _session.GameState.DailyState002,
+                daily = _session.GameState.DailyState,
                 partyOwners = _session.Party.Slots.Select(p => p?.OriginalTrainerId),
-                television = _session.GameState.Television002,
+                television = _session.GameState.Television,
                 loadedFingerprint = _newGameInitialLoadedFingerprint,
                 fingerprint = CampaignFingerprint(_session),
                 save = SaveFile,

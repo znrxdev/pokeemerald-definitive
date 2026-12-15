@@ -7,8 +7,8 @@ public partial class TraversalHost
     private FrontendSession? _fieldOptions008;
     private FrontendCanvas001? _fieldOptionsCanvas008;
     private ColorRect? _fieldOptionsBackdrop008;
-    private FrontendPreferencesStore001? _fieldPreferences008;
-    private GameKeyBindings001 _fieldBindings008=new();
+    private FrontendPreferencesStore? _fieldPreferences008;
+    private GameKeyBindings _fieldBindings008=new();
     private bool _fieldControls008,_fieldCapture008;
     private int _fieldControlSelection008;
 
@@ -19,9 +19,9 @@ public partial class TraversalHost
         try{_fieldPreferences008.Load();}
         catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or NotSupportedException)
         {GD.Print("FIELD_OPTIONS_CONFIG_REJECTED; existing file kept: "+ex.Message);return;}
-        _fieldOptions008=FrontendSession.ForFieldOptions008(
+        _fieldOptions008=FrontendSession.ForFieldOptions(
             JsonSerializer.Deserialize<FrontendContent>(Godot.FileAccess.GetFileAsString("res://Frontend/content.json"))!,
-            _productOptions??_session.EffectiveOptions008);
+            _productOptions??_session.EffectiveOptions);
         _fieldBindings008=_productBindings;_fieldControls008=_fieldCapture008=false;_fieldControlSelection008=0;
         _fieldOptionsCanvas008??=CreateFieldOptionsCanvas008();
         _fieldOptionsCanvas008.Session=_fieldOptions008;_fieldOptionsCanvas008.Notice="";
@@ -53,39 +53,39 @@ public partial class TraversalHost
         if(_fieldCapture008)
         {
             if(physical==Key.Escape){_fieldCapture008=false;canvas.Notice="CANCELLED";}
-            else try{_fieldBindings008=_fieldBindings008.Rebind((GameAction001)_fieldControlSelection008,physical.ToString());_fieldCapture008=false;canvas.Notice="KEY UPDATED";}
+            else try{_fieldBindings008=_fieldBindings008.Rebind((GameAction)_fieldControlSelection008,physical.ToString());_fieldCapture008=false;canvas.Notice="KEY UPDATED";}
             catch(InvalidDataException){canvas.Notice="KEY IN USE / RESERVED";}
             if(!_fieldCapture008)_sourceSounds005?.PlayUiCue013("SE_SELECT");
             RenderFieldOptions008();return true;
         }
         var action=_fieldBindings008.Resolve(physical.ToString());
-        if(action==GameAction001.L&&editor.Options.ButtonMode==ButtonMode001.LEqualsA)action=GameAction001.A;
-        else if(editor.Options.ButtonMode==ButtonMode001.LR)
-        {if(action==GameAction001.L)action=GameAction001.Left;else if(action==GameAction001.R)action=GameAction001.Right;}
-        if(action is GameAction001.Up or GameAction001.Down or GameAction001.Left or GameAction001.Right
-            or GameAction001.A or GameAction001.B or GameAction001.Start)
+        if(action==GameAction.L&&editor.Options.ButtonMode==ButtonMode.LEqualsA)action=GameAction.A;
+        else if(editor.Options.ButtonMode==ButtonMode.LR)
+        {if(action==GameAction.L)action=GameAction.Left;else if(action==GameAction.R)action=GameAction.Right;}
+        if(action is GameAction.Up or GameAction.Down or GameAction.Left or GameAction.Right
+            or GameAction.A or GameAction.B or GameAction.Start)
             _sourceSounds005?.PlayUiCue013("SE_SELECT");
         if(_fieldControls008)
         {
-            if(action==GameAction001.Up)_fieldControlSelection008=(_fieldControlSelection008+9)%10;
-            else if(action==GameAction001.Down)_fieldControlSelection008=(_fieldControlSelection008+1)%10;
-            else if(action is GameAction001.A or GameAction001.Start){_fieldCapture008=true;canvas.Notice="";}
-            else if(action==GameAction001.B){_fieldControls008=false;canvas.Notice="";}
+            if(action==GameAction.Up)_fieldControlSelection008=(_fieldControlSelection008+9)%10;
+            else if(action==GameAction.Down)_fieldControlSelection008=(_fieldControlSelection008+1)%10;
+            else if(action is GameAction.A or GameAction.Start){_fieldCapture008=true;canvas.Notice="";}
+            else if(action==GameAction.B){_fieldControls008=false;canvas.Notice="";}
         }
         else
         {
-            if(action==GameAction001.Up)editor.MoveOption(-1);
-            else if(action==GameAction001.Down)editor.MoveOption(1);
-            else if(action==GameAction001.Left)editor.ChangeOption(-1);
-            else if(action==GameAction001.Right)editor.ChangeOption(1);
-            else if(action is GameAction001.A or GameAction001.Start)
+            if(action==GameAction.Up)editor.MoveOption(-1);
+            else if(action==GameAction.Down)editor.MoveOption(1);
+            else if(action==GameAction.Left)editor.ChangeOption(-1);
+            else if(action==GameAction.Right)editor.ChangeOption(1);
+            else if(action is GameAction.A or GameAction.Start)
             {
                 if(editor.OptionSelection==FrontendSession.ControlsOptionIndex){_fieldControls008=true;_fieldControlSelection008=0;}
                 else if(editor.EnterCodeSelected)OpenFieldDeveloperCode();
                 else if(editor.OptionSelection==FrontendSession.SaveOptionIndex){CloseFieldOptions008();return true;}
                 else editor.ChangeOption(1);
             }
-            else if(action==GameAction001.B){CloseFieldOptions008();return true;}
+            else if(action==GameAction.B){CloseFieldOptions008();return true;}
         }
         RenderFieldOptions008();return true;
     }
@@ -100,7 +100,7 @@ public partial class TraversalHost
 
     private void CloseFieldOptions008()
     {
-        FrontendPreferences001 value;
+        FrontendPreferences value;
         try
         {
             value=_fieldPreferences008!.Load() with { Options = _fieldOptions008!.Options, Bindings = _fieldBindings008 };
@@ -108,14 +108,14 @@ public partial class TraversalHost
         }
         catch(Exception ex)when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or NotSupportedException)
         {_fieldOptionsCanvas008!.Notice="COULD NOT SAVE OPTIONS";_fieldOptionsCanvas008.QueueRedraw();GD.Print("FIELD_OPTIONS_SAVE_FAILED "+ex.Message);return;}
-        _session.ApplyFieldOptions008(value.EffectiveOptions);
+        _session.ApplyFieldOptions(value.EffectiveOptions);
         _productOptions=value.EffectiveOptions;_productBindings=value.EffectiveBindings;
         if(GetTree().Root.GetNodeOrNull<OverworldSessionOwner>("OverworldSessionOwner") is {} owner)
         {owner.Options=_productOptions;owner.Bindings=_productBindings;}
         _campaignOverlay!.Options=_productOptions;_campaignOverlay.Bindings=_productBindings;
         _fieldOptions008=null;_fieldOptionsCanvas008!.Visible=false;
         _fieldOptionsBackdrop008!.Visible=false;
-        _session.Events!.Menus001!.ReturnFromFieldOptions008(ShowFieldDeveloperOptions);
+        _session.Events!.Menus!.ReturnFromFieldOptions(ShowFieldDeveloperOptions);
         _held.Clear();UpdateServicesOverlay001();
     }
 }

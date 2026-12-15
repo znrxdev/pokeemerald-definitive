@@ -33,9 +33,9 @@ public sealed class ForgeNativeCampaignTests
         var campaign = events.TrainerBattles!;
         Wait(game, () => events.Snapshot.Dialogue is not null, () => game.Tick(Facing.Up));
         Confirm(game);
-        Wait(game, () => campaign.Phase == TrainerCampaignPhase098.Intro);
+        Wait(game, () => campaign.Phase == TrainerCampaignPhase.Intro);
         Confirm(game);
-        var menu = new TrainerBattleMenu098(events);
+        var menu = new TrainerBattleMenu(events);
         var battle = campaign.ActiveSession!.Battle;
         uint experience = game.Party.Active!.Pokemon.Experience;
         ushort firstOpponentHp = battle.OpponentHp;
@@ -45,7 +45,7 @@ public sealed class ForgeNativeCampaignTests
         var turn = campaign.ActiveSession.LastResolvedTurn!.Value;
         Assert.Equal(hp + Math.Min(12, firstOpponentHp / 2), turn.PlayerHp);
         Assert.Equal(0, turn.OpponentHp);
-        Assert.Equal(TrainerCampaignPhase098.Active, campaign.Phase);
+        Assert.Equal(TrainerCampaignPhase.Active, campaign.Phase);
         Assert.Equal(1, campaign.ActiveSession.TrainerActiveSlot);
         Assert.Equal(MoveCatalog.Get(MoveId.MegaDrain).Pp - 1, battle.PlayerPp[MoveId.MegaDrain]);
         Assert.True(game.Party.Active!.Pokemon.Experience > experience);
@@ -76,7 +76,7 @@ public sealed class ForgeNativeCampaignTests
             Press(CampaignBattleCommand.Confirm);
             if (i == 0) Press(CampaignBattleCommand.Confirm);
         }
-        Assert.Equal(TrainerCampaignPhase098.DefeatText, campaign.Phase);
+        Assert.Equal(TrainerCampaignPhase.DefeatText, campaign.Phase);
         Confirm(game);
         Wait(game, () => events.Snapshot.Dialogue is not null);
         Assert.Equal("The meadow is open for field practice.", events.Snapshot.Dialogue!.RawText);
@@ -106,7 +106,7 @@ public sealed class ForgeNativeCampaignTests
         });
         var seed = new Sfc32Random(32);
         var foe = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Magikarp, 6, ref seed);
-        var session = new EncounterBattleSession067("wild-drain", game.GameState, foe, new(0, 0));
+        var session = new EncounterBattleSession("wild-drain", game.GameState, foe, new(0, 0));
         var random = session.RandomState;
         var rejected = session.Submit(new(session.Id, session.Revision, EncounterActionKind.Move, MoveId.MudSport));
         Assert.False(rejected.Accepted);
@@ -158,18 +158,18 @@ public sealed class ForgeNativeCampaignTests
 
         Confirm(game);
         var battle = events.TrainerBattles!;
-        Wait(game, () => battle.Phase is TrainerCampaignPhase098.Intro or TrainerCampaignPhase098.Active);
+        Wait(game, () => battle.Phase is TrainerCampaignPhase.Intro or TrainerCampaignPhase.Active);
         Assert.Contains(game.Actors, actor => actor is { LocalId: "ranger", X: 7, Y: 4 });
         Assert.Equal("SuspendedForBattle", events.Snapshot.Phase);
-        Assert.Equal(noIntro ? TrainerCampaignPhase098.Active : TrainerCampaignPhase098.Intro, battle.Phase);
+        Assert.Equal(noIntro ? TrainerCampaignPhase.Active : TrainerCampaignPhase.Intro, battle.Phase);
         if (!noIntro) Confirm(game);
         string owner = events.Snapshot.ExecutionId!;
-        for (int turnIndex = 0; turnIndex < 10 && battle.Phase == TrainerCampaignPhase098.Active; turnIndex++)
+        for (int turnIndex = 0; turnIndex < 10 && battle.Phase == TrainerCampaignPhase.Active; turnIndex++)
         {
-            var turn = events.SubmitTrainerMove098(owner, MoveId.QuickAttack);
+            var turn = events.SubmitTrainerMove(owner, MoveId.QuickAttack);
             Assert.True(turn?.Player.Executed, events.Snapshot.LastResult);
         }
-        Assert.Equal(TrainerCampaignPhase098.DefeatText, battle.Phase);
+        Assert.Equal(TrainerCampaignPhase.DefeatText, battle.Phase);
         Assert.True(game.Party.Active!.Pokemon.Experience > beforeExp);
         Assert.Equal(0u, game.GameState.Wallet.Money);
         Confirm(game);
@@ -190,7 +190,7 @@ public sealed class ForgeNativeCampaignTests
         Assert.Equal(bagFull ? ushort.MaxValue : 1, game.GameState.Inventory.Count(ItemId.GreatBall));
         Assert.Equal(new MapPosition(map.Id, x, 3), game.WorldSnapshot.Position);
 
-        var restored = game.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(game)));
+        var restored = game.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(game)));
         Assert.Equal(1, restored.WorldSnapshot.Vars[NativeWorldAdapter.VariableKey("garden-stage")]);
         Assert.Contains(NativeWorldAdapter.FlagKey("trial-finished"), restored.WorldSnapshot.Flags);
         Assert.Equal("notice", Assert.Single(restored.Actors).LocalId);
@@ -220,7 +220,7 @@ public sealed class ForgeNativeCampaignTests
         }
         else
         {
-            Wait(game, () => events.TrainerBattles?.Phase == TrainerCampaignPhase098.Intro);
+            Wait(game, () => events.TrainerBattles?.Phase == TrainerCampaignPhase.Intro);
             Assert.True(events.DiagnosticAbort(events.Snapshot.ExecutionId!).Accepted);
         }
         Wait(game, () => game.SaveBlockedReason is null);
@@ -255,23 +255,23 @@ public sealed class ForgeNativeCampaignTests
         var battle = events.TrainerBattles!;
         Wait(game, () => events.Snapshot.Dialogue is not null, () => game.Tick(Facing.Up));
         Confirm(game);
-        Wait(game, () => battle.Phase == TrainerCampaignPhase098.Intro);
+        Wait(game, () => battle.Phase == TrainerCampaignPhase.Intro);
         Confirm(game);
         string owner = events.Snapshot.ExecutionId!;
-        Assert.NotNull(events.SubmitTrainerMove098(owner, MoveId.QuickAttack));
+        Assert.NotNull(events.SubmitTrainerMove(owner, MoveId.QuickAttack));
         Assert.True(game.Party.Slots[0]!.IsFainted);
         if (hasReserve)
         {
             Assert.Equal(TrainerBattlePhase.AwaitingForcedPlayerSwitch, battle.ActiveSession!.Phase);
             Assert.True(events.Snapshot.InputLocked);
-            Assert.True(events.SwitchTrainerPlayer098(owner, 1, forced: true));
+            Assert.True(events.SwitchTrainerPlayer(owner, 1, forced: true));
             Assert.Equal(1, game.Party.ActiveSlot);
             Assert.Equal(TrainerBattlePhase.Active, battle.ActiveSession.Phase);
             Assert.True(events.DiagnosticAbort(owner).Accepted);
         }
         else
         {
-            Assert.Equal(TrainerCampaignPhase098.Lost, battle.Phase);
+            Assert.Equal(TrainerCampaignPhase.Lost, battle.Phase);
             Assert.Equal("TrainerLost", events.Snapshot.LastResult);
         }
         game.Tick(null);
@@ -289,7 +289,7 @@ public sealed class ForgeNativeCampaignTests
         var project = Project();
         var game = Start(project, 3);
         var map = game.Catalogue.Find(project.Maps[0].Id)!;
-        var wild = new LandWildEncounter067(game.GameState);
+        var wild = new LandWildEncounter(game.GameState);
         var lead = game.Party.Active!;
         for (int step = 0; step < 4; step++)
             Assert.Equal(WildStepStatus.Immunity, wild.Step(map.Id, 2, lead, authoredLand: map.LandEncounters).Status);
@@ -359,7 +359,7 @@ public sealed class ForgeNativeCampaignTests
             Wait(session, () => session.Snapshot.StepId > step, () => session.Tick(direction));
             Wait(session, () => session.Snapshot.Phase == "Idle");
         }
-        var battle = Assert.IsType<EncounterBattleMenu067>(session.WildMenu);
+        var battle = Assert.IsType<EncounterBattleMenu>(session.WildMenu);
         Assert.Equal(SpeciesId.Slakoth, battle.Snapshot.Opponent);
         var at = session.WorldSnapshot.Position;
         int count = session.Party.Count;
@@ -381,7 +381,7 @@ public sealed class ForgeNativeCampaignTests
         Assert.Equal((byte)ItemId.MasterBall, caught.Origin005!.BallId);
         Assert.Contains(caught.Moves, move => (MoveId)move.MoveId == MoveId.Yawn);
         Wait(session, () => session.SaveBlockedReason is null);
-        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(session)));
+        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)));
         Assert.Equal(at, restored.WorldSnapshot.Position);
         Assert.Contains(restored.Party.Slots, member => member?.Personality == caught.Personality);
 

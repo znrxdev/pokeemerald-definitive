@@ -16,10 +16,10 @@ public partial class CampaignOverlay001 : Control
     public bool ShowControls {get;set;}
     public int Selection {get;set;}
     public GameOptions Options {get;set;}=new();
-    public GameKeyBindings001 Bindings {get;set;}=new();
+    public GameKeyBindings Bindings {get;set;}=new();
     private SourceBitmapFont066 _font=null!;private NativeWindow001 _window=null!;
     public override void _Ready(){Size=new(240,160);MouseFilter=MouseFilterEnum.Ignore;TextureFilter=TextureFilterEnum.Nearest;_font=new();_window=new();}
-    private void Text(string value,int x,int y,int width)=>_font.Draw(this,BattleLayout001.Fit(value,width,_font.Measure),x,y);
+    private void Text(string value,int x,int y,int width)=>_font.Draw(this,BattleLayout.Fit(value,width,_font.Measure),x,y);
     private void Cursor102(int x,int y)
     {
         var art=_recoveryFont005??=new();
@@ -69,7 +69,7 @@ public partial class CampaignOverlay001 : Control
         if(ShowControls)
         {
             _window.Draw(this,new(22,1,216,158),Options.WindowFrame);Text("CONTROLS",36,7,190);
-            var actions=Enum.GetValues<GameAction001>();for(int i=0;i<actions.Length;i++){int y=24+i*12;Text(actions[i].ToString().ToUpperInvariant(),36,y,96);Text(Bindings.KeyFor(actions[i]).ToUpperInvariant(),142,y,78);}return;
+            var actions=Enum.GetValues<GameAction>();for(int i=0;i<actions.Length;i++){int y=24+i*12;Text(actions[i].ToString().ToUpperInvariant(),36,y,96);Text(Bindings.KeyFor(actions[i]).ToUpperInvariant(),142,y,78);}return;
         }
         _window.Draw(this,new(109,5,129,79),Options.WindowFrame);string[] choices=["CONTINUE","SAVE","CONTROLS"];
         for(int i=0;i<choices.Length;i++){if(i==Selection)Cursor102(119,12+i*21);Text(choices[i],131,12+i*21,96);}

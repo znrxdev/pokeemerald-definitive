@@ -107,14 +107,14 @@ public sealed class EncounterRewardContinuationTests
         Assert.True(menu.ReturnRequested);
     }
 
-    private static (PartyState Party, EncounterBattleSession067 Battle, EncounterBattleMenu067 Menu) Encounter(params PartyPokemon[] members)
+    private static (PartyState Party, EncounterBattleSession Battle, EncounterBattleMenu Menu) Encounter(params PartyPokemon[] members)
     {
         var party = new PartyState(members);
         party.SelectActive(0);
         var state = new ApplicationGameState(party, new Sfc32Random(41).Capture());
         var enemy = Member(9, SpeciesId.Zigzagoon, 6, [MoveId.Tackle]);
-        var battle = new EncounterBattleSession067("victory", state, enemy, new(0, 0));
-        return (party, battle, new EncounterBattleMenu067(battle));
+        var battle = new EncounterBattleSession("victory", state, enemy, new(0, 0));
+        return (party, battle, new EncounterBattleMenu(battle));
     }
 
     private static PartyPokemon BeforeLevel(SpeciesId species, byte threshold, params MoveId[] moves)
@@ -136,7 +136,7 @@ public sealed class EncounterRewardContinuationTests
         }));
     }
 
-    private static void Press(EncounterBattleMenu067 menu)
+    private static void Press(EncounterBattleMenu menu)
     {
         var snapshot = menu.Snapshot;
         Assert.True(menu.Handle(snapshot.ExecutionId, snapshot.Revision, CampaignBattleCommand.Confirm));

@@ -9,8 +9,8 @@ public sealed class SourceCryCue001Tests
     private static CampaignBattleSnapshot View(string phase = "Actions") =>
         new("source-owner", 1, phase, 0, true, 0, 0, "", SpeciesId.Treecko, SpeciesId.Zigzagoon,
             5, 2, 20, 20, 14, 14, [], null, new(1, 2, 3, 4, 5));
-    private static BattleVisualSample003 Send(CampaignBattleSnapshot view, int actor, int tick, long id = 7) =>
-        new(view, new(id, BattleVisualKind003.SendOut, actor, 64, view, view), tick, true, BattleTransition003.Slice, null, 0);
+    private static BattleVisualSample Send(CampaignBattleSnapshot view, int actor, int tick, long id = 7) =>
+        new(view, new(id, BattleVisualKind.SendOut, actor, 64, view, view), tick, true, BattleTransition.Slice, null, 0);
 
     [Theory]
     [InlineData(0, SpeciesId.Treecko, "treecko.wav")]
@@ -18,7 +18,7 @@ public sealed class SourceCryCue001Tests
     [InlineData(2, SpeciesId.Mudkip, "mudkip.wav")]
     public void StarterConfirmationUsesSourceSelectionAndFiresOncePerEntry(int selection, SpeciesId species, string file)
     {
-        var b = new SourceCryBoundary001();
+        var b = new SourceCryBoundary();
         var s = View("ConfirmStarter") with { StarterSelection = selection };
         var a = b.ObserveStarter(s)!;
         Assert.Equal(species, a.Cue!.Species); Assert.EndsWith(file, a.Cue.Resource);
@@ -34,12 +34,12 @@ public sealed class SourceCryCue001Tests
     [Fact]
     public void InvalidSelectionOrUnavailableSpeciesDoesNotInventAudio()
     {
-        var b = new SourceCryBoundary001();
+        var b = new SourceCryBoundary();
         var invalid = b.ObserveStarter(View("ConfirmStarter") with { StarterSelection = 99 });
         Assert.Null(invalid!.Cue); Assert.Equal("SOURCE_PCM_UNAVAILABLE", invalid.Status);
         var absent = b.ObserveSendOut(Send(View() with { Opponent = (SpeciesId)65535 }, 1, 48));
         Assert.Null(absent!.Cue); Assert.Equal("SOURCE_PCM_UNAVAILABLE", absent.Status);
-        Assert.Null(SourceCryBoundary001.Resource((SpeciesId)65535));
+        Assert.Null(SourceCryBoundary.Resource((SpeciesId)65535));
     }
 
     [Theory]
@@ -53,13 +53,13 @@ public sealed class SourceCryCue001Tests
     [InlineData((SpeciesId)279,279)]
     public void ProjectedEncounterSpeciesReuseVerifiedPokedexPcm(SpeciesId species,int national)
     {
-        var boundary=new SourceCryBoundary001();
+        var boundary=new SourceCryBoundary();
         var cue=boundary.ObserveSendOut(Send(View() with{Opponent=species},1,48))!.Cue;
         Assert.NotNull(cue);
         Assert.Equal($"res://PokedexOriginal002/cries/{national}.wav",cue.Resource);
         Assert.Equal(25,cue.SourcePan);
         Assert.Equal(120,cue.SourceVolume);
-        var art=SourceBattleSpecies002.Find(species)!;
+        var art=SourceBattleSpecies.Find(species)!;
         Assert.Equal($"res://PokedexOriginal002/species/{national}.png",art.FrontResource);
         Assert.Equal(cue.Resource,art.CryResource);
         Assert.Equal(national,PokedexCatalog.Original.Species[art.Species].NationalNumber);
@@ -68,12 +68,12 @@ public sealed class SourceCryCue001Tests
     [Fact]
     public void NumericSpeciesResolveOriginalKeysAndOnlyConfiguredFemalePortraits()
     {
-        Assert.Equal("tentacool", SourceBattleSpecies002.ArtKey((SpeciesId)72));
-        Assert.Equal("wingull", SourceBattleSpecies002.ArtKey(SpeciesId.Wingull));
-        Assert.Equal("portrait-goldeen-female-shiny1", SourceBattleSpecies002.PortraitKey((SpeciesId)118, BattleDisplayGender001.Female, true));
-        Assert.Equal("portrait-goldeen-shiny0", SourceBattleSpecies002.PortraitKey((SpeciesId)118, BattleDisplayGender001.Male, false));
-        Assert.Equal("portrait-marill-shiny0", SourceBattleSpecies002.PortraitKey((SpeciesId)183, BattleDisplayGender001.Female, false));
-        var goldeen = SourceBattleSpecies002.Find((SpeciesId)118)!;
+        Assert.Equal("tentacool", SourceBattleSpecies.ArtKey((SpeciesId)72));
+        Assert.Equal("wingull", SourceBattleSpecies.ArtKey(SpeciesId.Wingull));
+        Assert.Equal("portrait-goldeen-female-shiny1", SourceBattleSpecies.PortraitKey((SpeciesId)118, BattleDisplayGender.Female, true));
+        Assert.Equal("portrait-goldeen-shiny0", SourceBattleSpecies.PortraitKey((SpeciesId)118, BattleDisplayGender.Male, false));
+        Assert.Equal("portrait-marill-shiny0", SourceBattleSpecies.PortraitKey((SpeciesId)183, BattleDisplayGender.Female, false));
+        var goldeen = SourceBattleSpecies.Find((SpeciesId)118)!;
         Assert.Equal("res://BattleSpeciesWater002/118-female-front.png", goldeen.FemaleFrontResource);
         Assert.Equal("res://BattleSpeciesWater002/118-female-back.png", goldeen.FemaleBackResource);
     }
@@ -83,7 +83,7 @@ public sealed class SourceCryCue001Tests
     [InlineData(1, SpeciesId.Zigzagoon, 25)]
     public void SendOutWaitsForExistingRevealThenDeduplicatesByOwnerAndVisualId(int actor, SpeciesId species, int pan)
     {
-        var b = new SourceCryBoundary001(); var v = View(); var rng = v.RandomState;
+        var b = new SourceCryBoundary(); var v = View(); var rng = v.RandomState;
         Assert.Null(b.ObserveSendOut(Send(v, actor, 0)));
         Assert.Null(b.ObserveSendOut(Send(v, actor, 47)));
         var started = b.ObserveSendOut(Send(v, actor, 48))!;
@@ -104,7 +104,7 @@ public sealed class SourceCryCue001Tests
     [InlineData(0, 0, PrimaryStatusCondition.None, "INVALID_HP")]
     public void WeakSendOutUsesTheModeResourceAndInvalidHpRemainsSilent(ushort hp, ushort max, PrimaryStatusCondition status, string expected)
     {
-        var b = new SourceCryBoundary001();
+        var b = new SourceCryBoundary();
         var result = b.ObserveSendOut(Send(View() with { PlayerHp = hp, PlayerMaxHp = max, PlayerStatus = status }, 0, 48))!;
         Assert.Equal(expected, result.Status);
         if (expected == "INVALID_HP") { Assert.Null(result.Cue); return; }
@@ -117,17 +117,17 @@ public sealed class SourceCryCue001Tests
     [Fact]
     public void FirstGreenHpAboveIntegerHalfThresholdIsNormal()
     {
-        var b = new SourceCryBoundary001();
+        var b = new SourceCryBoundary();
         Assert.Equal("CRY_MODE_NORMAL", b.ObserveSendOut(Send(View() with { PlayerHp = 11, PlayerMaxHp = 21 }, 0, 48))!.Cue!.Mode);
     }
 
     [Fact]
     public void WildAppearanceIgnoresTheBallReleaseModePredicate()
     {
-        var b = new SourceCryBoundary001();
+        var b = new SourceCryBoundary();
         var view = View() with { OpponentHp = 4, OpponentStatus = PrimaryStatusCondition.Sleep, Opponent=SpeciesId.Duskull };
-        var clip = new BattleVisualEvent003(7, BattleVisualKind003.WildEntrance, 1, 36, view, view);
-        var sample = new BattleVisualSample003(view, clip, 24, true, BattleTransition003.Slice, null, 0);
+        var clip = new BattleVisualEvent(7, BattleVisualKind.WildEntrance, 1, 36, view, view);
+        var sample = new BattleVisualSample(view, clip, 24, true, BattleTransition.Slice, null, 0);
         Assert.Null(b.ObserveSendOut(sample));
         var cry = b.ObserveSendOut(sample with { Tick = 25 })!.Cue!;
         Assert.Equal("CRY_MODE_NORMAL", cry.Mode);
@@ -143,11 +143,11 @@ public sealed class SourceCryCue001Tests
     [InlineData(1,true,"CRY_MODE_FAINT",25)]
     public void FaintCrySelectsTheCorrectControllerAndOnlyPlaysOnce(int actor,bool wally,string mode,int pan)
     {
-        var b = new SourceCryBoundary001();
-        var view = View() with { CatchTutorial002 = wally, PlayerHp = (ushort)(actor == 0 ? 0 : 20),
+        var b = new SourceCryBoundary();
+        var view = View() with { CatchTutorial = wally, PlayerHp = (ushort)(actor == 0 ? 0 : 20),
             OpponentHp = (ushort)(actor == 1 ? 0 : 14) };
-        var clip = new BattleVisualEvent003(7, BattleVisualKind003.Faint, actor, 97, view, view);
-        var sample = new BattleVisualSample003(view, clip, 0, true, BattleTransition003.Slice, null, 0);
+        var clip = new BattleVisualEvent(7, BattleVisualKind.Faint, actor, 97, view, view);
+        var sample = new BattleVisualSample(view, clip, 0, true, BattleTransition.Slice, null, 0);
         var cry = b.ObserveFaint(sample)!.Cue!;
         Assert.Equal(mode, cry.Mode);
         Assert.Equal(pan, cry.SourcePan);
@@ -163,10 +163,10 @@ public sealed class SourceCryCue001Tests
     [Fact]
     public void FaintAndMoveClipsNeverEmitSendOutCries()
     {
-        var b = new SourceCryBoundary001(); var v = View();
-        foreach (var kind in new[] { BattleVisualKind003.Faint, BattleVisualKind003.Move, BattleVisualKind003.Recall, BattleVisualKind003.Return })
+        var b = new SourceCryBoundary(); var v = View();
+        foreach (var kind in new[] { BattleVisualKind.Faint, BattleVisualKind.Move, BattleVisualKind.Recall, BattleVisualKind.Return })
         {
-            var sample = new BattleVisualSample003(v, new(1, kind, 0, 49, v, v), 40, true, BattleTransition003.Slice, null, 0);
+            var sample = new BattleVisualSample(v, new(1, kind, 0, 49, v, v), 40, true, BattleTransition.Slice, null, 0);
             Assert.Null(b.ObserveSendOut(sample));
         }
         Assert.Null(b.ObserveSendOut(null)); Assert.Null(b.ObserveStarter(null));
@@ -181,6 +181,6 @@ public sealed class SourceCryCue001Tests
     [InlineData(SpeciesId.Wurmple)]
     public void OnlyExplicitOriginalSixSpeciesResolve(SpeciesId species)
     {
-        Assert.StartsWith("res://AudioCampaign001/", SourceCryBoundary001.Resource(species)!);
+        Assert.StartsWith("res://AudioCampaign001/", SourceCryBoundary.Resource(species)!);
     }
 }

@@ -816,7 +816,7 @@ public sealed partial class StudioMain
     {
         try
         {
-            return Emerald.Application.CampaignItemServices001.Describe(item).Pocket is
+            return Emerald.Application.CampaignItemServices.Describe(item).Pocket is
                 "POCKET_ITEMS" or "POCKET_POKE_BALLS" or "POCKET_BERRIES";
         }
         catch (KeyNotFoundException) { return false; }

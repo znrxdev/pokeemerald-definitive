@@ -6,7 +6,7 @@ namespace Emerald.Application;
 public sealed record DeveloperPokemonSetup(SpeciesId Species, byte Level)
 {
     public bool Shiny { get; init; }
-    public BattleDisplayGender001? Gender { get; init; }
+    public BattleDisplayGender? Gender { get; init; }
     public NatureId? Nature { get; init; } = NatureId.Hardy;
     public byte? AbilitySlot { get; init; }
     public IndividualValues IVs { get; init; } = IndividualValues.Max;
@@ -28,18 +28,18 @@ public sealed partial class TraversalSession
             .Where(id => id != MoveId.Struggle && BattleState.HasPrimaryHandler(id) && MoveCatalog.TryGet(id, out _))
             .Select(MoveCatalog.Get).OrderBy(move => move.Name, StringComparer.OrdinalIgnoreCase).ToArray());
 
-    public static IReadOnlyList<BattleDisplayGender001> DeveloperGenders(SpeciesData species) => species.GenderRatio switch
+    public static IReadOnlyList<BattleDisplayGender> DeveloperGenders(SpeciesData species) => species.GenderRatio switch
     {
-        0 => [BattleDisplayGender001.Male],
-        254 => [BattleDisplayGender001.Female],
-        255 => [BattleDisplayGender001.Genderless],
-        _ => [BattleDisplayGender001.Male, BattleDisplayGender001.Female]
+        0 => [BattleDisplayGender.Male],
+        254 => [BattleDisplayGender.Female],
+        255 => [BattleDisplayGender.Genderless],
+        _ => [BattleDisplayGender.Male, BattleDisplayGender.Female]
     };
 
     public bool AddDeveloperPokemon(DeveloperPokemonSetup setup)
     {
         RequireDeveloperField();
-        if (Party.Count == PartyState.MaxPartySize && !GameState.CampaignServices005!.Storage.TryFindFree(out _))
+        if (Party.Count == PartyState.MaxPartySize && !GameState.CampaignServices!.Storage.TryFindFree(out _))
             throw new InvalidOperationException(DeveloperText.PcFull);
         return PlaceDeveloperPokemon(CreateConfiguredPokemon(setup));
     }
@@ -75,14 +75,14 @@ public sealed partial class TraversalSession
 
         if (setup.HeldItem != member.HeldItem)
         {
-            var result = new CampaignItemServices001(GameState).ChangeHeld005(slot, null, setup.HeldItem);
+            var result = new CampaignItemServices(GameState).ChangeHeld(slot, null, setup.HeldItem);
             if (!result.Accepted) throw new InvalidOperationException(result.Reason.Replace('\n', ' '));
             updated = updated with { HeldItem = setup.HeldItem, HeldMail002 = null };
         }
         Party.UpdateSlot(slot, _ => updated);
     }
 
-    public void StartDeveloperEncounter(DeveloperPokemonSetup setup, CampaignBattleTerrain002 terrain = CampaignBattleTerrain002.Grass)
+    public void StartDeveloperEncounter(DeveloperPokemonSetup setup, CampaignBattleTerrain terrain = CampaignBattleTerrain.Grass)
     {
         RequireDeveloperField();
         if (Party.UsableSlots().Count == 0) throw new InvalidOperationException(DeveloperText.NeedUsableParty);
@@ -91,7 +91,7 @@ public sealed partial class TraversalSession
         try
         {
             var enemy = CreateConfiguredPokemon(setup);
-            ushort origin = CampaignSummaryMetadata005.Instance.LocationId(Catalogue.Find(_world.CurrentMap)) ?? 0;
+            ushort origin = CampaignSummaryMetadata.Instance.LocationId(Catalogue.Find(_world.CurrentMap)) ?? 0;
             BeginFieldEncounter(enemy, terrain, origin);
         }
         catch
@@ -112,9 +112,9 @@ public sealed partial class TraversalSession
         var moves = setup.Moves.Select(ConfiguredMove).ToArray();
         uint personality;
         do { personality = GameState.Random.Next32(); }
-        while (setup.Gender is { } gender && BattleCardData001.Gender(personality, species.GenderRatio) != gender ||
+        while (setup.Gender is { } gender && BattleCardData.Gender(personality, species.GenderRatio) != gender ||
             Party.Slots.Any(member => member?.Personality == personality) ||
-            GameState.CampaignServices005!.Storage.Contains(personality));
+            GameState.CampaignServices!.Storage.Contains(personality));
         var pokemon = new PersistentPokemon(setup.Species, setup.Level, ExperienceTables.For(species.GrowthRate, setup.Level),
             setup.Nature ?? (NatureId)(personality % 25), setup.IVs, setup.EVs, (ushort)species.Abilities[ability]);
         return (PartyPokemon.Create(personality, pokemon, moves, heldItem: setup.HeldItem) with

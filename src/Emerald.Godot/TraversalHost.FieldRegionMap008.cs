@@ -8,17 +8,17 @@ public partial class TraversalHost
     private bool HandleFieldRegionMap008(Key key,bool pressed)
     {
         var events=_session.Events;
-        if(events?.FieldRegionMap008 is null)return false;
+        if(events?.FieldRegionMap is null)return false;
         Facing? direction=key switch{Key.Up=>Facing.Up,Key.Down=>Facing.Down,Key.Left=>Facing.Left,Key.Right=>Facing.Right,_=>null};
-        if(direction is {} facing)events.SetRegionMapHeld008(facing,pressed);
-        else if(pressed&&key is Key.Z or Key.X)events.CloseFieldRegionMap008();
+        if(direction is {} facing)events.SetRegionMapHeld(facing,pressed);
+        else if(pressed&&key is Key.Z or Key.X)events.CloseFieldRegionMap();
         _held.Clear();
         return true;
     }
 
     private void UpdateFieldRegionMap008()
     {
-        var view=_session.Events?.FieldRegionMap008;
+        var view=_session.Events?.FieldRegionMap;
         if(view is not null)
         {
             _held.Clear();

@@ -7,18 +7,18 @@ public partial class BattleOverlay066
     private Texture2D? _abilityPanel106;
     private void DrawAbilityPopups106()
     {
-        if (Visual003?.AbilityPopups106 is not { } views) return;
+        if (Visual003?.AbilityPopups is not { } views) return;
         _abilityText106 ??= new();
-        _abilityPanel106 ??= GD.Load<Texture2D>(SourceAbilityPopup106.Resource)
+        _abilityPanel106 ??= GD.Load<Texture2D>(SourceAbilityPopup.Resource)
             ?? throw new InvalidDataException("Missing source ability popup graphic.");
         foreach (var view in views)
         {
-            var frame = SourceAbilityPopup106.At(view.Actor, view.Tick);
+            var frame = SourceAbilityPopup.At(view.Actor, view.Tick);
             if (!frame.Visible) continue;
-            var source = SourceAbilityPopup106.Source;
+            var source = SourceAbilityPopup.Source;
             var rect = new Rect2(frame.X, frame.Y, 128, 32);
             DrawTexture(_abilityPanel106, rect.Position);
-            string name = SourceAbilityPopup106.Possessive(view.Name);
+            string name = SourceAbilityPopup.Possessive(view.Name);
             string Font(string text)
             {
                 foreach (string font in new[] { "small", "small_narrow" })

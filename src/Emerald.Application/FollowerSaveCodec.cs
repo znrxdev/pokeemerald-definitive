@@ -18,7 +18,7 @@ internal static class FollowerSaveCodec
             new Envelope(GameSaveJson.Format, Version, Compatibility, payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
     }
 
-    internal static DecodedGameSave001 Decode(byte[] bytes, JsonElement root)
+    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
     {
         if (root.GetProperty("format").GetString() != GameSaveJson.Format ||
             root.GetProperty("compatibility").GetString() != Compatibility)
@@ -33,7 +33,7 @@ internal static class FollowerSaveCodec
         var envelope = JsonSerializer.Deserialize<Envelope>(bytes, GameSaveJson.Options);
         if (envelope?.State is not { } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("The follower save failed its integrity check.");
-        var decoded = GameSaveIdentityCodec001.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave, GameSaveJson.Options));
+        var decoded = GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave, GameSaveJson.Options));
         if (!decoded.Domain.Party.Any(member => member?.Personality == payload.FollowerPersonality))
             throw new InvalidDataException("The saved follower is absent from the party.");
         return decoded with { SchemaVersion = Version, FollowerPersonality = payload.FollowerPersonality };

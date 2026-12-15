@@ -19,13 +19,13 @@ public sealed class CampaignMart002Tests
         .Select(id=>(ItemId)id).ToArray();
     private static ApplicationGameState State(uint money=3000) =>
         new(new(),new Sfc32Random(17).Capture(),new(money),InventoryState.CreateSourcePockets());
-    private static void Press(CampaignMenuSession001 menu,CampaignMenuCommand001 command) =>
+    private static void Press(CampaignMenuSession menu,CampaignMenuCommand command) =>
         Assert.True(menu.Handle(menu.Snapshot.Revision,command));
-    private static void SelectItem(CampaignMenuSession001 menu,ItemId item)
+    private static void SelectItem(CampaignMenuSession menu,ItemId item)
     {
         while(menu.Snapshot.Commerce!.Stock[menu.Snapshot.Selection].Item!=item)
-            Press(menu,CampaignMenuCommand001.Down);
-        Press(menu,CampaignMenuCommand001.Confirm);
+            Press(menu,CampaignMenuCommand.Down);
+        Press(menu,CampaignMenuCommand.Confirm);
     }
     private static string Corpus(string file) => Path.Combine(AppContext.BaseDirectory,"Petalburg002",file);
 
@@ -55,21 +55,21 @@ public sealed class CampaignMart002Tests
         var events=new WorldEventSession(world,objects,content,owner,options:new(TextSpeed.Instant));
         var start=events.Interact(false);
         Assert.True(start.Accepted,start.Reason);
-        for(int tick=1;tick<120 && events.Menus001?.IsOpen!=true;tick++)
+        for(int tick=1;tick<120 && events.Menus?.IsOpen!=true;tick++)
         {
             if(events.Snapshot.Dialogue is {} dialogue)
                 Assert.True(events.Confirm(dialogue.ExecutionId,dialogue.Revision).Accepted);
             events.Tick(tick,null);
         }
         Assert.Equal(name+"_Mart_EventScript_Clerk",events.Snapshot.EventId);
-        var menu=events.Menus001!;
+        var menu=events.Menus!;
         Assert.Equal("Mart",menu.Page);
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
         Assert.Equal(Stock(petalburg,expanded),menu.Snapshot.Commerce!.Stock.Select(row=>row.Item));
         var rng=owner.RandomState;
-        Press(menu,CampaignMenuCommand001.Cancel);
-        Press(menu,CampaignMenuCommand001.Confirm);
-        Press(menu,CampaignMenuCommand001.Cancel);
+        Press(menu,CampaignMenuCommand.Cancel);
+        Press(menu,CampaignMenuCommand.Confirm);
+        Press(menu,CampaignMenuCommand.Cancel);
         for(int tick=120;tick<240 && events.IsActive;tick++)
         {
             events.Tick(tick,null);
@@ -101,7 +101,7 @@ public sealed class CampaignMart002Tests
         Assert.Throws<NotSupportedException>(() => services.Execute("clerk", "Pokemart:" + label,
             JsonSerializer.Serialize(validElsewhere.Items)));
 
-        Assert.False(services.Menus001.IsOpen);
+        Assert.False(services.Menus.IsOpen);
         Assert.Equal(rng, owner.RandomState);
         Assert.Equal(3000u, owner.Wallet.Money);
         Assert.Empty(owner.Inventory.Snapshot());
@@ -136,10 +136,10 @@ public sealed class CampaignMart002Tests
     {
         var state=State();
         bool expanded=false;
-        var menu=new CampaignMenuSession001(state,()=>expanded);
+        var menu=new CampaignMenuSession(state,()=>expanded);
         Assert.False(menu.Execute("oldale","Mart"));
         expanded=true;
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
         Assert.Equal(Stock(false,false),menu.Snapshot.Commerce!.Stock.Select(row=>row.Item));
         Assert.Throws<InvalidOperationException>(()=>menu.Execute("petalburg","Mart",Stock(true,false)));
         Assert.Throws<InvalidOperationException>(()=>menu.Execute("oldale","Mart",Stock(false,true)));
@@ -148,7 +148,7 @@ public sealed class CampaignMart002Tests
         menu.Abort("oldale");
         Assert.False(menu.IsOpen);
         Assert.False(menu.Execute("petalburg","Mart",Stock(true,false)));
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
         Assert.Equal(11,menu.Snapshot.Commerce!.Stock.Count);
     }
 
@@ -156,15 +156,15 @@ public sealed class CampaignMart002Tests
     [InlineData(false)][InlineData(true)]
     public void LargeSourceStockScrollsWithinTheOriginalEightRows(bool expanded)
     {
-        var menu=new CampaignMenuSession001(State(),()=>true);
+        var menu=new CampaignMenuSession(State(),()=>true);
         Assert.False(menu.Execute("petalburg","Mart",Stock(true,expanded)));
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
         int count=expanded?13:11;
-        for(int i=0;i<count;i++)Press(menu,CampaignMenuCommand001.Down);
+        for(int i=0;i<count;i++)Press(menu,CampaignMenuCommand.Down);
         Assert.Equal(count,menu.Snapshot.Selection);
         Assert.Equal(count+1-8,menu.Snapshot.Commerce!.Scroll);
         Assert.Null(menu.Snapshot.Commerce.Item);
-        for(int i=0;i<count;i++)Press(menu,CampaignMenuCommand001.Up);
+        for(int i=0;i<count;i++)Press(menu,CampaignMenuCommand.Up);
         Assert.Equal(0,menu.Snapshot.Selection);
         Assert.Equal(0,menu.Snapshot.Commerce!.Scroll);
     }
@@ -174,10 +174,10 @@ public sealed class CampaignMart002Tests
     public void FreeImportantRopeIsOneTimeAndUsesTheOriginalYesNoFlow(bool alreadyInPc)
     {
         var state=State(0);
-        if(alreadyInPc)Assert.True(state.PcItems001.TryAdd(ItemId.EscapeRope,1));
-        var menu=new CampaignMenuSession001(state,()=>true);
+        if(alreadyInPc)Assert.True(state.PcItems.TryAdd(ItemId.EscapeRope,1));
+        var menu=new CampaignMenuSession(state,()=>true);
         Assert.False(menu.Execute("petalburg","Mart",Stock(true,false)));
-        Press(menu,CampaignMenuCommand001.Confirm);
+        Press(menu,CampaignMenuCommand.Confirm);
         SelectItem(menu,ItemId.EscapeRope);
         if(alreadyInPc)
         {
@@ -191,12 +191,12 @@ public sealed class CampaignMart002Tests
             Assert.Equal(1,menu.Snapshot.Quantity);
             Assert.Contains("¥0",menu.Snapshot.Commerce!.Message);
             long revision=menu.Snapshot.Revision;
-            Press(menu,CampaignMenuCommand001.Confirm);
-            Assert.False(menu.Handle(revision,CampaignMenuCommand001.Confirm));
+            Press(menu,CampaignMenuCommand.Confirm);
+            Assert.False(menu.Handle(revision,CampaignMenuCommand.Confirm));
             Assert.Equal(1,state.Inventory.Count(ItemId.EscapeRope));
-            Press(menu,CampaignMenuCommand001.Confirm);
+            Press(menu,CampaignMenuCommand.Confirm);
             Assert.True(menu.Snapshot.Commerce!.Stock.Single(row=>row.Item==ItemId.EscapeRope).SoldOut);
-            Press(menu,CampaignMenuCommand001.Confirm);
+            Press(menu,CampaignMenuCommand.Confirm);
             Assert.Equal("Notice",menu.Page);
             Assert.Equal(1,state.Inventory.Count(ItemId.EscapeRope));
         }
@@ -207,7 +207,7 @@ public sealed class CampaignMart002Tests
     public void SharedTransactionPreservesCapacityMoneyAndPremierContracts()
     {
         var state=State(3000);
-        var services=new CampaignItemServices001(state);
+        var services=new CampaignItemServices(state);
         var stock=Stock(true,false);
         var rng=state.RandomState;
         Assert.False(services.Buy(stock,ItemId.GreatBall,1).Accepted);
@@ -235,7 +235,7 @@ public sealed class CampaignMart002Tests
         LegalNewGameTests.SettleTruck(session);
         var state=session.GameState;
         var stock=Stock(true,false);
-        var service=new CampaignItemServices001(state);
+        var service=new CampaignItemServices(state);
         var random=state.RandomState;
         Assert.True(service.Buy(stock,ItemId.EscapeRope,1).Accepted);
         Assert.True(service.Buy(stock,ItemId.Repel,2).Accepted);
@@ -250,7 +250,7 @@ public sealed class CampaignMart002Tests
         Assert.Equal(state.Wallet.Money,restored.Wallet.Money);
         Assert.Equal(random,restored.RandomState);
         Assert.Equal(state.PlayerIdentity,restored.PlayerIdentity);
-        Assert.False(new CampaignItemServices001(restored).Buy(stock,ItemId.EscapeRope,1).Accepted);
+        Assert.False(new CampaignItemServices(restored).Buy(stock,ItemId.EscapeRope,1).Accepted);
         Assert.Equal(1,restored.Inventory.Count(ItemId.EscapeRope));
     }
 
@@ -265,7 +265,7 @@ public sealed class CampaignMart002Tests
     [InlineData(ItemId.OrangeMail,50,"POCKET_ITEMS")]
     public void SourceGenerationNinePricesAndPocketsArePreserved(ItemId item,uint price,string pocket)
     {
-        var definition=CampaignItemServices001.Describe(item);
+        var definition=CampaignItemServices.Describe(item);
         Assert.Equal(price,definition.Price);
         Assert.Equal(pocket,definition.Pocket);
         Assert.NotEmpty(definition.Description);

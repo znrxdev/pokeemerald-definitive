@@ -21,20 +21,20 @@ public static class NewGameSessionFactory
         if(!content.SceneServicesEnabled||!content.MovementEnabled)throw new InvalidOperationException("Campaign scene capabilities are required.");
         uint seed=testEntropySeed??BitConverter.ToUInt32(RandomNumberGenerator.GetBytes(4));
         var state=new ApplicationGameState(new(),new Sfc32Random(seed).Capture(),new(3000),InventoryState.CreateSourcePockets());
-        state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
-        state.RememberPokedexPreferences002(new()); // ResetPokedex: Hoenn / numerical.
-        state.RestoreRegisteredKeyItem002((ItemId)0); // new_game.c: registeredItem = ITEM_NONE.
-        state.Television002=TelevisionState.NewGame(); // ClearTVShowData, no RNG.
-        state.PcItems001.RestoreInPlace([new(ItemId.Potion,1)]);
+        state.CampaignServices = new(state.Party) { Acquisition = CampaignAcquisitionState.Fresh() };
+        state.RememberPokedexPreferences(new()); // ResetPokedex: Hoenn / numerical.
+        state.RestoreRegisteredKeyItem((ItemId)0); // new_game.c: registeredItem = ITEM_NONE.
+        state.Television=TelevisionState.NewGame(); // ClearTVShowData, no RNG.
+        state.PcItems.RestoreInPlace([new(ItemId.Potion,1)]);
         state.BeginNewGamePlayerIdentity(seed);state.CompleteNewGamePlayerIdentity();
         state.NewGameTrace=new(seed,state.RandomState,state.PlayerIdentity!.OriginalTrainerId,RngContract);
         var pending=state.Random;
-        var daily=CampaignDailyState002.Initialize(ref pending);
-        state.Random=pending;state.DailyState002=daily.State;
+        var daily=CampaignDailyState.Initialize(ref pending);
+        state.Random=pending;state.DailyState=daily.State;
         var session=new TraversalSession(maps,map.Id,2,2,Facing.Down,eventContent:content,warpResources:resources,gameState:state,
-            trainers:TrainerCampaignConfiguration098.SemanticV1(),newGame:new(profile,reset),mapScripts:scripts,doors:doors,options:options,clockState:clockState);
-        session.InitializeDailyWorld002(daily.Lottery);
-        session.InitializeTelevisionWorld002();
+            trainers:TrainerCampaignConfiguration.SemanticV1(),newGame:new(profile,reset),mapScripts:scripts,doors:doors,options:options,clockState:clockState);
+        session.InitializeDailyWorld(daily.Lottery);
+        session.InitializeTelevisionWorld();
         return session;
     }
 }

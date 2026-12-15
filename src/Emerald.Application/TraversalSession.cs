@@ -40,14 +40,14 @@ public sealed partial class TraversalSession : IEventWarpService
     public PartyState Party => GameState.Party;
     public Emerald.World.WorldStateSnapshot WorldSnapshot => _world.Snapshot();
     public string PlayerName => _world.PlayerName;
-    public string SourceMapMusic005 => IsSurfing002 || SurfOwnsInput002 ? "MUS_SURF" : _world.DefaultMusic;
+    public string SourceMapMusic => IsSurfing || SurfOwnsInput ? "MUS_SURF" : _world.DefaultMusic;
     public int PlayerGender => _world.PlayerGender;
     public bool IsPlayerHidden => _world.IsPlayerHidden;
     public MapPosition? DynamicWarp => _world.DynamicWarp;
     public string? Respawn => _world.Respawn;
     public IReadOnlyDictionary<string, string> SourceGraphics => _world.SourceGraphics;
     public string ResolveSourceGraphics(string graphicsId) => _world.ResolveSourceGraphics(graphicsId);
-    public string? SourceLocationName008()
+    public string? SourceLocationName()
     {
         if (_world.HasFlag("FLAG_HIDE_MAP_NAME_POPUP"))
             return null;
@@ -59,7 +59,7 @@ public sealed partial class TraversalSession : IEventWarpService
         return fields.TryGetProperty("show_map_name", out var show) && show.GetBoolean()
             ? DisplayLocationName(fields) : null;
     }
-    public string SaveLocationName013(string mapId)
+    public string SaveLocationName(string mapId)
     {
         if (Catalogue.Find(mapId) is not { } map)
             return mapId;
@@ -71,7 +71,7 @@ public sealed partial class TraversalSession : IEventWarpService
         if (header.TryGetProperty("display_name", out var name))
             return name.GetString();
         return header.TryGetProperty("region_map_section", out var section) && section.GetString() is { } id
-            ? FieldRegionMapSession008.NameOf(id) : null;
+            ? FieldRegionMapSession.NameOf(id) : null;
     }
     public IReadOnlyList<SourceMetatileChange> MetatileChanges => _world.MetatileChanges;
     public WorldCell? EffectiveCell(int x, int y) => _world.EffectiveCell(_world.CurrentMap, x, y);
@@ -82,18 +82,18 @@ public sealed partial class TraversalSession : IEventWarpService
     }
     private readonly IReadOnlyList<SourceMapScriptDefinition>? _mapScripts;
     private GameOptions? _options;
-    public GameOptions EffectiveOptions008 => _options ?? new();
-    public void ApplyFieldOptions008(GameOptions options)
+    public GameOptions EffectiveOptions => _options ?? new();
+    public void ApplyFieldOptions(GameOptions options)
     {
         options.Validate();
         if (SaveBlockedReason is not null)
             throw new InvalidOperationException("Options require a settled campaign boundary.");
-        Events?.ApplyFieldOptions008(options);
+        Events?.ApplyFieldOptions(options);
         _options = options;
     }
     private MapLifecycleSession? _lifecycle;
     public IReadOnlyList<ActorSnapshot> Actors => Array.AsReadOnly(_objects.ActiveObjects.Select(o => new ActorSnapshot(o.Definition.Map, o.Definition.LocalId, o.X, o.Y, o.Facing, o.IsInvisible)).ToArray());
-    public TraversalSession(WorldMapCatalogue catalogue, string map = "MAP_LITTLEROOT_TOWN", ushort x = 10, ushort y = 10, Facing facing = Facing.Down, IReadOnlyDictionary<string, int>? diagnosticVariables = null, EventContentCatalog? eventContent = null, Func<WorldMap, WarpResourceStatus>? warpResources = null, InteriorStartupState? startup = null, ApplicationGameState? gameState = null, TrainerCampaignConfiguration098? trainers = null, NewGameInitialization? newGame = null, IReadOnlyList<SourceMapScriptDefinition>? mapScripts = null, SourceDoorCatalog? doors = null, GameOptions? options = null, bool deferLifecycle = false, WorldClock? clockState = null)
+    public TraversalSession(WorldMapCatalogue catalogue, string map = "MAP_LITTLEROOT_TOWN", ushort x = 10, ushort y = 10, Facing facing = Facing.Down, IReadOnlyDictionary<string, int>? diagnosticVariables = null, EventContentCatalog? eventContent = null, Func<WorldMap, WarpResourceStatus>? warpResources = null, InteriorStartupState? startup = null, ApplicationGameState? gameState = null, TrainerCampaignConfiguration? trainers = null, NewGameInitialization? newGame = null, IReadOnlyList<SourceMapScriptDefinition>? mapScripts = null, SourceDoorCatalog? doors = null, GameOptions? options = null, bool deferLifecycle = false, WorldClock? clockState = null)
     {
         _mapScripts = mapScripts;
         mapScripts = MapLifecycleSession.Bind(catalogue, mapScripts);
@@ -145,8 +145,8 @@ public sealed partial class TraversalSession : IEventWarpService
         if (eventContent is not null)
             Events = new(_world, _objects, eventContent, GameState, _persistentTrainers, doors,
                 eventContent.SceneServicesEnabled ? this : null, options, clockState, this);
-        Events?.BindBerryVisuals002(IsBerrySparkling002, MarkBerryPicked002);
-        Events?.BindSurf002(StartSurf002, () => SourceSurfEligibility002.Inspect(_world, Party));
+        Events?.BindBerryVisuals(IsBerrySparkling, MarkBerryPicked);
+        Events?.BindSurf(StartSurf, () => SourceSurfEligibility.Inspect(_world, Party));
         if (mapScripts is not null)
         {
             _lifecycle = new(_world, Events ?? throw new InvalidOperationException("Callbacks require event content."), mapScripts, eventContent?.SceneServicesEnabled == true);
@@ -155,7 +155,7 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         _checkpoints.Add(Snapshot);
     }
-    private SourceObjectEvent[] ObjectDefinitions002(WorldMap map) => map.Objects.Select(o => new SourceObjectEvent(map.Id, o.LocalId, o.GraphicsId, o.X, o.Y,
+    private SourceObjectEvent[] ObjectDefinitions(WorldMap map) => map.Objects.Select(o => new SourceObjectEvent(map.Id, o.LocalId, o.GraphicsId, o.X, o.Y,
         o.AuthoredFacing ?? SourceNpcFacing002.InitialFacing(o.MovementType,
             o.MovementType.EndsWith("_UP", StringComparison.Ordinal) ? Facing.Up : o.MovementType.EndsWith("_LEFT", StringComparison.Ordinal) ? Facing.Left : o.MovementType.EndsWith("_RIGHT", StringComparison.Ordinal) ? Facing.Right : Facing.Down),
         o.MovementType, ScriptFor(o), "", map.AuthoredPackageId is { } package
@@ -165,29 +165,29 @@ public sealed partial class TraversalSession : IEventWarpService
         IsAuthored = map.AuthoredPackageId is not null,
         AuthoredVisibility = o.AuthoredVisibility
     }).ToArray();
-    private void EnterMap(bool restoreStable = false, bool preserveSourceMovement002 = false)
+    private void EnterMap(bool restoreStable = false, bool preserveSourceMovement = false)
     {
         // LoadMap/LoadMapFromCameraTransition clear savedMusic before running
         // MAP_SCRIPT_ON_TRANSITION. A restored stable save keeps its explicit
         // value; merely refreshing an actor pose never changes music state.
         if (!restoreStable && _persistentContent?.SceneServicesEnabled == true)
             _world.SaveMusic("MUS_DUMMY");
-        if (!preserveSourceMovement002)
+        if (!preserveSourceMovement)
         {
             if (!restoreStable && _persistentContent?.SceneServicesEnabled == true)
                 _world.ClearTemporaryFieldEventData008();
             _world.ResetTransientActorFlags008();
         }
         ResetWildOnMapEntry();
-        _ambientWalks008.Clear();
-        _ambientFacingInView002.Clear();
-        _ambientEntry008 = _tick;
+        _ambientWalks.Clear();
+        _ambientFacingInView.Clear();
+        _ambientEntry = _tick;
         _authoredAmbientTick = 0;
         _world.ResetMapMetatiles(_world.CurrentMap);
         var map = Catalogue.Find(_world.CurrentMap)!;
-        var definitions = ObjectDefinitions002(map);
-        if (preserveSourceMovement002)
-            _objects.EnterConnectedMap002(map.Id, _world, definitions, Events!.ReferencedMovementActors002);
+        var definitions = ObjectDefinitions(map);
+        if (preserveSourceMovement)
+            _objects.EnterConnectedMap002(map.Id, _world, definitions, Events!.ReferencedMovementActors);
         else
             _objects.EnterMap(map.Id, _world, definitions);
         if (!restoreStable && _world.IsFreshNewGame && map.Id == "MAP_LITTLEROOT_TOWN"
@@ -198,7 +198,7 @@ public sealed partial class TraversalSession : IEventWarpService
             _objects.SetObjectMovementType(_world, twin.Definition.LocalId, twin.Definition.MovementType);
         }
         if (!restoreStable)
-            ProcessBerryTime002();
+            ProcessBerryTime();
         _lifecycle?.EnterMap();
     }
 
@@ -208,12 +208,12 @@ public sealed partial class TraversalSession : IEventWarpService
         ReleaseSettledAmbientOrigins();
         if (_followerPersonality.HasValue && FollowerMember is null)
             SetFollower(null);
-        if (EvolutionOwnsInput105)
+        if (EvolutionOwnsInput)
             return Snapshot;
-        if (Events?.TrainerBattles is { Phase: TrainerCampaignPhase098.Evolving105, Evolutions105: { } evolution })
+        if (Events?.TrainerBattles is { Phase: TrainerCampaignPhase.Evolving, Evolutions: { } evolution })
         {
-            if (!QueueEvolution105(evolution, Events.CompleteTrainerEvolution105, fromBattle: true))
-                Events.CompleteTrainerEvolution105();
+            if (!QueueEvolution(evolution, Events.CompleteTrainerEvolution, fromBattle: true))
+                Events.CompleteTrainerEvolution();
             return Snapshot;
         }
         if (_wildNeutral && held is null)
@@ -242,15 +242,15 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         Events?.Tick(_tick, held);
         _lifecycle?.Tick();
-        if (AdvanceSurf002())
+        if (AdvanceSurf())
             return Snapshot;
-        TickBerryTime002();
-        TickBerryVisuals002();
-        if (IsCampaign && !RecoveryOwnsInput && Events is { IsActive: true, TrainerBattles.Phase: TrainerCampaignPhase098.Lost })
+        TickBerryTime();
+        TickBerryVisuals();
+        if (IsCampaign && !RecoveryOwnsInput && Events is { IsActive: true, TrainerBattles.Phase: TrainerCampaignPhase.Lost })
         {
             try
             {
-                ReturnFromTrainerLoss098(Events.Snapshot.ExecutionId!);
+                ReturnFromTrainerLoss(Events.Snapshot.ExecutionId!);
             }
             catch (NotSupportedException ex) { WildFailure = ex.Message; }
         }
@@ -270,7 +270,7 @@ public sealed partial class TraversalSession : IEventWarpService
         if (RecoveryOwnsInput)
             return Snapshot;
         AdvanceAmbientActors();
-        if (_remaining == 0 && TryTrainerSight002())
+        if (_remaining == 0 && TryTrainerSight())
             return Snapshot;
         if (_remaining == 0 && held.HasValue)
             TryCommand(held.Value, runHeld);
@@ -279,13 +279,13 @@ public sealed partial class TraversalSession : IEventWarpService
         return Snapshot;
     }
 
-    private bool FieldInputBlocked() => EvolutionOwnsInput105 || SurfOwnsInput002 || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
+    private bool FieldInputBlocked() => EvolutionOwnsInput || SurfOwnsInput || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
         _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true ||
-        Events?.Menus001?.IsOpen == true;
-    private bool TryTrainerSight002() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight002(IsAmbientActorWalking) == true;
+        Events?.Menus?.IsOpen == true;
+    private bool TryTrainerSight() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight(IsAmbientActorWalking) == true;
     public EventCommandResult Interact()
     {
-        if (TryTrainerSight002())
+        if (TryTrainerSight())
             return new(true, "TrainerSight");
         bool blocked = FieldInputBlocked();
         var result = Events?.Interact(blocked, IsAmbientActorWalking) ?? new(false, "NarrativeDisabledRegressionProfile");
@@ -293,8 +293,8 @@ public sealed partial class TraversalSession : IEventWarpService
             return new(true, "FollowerReacted");
         return result;
     }
-    public EventCommandResult UseRegisteredKeyItem002() => TryTrainerSight002() ? new(true, "TrainerSight")
-        : Events?.UseRegisteredKeyItem002(FieldInputBlocked()) ?? new(false, "NarrativeDisabledRegressionProfile");
+    public EventCommandResult UseRegisteredKeyItem() => TryTrainerSight() ? new(true, "TrainerSight")
+        : Events?.UseRegisteredKeyItem(FieldInputBlocked()) ?? new(false, "NarrativeDisabledRegressionProfile");
 
     internal static string ScriptFor(WorldObject source)
     {

@@ -2,15 +2,15 @@ using System.Buffers.Binary;
 
 namespace Emerald.Application;
 
-public sealed record WaldaWallpaper005(string Phrase, bool Unlocked, byte Pattern, byte Icon,
+public sealed record WaldaWallpaper(string Phrase, bool Unlocked, byte Pattern, byte Icon,
     ushort Background, ushort Foreground)
 {
     public const int PhraseLength = 15;
     public const byte Friends = 16;
-    public static WaldaWallpaper005 Initial { get; } = new("", false, 0, 0,
+    public static WaldaWallpaper Initial { get; } = new("", false, 0, 0,
         21 | (25 << 5) | (30 << 10), 6 | (12 << 5) | (24 << 10));
 
-    internal WaldaWallpaper005 TryPhrase(ushort trainerId)
+    internal WaldaWallpaper TryPhrase(ushort trainerId)
     {
         const string alphabet = "BCDFGHJKLMNPQRSTVWZbcdfghjkmnpqs";
         if (Phrase.Length != PhraseLength) return this with { Unlocked = false };

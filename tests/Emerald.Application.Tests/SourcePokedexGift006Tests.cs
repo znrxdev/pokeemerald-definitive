@@ -12,7 +12,7 @@ public sealed class SourcePokedexGift006Tests
         var world=new WorldState("MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",6,9,Facing.Up,maps);
         world.MarkFreshNewGame();world.SetPlayerIdentity("HOENN",0);world.SetVar("VAR_BIRCH_LAB_STATE",4);
         var state=new ApplicationGameState(new(),new Sfc32Random(1).Capture(),inventory:new InventoryState(full?1:16));
-        state.CampaignServices005=new(state.Party){Acquisition006=legacy?null:CampaignAcquisitionState006.Fresh()};
+        state.CampaignServices=new(state.Party){Acquisition=legacy?null:CampaignAcquisitionState.Fresh()};
         if(full)Assert.True(state.Inventory.TryAdd(ItemId.Potion,1));
         var clock=new WorldClock();
         var specials=new SourceSceneSpecials(world,new(clock),clock,new(world,state),state,new(),new(),new());
@@ -23,11 +23,11 @@ public sealed class SourcePokedexGift006Tests
     public void LinkSpecialIsSeparateFromSeenCaughtAndDoesNotInventLegacyHistory(bool legacy)
     {
         var (world,state,special)=Fixture(legacy);var rng=state.RandomState;
-        if(!legacy)state.CampaignServices005!.Acquisition006!.Pokedex!.RegisterCaught(SpeciesId.Treecko);
+        if(!legacy)state.CampaignServices!.Acquisition!.Pokedex!.RegisterCaught(SpeciesId.Treecko);
         world.SetFlag("FLAG_SYS_POKEDEX_GET");
         Assert.True(special.Execute("source","SetUnlockedPokedexFlags"));
         Assert.True(special.Execute("source","SetUnlockedPokedexFlags"));
-        var acquisition=state.CampaignServices005!.Acquisition006!;
+        var acquisition=state.CampaignServices!.Acquisition!;
         Assert.Equal(0x803F,acquisition.GcnLinkFlags);Assert.Equal(rng,state.RandomState);
         if(legacy)Assert.Null(acquisition.Pokedex);
         else{Assert.True(acquisition.Pokedex!.Obtained);Assert.Equal(new[]{SpeciesId.Treecko},acquisition.Pokedex.Caught);}

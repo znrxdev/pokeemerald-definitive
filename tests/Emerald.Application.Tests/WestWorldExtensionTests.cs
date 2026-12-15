@@ -70,8 +70,8 @@ public sealed class WestWorldExtensionTests
         var session = new TraversalSession(Catalogue(), Trail, 18, 16, Facing.Up,
             eventContent: new EventContentCatalog(content), options: new(TextSpeed.Instant));
 
-        Assert.Equal("Estuary Trail", session.SourceLocationName008());
-        Assert.Equal("Estuary Trail", session.SaveLocationName013(Trail));
+        Assert.Equal("Estuary Trail", session.SourceLocationName());
+        Assert.Equal("Estuary Trail", session.SaveLocationName(Trail));
         Assert.True(session.Interact().Accepted);
         string shown = "";
         for (int steps = 0; steps < 100 && session.Events!.IsActive; steps++)
@@ -176,7 +176,7 @@ public sealed class WestWorldExtensionTests
         var session = new TraversalSession(Catalogue(), surveyTrail, 17, y, Facing.Right);
         Step(session, Facing.Right);
         Assert.Equal(new MapPosition(surveyCamp, 0, y), session.WorldSnapshot.Position);
-        Assert.Equal("Survey Camp", session.SaveLocationName013(surveyCamp));
+        Assert.Equal("Survey Camp", session.SaveLocationName(surveyCamp));
         Step(session, Facing.Left);
         Assert.Equal(new MapPosition(surveyTrail, 17, y), session.WorldSnapshot.Position);
     }
@@ -223,10 +223,10 @@ public sealed class WestWorldExtensionTests
             var events = session.Events!;
             var trainer = events.TrainerBattles!;
             Assert.Equal(expectedSymbol, trainer.Request!.TrainerSymbol);
-            for (int page = 0; trainer.Phase == TrainerCampaignPhase098.Intro && page < 4; page++) Confirm();
-            for (int turn = 0; trainer.Phase == TrainerCampaignPhase098.Active && turn < 15; turn++)
-                Assert.NotNull(events.SubmitTrainerMove098(trainer.Request.ExecutionId, MoveId.QuickAttack));
-            Assert.Equal(TrainerCampaignPhase098.DefeatText, trainer.Phase);
+            for (int page = 0; trainer.Phase == TrainerCampaignPhase.Intro && page < 4; page++) Confirm();
+            for (int turn = 0; trainer.Phase == TrainerCampaignPhase.Active && turn < 15; turn++)
+                Assert.NotNull(events.SubmitTrainerMove(trainer.Request.ExecutionId, MoveId.QuickAttack));
+            Assert.Equal(TrainerCampaignPhase.DefeatText, trainer.Phase);
             Confirm();
             for (int page = 0; events.IsActive && page < 4; page++)
             {
@@ -292,7 +292,7 @@ public sealed class WestWorldExtensionTests
 
         for (int turn = 0; turn < 12 && battle.Phase == TrainerBattlePhase.Active; turn++)
         {
-            _ = new SourceFaintPresentation002(battle.Battle.Opponent.Species, player: false);
+            _ = new SourceFaintPresentation(battle.Battle.Opponent.Species, player: false);
             foreach (var move in battle.Battle.OpponentPp.Keys)
                 Assert.Equal(move, battle.Battle.PrepareOpponentMove(move));
             battle.ResolveTurn(MoveId.QuickAttack, ref random);

@@ -2,7 +2,7 @@ namespace Emerald.Application;
 
 /// <summary>Read-only geometry/frame tables from starter_choose.c. No party,
 /// identity, random stream or starter selection is owned by this projection.</summary>
-public static class SourceStarterVisual008
+public static class SourceStarterVisual
 {
     private static readonly (int X,int Y)[] Balls=[(60,64),(120,88),(180,64)];
     private static readonly (int X,int Y)[] Hands=[(60,32),(120,56),(180,32)];
@@ -14,7 +14,7 @@ public static class SourceStarterVisual008
     public static (int X,int Y) Hand(int selected,long age)
     {
         if(age<0)throw new ArgumentOutOfRangeException(nameof(age));
-        var point=Hands[selected];return(point.X,point.Y+CaptureVisual006.Sin((int)(age*4&255),8));
+        var point=Hands[selected];return(point.X,point.Y+CaptureVisual.Sin((int)(age*4&255),8));
     }
     public static int BallFrame(long age)
     {

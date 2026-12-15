@@ -1,18 +1,18 @@
 namespace Emerald.Application;
 
-public enum StartupScene001 { Copyright, Sky, Riders, Legends, Rayquaza, Complete }
+public enum StartupScene { Copyright, Sky, Riders, Legends, Rayquaza, Complete }
 /// <summary>Edition presentation timeline at the existing60Hz clock. No world, RNG, party or save writes.</summary>
-public sealed class StartupSequence001
+public sealed class StartupSequence
 {
     public int TickCount {get;private set;}
     public const int Duration=960;
-    public StartupScene001 Scene=>TickCount switch{<90=>StartupScene001.Copyright,<270=>StartupScene001.Sky,<510=>StartupScene001.Riders,<750=>StartupScene001.Legends,<Duration=>StartupScene001.Rayquaza,_=>StartupScene001.Complete};
+    public StartupScene Scene=>TickCount switch{<90=>StartupScene.Copyright,<270=>StartupScene.Sky,<510=>StartupScene.Riders,<750=>StartupScene.Legends,<Duration=>StartupScene.Rayquaza,_=>StartupScene.Complete};
     public void Tick(){if(TickCount<Duration)TickCount++;}
     public void Skip()=>TickCount=Duration;
     internal void Reset()=>TickCount=0;
 }
 
-public sealed class NamingKeyboard001
+public sealed class NamingKeyboard
 {
     private static readonly string[] Pages=["ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789","abcdefghijklmnopqrstuvwxyz0123456789"];
     public string Name {get;private set;}="";

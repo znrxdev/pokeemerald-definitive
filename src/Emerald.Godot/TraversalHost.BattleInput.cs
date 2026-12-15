@@ -15,7 +15,7 @@ public partial class TraversalHost
         if (!key.Pressed || key.Echo)
             return true;
 
-        if (code == Key.Z && _battleVisual003.TrySkipEntrance101())
+        if (code == Key.Z && _battleVisual003.TrySkipEntrance())
         {
             GetViewport().SetInputAsHandled();
             PresentBattle();
@@ -69,7 +69,7 @@ public partial class TraversalHost
             {
                 var view = wild.Snapshot;
                 _session.SubmitWildCommand(view.ExecutionId, view.Revision, wildCommand);
-                PlayBattlePartyCue005(view.ExecutionId, view.Party005, _session.WildMenu?.Snapshot.Party005);
+                PlayBattlePartyCue005(view.ExecutionId, view.Party, _session.WildMenu?.Snapshot.Party);
             }
             return true;
         }
@@ -84,13 +84,13 @@ public partial class TraversalHost
         }
 
         // The field dialogue takes over for the trainer's final words.
-        if (_session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase098.DefeatText ||
+        if (_session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase.DefeatText ||
             _trainerMenu?.Snapshot is not { } trainer)
             return false;
         if (command is { } trainerCommand)
         {
             _trainerMenu.Handle(trainer.ExecutionId, trainer.Revision, trainerCommand);
-            PlayBattlePartyCue005(trainer.ExecutionId, trainer.Party005, _trainerMenu.Snapshot?.Party005);
+            PlayBattlePartyCue005(trainer.ExecutionId, trainer.Party, _trainerMenu.Snapshot?.Party);
         }
         return true;
     }
@@ -98,7 +98,7 @@ public partial class TraversalHost
     // The last command can remove its own menu. Keep the source alive until
     // its turn has been read, even if the field has already regained control.
     private readonly record struct BattleTurnSource(
-        EncounterBattleMenu067? Wild = null,
+        EncounterBattleMenu? Wild = null,
         StarterRescueSession? Starter = null,
         TrainerBattleSession? Trainer = null)
     {
@@ -147,7 +147,7 @@ public partial class TraversalHost
             after = WithEntryStats(after, party, opponents);
         var wildResult = _session.WildMenu?.Results.LastOrDefault();
         var capture = !ReferenceEquals(previousWildResult, wildResult) && wildResult is { Accepted: true }
-            ? wildResult.Presentation006
+            ? wildResult.Presentation
             : null;
 
         // A guaranteed escape can consume no random numbers and produce no turn.
@@ -158,21 +158,21 @@ public partial class TraversalHost
         TurnResult? turn = Nullable.Equals(previousTurn, candidate) ? null : candidate;
         bool statItem = turn?.PlayerItem002?.StatChange is not null;
         bool resolved = random != _session.GameState.RandomState || statItem || turn?.PlayerFormChange is not null;
-        if (before.Bag005 is { Page: "BattleBagAction" } && statItem)
+        if (before.BattleBag is { Page: "BattleBagAction" } && statItem)
             _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
-        if (before.CaptureYesNo006 && after is not null && before.Revision != after.Revision)
+        if (before.CaptureYesNo && after is not null && before.Revision != after.Revision)
             _sourceSounds005?.PlayCaptureCue006("SE_SELECT");
 
-        if (after is not null && before.CaptureDex006 != after.CaptureDex006)
+        if (after is not null && before.CaptureDex != after.CaptureDex)
         {
-            _battleVisual003.CommitCaptureDexFade006(before, after);
+            _battleVisual003.CommitCaptureDexFade(before, after);
             _playbackRandomState = null;
             PresentBattle();
             return handled;
         }
 
-        bool participantsChanged = after is null || before.PlayerIdentity003 != after.PlayerIdentity003 ||
-            before.OpponentIdentity003 != after.OpponentIdentity003;
+        bool participantsChanged = after is null || before.PlayerIdentity != after.PlayerIdentity ||
+            before.OpponentIdentity != after.OpponentIdentity;
         if (!participantsChanged && !resolved && capture is null && !GainedExperience(members))
             return handled;
 
@@ -182,7 +182,7 @@ public partial class TraversalHost
         _battleVisual003.Commit(before, after, turn, capture, settlement, members, _session.Party.Slots);
 
         if (turn is not null && (before.Phase is "Moves" or "LockedMove" || statItem) &&
-            _session.Events?.TrainerBattles?.Phase != TrainerCampaignPhase098.DefeatText &&
+            _session.Events?.TrainerBattles?.Phase != TrainerCampaignPhase.DefeatText &&
             after?.Phase == "Message")
             _turnSummaryOwner = after.ExecutionId;
         _playbackRandomState = null;
@@ -205,14 +205,14 @@ public partial class TraversalHost
     private static CampaignBattleSnapshot WithEntryStats(
         CampaignBattleSnapshot after, PartyStateSnapshot party, PartyStateSnapshot? opponents)
     {
-        var player = party.Slots.FirstOrDefault(member => member?.Personality == after.PlayerIdentity003);
-        var foe = opponents?.Slots.FirstOrDefault(member => member?.Personality == after.OpponentIdentity003);
+        var player = party.Slots.FirstOrDefault(member => member?.Personality == after.PlayerIdentity);
+        var foe = opponents?.Slots.FirstOrDefault(member => member?.Personality == after.OpponentIdentity);
         return after with
         {
-            PlayerEntryHp003 = player?.Hp,
-            OpponentEntryHp003 = foe?.Hp,
-            PlayerEntryStatus002 = player?.Status.Condition,
-            OpponentEntryStatus002 = foe?.Status.Condition
+            PlayerEntryHp = player?.Hp,
+            OpponentEntryHp = foe?.Hp,
+            PlayerEntryStatus = player?.Status.Condition,
+            OpponentEntryStatus = foe?.Status.Condition
         };
     }
 
@@ -224,7 +224,7 @@ public partial class TraversalHost
             PlayerHp = result.PlayerHp,
             Outcome = result.Status is BattleStatus.Lost or BattleStatus.Draw ? "Lost" : result.Status.ToString()
         };
-        var member = _session.Party.Slots.FirstOrDefault(mon => mon?.Personality == before.PlayerIdentity003);
+        var member = _session.Party.Slots.FirstOrDefault(mon => mon?.Personality == before.PlayerIdentity);
         if (member is null || result.Status != BattleStatus.Won)
             return final;
 
@@ -233,7 +233,7 @@ public partial class TraversalHost
             PlayerLevel = member.Pokemon.Level,
             PlayerHp = member.CurrentHp,
             PlayerMaxHp = member.MaxHp,
-            PlayerExperience = BattleExperienceView001.From(member.Pokemon)
+            PlayerExperience = BattleExperienceView.From(member.Pokemon)
         };
     }
 
@@ -241,8 +241,8 @@ public partial class TraversalHost
     {
         if (_trainerOverlay is not { } overlay || _battleVisual003.Busy || CurrentBattleSnapshot() is not { Phase: "Moves" } moves)
             return false;
-        bool toggle = _productOptions?.ButtonMode != ButtonMode001.LEqualsA &&
-            _productBindings.Resolve(physical.ToString()) == GameAction001.L;
+        bool toggle = _productOptions?.ButtonMode != ButtonMode.LEqualsA &&
+            _productBindings.Resolve(physical.ToString()) == GameAction.L;
         if (overlay.MoveInfoOpen013)
         {
             if (toggle || normalized is Key.Z or Key.X)
