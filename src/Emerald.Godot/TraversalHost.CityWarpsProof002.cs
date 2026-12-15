@@ -81,7 +81,7 @@ public partial class TraversalHost
         }
         var planned = _cityWarpTarget002;
         if (world.Map != planned.Map) throw new InvalidOperationException("Door tour changed map before settling its warp.");
-        Inject(StoryReplay066.Toward(_session,planned.X,planned.Y)?.ToString());
+        Inject(StoryReplay.Toward(_session,planned.X,planned.Y)?.ToString());
     }
 
     private void FinishCityWarpsProof002(bool read)

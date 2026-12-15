@@ -52,7 +52,7 @@ public partial class TraversalHost
     private bool ObserveOwnerTrainerSkip101()
     {
         var sample = _battleVisual003.Sample;
-        if (_ownerTrainerStage101 == 0 && sample.Event?.Kind == BattleVisualKind003.TrainerEntrance && sample.Tick == 60)
+        if (_ownerTrainerStage101 == 0 && sample.Event?.Kind == BattleVisualKind.TrainerEntrance && sample.Tick == 60)
         {
             _ownerTrainerStage101 = 1;
             CaptureOwnerFrame101("trainer-sliding", new { sample.Tick, sample.TrainerSymbol, sample.Snapshot!.RandomState });
@@ -62,14 +62,14 @@ public partial class TraversalHost
         {
             TrainerProofKey(Key.Z);
             var skipped = _battleVisual003.Sample;
-            if (skipped.Event?.Kind is not (BattleVisualKind003.TrainerPartySummary002 or BattleVisualKind003.Message) ||
+            if (skipped.Event?.Kind is not (BattleVisualKind.TrainerPartySummary or BattleVisualKind.Message) ||
                 skipped.Tick != 0 || sample.Snapshot!.RandomState != _session.GameState.RandomState)
                 throw new InvalidOperationException("The trainer shortcut crossed another presentation or RNG boundary.");
             _ownerTrainerStage101 = 2;
             CaptureOwnerFrame101("trainer-skipped", new { skipped.Tick, skipped.TrainerSymbol, skipped.Snapshot!.RandomState });
             return true;
         }
-        if (_ownerTrainerStage101 == 2 && sample.Event?.MessageTag008 == "TrainerChallenge")
+        if (_ownerTrainerStage101 == 2 && sample.Event?.MessageTag == "TrainerChallenge")
         {
             if (!_battleVisual003.WaitingForConfirmation) throw new InvalidOperationException("Trainer challenge lost its confirmation.");
             _ownerTrainerStage101 = 3;
@@ -84,7 +84,7 @@ public partial class TraversalHost
         var world = _session.Snapshot;
         if (world is not { Map: "MAP_ROUTE102", Y: 5, X: 38 or 39 })
             throw new InvalidOperationException("The owner playtest proof uses two ordinary Route 102 grass tiles.");
-        var menu = _session.Events!.Menus001!;
+        var menu = _session.Events!.Menus!;
         bool step = _route102ProofFrames % 8 == 0;
         _ownerInputSha101 ??= ProfileProofSaveHash002();
         if (_ownerMenuStep101 < OwnerMenuSteps101.Length)
@@ -107,7 +107,7 @@ public partial class TraversalHost
             Inject(null);
             var sample = _battleVisual003.Sample;
             var raw = wild.Snapshot;
-            if (sample.Event is { Kind: BattleVisualKind003.WildEntrance, NativeWild002: not null } && sample.Tick == 60 && _ownerWildStage101 == 0)
+            if (sample.Event is { Kind: BattleVisualKind.WildEntrance, NativeWild: not null } && sample.Tick == 60 && _ownerWildStage101 == 0)
             {
                 _ownerWildStage101 = 1;
                 CaptureOwnerFrame101("wild-sliding", new { sample.Tick, raw.RandomState });
@@ -125,7 +125,7 @@ public partial class TraversalHost
                 CaptureOwnerFrame101("wild-skipped", new { skipped.Tick, raw.RandomState });
                 return;
             }
-            if (sample.Event?.Kind == BattleVisualKind003.AppearanceMessage && _ownerWildStage101 == 2)
+            if (sample.Event?.Kind == BattleVisualKind.AppearanceMessage && _ownerWildStage101 == 2)
             {
                 _ownerWildStage101 = 3;
                 CaptureOwnerFrame101("wild-appearance", new { sample.Tick, sample.Snapshot!.Message, raw.RandomState });

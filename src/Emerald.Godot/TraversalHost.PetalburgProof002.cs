@@ -18,7 +18,7 @@ public partial class TraversalHost
     private void DrivePetalburgProof002()
     {
         var events=_session.Events!;
-        var menu=events.Menus001!;
+        var menu=events.Menus!;
         var view=_session.Snapshot;
         if(_route102ProofFrames%600==0)GD.Print($"PETALBURG002_PROGRESS {view.Map} {view.X},{view.Y} stage={_petalburgProofStage002} shop={_petalburgShopStage002} {_session.SaveBlockedReason}");
         if(_route102ProofMode=="petalburg-read")
@@ -39,7 +39,7 @@ public partial class TraversalHost
                 }).First();
                 if(trainer.MoveSelection!=desired)
                 {
-                    var command=BattleMenuGrid001.Toward(trainer.MoveSelection,desired);
+                    var command=BattleMenuGrid.Toward(trainer.MoveSelection,desired);
                     TrainerProofKey(command switch
                     {
                         CampaignBattleCommand.Up=>Key.Up,CampaignBattleCommand.Down=>Key.Down,
@@ -116,13 +116,13 @@ public partial class TraversalHost
         {InteractPetalburgProof002(Facing.Up);return;}
         Facing? direction=view.Map switch
         {
-            "MAP_LITTLEROOT_TOWN"=>view is{X:11,Y:0}?Facing.Up:StoryReplay066.Toward(_session,11,0),
-            "MAP_ROUTE101"=>view is{X:10,Y:0}?Facing.Up:StoryReplay066.Toward(_session,10,0),
-            "MAP_OLDALE_TOWN"=>view is{X:0,Y:10}?Facing.Left:StoryReplay066.Toward(_session,0,10),
-            "MAP_ROUTE102"=>view is{X:0,Y:6}?Facing.Left:StoryReplay066.Toward(_session,0,6),
-            "MAP_PETALBURG_CITY"=>StoryReplay066.Toward(_session,center?20:25,center?16:12),
-            "MAP_PETALBURG_CITY_POKEMON_CENTER_1F"=>StoryReplay066.Toward(_session,7,_petalburgProofStage002==0?4:8),
-            "MAP_PETALBURG_CITY_MART"=>StoryReplay066.Toward(_session,1,5),
+            "MAP_LITTLEROOT_TOWN"=>view is{X:11,Y:0}?Facing.Up:StoryReplay.Toward(_session,11,0),
+            "MAP_ROUTE101"=>view is{X:10,Y:0}?Facing.Up:StoryReplay.Toward(_session,10,0),
+            "MAP_OLDALE_TOWN"=>view is{X:0,Y:10}?Facing.Left:StoryReplay.Toward(_session,0,10),
+            "MAP_ROUTE102"=>view is{X:0,Y:6}?Facing.Left:StoryReplay.Toward(_session,0,6),
+            "MAP_PETALBURG_CITY"=>StoryReplay.Toward(_session,center?20:25,center?16:12),
+            "MAP_PETALBURG_CITY_POKEMON_CENTER_1F"=>StoryReplay.Toward(_session,7,_petalburgProofStage002==0?4:8),
+            "MAP_PETALBURG_CITY_MART"=>StoryReplay.Toward(_session,1,5),
             _=>throw new InvalidOperationException("Unexpected Petalburg visit map "+view.Map)
         };
         Inject(direction?.ToString());
@@ -134,7 +134,7 @@ public partial class TraversalHost
         Inject(null);if(_route102ProofFrames%8==0)TrainerProofKey(Key.Z);
     }
 
-    private void DrivePetalburgShop002(CampaignMenuSession001 menu, ItemId item = ItemId.Repel, uint price = 400)
+    private void DrivePetalburgShop002(CampaignMenuSession menu, ItemId item = ItemId.Repel, uint price = 400)
     {
         switch(_petalburgShopStage002)
         {
@@ -165,7 +165,7 @@ public partial class TraversalHost
         }
     }
 
-    private void DrivePurchasedRepel002(CampaignMenuSession001 menu)
+    private void DrivePurchasedRepel002(CampaignMenuSession menu)
     {
         switch(_petalburgBagStage002)
         {

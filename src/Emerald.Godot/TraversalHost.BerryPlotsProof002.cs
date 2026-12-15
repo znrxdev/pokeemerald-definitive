@@ -25,7 +25,7 @@ public partial class TraversalHost
     {
         var events=_session.Events!;
         var view=_session.Snapshot;
-        var menu=events.Menus001!;
+        var menu=events.Menus!;
         bool water=_route102ProofMode=="berry-water";
         if(_route102ProofMode=="berry-plots-read")
         {
@@ -50,14 +50,14 @@ public partial class TraversalHost
         }
         if(_trainerMenu?.Snapshot is not null)
             throw new InvalidOperationException("The directed berry proof needs a legal route around the unchallenged trainer.");
-        if(events.BerryWateringActive002 && _campaignActorDefinitions[_avatar].GraphicsId.EndsWith("_WATERING",StringComparison.Ordinal))
+        if(events.BerryWateringActive && _campaignActorDefinitions[_avatar].GraphicsId.EndsWith("_WATERING",StringComparison.Ordinal))
         {
             _berryProofWateringActor002=_campaignActorDefinitions[_avatar].GraphicsId;
             _berryProofWaterAt002??=_route102ProofFrames;
             if(_route102ProofFrames-_berryProofWaterAt002>=12)
                 CaptureBerryProofOnce002("berry-watering-source-avatar");
         }
-        if(_session.ActiveBerryPlots002().Any(plot=>plot.Visual.EffectTick is >=8 and <48))
+        if(_session.ActiveBerryPlots().Any(plot=>plot.Visual.EffectTick is >=8 and <48))
             CaptureBerryProofOnce002("berry-plant-source-sparkle");
         if(menu.IsOpen)
         {
@@ -96,7 +96,7 @@ public partial class TraversalHost
         }
         if(view.Map=="MAP_PETALBURG_CITY")
         {
-            Inject(view is {X:29,Y:16}?Facing.Right.ToString():StoryReplay066.Toward(_session,29,16)?.ToString());
+            Inject(view is {X:29,Y:16}?Facing.Right.ToString():StoryReplay.Toward(_session,29,16)?.ToString());
             return;
         }
         if(view.Map!="MAP_ROUTE102") throw new InvalidOperationException("Unexpected map for berry proof: "+view.Map);
@@ -112,7 +112,7 @@ public partial class TraversalHost
         int x=plotId==1?25:24;
         if(view.X!=x || view.Y!=3)
         {
-            Inject(StoryReplay066.Toward(_session,x,3)?.ToString());
+            Inject(StoryReplay.Toward(_session,x,3)?.ToString());
             return;
         }
         if(view.RemainingTicks>0) {Inject(null);return;}
@@ -123,7 +123,7 @@ public partial class TraversalHost
             CaptureBerryProofOnce002("berry-ripe-source-pair");
             if(_route102ProofFrames%8!=0) return;
         }
-        var tree=_session.BerryPlots002[plotId];
+        var tree=_session.BerryPlots[plotId];
         if(water?tree.Stage!=BerryStage.Planted:
             _berryProofStep002<2?tree.Stage!=BerryStage.Ripe:tree.Stage!=BerryStage.Empty)
             throw new InvalidOperationException("Unexpected original plot stage: "+tree.Stage);
@@ -133,7 +133,7 @@ public partial class TraversalHost
 
     private void FinishBerryPlotsProof002(bool save,bool water)
     {
-        var plots=_session.BerryPlots002;
+        var plots=_session.BerryPlots;
         var bag=_session.GameState.Inventory;
         if(_session.Snapshot.Map!="MAP_ROUTE102" || plots[1].Stage!=BerryStage.Planted || plots[1].Berry!=3 ||
             plots[2].Stage!=BerryStage.Planted || plots[2].Berry!=7 ||
@@ -151,7 +151,7 @@ public partial class TraversalHost
                 Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
                 Plots=new[]{plots[1],plots[2]},Bag=bag.StackSnapshot(),_session.PlayerGender,
                 ActorGraphic=_campaignActorDefinitions[_avatar].GraphicsId,Captures=_berryProofFramesCaptured002.ToArray(),
-                WateringGraphic=_berryProofWateringActor002,Clock=_session.Events!.ClockState.Capture002(),
+                WateringGraphic=_berryProofWateringActor002,Clock=_session.Events!.ClockState.Capture(),
                 WaterSteps=_session.Events!.MovementSignals.Count(s=>s.Kind=="StepStarted"&&s.Command=="walk_in_place_normal_up"),
                 GameplayAutonomy="NOT_TESTED"},new JsonSerializerOptions{WriteIndented=true});
         Capture("berry-plots-settled");_finishing=true;

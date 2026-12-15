@@ -53,8 +53,8 @@ public partial class CampaignServicesOverlay001
         {
             visual.Ticks, visual.Head, visual.CryState, visual.Rotation, visual.NeedleX, visual.NeedleY,
             IndexSHA256 = Convert.ToHexString(SHA256.HashData(indices)),
-            BackgroundFade = View?.Pokedex?.InfoTransition002?.BackgroundFade ?? 0,
-            SpriteFade = View?.Pokedex?.InfoTransition002?.OtherSpriteFade ?? 0
+            BackgroundFade = View?.Pokedex?.InfoTransition?.BackgroundFade ?? 0,
+            SpriteFade = View?.Pokedex?.InfoTransition?.OtherSpriteFade ?? 0
         };
 #endif
     }

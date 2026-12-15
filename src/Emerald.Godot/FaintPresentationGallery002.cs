@@ -35,17 +35,17 @@ public partial class FaintPresentationGallery002 : Control
                     "The previous attack message.", scenario.Actor == 0 ? scenario.Species : SpeciesId.Zigzagoon,
                     scenario.Actor == 1 ? scenario.Species : SpeciesId.Ralts, 5, 5,
                     (ushort)(scenario.Actor == 0 ? 0 : 20), 20, (ushort)(scenario.Actor == 1 ? 0 : 20), 20, [], null,
-                    new Sfc32State(1, 2, 3, 4, 1)) { CatchTutorial002 = scenario.Wally };
-                var clip = new BattleVisualEvent003(1, BattleVisualKind003.Faint, scenario.Actor, scenario.Duration,
+                    new Sfc32State(1, 2, 3, 4, 1)) { CatchTutorial = scenario.Wally };
+                var clip = new BattleVisualEvent(1, BattleVisualKind.Faint, scenario.Actor, scenario.Duration,
                     snapshot, snapshot);
-                if (clip.Faint002!.Duration != scenario.Duration) throw new InvalidDataException("Source duration differs from independent vector.");
+                if (clip.Faint!.Duration != scenario.Duration) throw new InvalidDataException("Source duration differs from independent vector.");
                 var frames = new HashSet<int> { 0, 64, 65, 66, 67, 68, 69, 73, 77, 79, 80, 81, 82, 83, 84, 85 };
                 frames.Add(scenario.Duration);
                 foreach (int tick in frames.Where(t => t <= scenario.Duration).Order())
                 {
                     bool complete = tick == scenario.Duration;
                     overlay.Visual003 = new(snapshot, complete ? null : clip, complete ? 0 : tick, !complete,
-                        BattleTransition003.Slice, null, 0, PlayerVisible: scenario.Actor != 0 || !complete,
+                        BattleTransition.Slice, null, 0, PlayerVisible: scenario.Actor != 0 || !complete,
                         OpponentVisible: scenario.Actor != 1 || !complete);
                     overlay.Present(snapshot);
                     await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);

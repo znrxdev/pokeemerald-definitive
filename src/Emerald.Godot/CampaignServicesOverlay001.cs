@@ -9,7 +9,7 @@ public partial class CampaignServicesOverlay001 : Control
     private NativeWindow001 _window=null!;
     public int WindowFrame {get;set;}
 #if DEBUG
-    internal PokedexFieldTransitionView002? PokedexFieldRenderedFrame002 { get; private set; }
+    internal PokedexFieldTransitionView? PokedexFieldRenderedFrame002 { get; private set; }
 #endif
     public override void _Ready(){Size=new(240,160);TextureFilter=TextureFilterEnum.Nearest;MouseFilter=MouseFilterEnum.Ignore;_font=new();_window=new();_source=new();Visible=false;}
     public void Present(CampaignMenuView? view,PokemonNicknameView? nickname=null)
@@ -33,7 +33,7 @@ public partial class CampaignServicesOverlay001 : Control
     {
         if(_font is null)return;
 #if DEBUG
-        PokedexFieldRenderedFrame002 = View?.PokedexFieldTransition002;
+        PokedexFieldRenderedFrame002 = View?.PokedexFieldTransition;
 #endif
         SourceRenderTicks001=_sourceTicks;
         var view=PcFadeBusy005&&!_pcFadeIn005?_pcFadeFrom005:PcPresentedView005();

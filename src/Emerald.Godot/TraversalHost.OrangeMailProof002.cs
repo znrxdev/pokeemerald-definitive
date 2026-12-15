@@ -19,7 +19,7 @@ public partial class TraversalHost
         _orangeMailSeed002 ??= ProfileProofSaveHash002();
         if (_route102ProofFrames % 8 != 0) return;
 
-        if (events.Menus001 is { IsOpen: true, EventOwned: true } commerce)
+        if (events.Menus is { IsOpen: true, EventOwned: true } commerce)
         {
             DrivePetalburgShop002(commerce, ItemId.OrangeMail, 50);
             return;
@@ -38,7 +38,7 @@ public partial class TraversalHost
         }
         if (_petalburgShopStage002 != 8) throw new InvalidOperationException("Purchase exited before the real transaction.");
 
-        var menu = events.Menus001!;
+        var menu = events.Menus!;
         var bag = menu.Snapshot;
         switch (_orangeMailProofStep002)
         {
@@ -67,7 +67,7 @@ public partial class TraversalHost
                 _orangeMailProofStep002++;
                 break;
             case 4:
-                if (bag is not { Page: "MailRead002", MailPreview002.Ready: true }) return;
+                if (bag is not { Page: "MailRead002", MailPreview.Ready: true }) return;
                 Capture("orange-mail-paper");
                 _orangeMailProofStep002++;
                 break;
@@ -76,7 +76,7 @@ public partial class TraversalHost
                 _orangeMailProofStep002++;
                 break;
             case 6 when bag.Page == "Bag":
-                if (bag.MailPreview002 is not null) return;
+                if (bag.MailPreview is not null) return;
                 if (bag.Selection != _orangeMailBagSlot002 || bag.Items[bag.Selection].Id != ItemId.OrangeMail)
                     throw new InvalidOperationException("CHECK did not restore the selected source Bag row.");
                 Capture("orange-mail-returned");

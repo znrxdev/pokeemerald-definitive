@@ -134,25 +134,25 @@ public partial class KnockoutPresentationGallery002 : Control
                     name+" used Tackle!",scenario.Player?scenario.Species:SpeciesId.Ralts,
                     scenario.Player?SpeciesId.Ralts:scenario.Species,5,5,(ushort)(scenario.Player?1:0),20,
                     (ushort)(scenario.Player?0:1),20,[],null,new(1,2,3,4,1))
-                    { PlayerIdentity003=scenario.Pid,OpponentIdentity003=scenario.Pid,
-                      PlayerShiny002=scenario.Player&&scenario.Shiny,
-                      OpponentShiny002=!scenario.Player&&scenario.Shiny,PlayerStatus=PrimaryStatusCondition.Poison,
-                      OpponentGender=scenario.Female?BattleDisplayGender001.Female:null };
-                int faintDuration=SourceFaintPresentation002.For(before,faintActor).Duration;
-                var faint = new BattleVisualEvent003(1,BattleVisualKind003.Faint,faintActor,faintDuration,before,before);
-                var reaction = SourceKnockoutReaction002.For(faint)!;
+                    { PlayerIdentity=scenario.Pid,OpponentIdentity=scenario.Pid,
+                      PlayerShiny=scenario.Player&&scenario.Shiny,
+                      OpponentShiny=!scenario.Player&&scenario.Shiny,PlayerStatus=PrimaryStatusCondition.Poison,
+                      OpponentGender=scenario.Female?BattleDisplayGender.Female:null };
+                int faintDuration=SourceFaintPresentation.For(before,faintActor).Duration;
+                var faint = new BattleVisualEvent(1,BattleVisualKind.Faint,faintActor,faintDuration,before,before);
+                var reaction = SourceKnockoutReaction.For(faint)!;
                 var after = before with { Message=scenario.Player?"Foe RALTS fainted!":"RALTS fainted!" };
-                var message = new BattleVisualEvent003(2,BattleVisualKind003.Message,faintActor,1,after,after) { MessageTag008="Faint" };
+                var message = new BattleVisualEvent(2,BattleVisualKind.Message,faintActor,1,after,after) { MessageTag="Faint" };
                 var options = new GameOptions(MonoSound:scenario.Mono,BattleScenes:scenario.Scenes);
                 for (int tick=0; tick<=lastTick; tick++)
                 {
                     var view = tick<faintDuration ? before : after;
-                    var sample = new BattleVisualSample003(view,tick<faintDuration?faint:message,tick<faintDuration?tick:0,true,
-                        BattleTransition003.Slice,null,0,PlayerVisible:scenario.Player||tick<faintDuration,
-                        OpponentVisible:!scenario.Player||tick<faintDuration) { Knockout002=[new(reaction,tick)] };
+                    var sample = new BattleVisualSample(view,tick<faintDuration?faint:message,tick<faintDuration?tick:0,true,
+                        BattleTransition.Slice,null,0,PlayerVisible:scenario.Player||tick<faintDuration,
+                        OpponentVisible:!scenario.Player||tick<faintDuration) { Knockout=[new(reaction,tick)] };
                     int previousCries=cries.Receipts001.Count;
                     cries.ObserveFaint002(sample,options);
-                    cries.ObserveKnockout002(sample,options);
+                    cries.ObserveKnockout(sample,options);
                     if (cries.Receipts001.Count != previousCries)
                         cryObservations.Add(new {scenario.Name,Tick=tick,Ducking=cries.DucksBattleMusic002,
                             Events=cries.Receipts001.Skip(previousCries).ToArray()});
@@ -168,7 +168,7 @@ public partial class KnockoutPresentationGallery002 : Control
                     }
                     else await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 }
-                overlay.Visual003 = new(after,null,0,false,BattleTransition003.Slice,null,0,false,false);
+                overlay.Visual003 = new(after,null,0,false,BattleTransition.Slice,null,0,false,false);
                 overlay.Present(after);
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                 using (var blank=surface.GetTexture().GetImage()) blank.SavePng(Path.Combine(Output,scenario.Name+"-blank.png"));

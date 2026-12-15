@@ -15,7 +15,7 @@ public partial class TraversalHost
     private void DriveRepelProof002()
     {
         var events=_session.Events!;
-        var menu=events.Menus001!;
+        var menu=events.Menus!;
         var snapshot=_session.Snapshot;
         int remaining=_session.WorldSnapshot.Vars.GetValueOrDefault("VAR_REPEL_STEP_COUNT");
         if(_route102ProofMode=="repel-read")

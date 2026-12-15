@@ -25,19 +25,19 @@ public partial class TraversalHost
     private string PlayerResourcesWally002()=>JsonSerializer.Serialize(new{
         Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint(),
         _session.GameState.PlayerIdentity,_session.GameState.Wallet.Money,
-        Storage=_session.GameState.CampaignServices005!.Storage.Snapshot(),
-        Acquisition=_session.GameState.CampaignServices005.Acquisition006!.Capture()});
+        Storage=_session.GameState.CampaignServices!.Storage.Snapshot(),
+        Acquisition=_session.GameState.CampaignServices.Acquisition!.Capture()});
     private void DriveWallyProof002()
     {
         var events=_session.Events!;var world=_session.WorldSnapshot;var view=_session.Snapshot;
-        var tutorial=events.WallyTutorial002;
+        var tutorial=events.WallyTutorial;
         if(_route102ProofFrames%300==0)GD.Print($"WALLY002_PROGRESS {view.Map} {view.X},{view.Y} stage={_wallyProofStage002} event={events.Snapshot.EventId} phase={events.Snapshot.Phase}/{tutorial?.Phase} visual={_battleVisual003.Sample.Event?.Kind} blocked={_session.SaveBlockedReason}");
         if(_route102ProofMode=="wally-read")
         {if(_session.SaveBlockedReason is null)FinishWallyProof002();return;}
         if(tutorial?.IsActive==true)
         {
-            if(tutorial.Result002 is Emerald.Battle.PartyBattlePhase.Won or Emerald.Battle.PartyBattlePhase.Captured)
-                _wallyBattleResult002=tutorial.Result002.ToString();
+            if(tutorial.Result is Emerald.Battle.PartyBattlePhase.Won or Emerald.Battle.PartyBattlePhase.Captured)
+                _wallyBattleResult002=tutorial.Result.ToString();
             _wallySeen002=true;
             _wallyPlayerResources002??=PlayerResourcesWally002();
             if(_wallyPlayerResources002!=PlayerResourcesWally002())throw new InvalidOperationException("Tutorial changed player resources.");
@@ -52,15 +52,15 @@ public partial class TraversalHost
         {
             Inject(null);
             var sample=_battleVisual003.Sample;
-            int? frame=sample.Event?.WallyRecall002==true &&
+            int? frame=sample.Event?.WallyRecall==true &&
                 sample.Tick is 0 or 10 or 13 or 22 or 23 or 32 or 43 ? sample.Tick :
-                sample.Event is {Kind:BattleVisualKind003.TrainerEntrance,Actor:0} && sample.Tick==24 ? 100 : null;
-            if (sample.Event?.WallySendOut002 is { } sendOut &&
+                sample.Event is {Kind:BattleVisualKind.TrainerEntrance,Actor:0} && sample.Tick==24 ? 100 : null;
+            if (sample.Event?.WallySendOut is { } sendOut &&
                 (sample.Tick is 0 or 33 or 41 or 49 or 50 or 76 or 78 or 79 or 87 or 88 or 91 or 92 or 94 or 100
                 || sample.Tick == sendOut.HealthboxStart - 1 || sample.Tick == sendOut.HealthboxStart
                 || sample.Tick == sendOut.HealthboxStart + 1 || sample.Tick == sendOut.Duration - 1))
                 frame = 200 + sample.Tick;
-            if (sample.Event?.Faint002 is { } faint && (sample.Tick is 0 or 64 or 65 or 66 or 67 or 68 or 69 ||
+            if (sample.Event?.Faint is { } faint && (sample.Tick is 0 or 64 or 65 or 66 or 67 or 68 or 69 ||
                 sample.Tick == faint.DestroyTick - 1 || sample.Tick == faint.DestroyTick || sample.Tick == faint.Duration - 1))
                 frame = 400 + sample.Tick;
             if(frame is {} index && _wallyRecallTicks002.Add(index))
@@ -71,15 +71,15 @@ public partial class TraversalHost
             if(_battleVisual003.WaitingForConfirmation)
             {
                 var clip=_battleVisual003.Sample.Event!;
-                if(_wallyBattleResult002!="Won" || clip.MessageTag008 is not("Faint" or "ExperienceGain"))
+                if(_wallyBattleResult002!="Won" || clip.MessageTag is not("Faint" or "ExperienceGain"))
                     throw new InvalidOperationException("Tutorial requested a battle confirmation absent from its source controls.");
                 if(_wallyPromptClip002!=clip.Id)
                 {
                     _wallyPromptClip002=clip.Id;_wallyPromptFrame002=_route102ProofFrames;
-                    Capture("wally-terminal-prompt-"+clip.MessageTag008);return;
+                    Capture("wally-terminal-prompt-"+clip.MessageTag);return;
                 }
                 int waited=_route102ProofFrames-_wallyPromptFrame002;
-                if(waited==16)Capture("wally-terminal-prompt-"+clip.MessageTag008+"-16");
+                if(waited==16)Capture("wally-terminal-prompt-"+clip.MessageTag+"-16");
                 // Render the real arrow before accepting a key. Capturing and
                 // confirming in one callback would photograph the next clip.
                 if(waited<32)return;
@@ -87,8 +87,8 @@ public partial class TraversalHost
                 {
                     // Exercise source B at faint, A at EXP, through the same
                     // normal input boundary as the owner. No result mutation.
-                    Key key=clip.MessageTag008=="Faint"?Key.X:Key.Z;
-                    _wallyTerminalPrompts002.Add(new{clip.Id,Tag=clip.MessageTag008,Key=key.ToString(),WaitTicks=waited,
+                    Key key=clip.MessageTag=="Faint"?Key.X:Key.Z;
+                    _wallyTerminalPrompts002.Add(new{clip.Id,Tag=clip.MessageTag,Key=key.ToString(),WaitTicks=waited,
                         Random=_session.GameState.RandomState});
                     TrainerProofKey(key);
                 }
@@ -118,7 +118,7 @@ public partial class TraversalHost
             if(_wallyPlayerResources002!=PlayerResourcesWally002())throw new InvalidOperationException("Return changed player resources.");
             if(_wallyProofStage002==0){Capture("wally-source-return-gym");_wallyProofStage002=1;}
             if(_wallyProofStage002==1&&view.Map=="MAP_PETALBURG_CITY_GYM")
-            {Inject(StoryReplay066.Toward(_session,4,111)?.ToString());return;}
+            {Inject(StoryReplay.Toward(_session,4,111)?.ToString());return;}
             if(_wallyProofStage002==1&&view.Map=="MAP_PETALBURG_CITY")_wallyProofStage002=2;
             if(_wallyProofStage002==2&&world.Vars.GetValueOrDefault("VAR_SCOTT_PETALBURG_ENCOUNTER")==1)
             {
@@ -136,20 +136,20 @@ public partial class TraversalHost
                         .Where(e => e.Script.StartsWith("PetalburgCity_EventScript_Scott", StringComparison.Ordinal))
                         .Select(e => (e.X,e.Y)).ToHashSet();
                     Inject(view.X == 5 && view.Y == 10 + row ? Facing.Left.ToString() :
-                        StoryReplay066.Toward(_session,5,10+row,avoid)?.ToString());
+                        StoryReplay.Toward(_session,5,10+row,avoid)?.ToString());
                 }
-                else Inject(StoryReplay066.Toward(_session,4,11)?.ToString());
+                else Inject(StoryReplay.Toward(_session,4,11)?.ToString());
                 return;
             }
         }
         if(view.Map=="MAP_PETALBURG_CITY_MART")
-        {Inject(StoryReplay066.Toward(_session,3,7)?.ToString());return;}
+        {Inject(StoryReplay.Toward(_session,3,7)?.ToString());return;}
         if(view.Map=="MAP_PETALBURG_CITY")
-        {Inject(StoryReplay066.Toward(_session,15,8)?.ToString());return;}
+        {Inject(StoryReplay.Toward(_session,15,8)?.ToString());return;}
         if(view.Map=="MAP_PETALBURG_CITY_GYM")
         {
             if(view is {X:4,Y:108}){InteractPetalburgProof002(Facing.Up);return;}
-            Inject(StoryReplay066.Toward(_session,4,108)?.ToString());return;
+            Inject(StoryReplay.Toward(_session,4,108)?.ToString());return;
         }
         throw new InvalidOperationException("Unexpected legal tutorial path: "+view);
     }
@@ -159,7 +159,7 @@ public partial class TraversalHost
         if(_session.SaveBlockedReason is not null || world.Position.Map!="MAP_PETALBURG_CITY" ||
             world.Vars.GetValueOrDefault("VAR_PETALBURG_GYM_STATE")!=2 ||
             world.Vars.GetValueOrDefault("VAR_SCOTT_PETALBURG_ENCOUNTER")!=1 ||
-            _session.Events?.WallyTutorial002?.IsActive==true)
+            _session.Events?.WallyTutorial?.IsActive==true)
             throw new InvalidOperationException("The original tutorial and Scott have not both settled.");
         Directory.CreateDirectory(_evidence!);
         using var file=System.IO.File.Open(Path.Combine(_evidence!,"wally-result.json"),FileMode.CreateNew);
@@ -179,15 +179,15 @@ public partial class TraversalHost
         Capture("wally-source-final");GD.Print("WALLY002 PASS "+_route102ProofMode);FinishPokedexProcess002();
     }
 
-    private async void CaptureWallyPresentationFrame002(int index, BattleVisualSample003 sample)
+    private async void CaptureWallyPresentationFrame002(int index, BattleVisualSample sample)
     {
         _wallyRecallCapturePending002=true;
         try
         {
             await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
             Directory.CreateDirectory(_evidence!);
-            bool sendOut = sample.Event?.WallySendOut002 is not null;
-            bool faint = sample.Event?.Kind == BattleVisualKind003.Faint;
+            bool sendOut = sample.Event?.WallySendOut is not null;
+            bool faint = sample.Event?.Kind == BattleVisualKind.Faint;
             string name = sendOut ? $"wally-send-out-{sample.Tick:D3}.png" : faint ? $"wally-faint-{sample.Tick:D3}.png" : $"wally-recall-{index:D3}.png";
             using var image=_viewport.GetTexture().GetImage();
             if(image.SavePng(Path.Combine(_evidence!,name))!=Error.Ok)

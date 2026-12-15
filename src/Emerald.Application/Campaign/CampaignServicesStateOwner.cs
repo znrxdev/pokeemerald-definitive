@@ -2,20 +2,6 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed partial class ApplicationGameState
-{
-    public CampaignServicesStateOwner? CampaignServices { get; internal set; }
-
-    internal void HealPlayerParty()
-    {
-        Party.HealAll();
-        if (Party.Active is null && Party.UsableSlots().FirstOrDefault(-1) is int slot && slot >= 0)
-            Party.SelectActive(slot);
-        // Effective OW_PC_HEAL is GEN9. HealPlayerParty heals BoxPokemon too.
-        CampaignServices?.Storage.HealAll();
-    }
-}
-
 /// <summary>One campaign owner for the existing Pokémon storage and its box metadata.</summary>
 public sealed class CampaignServicesStateOwner
 {

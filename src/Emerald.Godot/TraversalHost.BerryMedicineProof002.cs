@@ -21,7 +21,7 @@ public partial class TraversalHost
     private void DriveBerryMedicineProof002()
     {
         var events=_session.Events!;
-        var menu=events.Menus001!;
+        var menu=events.Menus!;
         bool press=_route102ProofFrames%12==0;
         Inject(null);
         if(_route102ProofMode=="berry-medicine-read")
@@ -76,7 +76,7 @@ public partial class TraversalHost
                     TrainerProofKey(battle.ActionSelection==1?Key.Z:Key.Right);
                     break;
                 case "Bag":
-                    var bag=battle.Bag005!;
+                    var bag=battle.BattleBag!;
                     if(bag.Pocket!=3){TrainerProofKey(Key.Right);return;}
                     if(bag.Page=="BattleBagAction")
                     {
@@ -167,7 +167,7 @@ public partial class TraversalHost
         int target=_bagBerryAlternate002?15:14;
         if(view is {RemainingTicks:0,Y:12} && view.X==target)
         { _bagBerryAlternate002=!_bagBerryAlternate002;target=_bagBerryAlternate002?15:14; }
-        Inject(StoryReplay066.Toward(_session,target,12)?.ToString());
+        Inject(StoryReplay.Toward(_session,target,12)?.ToString());
     }
 
     private void PrepareBerryMedicineMember002()

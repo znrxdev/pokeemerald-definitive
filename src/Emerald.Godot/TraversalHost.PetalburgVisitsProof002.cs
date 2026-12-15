@@ -169,7 +169,7 @@ public partial class TraversalHost
             CurrentVisits002[_petalburgVisitIndex002] is { StepTrigger: true } stepVisit &&
             events.IsActive && events.Snapshot.EventId == stepVisit.Script)
             _petalburgVisitStarted002 = true;
-        if (_petalburgVisitStarted002 && events.FieldRegionMap008 is { } region)
+        if (_petalburgVisitStarted002 && events.FieldRegionMap is { } region)
         {
             if (CurrentVisits002[_petalburgVisitIndex002].Script != "EventScript_RegionMap")
                 throw new InvalidOperationException("Unexpected region map during visit.");
@@ -181,7 +181,7 @@ public partial class TraversalHost
             }
             return;
         }
-        if (_petalburgVisitStarted002 && events.Menus001 is { IsOpen: true } pc &&
+        if (_petalburgVisitStarted002 && events.Menus is { IsOpen: true } pc &&
             CurrentVisits002[_petalburgVisitIndex002].Script == "EventScript_PC")
         {
             if (pc.Snapshot.Page == "PCMain")
@@ -252,13 +252,13 @@ public partial class TraversalHost
         {
             if (Route102VisitScope002 && world.Map == "MAP_PETALBURG_CITY")
             {
-                Inject(world is { X: 29, Y: 16 } ? Facing.Right.ToString() : StoryReplay066.Toward(_session, 29, 16)?.ToString());
+                Inject(world is { X: 29, Y: 16 } ? Facing.Right.ToString() : StoryReplay.Toward(_session, 29, 16)?.ToString());
                 return;
             }
             string destination = world.Map == "MAP_PETALBURG_CITY" ? target.Map : "MAP_PETALBURG_CITY";
             var door = map.Warps.FirstOrDefault(warp => warp.DestinationMap == destination)
                 ?? throw new InvalidOperationException("Missing original city entrance " + destination);
-            Inject(StoryReplay066.Toward(_session, door.X, door.Y)?.ToString());
+            Inject(StoryReplay.Toward(_session, door.X, door.Y)?.ToString());
             return;
         }
         int targetX, targetY;
@@ -279,7 +279,7 @@ public partial class TraversalHost
         if (target.StepTrigger)
         {
             _visitRandomBeforeInteraction002 = _session.GameState.RandomState;
-            Inject(StoryReplay066.Toward(_session, targetX, targetY, avoid)?.ToString());
+            Inject(StoryReplay.Toward(_session, targetX, targetY, avoid)?.ToString());
             return;
         }
         foreach (var side in new[] { Facing.Down, Facing.Left, Facing.Right, Facing.Up }
@@ -293,7 +293,7 @@ public partial class TraversalHost
             if (_session.EffectiveCell(x, y) is not { Collision: 0 } || _session.Actors.Any(other => other.X == x && other.Y == y))
                 continue;
             Facing? route;
-            try { route = StoryReplay066.Toward(_session, x, y, avoid); }
+            try { route = StoryReplay.Toward(_session, x, y, avoid); }
             catch (InvalidOperationException) { continue; }
             if (world.X != x || world.Y != y) { Inject(route?.ToString()); return; }
             if (world.Facing != face) { Inject(face.ToString()); return; }
@@ -320,7 +320,7 @@ public partial class TraversalHost
             return;
         }
         if (!press) return;
-        if (_session.Events!.Menus001 is { IsOpen: true } menu)
+        if (_session.Events!.Menus is { IsOpen: true } menu)
         { ChooseWaterPauseEntry002(menu, "SAVE"); return; }
         switch (_sourceSave008)
         {

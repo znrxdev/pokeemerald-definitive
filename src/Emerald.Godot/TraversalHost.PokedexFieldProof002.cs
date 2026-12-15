@@ -8,7 +8,7 @@ public partial class TraversalHost
 {
     private CampaignClockStateV2? _pokedexFieldClockStart002;
 
-    private void DrivePokedexFieldOnly002(CampaignMenuSession001 menu)
+    private void DrivePokedexFieldOnly002(CampaignMenuSession menu)
     {
         string Domain()
         {
@@ -25,12 +25,12 @@ public partial class TraversalHost
                         HostUtcSeconds = 0
                     }
                 },
-                Acquisition = _session.GameState.CampaignServices005!.Acquisition006!.Capture()
+                Acquisition = _session.GameState.CampaignServices!.Acquisition!.Capture()
             });
         }
-        if (menu.Snapshot.Pokedex?.InfoTransition002 is { } close)
+        if (menu.Snapshot.Pokedex?.InfoTransition is { } close)
         {
-            if (close.Kind != PokedexInfoTransitionKind002.Close)
+            if (close.Kind != PokedexInfoTransitionKind.Close)
                 throw new InvalidOperationException("Unexpected info transition in the field-only proof.");
             _pokedexFieldSamples002.Add(new
             {
@@ -45,7 +45,7 @@ public partial class TraversalHost
         {
             case 0:
                 if (_session.SaveBlockedReason is not null) return;
-                _pokedexFieldClockStart002 = _session.Events!.ClockState.Capture002();
+                _pokedexFieldClockStart002 = _session.Events!.ClockState.Capture();
                 _pokedexProofDomain002 = Domain();
                 _pokedexProofSave002 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile)));
                 TrainerProofKey(Key.Enter);
@@ -55,7 +55,7 @@ public partial class TraversalHost
                 break;
             case 1:
                 if (menu.Page == "Pause") { TrainerProofKey(Key.Z); return; }
-                if (menu.Snapshot.Pokedex is not { Page: PokedexPage002.List, Seen: > 0 } dex)
+                if (menu.Snapshot.Pokedex is not { Page: PokedexPage.List, Seen: > 0 } dex)
                     throw new InvalidOperationException("The field entry did not open its actual history.");
                 CapturePokedexProof002("field-dex-ready", dex);
                 break;
@@ -69,7 +69,7 @@ public partial class TraversalHost
                 break;
             case 4:
                 TrainerProofKey(Key.X);
-                var clockEnd = _session.Events!.ClockState.Capture002();
+                var clockEnd = _session.Events!.ClockState.Capture();
                 var start = _pokedexFieldClockStart002!;
                 bool clockValid = clockEnd.AbsoluteSeconds - start.AbsoluteSeconds ==
                     clockEnd.HostUtcSeconds - start.HostUtcSeconds &&

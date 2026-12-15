@@ -3,10 +3,12 @@ using Emerald.World;
 using System.Security.Cryptography;
 namespace Emerald.Application;
 
+public sealed record NewGameInitialization(PlayerProfile Profile,DataDrivenEventProgram ResetMapFlags);
+
+public sealed record InteriorStartupState(int PlayerGender, string[] Flags, string Profile, string[] SourceRules);
+
 /// <summary>Edition NewGame boundary; source world/party/economy and OTID, not hardware timer emulation.</summary>
 public sealed record NewGameRngTrace(uint EntropySeed,Sfc32State AfterIdentity,uint OriginalTrainerId,string Contract);
-
-public sealed partial class ApplicationGameState { public NewGameRngTrace? NewGameTrace {get;internal set;} }
 
 public static class NewGameSessionFactory
 {

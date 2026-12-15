@@ -22,8 +22,8 @@ public partial class TraversalHost
         Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint() with{
             SourceStacks008=_session.GameState.Inventory.StackSnapshot().ToArray()},
         _session.GameState.PlayerIdentity,_session.GameState.Wallet.Money,
-        Storage=_session.GameState.CampaignServices005!.Storage.Snapshot(),
-        Acquisition=_session.GameState.CampaignServices005.Acquisition006!.Capture()});
+        Storage=_session.GameState.CampaignServices!.Storage.Snapshot(),
+        Acquisition=_session.GameState.CampaignServices.Acquisition!.Capture()});
     private void DriveBerryPersistenceProof002()
     {
         Inject(null);
@@ -47,9 +47,9 @@ public partial class TraversalHost
                 SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
                 Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
                 World=_session.WorldSnapshot,Resources=PlayerResourcesBerry002(),Campaign=state,Schema=schema,
-                LastBerryUpdateSeconds=_session.Events!.ClockState.LastBerryUpdateSeconds002,
-                Daily=_session.GameState.DailyState002,TimeUpdateBlockedReason=_session.TimeUpdateBlockedReason002,
-                Television=_session.GameState.Television002,
+                LastBerryUpdateSeconds=_session.Events!.ClockState.LastBerryUpdateSeconds,
+                Daily=_session.GameState.DailyState,TimeUpdateBlockedReason=_session.TimeUpdateBlockedReason,
+                Television=_session.GameState.Television,
                 GameplayAutonomy="NOT_TESTED"},new JsonSerializerOptions{WriteIndented=true});
         if (_route102ProofMode is not ("berry-time" or "daily-time")) Capture("berry-persistence-world");
         _finishing=true;

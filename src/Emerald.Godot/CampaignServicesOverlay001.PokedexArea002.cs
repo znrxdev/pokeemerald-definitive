@@ -4,7 +4,7 @@ using Godot;
 public partial class CampaignServicesOverlay001
 {
 #if DEBUG
-    internal PokedexAreaGlowView002? PokedexAreaRenderedFrame002 { get; private set; }
+    internal PokedexAreaGlowView? PokedexAreaRenderedFrame002 { get; private set; }
 #endif
     private ImageTexture? _dexAreaGlowTexture002;
     private byte[]? _dexAreaMapPixels002, _dexAreaGlowPixels002;

@@ -35,24 +35,24 @@ public partial class ShinyPresentationGallery002 : Control
                 // playback. Keep that owner here as well, including Cancel.
                 var snapshot=new CampaignBattleSnapshot("shiny-fixture-"+scenario.Name,1,"Actions",0,true,0,0,"",
                     SpeciesId.Treecko,SpeciesId.Zigzagoon,5,5,20,20,20,20,[],null,new Sfc32State(1,2,3,4,1))
-                    {PlayerIdentity003=2,OpponentIdentity003=3,PlayerName="TREECKO",OpponentName="ZIGZAGOON",
-                        CatchTutorial002=scenario.Wally,PlayerTrainerSymbol002=scenario.Wally?"TRAINER_PIC_WALLY":null,
-                        PlayerShiny002=scenario.Actor==0&&!scenario.Switch,OpponentShiny002=scenario.Actor==1};
+                    {PlayerIdentity=2,OpponentIdentity=3,PlayerName="TREECKO",OpponentName="ZIGZAGOON",
+                        CatchTutorial=scenario.Wally,PlayerTrainerSymbol=scenario.Wally?"TRAINER_PIC_WALLY":null,
+                        PlayerShiny=scenario.Actor==0&&!scenario.Switch,OpponentShiny=scenario.Actor==1};
                 _playback.Cancel();_playback.Observe(snapshot,scenario.Trainer,
                     scenario.Trainer?"TRAINER_RICK":null,battleScenes:scenario.Scenes);
                 if(scenario.Switch)
                 {
                     _playback.CompleteForTest();
-                    var switched=snapshot with{Revision=2,PlayerIdentity003=4,PlayerShiny002=true};
+                    var switched=snapshot with{Revision=2,PlayerIdentity=4,PlayerShiny=true};
                     _playback.Commit(snapshot,switched,null);snapshot=switched;
                 }
-                var entry=_playback.Pending.Single(clip=>clip.ShinyStartTick002.HasValue);
+                var entry=_playback.Pending.Single(clip=>clip.ShinyStartTick.HasValue);
                 while(_playback.Sample.Event?.Id!=entry.Id)
                 {
-                    _playback.AdvanceSceneClock002();
+                    _playback.AdvanceSceneClock();
                     if(!_playback.ConfirmMessage())_playback.Advance();
                 }
-                int first=entry.ShinyStartTick002!.Value;
+                int first=entry.ShinyStartTick!.Value;
                 for(int tick=0;tick<=first+98;tick++)
                 {
                     var sample=_playback.Sample;
@@ -68,7 +68,7 @@ public partial class ShinyPresentationGallery002 : Control
                         rows.Add(new{scenario.Name,scenario.Actor,scenario.Scenes,Frame=frame,Image=name,
                             EntryId=entry.Id,EntryDuration=entry.Duration,ShinyStart=first,
                             ControllerComplete=sample.Event?.Id!=entry.Id,Geometry=overlay.Geometry.ToArray(),
-                            sample.Shiny002,sample.Snapshot.RandomState});
+                            sample.Shiny,sample.Snapshot.RandomState});
                     }
                     else
                     {
@@ -77,7 +77,7 @@ public partial class ShinyPresentationGallery002 : Control
                         // voice before the audio server sees its first Play.
                         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                     }
-                    _playback.AdvanceSceneClock002();
+                    _playback.AdvanceSceneClock();
                     // A prompt does not stop native sprite callbacks.
                     _playback.Advance();
                 }
@@ -100,6 +100,6 @@ public partial class ShinyPresentationGallery002 : Control
         }
         catch(Exception error){sound?.PrepareProcessShutdown005();GD.PushError(error.ToString());GetTree().Quit(1);}
     }
-    private readonly BattleVisualPlayback003 _playback=new();
+    private readonly BattleVisualPlayback _playback=new();
 }
 #endif

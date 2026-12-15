@@ -35,7 +35,7 @@ public partial class TraversalHost
                 throw new InvalidOperationException("SELECT did not arm Mega Evolution in the move menu.");
             await CaptureDeveloperViewport("mega-selected");
             TrainerProofKey(Key.Z);
-            await WaitDeveloperFrame(() => _battleVisual003.Sample is { Event.MessageTag008: "MegaEvolution" } sample &&
+            await WaitDeveloperFrame(() => _battleVisual003.Sample is { Event.MessageTag: "MegaEvolution" } sample &&
                 sample.Snapshot?.Player == rule.FormSpecies, "show transformed battler");
             await CaptureDeveloperViewport("mega-transformed");
             if (LastResolvedBattleTurn()?.PlayerFormChange?.FormSpecies != rule.FormSpecies || _session.Party.Active?.Pokemon.Species != rule.BaseSpecies)

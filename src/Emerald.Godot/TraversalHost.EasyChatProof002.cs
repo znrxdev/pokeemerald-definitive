@@ -8,7 +8,7 @@ using System.Text.Json;
 public partial class TraversalHost
 {
     private const string ProfileCenter002 = "MAP_PETALBURG_CITY_POKEMON_CENTER_1F";
-    private static readonly EasyChatProfile002 ProfileProofPhrase002 = new(533, 4128, 526, 2611);
+    private static readonly EasyChatProfile ProfileProofPhrase002 = new(533, 4128, 526, 2611);
     private readonly HashSet<string> _profileProofPhotos002 = [];
     private readonly HashSet<string> _profileProofDialogues002 = [];
     private string? _profileProofOwners002, _profileProofInitialSave002;
@@ -25,7 +25,7 @@ public partial class TraversalHost
             GD.Print($"EASY_CHAT_PROGRESS {view.Map} {view.X},{view.Y} {view.Facing} {events.Snapshot.Phase} " +
                 $"choice={_profileProofChoices002} editor={_profileProofEditorSteps002} save={_sourceSave008}");
 
-        if (events.EasyChatChoice002 is { } choice)
+        if (events.EasyChatChoice is { } choice)
         {
             int desired = !read && _profileProofChoices002 == 0 ? 2 : 0;
             if (!press) return;
@@ -39,7 +39,7 @@ public partial class TraversalHost
             _profileProofChoices002++;
             return;
         }
-        if (events.EasyChatEditor002 is { Motion: EasyChatMotion002.None } editor)
+        if (events.EasyChatEditor is { Motion: EasyChatMotion.None } editor)
         {
             if (press) DriveProfileEditorProof002(editor, read);
             return;
@@ -70,9 +70,9 @@ public partial class TraversalHost
                 if (read) throw new InvalidOperationException("Continue did not restore the saved profile location.");
                 Facing? direction = view.Map switch
                 {
-                    "MAP_PETALBURG_CITY_MART" => StoryReplay066.Toward(_session, 3, 7),
-                    "MAP_PETALBURG_CITY" => StoryReplay066.Toward(_session, 20, 16),
-                    ProfileCenter002 => StoryReplay066.Toward(_session, 11, 3),
+                    "MAP_PETALBURG_CITY_MART" => StoryReplay.Toward(_session, 3, 7),
+                    "MAP_PETALBURG_CITY" => StoryReplay.Toward(_session, 20, 16),
+                    ProfileCenter002 => StoryReplay.Toward(_session, 11, 3),
                     _ => throw new InvalidOperationException("Unexpected profile approach map: " + view.Map)
                 };
                 Inject(direction?.ToString());
@@ -110,7 +110,7 @@ public partial class TraversalHost
                 TrainerProofKey(Key.Z);
                 return;
             case SourceSavePhase.Closed:
-                if (events.Menus001 is { IsOpen: true } menu)
+                if (events.Menus is { IsOpen: true } menu)
                 {
                     var pause = menu.Snapshot;
                     int save = Array.IndexOf(pause.Entries.ToArray(), "SAVE");
@@ -124,56 +124,56 @@ public partial class TraversalHost
         }
     }
 
-    private void DriveProfileEditorProof002(EasyChatEditorView002 editor, bool read)
+    private void DriveProfileEditorProof002(EasyChatEditorView editor, bool read)
     {
         int step = _profileProofEditorSteps002;
         var page = editor.Page;
         Key key;
         if (read)
         {
-            if (step == 0 && page == EasyChatPage002.Phrase)
+            if (step == 0 && page == EasyChatPage.Phrase)
             {
                 if (!editor.Draft.SequenceEqual(new ushort[] {533,4128,526,2611}))
                     throw new InvalidOperationException("A separate process did not restore the saved profile words.");
                 if (ProfileProofPhoto002("profile-restored")) return;
                 key = Key.X;
             }
-            else if (step == 1 && page == EasyChatPage002.ExitPrompt && !editor.Yes) key = Key.Up;
-            else if (step == 2 && page == EasyChatPage002.ExitPrompt && editor.Yes) key = Key.Z;
+            else if (step == 1 && page == EasyChatPage.ExitPrompt && !editor.Yes) key = Key.Up;
+            else if (step == 2 && page == EasyChatPage.ExitPrompt && editor.Yes) key = Key.Z;
             else throw new InvalidOperationException($"Unexpected restored profile control state {step}:{page}");
         }
         else switch (step)
         {
-            case 0 when page == EasyChatPage002.Phrase:
+            case 0 when page == EasyChatPage.Phrase:
                 if (!editor.Draft.SequenceEqual(new ushort[] {2601,4128,526,2611}))
                     throw new InvalidOperationException("The native profile template changed.");
                 if (ProfileProofPhoto002("profile-default")) return;
                 key = Key.Z; break;
-            case 1 when page == EasyChatPage002.Keyboard && !editor.Alphabet:
+            case 1 when page == EasyChatPage.Keyboard && !editor.Alphabet:
                 if (ProfileProofPhoto002("profile-groups")) return;
                 key = Key.Shift; break;
-            case 2 when page == EasyChatPage002.Keyboard && editor.Alphabet:
+            case 2 when page == EasyChatPage.Keyboard && editor.Alphabet:
                 if (ProfileProofPhoto002("profile-alphabet")) return;
                 key = Key.Z; break;
-            case 3 when page == EasyChatPage002.Words && editor.Alphabet:
+            case 3 when page == EasyChatPage.Words && editor.Alphabet:
                 if (editor.Words.Count == 0 || editor.Words.Any(word => !word.Text.StartsWith("A", StringComparison.Ordinal)))
                     throw new InvalidOperationException("A-to-Z results do not match A.");
                 if (ProfileProofPhoto002("profile-a-words")) return;
                 key = Key.X; break;
-            case 4 when page == EasyChatPage002.Keyboard && editor.Alphabet:
+            case 4 when page == EasyChatPage.Keyboard && editor.Alphabet:
                 key = Key.Shift; break;
-            case 5 when page == EasyChatPage002.Keyboard && !editor.Alphabet:
+            case 5 when page == EasyChatPage.Keyboard && !editor.Alphabet:
                 if (editor.Groups[editor.Column] != "TRAINER")
                 { TrainerProofKey(Key.Right); return; }
                 key = Key.Z; break;
-            case 6 when page == EasyChatPage002.Words && !editor.Alphabet:
+            case 6 when page == EasyChatPage.Words && !editor.Alphabet:
                 if (!editor.Words.Take(4).Select(word => word.Id).SequenceEqual(new ushort[] {533,519,520,538}))
                     throw new InvalidOperationException("TRAINER is not using the native word order.");
                 if (ProfileProofPhoto002("profile-trainer-words")) return;
                 key = Key.Z; break;
-            case 7 when page == EasyChatPage002.Phrase && editor.Draft[0] == 533:
+            case 7 when page == EasyChatPage.Phrase && editor.Draft[0] == 533:
                 key = Key.Enter; break;
-            case 8 when page == EasyChatPage002.ConfirmPrompt && editor.Yes:
+            case 8 when page == EasyChatPage.ConfirmPrompt && editor.Yes:
                 if (ProfileProofPhoto002("profile-confirm")) return;
                 key = Key.Z; break;
             default: throw new InvalidOperationException($"Unexpected profile control state {step}:{page}");
@@ -193,12 +193,12 @@ public partial class TraversalHost
     {
         var saved = _session.CaptureGameSave();
         var state = _session.GameState;
-        var owner = state.CampaignServices005!;
+        var owner = state.CampaignServices!;
         return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
             saved.Party, saved.ActiveSlot, saved.Inventory, saved.WorldRandom, saved.Money, state.PlayerIdentity,
             Stacks = state.Inventory.StackSnapshot(), Otids = _session.Party.Slots.Select(mon => mon?.OriginalTrainerId),
-            Storage = owner.Storage.Snapshot(), PcItems = state.PcItems001.Snapshot(), Pokedex = owner.Acquisition006?.Capture()
+            Storage = owner.Storage.Snapshot(), PcItems = state.PcItems.Snapshot(), Pokedex = owner.Acquisition?.Capture()
         })));
     }
 
@@ -206,7 +206,7 @@ public partial class TraversalHost
 
     private void FinishProfileProof002(bool read)
     {
-        var profile = _session.GameState.CampaignServices005!.EasyChatProfile002;
+        var profile = _session.GameState.CampaignServices!.EasyChatProfile;
         var view = _session.Snapshot;
         var owner = ProfileProofOwnerHash002();
         var saveHash = ProfileProofSaveHash002();

@@ -36,7 +36,7 @@ public partial class TraversalHost
         if(view.Map=="MAP_PETALBURG_CITY")
         {
             if(read) throw new InvalidOperationException("Expected a separate process to load inside the house.");
-            Inject(StoryReplay066.Toward(_session,7,5)?.ToString());
+            Inject(StoryReplay.Toward(_session,7,5)?.ToString());
             return;
         }
         if(view.Map!="MAP_PETALBURG_CITY_WALLYS_HOUSE") throw new InvalidOperationException(view.Map);
@@ -50,7 +50,7 @@ public partial class TraversalHost
         int x=step==1?7:4,y=step==1?6:4;
         var facing=step==1?Facing.Up:Facing.Left;
         if(view.X!=x || view.Y!=y)
-        {Inject(StoryReplay066.Toward(_session,x,y)?.ToString());return;}
+        {Inject(StoryReplay.Toward(_session,x,y)?.ToString());return;}
         if(view.RemainingTicks>0){Inject(null);return;}
         if(view.Facing!=facing){Inject(facing.ToString());return;}
         Inject(null);

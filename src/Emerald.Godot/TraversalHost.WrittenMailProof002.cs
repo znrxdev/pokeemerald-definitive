@@ -26,7 +26,7 @@ public partial class TraversalHost
 
         var events = _session.Events!;
         var view = _session.Snapshot;
-        var menu = events.Menus001!;
+        var menu = events.Menus!;
         bool press = _route102ProofFrames % 8 == 0;
         if (_route102ProofFrames % 600 == 0)
             GD.Print($"WRITTEN_MAIL_PROGRESS {_writtenMailPhase002}:{_writtenMailStep002} {view.Map} {view.X},{view.Y} {menu.Page} {events.Snapshot.Phase}");
@@ -35,7 +35,7 @@ public partial class TraversalHost
         {
             _writtenMailStartHash002 = ProfileProofSaveHash002();
             _writtenMailRng002 = _session.GameState.RandomState;
-            if (read) AssertWrittenMailProofLetter002(_session.GameState.CampaignServices005!.MailboxSnapshot002()[0]);
+            if (read) AssertWrittenMailProofLetter002(_session.GameState.CampaignServices!.MailboxSnapshot()[0]);
             _writtenMailPhase002 = read ? WrittenMailProofPhase002.Walk : WrittenMailProofPhase002.Write;
         }
         if (_writtenMailPhase002 == WrittenMailProofPhase002.Wild)
@@ -43,15 +43,15 @@ public partial class TraversalHost
             DriveMailWildProof002(press);
             return;
         }
-        if (menu.MailEditor002 is { } editor)
+        if (menu.MailEditor is { } editor)
         {
-            if (press && editor.Motion == EasyChatMotion002.None) DriveWrittenMailEditor002(editor);
+            if (press && editor.Motion == EasyChatMotion.None) DriveWrittenMailEditor002(editor);
             return;
         }
         if (menu.IsOpen)
         {
             Inject(null);
-            if (press && menu.Snapshot.MailPreview002?.Ready != false) DriveWrittenMailMenu002(menu.Snapshot, read);
+            if (press && menu.Snapshot.MailPreview?.Ready != false) DriveWrittenMailMenu002(menu.Snapshot, read);
             return;
         }
         if (events.IsActive)
@@ -86,9 +86,9 @@ public partial class TraversalHost
                 if (read) throw new InvalidOperationException("The PC save did not restore its source field position.");
                 Facing? direction = view.Map switch
                 {
-                    "MAP_PETALBURG_CITY_MART" => StoryReplay066.Toward(_session, 3, 7),
-                    "MAP_PETALBURG_CITY" => StoryReplay066.Toward(_session, 20, 16),
-                    ProfileCenter002 => StoryReplay066.Toward(_session, 10, 2),
+                    "MAP_PETALBURG_CITY_MART" => StoryReplay.Toward(_session, 3, 7),
+                    "MAP_PETALBURG_CITY" => StoryReplay.Toward(_session, 20, 16),
+                    ProfileCenter002 => StoryReplay.Toward(_session, 10, 2),
                     _ => throw new InvalidOperationException("Unexpected mail approach: " + view.Map)
                 };
                 Inject(direction?.ToString());
@@ -113,19 +113,19 @@ public partial class TraversalHost
         }
     }
 
-    private void DriveWrittenMailEditor002(EasyChatEditorView002 editor)
+    private void DriveWrittenMailEditor002(EasyChatEditorView editor)
     {
         Key key = _writtenMailStep002 switch
         {
-            0 when editor is { Page: EasyChatPage002.Phrase, PhraseRow: 0 } => Key.Z,
-            1 or 8 when editor.Page == EasyChatPage002.Keyboard && editor.Groups[0] == "TRAINER" => Key.Z,
-            2 when editor.Page == EasyChatPage002.Words && editor.Words[0].Id == 533 => Key.Z,
-            >= 3 and <= 6 when editor.Page == EasyChatPage002.Phrase && editor.Draft[0] == 533 => Key.Down,
-            7 when editor is { Page: EasyChatPage002.Phrase, PhraseRow: 4, PhraseColumn: 0 } => Key.Z,
-            9 when editor.Page == EasyChatPage002.Words && editor.Words[1].Id == 519 => Key.Right,
-            10 when editor is { Page: EasyChatPage002.Words, Column: 1 } => Key.Z,
-            11 when editor.Page == EasyChatPage002.Phrase && editor.Draft.SequenceEqual(WrittenMailProofWords002) => Key.Enter,
-            12 when editor is { Page: EasyChatPage002.ConfirmPrompt, Yes: true } => Key.Z,
+            0 when editor is { Page: EasyChatPage.Phrase, PhraseRow: 0 } => Key.Z,
+            1 or 8 when editor.Page == EasyChatPage.Keyboard && editor.Groups[0] == "TRAINER" => Key.Z,
+            2 when editor.Page == EasyChatPage.Words && editor.Words[0].Id == 533 => Key.Z,
+            >= 3 and <= 6 when editor.Page == EasyChatPage.Phrase && editor.Draft[0] == 533 => Key.Down,
+            7 when editor is { Page: EasyChatPage.Phrase, PhraseRow: 4, PhraseColumn: 0 } => Key.Z,
+            9 when editor.Page == EasyChatPage.Words && editor.Words[1].Id == 519 => Key.Right,
+            10 when editor is { Page: EasyChatPage.Words, Column: 1 } => Key.Z,
+            11 when editor.Page == EasyChatPage.Phrase && editor.Draft.SequenceEqual(WrittenMailProofWords002) => Key.Enter,
+            12 when editor is { Page: EasyChatPage.ConfirmPrompt, Yes: true } => Key.Z,
             _ => throw new InvalidOperationException($"Unexpected nine-word editor state {_writtenMailStep002}:{editor.Page}.")
         };
         if (_writtenMailStep002 is 0 or 1 or 2 or 7 or 12 &&
@@ -134,7 +134,7 @@ public partial class TraversalHost
         TrainerProofKey(key);
     }
 
-    private void DriveWrittenMailMenu002(CampaignMenuView001 view, bool read)
+    private void DriveWrittenMailMenu002(CampaignMenuView view, bool read)
     {
         if (_writtenMailPhase002 == WrittenMailProofPhase002.Write)
         {
@@ -168,7 +168,7 @@ public partial class TraversalHost
                     SelectWrittenMailLabel002(view, _writtenMailPhase002 == WrittenMailProofPhase002.ReadParty ? "READ" : "TAKE");
                     return;
                 case "MailRead002":
-                    AssertWrittenMailProofLetter002(view.MailPreview002?.Letter);
+                    AssertWrittenMailProofLetter002(view.MailPreview?.Letter);
                     if (WrittenMailPhoto002("mail-equipped-read")) return;
                     _writtenMailPhase002 = WrittenMailProofPhase002.Take;
                     TrainerProofKey(Key.X);
@@ -178,7 +178,7 @@ public partial class TraversalHost
                     SelectWrittenMailLabel002(view, "YES");
                     return;
                 case "PartyNotice":
-                    AssertWrittenMailProofLetter002(_session.GameState.CampaignServices005!.MailboxSnapshot002()[0]);
+                    AssertWrittenMailProofLetter002(_session.GameState.CampaignServices!.MailboxSnapshot()[0]);
                     if (_session.Party.Slots[0]!.HeldItem is not null || _session.GameState.RandomState != _writtenMailRng002)
                         throw new InvalidOperationException("Sending mail changed its carrier, other items or RNG.");
                     _writtenMailPhase002 = WrittenMailProofPhase002.Walk;
@@ -201,7 +201,7 @@ public partial class TraversalHost
                     SelectWrittenMailLabel002(view, _writtenMailPhase002 == WrittenMailProofPhase002.Give ? "GIVE" : "READ");
                     return;
                 case "MailRead002":
-                    AssertWrittenMailProofLetter002(view.MailPreview002?.Letter);
+                    AssertWrittenMailProofLetter002(view.MailPreview?.Letter);
                     if (WrittenMailPhoto002("mailbox-read")) return;
                     _writtenMailPhase002 = read ? WrittenMailProofPhase002.Give : WrittenMailProofPhase002.ClosePc;
                     TrainerProofKey(Key.X);
@@ -240,7 +240,7 @@ public partial class TraversalHost
         }
     }
 
-    private void SelectWrittenMailLabel002(CampaignMenuView001 view, string label)
+    private void SelectWrittenMailLabel002(CampaignMenuView view, string label)
     {
         int index = Array.IndexOf(view.Entries.ToArray(), label);
         if (index < 0) throw new InvalidOperationException($"Missing {label} on {view.Page}.");
@@ -265,7 +265,7 @@ public partial class TraversalHost
     private void FinishWrittenMailProof002(bool read)
     {
         var state = _session.GameState;
-        var mailbox = state.CampaignServices005!.MailboxSnapshot002();
+        var mailbox = state.CampaignServices!.MailboxSnapshot();
         var letter = read ? _session.Party.Slots[0]!.HeldMail002 : mailbox[0];
         AssertWrittenMailProofLetter002(letter);
         string saveHash = ProfileProofSaveHash002();
@@ -307,7 +307,7 @@ public partial class TraversalHost
                     battle.Moves[i].Pp > 0 && MoveCatalog.Get(battle.Moves[i].Id).Power > 0);
                 if (battle.MoveSelection != index)
                 {
-                    TrainerProofKey(BattleMenuGrid001.Toward(battle.MoveSelection, index) switch
+                    TrainerProofKey(BattleMenuGrid.Toward(battle.MoveSelection, index) switch
                     {
                         CampaignBattleCommand.Up => Key.Up, CampaignBattleCommand.Down => Key.Down,
                         CampaignBattleCommand.Left => Key.Left, _ => Key.Right
@@ -342,10 +342,10 @@ public partial class TraversalHost
             _mailWildAlternate002 = !_mailWildAlternate002;
         Facing? next = view.Map switch
         {
-            ProfileCenter002 => StoryReplay066.Toward(_session, 7, 8),
+            ProfileCenter002 => StoryReplay.Toward(_session, 7, 8),
             "MAP_PETALBURG_CITY" when view is { X: 29, Y: 16 } => Facing.Right,
-            "MAP_PETALBURG_CITY" => StoryReplay066.Toward(_session, 29, 16),
-            "MAP_ROUTE102" => StoryReplay066.Toward(_session, _mailWildAlternate002 ? 4 : 3, 6),
+            "MAP_PETALBURG_CITY" => StoryReplay.Toward(_session, 29, 16),
+            "MAP_ROUTE102" => StoryReplay.Toward(_session, _mailWildAlternate002 ? 4 : 3, 6),
             _ => throw new InvalidOperationException("Unexpected map after leaving the mailbox: " + view.Map)
         };
         Inject(next?.ToString());
@@ -356,7 +356,7 @@ public partial class TraversalHost
         var carrier = _session.Party.Slots[0]!;
         AssertWrittenMailProofLetter002(carrier.HeldMail002);
         if (carrier.Personality != _mailWildCarrier002 || carrier.HeldItem != ItemId.OrangeMail ||
-            _session.GameState.CampaignServices005!.MailboxSnapshot002().Any(row => row is not null) ||
+            _session.GameState.CampaignServices!.MailboxSnapshot().Any(row => row is not null) ||
             _session.GameState.Inventory.Count(ItemId.OrangeMail) != 0 || ProfileProofSaveHash002() != _writtenMailStartHash002)
             throw new InvalidOperationException("The battle changed the mail owner or private seed.");
 

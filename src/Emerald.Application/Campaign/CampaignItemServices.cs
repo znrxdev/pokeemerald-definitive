@@ -2,14 +2,6 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public sealed partial class ApplicationGameState
-{
-    /// <summary>Persistent owner shared by the bedroom PC and Pokémon Center
-    /// PlayerPC. A fresh empty application does not acquire the new-game Potion
-    /// implicitly: the legal new-game factory initializes the source item once.</summary>
-    public PcItemStorage PcItems { get; } = new();
-}
-
 public sealed record CampaignItemDefinition(ItemId Item, string Name, uint Price,
     string Pocket, string Description, bool OrdinaryTransferReviewed, string Source)
 {

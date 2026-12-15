@@ -24,19 +24,19 @@ public partial class TraversalHost
         Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint() with{
             SourceStacks008=_session.GameState.Inventory.StackSnapshot().ToArray()},
         _session.GameState.PlayerIdentity,_session.GameState.Wallet.Money,
-        PcItems=_session.GameState.PcItems001.Snapshot(),
-        Storage=_session.GameState.CampaignServices005!.Storage.Snapshot(),
-        Acquisition=_session.GameState.CampaignServices005.Acquisition006!.Capture()};
+        PcItems=_session.GameState.PcItems.Snapshot(),
+        Storage=_session.GameState.CampaignServices!.Storage.Snapshot(),
+        Acquisition=_session.GameState.CampaignServices.Acquisition!.Capture()};
 
     private void DriveSharedPcProof002()
     {
-        var events=_session.Events!;var view=_session.Snapshot;var owner=_session.GameState.CampaignServices005!;
+        var events=_session.Events!;var view=_session.Snapshot;var owner=_session.GameState.CampaignServices!;
         if(_route102ProofMode=="shared-pc-read")
         {if(_session.SaveBlockedReason is null)FinishSharedPcProof002();return;}
         if(!_sharedPcInitialized002)
         {
             var party=_session.Party.Slots.OfType<PartyPokemon>().ToArray();
-            if(party.Length!=2 || owner.Storage.Count!=0 || owner.Acquisition006?.Pokedex is null)
+            if(party.Length!=2 || owner.Storage.Count!=0 || owner.Acquisition?.Pokedex is null)
                 throw new InvalidDataException("Shared PC proof needs the intact legal two-mon capture/history save.");
             _sharedPcFirst002=party[0].Personality;_sharedPcSecond002=party[1].Personality;
             foreach(var mon in party)_sharedPcIdentities002.Add(mon.Personality,PcIdentity002(mon));
@@ -50,12 +50,12 @@ public partial class TraversalHost
             throw new InvalidDataException("A presentation sample mixed HP from different battle participants.");
         if(_session.WildMenu?.Snapshot is {Outcome:"Escaped"} escaped)
         {
-            if(_battleVisual003.Pending.Any(clip=>clip.Kind is BattleVisualKind003.Move or BattleVisualKind003.Hp or BattleVisualKind003.Faint))
+            if(_battleVisual003.Pending.Any(clip=>clip.Kind is BattleVisualKind.Move or BattleVisualKind.Hp or BattleVisualKind.Faint))
                 throw new InvalidDataException("Successful RUN replayed an attack from another battle owner.");
             _sharedPcEscapes002.Add(escaped.ExecutionId);
         }
         if(_route102ProofFrames%300==0)
-            GD.Print($"SHARED_PC002_PROGRESS stage={_sharedPcStage002} op={_sharedPcOperation002} {view.Map} {view.X},{view.Y} menu={events.Menus001?.Page} event={events.Snapshot.EventId}");
+            GD.Print($"SHARED_PC002_PROGRESS stage={_sharedPcStage002} op={_sharedPcOperation002} {view.Map} {view.X},{view.Y} menu={events.Menus?.Page} event={events.Snapshot.EventId}");
         if(_battleVisual003.Busy)
         {Inject(null);if(_battleVisual003.WaitingForConfirmation)TrainerProofKey(Key.Z);return;}
         if(_trainerMenu?.Snapshot is {} trainer)
@@ -74,7 +74,7 @@ public partial class TraversalHost
                 ?b.ActionSelection<2?Key.Down:Key.Right:Key.Z);
             return;
         }
-        if(events.Menus001 is {IsOpen:true} menu)
+        if(events.Menus is {IsOpen:true} menu)
         {
             Inject(null);
             if(_route102ProofFrames%8==0&&_servicesOverlay001?.PcScreenBusy005!=true&&_pcConfirmAfterMosaic005 is null)
@@ -100,9 +100,9 @@ public partial class TraversalHost
             {_sharedPcStage002=1;RecordSharedPc002("source-shoes");return;}
             Facing? direction=view.Map switch{
                 "MAP_ROUTE101"=>view.Y==_session.Catalogue.Find(view.Map)!.Height-1?Facing.Down:
-                    StoryReplay066.Toward(_session,11,_session.Catalogue.Find(view.Map)!.Height-1),
-                "MAP_LITTLEROOT_TOWN"=>StoryReplay066.Toward(_session,11,9),
-                "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB"=>StoryReplay066.Toward(_session,6,12),
+                    StoryReplay.Toward(_session,11,_session.Catalogue.Find(view.Map)!.Height-1),
+                "MAP_LITTLEROOT_TOWN"=>StoryReplay.Toward(_session,11,9),
+                "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB"=>StoryReplay.Toward(_session,6,12),
                 _=>throw new InvalidOperationException("Unexpected starting shoes path: "+view.Map)};
             Inject(direction?.ToString());return;
         }
@@ -145,18 +145,18 @@ public partial class TraversalHost
         }
         Facing? move;
         if(view.Map==center)
-            move=StoryReplay066.Toward(_session,_sharedPcStage002 is 1 or 3?7:10,_sharedPcStage002 is 1 or 3?4:2);
-        else if(view.Map.EndsWith("POKEMON_CENTER_1F",StringComparison.Ordinal))move=StoryReplay066.Toward(_session,7,8);
+            move=StoryReplay.Toward(_session,_sharedPcStage002 is 1 or 3?7:10,_sharedPcStage002 is 1 or 3?4:2);
+        else if(view.Map.EndsWith("POKEMON_CENTER_1F",StringComparison.Ordinal))move=StoryReplay.Toward(_session,7,8);
         else move=view.Map switch{
-            "MAP_LITTLEROOT_TOWN"=>view is{X:11,Y:0}?Facing.Up:StoryReplay066.Toward(_session,11,0),
-            "MAP_ROUTE101"=>view is{X:10,Y:0}?Facing.Up:StoryReplay066.Toward(_session,10,0),
-            "MAP_OLDALE_TOWN"=>petalburg?(view is{X:0,Y:10}?Facing.Left:StoryReplay066.Toward(_session,0,10)):
-                StoryReplay066.Toward(_session,6,16),
-            "MAP_ROUTE102"=>petalburg?(view is{X:0,Y:6}?Facing.Left:StoryReplay066.Toward(_session,0,6)):
+            "MAP_LITTLEROOT_TOWN"=>view is{X:11,Y:0}?Facing.Up:StoryReplay.Toward(_session,11,0),
+            "MAP_ROUTE101"=>view is{X:10,Y:0}?Facing.Up:StoryReplay.Toward(_session,10,0),
+            "MAP_OLDALE_TOWN"=>petalburg?(view is{X:0,Y:10}?Facing.Left:StoryReplay.Toward(_session,0,10)):
+                StoryReplay.Toward(_session,6,16),
+            "MAP_ROUTE102"=>petalburg?(view is{X:0,Y:6}?Facing.Left:StoryReplay.Toward(_session,0,6)):
                 view.X==_session.Catalogue.Find(view.Map)!.Width-1&&view.Y==10?Facing.Right:
-                    StoryReplay066.Toward(_session,_session.Catalogue.Find(view.Map)!.Width-1,10),
-            "MAP_PETALBURG_CITY"=>petalburg?StoryReplay066.Toward(_session,20,16):
-                view is{X:29,Y:16}?Facing.Right:StoryReplay066.Toward(_session,29,16),
+                    StoryReplay.Toward(_session,_session.Catalogue.Find(view.Map)!.Width-1,10),
+            "MAP_PETALBURG_CITY"=>petalburg?StoryReplay.Toward(_session,20,16):
+                view is{X:29,Y:16}?Facing.Right:StoryReplay.Toward(_session,29,16),
             _=>throw new InvalidOperationException("Unexpected shared PC route: "+view.Map)};
         Inject(move?.ToString());
     }
@@ -166,7 +166,7 @@ public partial class TraversalHost
         4=>_sharedPcOperation002 switch{0=>("withdraw",_sharedPcSecond002),1=>("store",_sharedPcFirst002),_=>("last",_sharedPcSecond002)},
         6=>("withdraw",_sharedPcFirst002),_=>throw new InvalidOperationException("PC opened outside its directed visit.")};
 
-    private void DriveSharedPcMenu002(CampaignMenuSession001 menu)
+    private void DriveSharedPcMenu002(CampaignMenuSession menu)
     {
         var v=menu.Snapshot;int length=_sharedPcStage002==2?2:_sharedPcStage002==4?3:1;
         if(v.Page=="StorageMenu"&&_sharedPcCloseStorage002)_sharedPcCloseStorage002=false;
@@ -180,7 +180,7 @@ public partial class TraversalHost
             else TrainerProofKey(Key.X);
             return;
         }
-        var op=SharedPcOperation002();var storage=_session.GameState.CampaignServices005!.Storage;
+        var op=SharedPcOperation002();var storage=_session.GameState.CampaignServices!.Storage;
         bool inParty=_session.Party.Slots.Any(p=>p?.Personality==op.Identity);
         if((op.Action=="store"&&!inParty&&storage.Contains(op.Identity))||(op.Action=="withdraw"&&inParty))
         {
@@ -194,7 +194,7 @@ public partial class TraversalHost
         {int option=op.Action=="withdraw"?2:1;TrainerProofKey(v.Selection==option?Key.Z:Key.Down);return;}
         if(v.Page=="PcNotice"&&op.Action=="last")
         {
-            if(_session.Party.Count!=1||v.SourcePcMessage!=SourcePcUi005.Text("gText_JustOnePkmn").Replace("{PAUSE_UNTIL_PRESS}",""))
+            if(_session.Party.Count!=1||v.SourcePcMessage!=SourcePcUi.Text("gText_JustOnePkmn").Replace("{PAUSE_UNTIL_PRESS}",""))
                 throw new InvalidDataException("Expected the original last-party-member restriction.");
             string photo="shared-pc-last-"+_sharedPcStage002;
             if(_sharedPcCaptures002.Add(photo)){Capture(photo);return;}
@@ -221,7 +221,7 @@ public partial class TraversalHost
         Owners=SharedPcOwners002(),Random=_session.GameState.RandomState});
     private void FinishSharedPcProof002()
     {
-        var owner=_session.GameState.CampaignServices005!;
+        var owner=_session.GameState.CampaignServices!;
         if(_session.Party.Count!=2||owner.Storage.Count!=0||_session.Snapshot.Map!="MAP_OLDALE_TOWN_POKEMON_CENTER_1F"||
             !_session.WorldSnapshot.Flags.Contains("FLAG_SYS_B_DASH")||_session.SaveBlockedReason is not null)
             throw new InvalidDataException("The shared PC journey has not settled.");

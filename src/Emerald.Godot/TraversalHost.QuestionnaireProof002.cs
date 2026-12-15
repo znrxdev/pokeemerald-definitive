@@ -19,20 +19,20 @@ public partial class TraversalHost
         bool read = _route102ProofMode == "questionnaire-read", press = _route102ProofFrames % 4 == 0;
         if(_route102ProofFrames%600==0)GD.Print($"QUESTIONNAIRE_PROGRESS {world.Map} {world.X},{world.Y} {world.Facing} remaining={world.RemainingTicks} event={events.Snapshot.Phase} started={_questionnaireStarted002}");
         Inject(null);
-        if(events.EasyChatEditor002 is { } editor)
+        if(events.EasyChatEditor is { } editor)
         {
-            if(editor.Motion != EasyChatMotion002.None || !press)return;
-            if(editor.Purpose != EasyChatPurpose002.Questionnaire)throw new InvalidOperationException("Wrong original Easy Chat purpose.");
+            if(editor.Motion != EasyChatMotion.None || !press)return;
+            if(editor.Purpose != EasyChatPurpose.Questionnaire)throw new InvalidOperationException("Wrong original Easy Chat purpose.");
             Key key;
             if(read)
             {
                 if(!editor.Draft.SequenceEqual(QuestionnairePassword002))throw new InvalidOperationException("The four saved words were lost.");
                 if(QuestionnairePhoto002("questionnaire-restored"))return;
-                key=editor.Page switch { EasyChatPage002.Phrase=>Key.X, EasyChatPage002.ExitPrompt when !editor.Yes=>Key.Up,
-                    EasyChatPage002.ExitPrompt=>Key.Z, _=>throw new InvalidOperationException("Unexpected restored editor page.") };
-                if(editor.Page==EasyChatPage002.ExitPrompt&&editor.Yes)_questionnaireReadCancelled002=true;
+                key=editor.Page switch { EasyChatPage.Phrase=>Key.X, EasyChatPage.ExitPrompt when !editor.Yes=>Key.Up,
+                    EasyChatPage.ExitPrompt=>Key.Z, _=>throw new InvalidOperationException("Unexpected restored editor page.") };
+                if(editor.Page==EasyChatPage.ExitPrompt&&editor.Yes)_questionnaireReadCancelled002=true;
             }
-            else if(editor.Page==EasyChatPage002.Phrase)
+            else if(editor.Page==EasyChatPage.Phrase)
             {
                 if(QuestionnairePhoto002("questionnaire-first"))return;
                 int index=Enumerable.Range(0,4).FirstOrDefault(i=>editor.Draft[i]!=QuestionnairePassword002[i],-1);
@@ -43,7 +43,7 @@ public partial class TraversalHost
                 }
                 else key=editor.PhraseRow!=index/2 ? Key.Down : editor.PhraseColumn!=index%2 ? Key.Right : Key.Z;
             }
-            else if(editor.Page==EasyChatPage002.Keyboard)
+            else if(editor.Page==EasyChatPage.Keyboard)
             {
                 int index=editor.PhraseRow*2+editor.PhraseColumn;
                 var name=EasyChatCatalog.Original.Groups[QuestionnairePassword002[index]>>9].Name;
@@ -53,7 +53,7 @@ public partial class TraversalHost
                 if(QuestionnairePhoto002("questionnaire-keyboard-"+index))return;
                 key=row!=target/2 ? row<target/2 ? Key.Down : Key.Up : editor.Column!=target%2 ? Key.Right : Key.Z;
             }
-            else if(editor.Page==EasyChatPage002.Words)
+            else if(editor.Page==EasyChatPage.Words)
             {
                 int index=editor.PhraseRow*2+editor.PhraseColumn;
                 int target=Array.FindIndex(editor.Words.ToArray(),word=>word.Id==QuestionnairePassword002[index]);
@@ -61,7 +61,7 @@ public partial class TraversalHost
                 int row=editor.Row+editor.WordScroll;
                 key=row!=target/2 ? row<target/2 ? Key.Down : Key.Up : editor.Column!=target%2 ? Key.Right : Key.Z;
             }
-            else if(editor.Page==EasyChatPage002.ConfirmPrompt)
+            else if(editor.Page==EasyChatPage.ConfirmPrompt)
             {
                 if(QuestionnairePhoto002("questionnaire-confirm"))return;
                 key=editor.Yes ? Key.Z : Key.Up;
@@ -88,11 +88,11 @@ public partial class TraversalHost
             {
                 if(read)throw new InvalidOperationException("The restored questionnaire position is wrong.");
                 Facing? direction;
-                if(world.Map=="MAP_PETALBURG_CITY_MART")direction=StoryReplay066.Toward(_session,0,5);
+                if(world.Map=="MAP_PETALBURG_CITY_MART")direction=StoryReplay.Toward(_session,0,5);
                 else if(world.Map=="MAP_PETALBURG_CITY")
                 {
                     var door=_session.Catalogue.Find(world.Map)!.Warps.Single(warp=>warp.DestinationMap=="MAP_PETALBURG_CITY_MART");
-                    direction=StoryReplay066.Toward(_session,door.X,door.Y);
+                    direction=StoryReplay.Toward(_session,door.X,door.Y);
                 }
                 else throw new InvalidOperationException("Unexpected questionnaire approach map: "+world.Map);
                 Inject(direction?.ToString());return;
@@ -108,8 +108,8 @@ public partial class TraversalHost
             if(events.Snapshot.LastResult!="EventCompleted"||events.Snapshot.InputLocked||
                 events.Snapshot.LockCount!=events.Snapshot.ReleaseCount)
                 throw new InvalidOperationException($"The original questionnaire did not finish: {events.Snapshot.LastResult}, locks={events.Snapshot.LockCount}/{events.Snapshot.ReleaseCount}.");
-            var phrase=_session.GameState.CampaignServices005!.Questionnaire002;
-            if(phrase!=new QuestionnaireAnswer002(521,5131,4144,4138)||
+            var phrase=_session.GameState.CampaignServices!.Questionnaire;
+            if(phrase!=new QuestionnaireAnswer(521,5131,4144,4138)||
                 !_session.WorldSnapshot.Flags.Contains("FLAG_SYS_MYSTERY_GIFT_ENABLE")||
                 _session.WorldSnapshot.Flags.Contains("FLAG_SYS_MYSTERY_EVENT_ENABLE")||
                 _questionnaireBefore002!=ProfileProofOwnerHash002())
@@ -129,7 +129,7 @@ public partial class TraversalHost
                 if(QuestionnairePhoto002("questionnaire-saved")||_sourceSounds005?.CuesBusy005==true)return;
                 _questionnaireSaved002=true;TrainerProofKey(Key.Z);return;
             case SourceSavePhase.Closed:
-                if(events.Menus001 is {IsOpen:true} menu)
+                if(events.Menus is {IsOpen:true} menu)
                 {
                     var view=menu.Snapshot;int save=Array.IndexOf(view.Entries.ToArray(),"SAVE");
                     if(view.Page!="Pause"||save<0)throw new InvalidOperationException("Original SAVE missing.");
@@ -161,7 +161,7 @@ public partial class TraversalHost
         JsonSerializer.Serialize(file,new {Status="PASS_DIRECTED",Read=read,Mode=_route102ProofMode,CappedFps=Engine.MaxFps,
             Process=System.Environment.ProcessId,world.Map,world.X,world.Y,world.Facing,
             BeforeOwnersSHA256=_questionnaireBefore002,OwnersSHA256=ProfileProofOwnerHash002(),InputSHA256=_questionnaireInput002,
-            SaveSHA256=hash,Answer=_session.GameState.CampaignServices005!.Questionnaire002,
+            SaveSHA256=hash,Answer=_session.GameState.CampaignServices!.Questionnaire,
             _session.GameState.PlayerIdentity,_session.GameState.RandomState,Flags=_session.WorldSnapshot.Flags,
             Dialogues=_questionnaireDialogues002.Order().ToArray(),Photos=_questionnairePhotos002.Order().ToArray(),
             Sounds=_session.Events!.Sounds!.Requests,Movements=_session.Events.MovementSignals,

@@ -27,7 +27,7 @@ public partial class TraversalHost
     private void DriveHelpingHandProof002()
     {
         var events = _session.Events!;
-        var menu = events.Menus001!;
+        var menu = events.Menus!;
         var world = _session.Snapshot;
         bool press = _route102ProofFrames % 10 == 0;
         if (_route102ProofMode == "helping-hand-read")
@@ -56,7 +56,7 @@ public partial class TraversalHost
         {
             Inject(null);
             var sample = _battleVisual003.Sample;
-            if (sample.Event is { MessageTag008: "HelpingHandFailed" } clip)
+            if (sample.Event is { MessageTag: "HelpingHandFailed" } clip)
             {
                 if (clip.Duration != 64 || sample.Snapshot?.Message != "But it failed!" || clip.RequiresConfirmation)
                     throw new InvalidOperationException("The original automatic result message was lost.");
@@ -116,15 +116,15 @@ public partial class TraversalHost
         }
         Facing? direction = world.Map switch
         {
-            "MAP_OLDALE_TOWN_POKEMON_CENTER_1F" => StoryReplay066.Toward(_session, 7, 8),
-            "MAP_OLDALE_TOWN" => world.X == 10 && world.Y == edge ? Facing.Down : StoryReplay066.Toward(_session, 10, edge),
-            "MAP_ROUTE101" => StoryReplay066.Toward(_session, grassX, 12),
+            "MAP_OLDALE_TOWN_POKEMON_CENTER_1F" => StoryReplay.Toward(_session, 7, 8),
+            "MAP_OLDALE_TOWN" => world.X == 10 && world.Y == edge ? Facing.Down : StoryReplay.Toward(_session, 10, edge),
+            "MAP_ROUTE101" => StoryReplay.Toward(_session, grassX, 12),
             _ => throw new InvalidOperationException("Unexpected route from the Oldale Center: " + world.Map)
         };
         Inject(direction?.ToString());
     }
 
-    private void DriveHelpingReminder002(CampaignMenuView001 menu)
+    private void DriveHelpingReminder002(CampaignMenuView menu)
     {
         int marill = Array.FindIndex(_session.Party.Slots.ToArray(), member => member?.Personality == CapturedMarill002);
         bool lead = marill == 0;
@@ -153,7 +153,7 @@ public partial class TraversalHost
         if (key != Key.None) TrainerProofKey(key);
     }
 
-    private Key HelpingRelearnKey002(MoveRelearnerView005 reminder)
+    private Key HelpingRelearnKey002(MoveRelearnerView reminder)
     {
         if (reminder.State == "List")
         {

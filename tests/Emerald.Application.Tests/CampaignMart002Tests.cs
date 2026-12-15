@@ -153,6 +153,38 @@ public sealed class CampaignMart002Tests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CancellingPurchaseDiscardsQuantityAndInvalidatesTheOldPrompt(bool atConfirmation)
+    {
+        var state = State();
+        var menu = new CampaignMenuSession(state, () => false);
+        Assert.False(menu.Execute("oldale", "Mart"));
+        Press(menu, CampaignMenuCommand.Confirm);
+        SelectItem(menu, ItemId.Potion);
+        Press(menu, CampaignMenuCommand.Up);
+        if (atConfirmation)
+            Press(menu, CampaignMenuCommand.Confirm);
+        Assert.Equal(2, menu.Snapshot.Quantity);
+        long cancelled = menu.Snapshot.Revision;
+
+        Press(menu, CampaignMenuCommand.Cancel);
+        Assert.Equal("Buy", menu.Page);
+        Assert.Equal(1, menu.Snapshot.Quantity);
+        Assert.Equal(3000u, state.Wallet.Money);
+        Assert.Empty(state.Inventory.Snapshot());
+
+        SelectItem(menu, ItemId.Potion);
+        Assert.False(menu.Handle(cancelled, CampaignMenuCommand.Confirm));
+        Assert.Equal("Quantity", menu.Page);
+        Assert.Equal(1, menu.Snapshot.Quantity);
+        Press(menu, CampaignMenuCommand.Confirm);
+        Press(menu, CampaignMenuCommand.Confirm);
+        Assert.Equal(1, state.Inventory.Count(ItemId.Potion));
+        Assert.Equal(3000u - CampaignItemServices.Describe(ItemId.Potion).Price, state.Wallet.Money);
+    }
+
+    [Theory]
     [InlineData(false)][InlineData(true)]
     public void LargeSourceStockScrollsWithinTheOriginalEightRows(bool expanded)
     {

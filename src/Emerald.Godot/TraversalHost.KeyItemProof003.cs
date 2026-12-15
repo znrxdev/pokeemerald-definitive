@@ -11,7 +11,7 @@ public partial class TraversalHost
     private string? _keyProofResources003;
     private Sfc32State _keyProofRng003;
     private readonly List<object> _keyProofReceipts003=[];
-    private readonly List<KeyItemFieldTransitionView002> _keyProofFades003=[];
+    private readonly List<KeyItemFieldTransitionView> _keyProofFades003=[];
     private readonly HashSet<string> _keyProofPhotos003=[];
     private string? _keyProofWateringGraphic003;
 
@@ -24,7 +24,7 @@ public partial class TraversalHost
     {
         Inject(null);
         var events=_session.Events!;
-        var menu=events.Menus001!;
+        var menu=events.Menus!;
         bool press=_route102ProofFrames%10==0;
         if(_route102ProofMode=="key-item-read")
         {
@@ -39,27 +39,27 @@ public partial class TraversalHost
             if(_session.Snapshot is {Map:"MAP_ROUTE102",X:25,Y:3,Facing:not Emerald.World.Facing.Up})
             {Inject("Up");return;}
             if(_session.GameState.Inventory.Count(ItemId.WailmerPail)!=1 ||
-                _session.GameState.RegisteredKeyItem002 is not null ||
+                _session.GameState.RegisteredKeyItem is not null ||
                 _session.Snapshot is not {Map:"MAP_ROUTE102",X:25,Y:3})
                 throw new InvalidOperationException("The explicit, private key-item fixture is not the expected legacy state.");
             _keyProofResources003=PlayerResourcesBerry002();
             _keyProofRng003=_session.GameState.RandomState;
             _keyProofStage003=1;
         }
-        if(menu.Snapshot.KeyItemFieldTransition002 is {} fade)
+        if(menu.Snapshot.KeyItemFieldTransition is {} fade)
         {
             _keyProofFades003.Add(fade);
-            if(fade.Phase==KeyItemFieldPhase002.BagOut && fade.BackgroundFade==8)
+            if(fade.Phase==KeyItemFieldPhase.BagOut && fade.BackgroundFade==8)
                 KeyProofPhoto003("key-use-bag-fade");
-            if(fade.Phase==KeyItemFieldPhase002.RestoringField)
+            if(fade.Phase==KeyItemFieldPhase.RestoringField)
                 KeyProofPhoto003("key-use-black-return");
-            if(fade.Phase==KeyItemFieldPhase002.FieldIn && fade.BackgroundFade==8)
+            if(fade.Phase==KeyItemFieldPhase.FieldIn && fade.BackgroundFade==8)
                 KeyProofPhoto003("key-use-field-fade");
             return;
         }
         if(events.IsActive)
         {
-            if(events.BerryWateringActive002 &&
+            if(events.BerryWateringActive &&
                 _campaignActorDefinitions[_avatar].GraphicsId.EndsWith("_WATERING",StringComparison.Ordinal))
             {
                 _keyProofWateringGraphic003=_campaignActorDefinitions[_avatar].GraphicsId;
@@ -68,7 +68,7 @@ public partial class TraversalHost
             if(press && events.CanConfirmDialogue && events.Snapshot.Dialogue is {} dialogue)
             {
                 _keyProofReceipts003.Add(new{Stage=_keyProofStage003,dialogue.MessageId,dialogue.Page,
-                    Plot=_session.BerryPlots002[1],Random=_session.GameState.RandomState});
+                    Plot=_session.BerryPlots[1],Random=_session.GameState.RandomState});
                 TrainerProofKey(Key.Z);
             }
             return;
@@ -84,11 +84,11 @@ public partial class TraversalHost
                     return;
                 case "Bag":
                     if(menu.Snapshot.Pocket!=4){TrainerProofKey(Key.Right);return;}
-                    if(_keyProofStage003==2 && _session.GameState.RegisteredKeyItem002==ItemId.WailmerPail)
+                    if(_keyProofStage003==2 && _session.GameState.RegisteredKeyItem==ItemId.WailmerPail)
                     {KeyProofPhoto003("key-registered-native-icon");_keyProofStage003=3;return;}
-                    if(_keyProofStage003==3 && _session.GameState.RegisteredKeyItem002==(ItemId)0)
+                    if(_keyProofStage003==3 && _session.GameState.RegisteredKeyItem==(ItemId)0)
                     {KeyProofPhoto003("key-deselected-native-list");_keyProofStage003=4;return;}
-                    if(_keyProofStage003==4 && _session.GameState.RegisteredKeyItem002==ItemId.WailmerPail)
+                    if(_keyProofStage003==4 && _session.GameState.RegisteredKeyItem==ItemId.WailmerPail)
                     {_keyProofStage003=5;return;}
                     if(_keyProofStage003>=8){TrainerProofKey(Key.X);return;}
                     int index=menu.Snapshot.Items.ToList().FindIndex(row=>row.Id==ItemId.WailmerPail);
@@ -111,7 +111,7 @@ public partial class TraversalHost
         }
         if(_keyProofStage003==5 && _session.SaveBlockedReason is null)
         {
-            if(_session.BerryPlots002[1].Watered!=1)throw new InvalidOperationException("Bag field callback did not water plot1.");
+            if(_session.BerryPlots[1].Watered!=1)throw new InvalidOperationException("Bag field callback did not water plot1.");
             _keyProofWaterings003=1;_keyProofStage003=6;
             // ProductControls maps the configured Select binding to Shift.
             TrainerProofKey(Key.Shift);
@@ -125,7 +125,7 @@ public partial class TraversalHost
         if(_keyProofStage003>=8 && _session.SaveBlockedReason is null)
         {
             if(_session.GameState.RandomState!=_keyProofRng003 || PlayerResourcesBerry002()!=_keyProofResources003 ||
-                _session.BerryPlots002[1].Watered!=1 || _session.GameState.RegisteredKeyItem002!=ItemId.WailmerPail ||
+                _session.BerryPlots[1].Watered!=1 || _session.GameState.RegisteredKeyItem!=ItemId.WailmerPail ||
                 events.MovementSignals.Count(row=>row.Kind=="StepStarted"&&row.Command=="walk_in_place_normal_up")!=22)
                 throw new InvalidOperationException("The two uses changed unrelated resources, RNG or watering sequence.");
             TrainerProofKey(Key.F5);FinishKeyItemProof003(false);return;
@@ -142,8 +142,8 @@ public partial class TraversalHost
             Setup="Private R16 legal post-Scott save plus its declared later pail; one controlled planted plot and clock anchor. No pail acquisition claim.",
             SaveSHA256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(SaveFile))),
             Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
-            _session.GameState.RegisteredKeyItem002,Resources=PlayerResourcesBerry002(),
-            World=_session.WorldSnapshot.Position,Plot=_session.BerryPlots002[1],ActorGraphic=_campaignActorDefinitions[_avatar].GraphicsId,
+            _session.GameState.RegisteredKeyItem,Resources=PlayerResourcesBerry002(),
+            World=_session.WorldSnapshot.Position,Plot=_session.BerryPlots[1],ActorGraphic=_campaignActorDefinitions[_avatar].GraphicsId,
             WateringGraphic=_keyProofWateringGraphic003,Waterings=_keyProofWaterings003,
             WaterSteps=_session.Events!.MovementSignals.Count(row=>row.Kind=="StepStarted"&&row.Command=="walk_in_place_normal_up"),
             Receipts=_keyProofReceipts003,Fades=_keyProofFades003,Captures=_keyProofPhotos003,

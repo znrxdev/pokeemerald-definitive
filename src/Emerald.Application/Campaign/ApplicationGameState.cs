@@ -2,8 +2,7 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-/// <summary>The Application lifetime owns one persistent party, bag, wallet and world RNG.
-/// Battle borrows the party and a ref to this stream; Godot only submits commands.</summary>
+/// <summary>Una partida mantiene el mismo equipo, inventario y flujo aleatorio durante los combates.</summary>
 public sealed partial class ApplicationGameState
 {
     private Sfc32Random _random;
@@ -12,6 +11,11 @@ public sealed partial class ApplicationGameState
     public PartyState Party { get; }
     public WalletState Wallet { get; }
     public InventoryState Inventory { get; }
+
+    public CampaignServicesStateOwner? CampaignServices { get; internal set; }
+    // Ambos PC comparten el almacén. La fábrica añade la poción inicial una sola vez.
+    public PcItemStorage PcItems { get; } = new();
+    public NewGameRngTrace? NewGameTrace { get; internal set; }
 
     public ApplicationGameState(PartyState party, Sfc32State random, WalletState? wallet = null, InventoryState? inventory = null)
     {
@@ -23,6 +27,15 @@ public sealed partial class ApplicationGameState
     }
 
     public static ApplicationGameState Empty(uint seed) => new(new(), new Sfc32Random(seed).Capture());
+
+    internal void HealPlayerParty()
+    {
+        Party.HealAll();
+        if (Party.Active is null && Party.UsableSlots().FirstOrDefault(-1) is int slot && slot >= 0)
+            Party.SelectActive(slot);
+        // Effective OW_PC_HEAL is GEN9. HealPlayerParty heals BoxPokemon too.
+        CampaignServices?.Storage.HealAll();
+    }
 
     internal PartyPokemon[] CaptureOwnedMembers()
     {

@@ -20,8 +20,8 @@ public partial class TraversalHost
         _session.GameState.PlayerIdentity, _session.GameState.RandomState,
         Party = _session.Party.Snapshot(), Bag = _session.GameState.Inventory.StackSnapshot(),
         Money = _session.GameState.Wallet.Money, _session.Respawn,
-        Acquisition = _session.GameState.CampaignServices005!.Acquisition006!.Capture(),
-        Storage = _session.GameState.CampaignServices005.Storage.Snapshot()
+        Acquisition = _session.GameState.CampaignServices!.Acquisition!.Capture(),
+        Storage = _session.GameState.CampaignServices.Storage.Snapshot()
     };
 
     private void DriveSurfResolutionProof002()
@@ -46,7 +46,7 @@ public partial class TraversalHost
         {
             var raw = battle.Snapshot;
             _surfEncounterEntry002 ??= raw;
-            if (raw.Terrain002 != (land ? CampaignBattleTerrain002.Grass : CampaignBattleTerrain002.Pond) ||
+            if (raw.Terrain != (land ? CampaignBattleTerrain.Grass : CampaignBattleTerrain.Pond) ||
                 _session.SaveBlockedReason is null)
                 throw new InvalidOperationException("Battle must own input and preserve the encounter terrain.");
             if (!_surfResolutionPhases002.Contains(raw.Phase))
@@ -56,7 +56,7 @@ public partial class TraversalHost
                     CaptureSurf002("surf-resolution-" + raw.Phase);
             }
             var visual = _battleVisual003.Sample;
-            if (defeat && visual.Knockout002 is { } reactions)
+            if (defeat && visual.Knockout is { } reactions)
                 foreach (var reaction in reactions)
                 {
                     bool boundary = land ? reaction.Tick is 66 or 106 or 119 or 120 or 130 or 131 or 132
@@ -71,18 +71,18 @@ public partial class TraversalHost
                         Frame = reaction.Reaction.GraphicFrameAt(reaction.Tick),
                         GraphicEnded = reaction.Reaction.GraphicEndedAt(reaction.Tick),
                         Matrix = reaction.Reaction.AffineAt(reaction.Tick),
-                        Pose = reaction.Reaction.WaitCompleteTick is null ? (SourceKnockoutReaction002.Pose?)null
+                        Pose = reaction.Reaction.WaitCompleteTick is null ? (SourceKnockoutReaction.Pose?)null
                             : reaction.Reaction.At(reaction.Tick),
-                        WaitActive = visual.Event?.WaitForKnockout002 == reaction.Reaction.Sequence,
+                        WaitActive = visual.Event?.WaitForKnockout == reaction.Reaction.Sequence,
                         RandomState = _session.GameState.RandomState
                     });
                 }
-            if (visual.Event?.Kind == BattleVisualKind003.Transition)
+            if (visual.Event?.Kind == BattleVisualKind.Transition)
             {
                 _surfEncounterTransition002 = visual.Transition;
                 if (visual.Tick >= 60) CaptureSurf002("surf-resolution-transition");
             }
-            if (visual.Event?.Capture006 is { } capture)
+            if (visual.Event?.CaptureAnimation is { } capture)
             {
                 var frame = capture.Frames[Math.Min(visual.Tick, capture.Frames.Count - 1)];
                 string phase = frame.Phase;
@@ -96,8 +96,8 @@ public partial class TraversalHost
                 if (phase is "Throw" or "Bounce" or "NextShake" or "Caught")
                     CaptureSurf002("surf-resolution-capture-" + phase);
             }
-            if (visual.Event?.Kind == BattleVisualKind003.Faint && visual.Tick >= 16)
-                CaptureSurf002("surf-resolution-faint-" + raw.PlayerIdentity003);
+            if (visual.Event?.Kind == BattleVisualKind.Faint && visual.Tick >= 16)
+                CaptureSurf002("surf-resolution-faint-" + raw.PlayerIdentity);
             if (_battleVisual003.Busy)
             {
                 if (press && _battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
@@ -129,7 +129,7 @@ public partial class TraversalHost
             }
             if (raw.Phase == "Bag")
             {
-                var bag = raw.Bag005 ?? throw new InvalidOperationException("Source Battle Bag missing.");
+                var bag = raw.BattleBag ?? throw new InvalidOperationException("Source Battle Bag missing.");
                 if (bag.Page == "BattleBagAction")
                 {
                     if (bag.Entries[bag.Selection] != "USE")
@@ -147,7 +147,7 @@ public partial class TraversalHost
             }
             if (raw.Phase == "Forced")
             {
-                var party = raw.Party005 ?? throw new InvalidOperationException("The forced source Party menu is missing.");
+                var party = raw.Party ?? throw new InvalidOperationException("The forced source Party menu is missing.");
                 if (party.Page == "Party")
                 {
                     int target = party.Party.ToList().FindIndex(member => member.Hp > 0);
@@ -180,12 +180,12 @@ public partial class TraversalHost
         {
             if (land)
             {
-                if (_session.IsSurfing002 || world is not { Map: "MAP_ROUTE102", Y: 5, X: 38 or 39 })
+                if (_session.IsSurfing || world is not { Map: "MAP_ROUTE102", Y: 5, X: 38 or 39 })
                     throw new InvalidOperationException("The land proof left its two source grass tiles.");
                 Inject((world.X == 39 ? Facing.Left : Facing.Right).ToString());
                 return;
             }
-            if (!_session.IsSurfing002 || world is not { Map: "MAP_ROUTE102", Y: 2, X: 40 or 41 })
+            if (!_session.IsSurfing || world is not { Map: "MAP_ROUTE102", Y: 2, X: 40 or 41 })
                 throw new InvalidOperationException("Prepared water entry has left its ordinary source pond.");
             Inject((world.X == 41 ? Facing.Left : Facing.Right).ToString());
             return;
@@ -197,7 +197,7 @@ public partial class TraversalHost
             return;
         }
         if (!press) return;
-        if (events.Menus001 is { IsOpen: true } menu)
+        if (events.Menus is { IsOpen: true } menu)
         {
             var pause = menu.Snapshot;
             int slot = Array.IndexOf(pause.Entries.ToArray(), "SAVE");
@@ -223,7 +223,7 @@ public partial class TraversalHost
         }
     }
 
-    private static Key SurfProofNavigation002(int from, int to) => BattleMenuGrid001.Toward(from, to) switch
+    private static Key SurfProofNavigation002(int from, int to) => BattleMenuGrid.Toward(from, to) switch
     {
         CampaignBattleCommand.Up => Key.Up, CampaignBattleCommand.Down => Key.Down,
         CampaignBattleCommand.Left => Key.Left, _ => Key.Right
@@ -234,8 +234,8 @@ public partial class TraversalHost
         var results = _session.LastWildResults;
         bool land = _route102ProofMode == "land-defeat";
         bool defeat = land || _route102ProofMode == "surf-defeat";
-        if (!read && (defeat ? _session.Whiteout is not { Phase: "Completed" } || _session.IsSurfing002 :
-            !results.Any(row => row.Capture is { Success: true }) || !_session.IsSurfing002))
+        if (!read && (defeat ? _session.Whiteout is not { Phase: "Completed" } || _session.IsSurfing :
+            !results.Any(row => row.Capture is { Success: true }) || !_session.IsSurfing))
             throw new InvalidOperationException("Expected a real capture or complete shared whiteout.");
         if (read && (results.Count != 0 || _session.WildObservations.Count != 0 ||
                      ProfileProofSaveHash002() != _surfEncounterInputSha002))
@@ -247,7 +247,7 @@ public partial class TraversalHost
             Status = land ? "PASS_DIRECTED_PREPARED_LAND" : "PASS_DIRECTED_PREPARED_SURF",
             Read = read, Mode = _route102ProofMode,
             Process = System.Environment.ProcessId, CappedFps = Engine.MaxFps,
-            world.Map, world.X, world.Y, world.Elevation, _session.IsSurfing002, _session.SourceMapMusic005,
+            world.Map, world.X, world.Y, world.Elevation, _session.IsSurfing, _session.SourceMapMusic,
             Initial = _surfResolutionInitial002, Final = SurfResolutionState002(),
             Fingerprint = PersistentFingerprint(_session), InputSHA256 = _surfEncounterInputSha002,
             SaveSHA256 = ProfileProofSaveHash002(), _session.Whiteout,

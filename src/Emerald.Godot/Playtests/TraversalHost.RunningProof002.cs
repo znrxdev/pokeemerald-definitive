@@ -74,13 +74,13 @@ public partial class TraversalHost
             {
                 if (view.Map == "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB")
                 {
-                    Inject(StoryReplay066.Toward(_session, 6, 12)?.ToString());
+                    Inject(StoryReplay.Toward(_session, 6, 12)?.ToString());
                     return;
                 }
                 if (view.Map != "MAP_LITTLEROOT_TOWN") throw new InvalidOperationException("Unexpected map before shoes.");
                 if (!_session.WorldSnapshot.Flags.Contains("FLAG_SYS_B_DASH"))
                 {
-                    Inject(StoryReplay066.Toward(_session, 11, 9)?.ToString());
+                    Inject(StoryReplay.Toward(_session, 11, 9)?.ToString());
                     return;
                 }
                 if (_runningBeforeOwned002 != Owned() ||
@@ -185,12 +185,12 @@ public partial class TraversalHost
             return;
         Facing? direction = world.Map switch
         {
-            "MAP_ROUTE103" => world is { X: 10, Y: 21 } ? Facing.Down : StoryReplay066.Toward(_session, 10, 21),
-            "MAP_OLDALE_TOWN" => world is { X: 10, Y: 19 } ? Facing.Down : StoryReplay066.Toward(_session, 10, 19),
-            "MAP_ROUTE101" => world is { X: 10, Y: 19 } ? Facing.Down : StoryReplay066.Toward(_session, 10, 19),
+            "MAP_ROUTE103" => world is { X: 10, Y: 21 } ? Facing.Down : StoryReplay.Toward(_session, 10, 21),
+            "MAP_OLDALE_TOWN" => world is { X: 10, Y: 19 } ? Facing.Down : StoryReplay.Toward(_session, 10, 19),
+            "MAP_ROUTE101" => world is { X: 10, Y: 19 } ? Facing.Down : StoryReplay.Toward(_session, 10, 19),
             "MAP_LITTLEROOT_TOWN" => ReturnThroughOriginalLabDoor002(),
-            "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB" => StoryReplay066.Toward(_session, 6, 9),
-            "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F" => StoryReplay066.Toward(_session, 2, 8),
+            "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB" => StoryReplay.Toward(_session, 6, 9),
+            "MAP_LITTLEROOT_TOWN_MAYS_HOUSE_1F" => StoryReplay.Toward(_session, 2, 8),
             _ => throw new InvalidOperationException("Unexpected legal rival return " + world.Map)
         };
         Inject(direction?.ToString());
@@ -200,7 +200,7 @@ public partial class TraversalHost
     {
         var door = _session.Catalogue.Find("MAP_LITTLEROOT_TOWN")!.Warps
             .Single(warp => warp.DestinationMap == "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB");
-        return StoryReplay066.Toward(_session, door.X, door.Y);
+        return StoryReplay.Toward(_session, door.X, door.Y);
     }
 }
 #endif

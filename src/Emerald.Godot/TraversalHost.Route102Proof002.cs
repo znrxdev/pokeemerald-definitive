@@ -146,7 +146,7 @@ public partial class TraversalHost
                         .Select(index => (Key: new[] { Key.Up, Key.Down, Key.Left, Key.Right }[index],
                             Command: new[] { CampaignBattleCommand.Up, CampaignBattleCommand.Down,
                                 CampaignBattleCommand.Left, CampaignBattleCommand.Right }[index]))
-                        .FirstOrDefault(option => BattleMenuGrid001.Navigate(trainer.MoveSelection, trainer.Moves.Count, option.Command) == selected);
+                        .FirstOrDefault(option => BattleMenuGrid.Navigate(trainer.MoveSelection, trainer.Moves.Count, option.Command) == selected);
                     if (trainer.MoveSelection != selected)
                     {
                         TrainerProofKey(command.Key == Key.None ? Key.Right : command.Key);
@@ -186,7 +186,7 @@ public partial class TraversalHost
                 return;
             }
             if (view.Phase != "Idle") return;
-            if (trainerProof && events.TrainerBattles?.Phase == TrainerCampaignPhase098.Completed)
+            if (trainerProof && events.TrainerBattles?.Phase == TrainerCampaignPhase.Completed)
             {
                 Inject(null);
                 if (_session.SaveBlockedReason is not null) return;
@@ -220,15 +220,15 @@ public partial class TraversalHost
                 _route102GrassTarget = !_route102GrassTarget;
             Facing? direction = view.Map switch
             {
-                "MAP_LITTLEROOT_TOWN" => view is { X: 11, Y: 0 } ? Facing.Up : StoryReplay066.Toward(_session, 11, 0),
-                "MAP_ROUTE101" => view is { X: 10, Y: 0 } ? Facing.Up : StoryReplay066.Toward(_session, 10, 0),
-                "MAP_OLDALE_TOWN" => view is { X: 0, Y: 10 } ? Facing.Left : StoryReplay066.Toward(_session, 0, 10),
-                "MAP_PETALBURG_CITY_MART" when tianaProof => StoryReplay066.Toward(_session,3,7),
-                "MAP_PETALBURG_CITY" when tianaProof => view is {X:29,Y:16}?Facing.Right:StoryReplay066.Toward(_session,29,16),
-                "MAP_ROUTE102" when tianaProof => StoryReplay066.Toward(_session,
+                "MAP_LITTLEROOT_TOWN" => view is { X: 11, Y: 0 } ? Facing.Up : StoryReplay.Toward(_session, 11, 0),
+                "MAP_ROUTE101" => view is { X: 10, Y: 0 } ? Facing.Up : StoryReplay.Toward(_session, 10, 0),
+                "MAP_OLDALE_TOWN" => view is { X: 0, Y: 10 } ? Facing.Left : StoryReplay.Toward(_session, 0, 10),
+                "MAP_PETALBURG_CITY_MART" when tianaProof => StoryReplay.Toward(_session,3,7),
+                "MAP_PETALBURG_CITY" when tianaProof => view is {X:29,Y:16}?Facing.Right:StoryReplay.Toward(_session,29,16),
+                "MAP_ROUTE102" when tianaProof => StoryReplay.Toward(_session,
                     _route102TianaWait002<180?11:8,_route102TianaWait002<180?8:10),
-                "MAP_ROUTE102" => trainerProof ? StoryReplay066.Toward(_session, 33, 17)
-                    : StoryReplay066.Toward(_session, _route102GrassTarget ? 39 : 38, 4),
+                "MAP_ROUTE102" => trainerProof ? StoryReplay.Toward(_session, 33, 17)
+                    : StoryReplay.Toward(_session, _route102GrassTarget ? 39 : 38, 4),
                 _ => throw new InvalidOperationException("Unexpected campaign map " + view.Map)
             };
             Inject(direction?.ToString());

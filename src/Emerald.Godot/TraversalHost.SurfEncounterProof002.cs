@@ -8,7 +8,7 @@ using Godot;
 
 public partial class TraversalHost
 {
-    private BattleTransition003? _surfEncounterTransition002;
+    private BattleTransition? _surfEncounterTransition002;
     private CampaignBattleSnapshot? _surfEncounterEntry002;
     private string? _surfEncounterInputSha002;
     private bool _surfEncounterSaved002;
@@ -18,7 +18,7 @@ public partial class TraversalHost
         var view = _session.Snapshot;
         var events = _session.Events!;
         bool press = _route102ProofFrames % 8 == 0;
-        if (!_session.IsSurfing002 || view.Map != "MAP_ROUTE102" || view.Y != 2 || view.X is not (40 or 41))
+        if (!_session.IsSurfing || view.Map != "MAP_ROUTE102" || view.Y != 2 || view.X is not (40 or 41))
             throw new InvalidOperationException("The prepared encounter proof must stay in the Route 102 pond.");
         _surfEncounterInputSha002 ??= ProfileProofSaveHash002();
 
@@ -34,10 +34,10 @@ public partial class TraversalHost
             Inject(null);
             var raw = battle.Snapshot;
             _surfEncounterEntry002 ??= raw;
-            if (_session.SaveBlockedReason is null || raw.Terrain002 != CampaignBattleTerrain002.Pond)
+            if (_session.SaveBlockedReason is null || raw.Terrain != CampaignBattleTerrain.Pond)
                 throw new InvalidOperationException("A pond encounter must own input, save and its native terrain.");
             var visual = _battleVisual003.Sample;
-            if (visual.Event?.Kind == BattleVisualKind003.Transition)
+            if (visual.Event?.Kind == BattleVisualKind.Transition)
             {
                 _surfEncounterTransition002 = visual.Transition;
                 if (visual.Tick >= 60) CaptureSurf002("surf-world-transition");
@@ -63,7 +63,7 @@ public partial class TraversalHost
                 int damageSlot = Enumerable.Range(0, raw.Moves.Count).First(i => raw.Moves[i].Pp > 0 &&
                     (_route102ProofMode == "surf-attack" ? raw.Moves[i].Id == MoveId.Surf : MoveCatalog.Get(raw.Moves[i].Id).Power > 0));
                 TrainerProofKey(raw.MoveSelection == damageSlot ? Key.Z :
-                    BattleMenuGrid001.Toward(raw.MoveSelection, damageSlot) switch
+                    BattleMenuGrid.Toward(raw.MoveSelection, damageSlot) switch
                     {
                         CampaignBattleCommand.Up => Key.Up, CampaignBattleCommand.Down => Key.Down,
                         CampaignBattleCommand.Left => Key.Left, _ => Key.Right
@@ -93,7 +93,7 @@ public partial class TraversalHost
             return;
         }
         if (!press) return;
-        if (events.Menus001 is { IsOpen: true } menu)
+        if (events.Menus is { IsOpen: true } menu)
         {
             var pause = menu.Snapshot;
             int slot = Array.IndexOf(pause.Entries.ToArray(), "SAVE");
@@ -131,22 +131,22 @@ public partial class TraversalHost
         var result = _session.LastWildResults;
         var encounter = _session.WildObservations.LastOrDefault(row => row.Result.Status == WildStepStatus.Encountered);
         var world = _session.Snapshot;
-        if (!read && (encounter is null || _surfEncounterTransition002 is not (BattleTransition003.Wave or BattleTransition003.Ripple)
+        if (!read && (encounter is null || _surfEncounterTransition002 is not (BattleTransition.Wave or BattleTransition.Ripple)
             || !result.Any(row => row.Turn is not null) || !result.Any(row => row.Escape is { Success: true })
             || !_surfProofFrames002.Contains("surf-world-transition") || !_surfProofFrames002.Contains("surf-source-save")
             || (world.Map, world.X, world.Y) != (encounter.Map, encounter.X, encounter.Y)))
             throw new InvalidOperationException("The Surf encounter must play a turn, run and save at its original water cell.");
         if (read && (_session.WildObservations.Count != 0 || result.Count != 0 || ProfileProofSaveHash002() != _surfEncounterInputSha002))
             throw new InvalidOperationException("Loading the stable water cell initiated another encounter or changed the save.");
-        if (_session.SourceMapMusic005 != "MUS_SURF")
+        if (_session.SourceMapMusic != "MUS_SURF")
             throw new InvalidOperationException("World did not resume Surf music.");
         var path = Path.Combine(_evidence!, "surf-encounter002.json");
         using var output = System.IO.File.Open(path, FileMode.CreateNew);
         JsonSerializer.Serialize(output, new
         {
             Status = "PASS_DIRECTED_PREPARED_SURF", Read = read, Process = System.Environment.ProcessId,
-            CappedFps = Engine.MaxFps, world.Map, world.X, world.Y, world.Elevation, _session.IsSurfing002,
-            _session.SourceMapMusic005, _session.GameState.PlayerIdentity, _session.GameState.RandomState,
+            CappedFps = Engine.MaxFps, world.Map, world.X, world.Y, world.Elevation, _session.IsSurfing,
+            _session.SourceMapMusic, _session.GameState.PlayerIdentity, _session.GameState.RandomState,
             Party = _session.Party.Snapshot(), Fingerprint = PersistentFingerprint(_session),
             InputSHA256 = _surfEncounterInputSha002, SaveSHA256 = ProfileProofSaveHash002(),
             Transition = _surfEncounterTransition002?.ToString(), Entry = _surfEncounterEntry002, Encounter = encounter,

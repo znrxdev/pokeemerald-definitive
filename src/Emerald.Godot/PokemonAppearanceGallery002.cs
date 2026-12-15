@@ -27,13 +27,13 @@ public partial class PokemonAppearanceGallery002 : Control
                 return;
             }
             var rows=new List<object>();
-            foreach(var species in SourceBattleAppearance002.Original.Where(row=>!row.Player))
+            foreach(var species in SourceBattleAppearance.Original.Where(row=>!row.Player))
             foreach(bool shiny in new[]{false,true})
             {
-                var gender=species.Female?BattleDisplayGender001.Female:BattleDisplayGender001.Male;
+                var gender=species.Female?BattleDisplayGender.Female:BattleDisplayGender.Male;
                 var snapshot=new CampaignBattleSnapshot("appearance-fixture",1,"Actions",0,true,0,0,"Choose an action.",
                     (SpeciesId)species.Species,(SpeciesId)species.Species,5,5,20,20,20,20,[],null,new Sfc32State(1,2,3,4,1))
-                    {PlayerShiny002=shiny,OpponentShiny002=shiny,PlayerGender=gender,OpponentGender=gender,
+                    {PlayerShiny=shiny,OpponentShiny=shiny,PlayerGender=gender,OpponentGender=gender,
                         PlayerName="PLAYER",OpponentName="OPPONENT"};
                 overlay.Present(snapshot);
                 await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
@@ -62,10 +62,10 @@ public partial class PokemonAppearanceGallery002 : Control
             overlay.Present(new("battle-directions", 1, "Actions", 0, true, 0, 0, "Choose an action.",
                 species, species, 16, 16, 32, 32, 32, 32, [], null, new Sfc32State(1, 2, 3, 4, 1))
             {
-                PlayerGender = BattleDisplayGender001.Male,
-                OpponentGender = BattleDisplayGender001.Male,
-                PlayerShiny002 = shiny,
-                OpponentShiny002 = shiny,
+                PlayerGender = BattleDisplayGender.Male,
+                OpponentGender = BattleDisplayGender.Male,
+                PlayerShiny = shiny,
+                OpponentShiny = shiny,
                 PlayerName = name,
                 OpponentName = name
             });
@@ -92,7 +92,7 @@ public partial class PokemonAppearanceGallery002 : Control
         using (var capture = surface.GetTexture().GetImage())
             if (capture.SavePng(Path.Combine(Output, "grovyle-battle.png")) != Error.Ok)
                 throw new IOException("Unable to save the Grovyle battle viewport.");
-        if (SpeciesPortraitTexture.Find(SpeciesId.Grovyle, BattleDisplayGender001.Male, false)?.ResourcePath !=
+        if (SpeciesPortraitTexture.Find(SpeciesId.Grovyle, BattleDisplayGender.Male, false)?.ResourcePath !=
             "res://SummaryArt005/portrait-grovyle-shiny0.png")
             throw new InvalidOperationException("The Grovyle summary portrait was not preserved.");
         await Render(SpeciesId.Grovyle, shiny: true);
@@ -100,7 +100,7 @@ public partial class PokemonAppearanceGallery002 : Control
         foreach (var species in new[] { SpeciesId.Treecko, SpeciesId.Torchic, SpeciesId.Mudkip, SpeciesId.Marshtomp })
         {
             await Render(species);
-            string path = $"res://Battle066/{SourceBattleSpecies002.ArtKey(species)}";
+            string path = $"res://Battle066/{SourceBattleSpecies.ArtKey(species)}";
             Expect(path + "-back.png", path + "-front.png");
         }
 

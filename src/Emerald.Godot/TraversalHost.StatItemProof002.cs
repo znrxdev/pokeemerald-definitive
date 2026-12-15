@@ -42,7 +42,7 @@ public partial class TraversalHost
                 _statItemAlternate002 = !_statItemAlternate002;
                 target = _statItemAlternate002 ? 15 : 14;
             }
-            Inject(StoryReplay066.Toward(_session,target,12)?.ToString());
+            Inject(StoryReplay.Toward(_session,target,12)?.ToString());
             return;
         }
 
@@ -59,7 +59,7 @@ public partial class TraversalHost
         if (_battleVisual003.Busy)
         {
             var sample = _battleVisual003.Sample;
-            if (sample.Event?.StatChange002 is not null && sample.Tick is 0 or 4 or 28 or 58 or 84 or 85)
+            if (sample.Event?.StatChange is not null && sample.Tick is 0 or 4 or 28 or 58 or 84 or 85)
             {
                 var item = StatProofItems002[_statItemTurns002.Count - 1];
                 if (_statItemFrames002.Add((item, sample.Tick)))
@@ -95,7 +95,7 @@ public partial class TraversalHost
             TrainerProofKey(battle.ActionSelection == 1 ? Key.Z : Key.Right);
             return;
         }
-        if (battle.Phase != "Bag" || battle.Bag005 is not { } bag)
+        if (battle.Phase != "Bag" || battle.BattleBag is not { } bag)
             throw new InvalidOperationException("X item prompted for a target outside the singles Bag.");
         var next = StatProofItems002[_statItemTurns002.Count];
         int index = bag.Items.ToList().FindIndex(row => row.Id == next);
@@ -110,7 +110,7 @@ public partial class TraversalHost
         else TrainerProofKey(bag.Selection == index ? Key.Z : bag.Selection < index ? Key.Down : Key.Up);
     }
 
-    private async void CaptureStatItemFrame002(ItemId item, BattleVisualSample003 sample)
+    private async void CaptureStatItemFrame002(ItemId item, BattleVisualSample sample)
     {
         _statItemFramePending002 = true;
         try

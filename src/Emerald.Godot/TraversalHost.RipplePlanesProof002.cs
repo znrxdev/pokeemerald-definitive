@@ -36,8 +36,8 @@ public partial class TraversalHost
             JsonSerializer.Serialize(report, new
             {
                 Status = "CAPTURED_DIRECTED_PREPARED_SURF", _session.Snapshot.Map, _session.Snapshot.X, _session.Snapshot.Y,
-                _session.IsSurfing002, Scroll = new { transform.Origin.X, transform.Origin.Y },
-                Margin = SourceWaterRipple002.VerticalMargin, RenderOrder = RipplePlaneNames002,
+                _session.IsSurfing, Scroll = new { transform.Origin.X, transform.Origin.Y },
+                Margin = SourceWaterRipple.VerticalMargin, RenderOrder = RipplePlaneNames002,
                 RNG = rng, InputSha256 = save, CappedFps = Engine.MaxFps, Transition = transition
             }, new JsonSerializerOptions { WriteIndented = true });
         }
@@ -49,13 +49,13 @@ public partial class TraversalHost
     private async Task ProveRippleTransition002(Image[] images)
     {
         var player = _session.Party.Active!;
-        var playback = new BattleVisualPlayback003();
+        var playback = new BattleVisualPlayback();
         var view = new CampaignBattleSnapshot("ripple-visual-proof", 0, "Actions", 0, true, 0, 0, "",
             player.Pokemon.Species, (SpeciesId)183, player.Pokemon.Level, 30,
             player.CurrentHp, player.MaxHp, 50, 50, [], null, _session.GameState.RandomState)
-        { Terrain002 = CampaignBattleTerrain002.Pond };
-        playback.Observe(view, false, worldRipple002: true);
-        if (playback.Sample.Transition != BattleTransition003.Ripple)
+        { Terrain = CampaignBattleTerrain.Pond };
+        playback.Observe(view, false, worldRipple: true);
+        if (playback.Sample.Transition != BattleTransition.Ripple)
             throw new InvalidOperationException("The prepared water fixture does not select Ripple.");
         // Keep the sampled overlay in charge while the live traversal stays frozen.
         SetProcess(false);
@@ -68,7 +68,7 @@ public partial class TraversalHost
             {
                 while (playback.Sample.Tick < tick) playback.Advance();
                 var sample = playback.Sample;
-                if (sample.Event?.Kind != BattleVisualKind003.Transition)
+                if (sample.Event?.Kind != BattleVisualKind.Transition)
                     throw new InvalidOperationException("The Ripple renderer advanced beyond its sampled transition.");
                 overlay.Visual003 = sample;
                 overlay.Present(sample.Snapshot);

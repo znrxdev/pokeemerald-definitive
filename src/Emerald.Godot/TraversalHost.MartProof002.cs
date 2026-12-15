@@ -17,7 +17,7 @@ public partial class TraversalHost
     {
         var events=_session.Events!;
         var view=_session.Snapshot;
-        var menus=events.Menus001!;
+        var menus=events.Menus!;
         if(_route102ProofMode=="mart-read")
         {
             if(_session.SaveBlockedReason is null)FinishOldaleMartProof002();
@@ -120,10 +120,10 @@ public partial class TraversalHost
         }
         Facing? direction=view.Map switch
         {
-            "MAP_LITTLEROOT_TOWN"=>view is {X:11,Y:0}?Facing.Up:StoryReplay066.Toward(_session,11,0),
-            "MAP_ROUTE101"=>view is {X:10,Y:0}?Facing.Up:StoryReplay066.Toward(_session,10,0),
-            "MAP_OLDALE_TOWN"=>StoryReplay066.Toward(_session,14,6),
-            "MAP_OLDALE_TOWN_MART"=>StoryReplay066.Toward(_session,1,5),
+            "MAP_LITTLEROOT_TOWN"=>view is {X:11,Y:0}?Facing.Up:StoryReplay.Toward(_session,11,0),
+            "MAP_ROUTE101"=>view is {X:10,Y:0}?Facing.Up:StoryReplay.Toward(_session,10,0),
+            "MAP_OLDALE_TOWN"=>StoryReplay.Toward(_session,14,6),
+            "MAP_OLDALE_TOWN_MART"=>StoryReplay.Toward(_session,1,5),
             _=>throw new InvalidOperationException("Unexpected source shop approach map "+view.Map)
         };
         Inject(direction?.ToString());

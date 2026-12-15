@@ -12,7 +12,7 @@ public partial class TraversalHost
 
     private void DriveFieldItemsProof002()
     {
-        var menu=_session.Events!.Menus001!;
+        var menu=_session.Events!.Menus!;
         if(_fieldProofStage002==0)
         {
             if(_session.SaveBlockedReason is not null)return;
@@ -53,7 +53,7 @@ public partial class TraversalHost
                 if(menu.Page!="BagAction")throw new InvalidOperationException("Expected source item context.");
                 TrainerProofKey(Key.Z);_fieldProofStage002=4;break;
             case 4:
-                if(menu.Page!="Notice" || menu.Snapshot.FullFieldNotice002 is null)
+                if(menu.Page!="Notice" || menu.Snapshot.FullFieldNotice is null)
                     throw new InvalidOperationException("Field item opened the wrong UI.");
                 if(!menu.Snapshot.Details[0].EndsWith("everything!",StringComparison.Ordinal))return;
                 if(menu.Snapshot.Details[0].Split('\n').Length!=2)throw new InvalidOperationException("Source message escaped its two-line window.");

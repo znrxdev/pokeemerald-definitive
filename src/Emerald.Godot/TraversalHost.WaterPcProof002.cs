@@ -27,7 +27,7 @@ public partial class TraversalHost
     {
         var events = _session.Events!;
         var world = _session.Snapshot;
-        var services = _session.GameState.CampaignServices005!;
+        var services = _session.GameState.CampaignServices!;
         _waterPcInputHash002 ??= ProfileProofSaveHash002();
         _waterPcInitial002 ??= SurfResolutionState002();
         Inject(null);
@@ -58,7 +58,7 @@ public partial class TraversalHost
             }
             return;
         }
-        if (events.Menus001 is { IsOpen: true } menu)
+        if (events.Menus is { IsOpen: true } menu)
         {
             if (_servicesOverlay001?.PcScreenBusy005 == true || _pcConfirmAfterMosaic005 is not null) return;
             if (!press) return;
@@ -81,7 +81,7 @@ public partial class TraversalHost
             _session.Lifecycle?.InputLocked == true || world.RemainingTicks != 0) return;
         if (_waterPcPhase002 == 0)
         {
-            if (_session.IsSurfing002)
+            if (_session.IsSurfing)
             {
                 if (world.Map != "MAP_ROUTE102" || world.Y != 2 || world.X is not (40 or 41))
                     throw new InvalidOperationException("Expected the saved water capture cell.");
@@ -101,9 +101,9 @@ public partial class TraversalHost
             var direction = world.Map switch
             {
                 "MAP_ROUTE102" => world.X == _session.Catalogue.Find(world.Map)!.Width - 1 && world.Y == 10
-                    ? Emerald.World.Facing.Right : StoryReplay066.Toward(_session, _session.Catalogue.Find(world.Map)!.Width - 1, 10),
-                "MAP_OLDALE_TOWN" => StoryReplay066.Toward(_session, 6, 16),
-                "MAP_OLDALE_TOWN_POKEMON_CENTER_1F" => StoryReplay066.Toward(_session, 10, 2),
+                    ? Emerald.World.Facing.Right : StoryReplay.Toward(_session, _session.Catalogue.Find(world.Map)!.Width - 1, 10),
+                "MAP_OLDALE_TOWN" => StoryReplay.Toward(_session, 6, 16),
+                "MAP_OLDALE_TOWN_POKEMON_CENTER_1F" => StoryReplay.Toward(_session, 10, 2),
                 _ => throw new InvalidOperationException("Unexpected water-to-PC map " + world.Map)
             };
             Inject(direction?.ToString());
@@ -144,7 +144,7 @@ public partial class TraversalHost
         }
     }
 
-    private void ChooseWaterPauseEntry002(CampaignMenuSession001 menu, string entry)
+    private void ChooseWaterPauseEntry002(CampaignMenuSession menu, string entry)
     {
         var view = menu.Snapshot;
         int target = Array.IndexOf(view.Entries.ToArray(), entry);
@@ -152,7 +152,7 @@ public partial class TraversalHost
         TrainerProofKey(view.Selection == target ? Key.Z : view.Selection < target ? Key.Down : Key.Up);
     }
 
-    private void CloseWaterPcMenu002(CampaignMenuSession001 menu)
+    private void CloseWaterPcMenu002(CampaignMenuSession menu)
     {
         if (menu.Snapshot.Storage?.ExitPrompt is { } prompt)
         {
@@ -162,7 +162,7 @@ public partial class TraversalHost
         else TrainerProofKey(Key.X);
     }
 
-    private void DriveWaterSummary002(CampaignMenuSession001 menu)
+    private void DriveWaterSummary002(CampaignMenuSession menu)
     {
         var view = menu.Snapshot;
         if (view.Page == "Pause") ChooseWaterPauseEntry002(menu, "POKéMON");
@@ -185,19 +185,19 @@ public partial class TraversalHost
         else throw new InvalidOperationException("Unexpected source Summary page " + view.Page);
     }
 
-    private void DriveWaterDex002(CampaignMenuSession001 menu)
+    private void DriveWaterDex002(CampaignMenuSession menu)
     {
         var view = menu.Snapshot;
-        if (view.PokedexFieldTransition002 is not null) return;
+        if (view.PokedexFieldTransition is not null) return;
         if (view.Page == "Pause") { ChooseWaterPauseEntry002(menu, "POKéDEX"); return; }
         var dex = view.Pokedex ?? throw new InvalidDataException("Original Pokédex missing.");
-        if (dex.Page == PokedexPage002.List)
+        if (dex.Page == PokedexPage.List)
         {
             int target = Array.FindIndex(dex.Rows.ToArray(), row => row.SpeciesId == 183);
             if (target < 0) throw new InvalidDataException("Marill absent from source Pokédex.");
             TrainerProofKey(dex.Selection == target ? Key.Z : dex.Selection < target ? Key.Down : Key.Up);
         }
-        else if (dex.Page == PokedexPage002.Info)
+        else if (dex.Page == PokedexPage.Info)
         {
             if (dex.Info is not { SpeciesId: 183, Caught: true, Name: "Marill" })
                 throw new InvalidDataException("Pokédex did not use the actual captured history.");
@@ -210,8 +210,8 @@ public partial class TraversalHost
     private void FinishWaterPcProof002(bool read)
     {
         var caught = _session.Party.Slots.SingleOrDefault(mon => mon?.Personality == WaterCaughtPid002);
-        if (caught is null || _session.Party.Count != 6 || _session.GameState.CampaignServices005!.Storage.Count != 1 ||
-            _session.IsSurfing002 || _session.Snapshot.Map != "MAP_OLDALE_TOWN_POKEMON_CENTER_1F")
+        if (caught is null || _session.Party.Count != 6 || _session.GameState.CampaignServices!.Storage.Count != 1 ||
+            _session.IsSurfing || _session.Snapshot.Map != "MAP_OLDALE_TOWN_POKEMON_CENTER_1F")
             throw new InvalidDataException("The actual capture/PC roundtrip did not settle.");
         if (!read && (PcIdentity002(caught) != _waterPcIdentity002 || !_waterPcSummaryPages002.SetEquals(new[] { 0, 1, 2, 3 }) ||
             !_surfProofFrames002.Contains("water-pc-pokedex-marill")))

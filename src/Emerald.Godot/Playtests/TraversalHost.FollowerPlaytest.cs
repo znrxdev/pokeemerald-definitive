@@ -32,7 +32,7 @@ public partial class TraversalHost
             Directory.CreateDirectory(_evidence);
             await FollowerWait(() => _session.SaveBlockedReason is null, "world ready");
             if (_session.Snapshot.Map != "MAP_PETALBURG_CITY" ||
-                _session.GameState.IdentityOrigin != PlayerIdentityOrigin001.RestoredV2)
+                _session.GameState.IdentityOrigin != PlayerIdentityOrigin.RestoredV2)
                 throw new InvalidOperationException("Expected a compatible Petalburg test save.");
 
             if (mode is "write" or "art")
@@ -129,7 +129,7 @@ public partial class TraversalHost
     {
         TrainerProofKey(Key.Enter);
         SelectFollowerPlaytestMenu("Pause", "POKéMON");
-        var menu = _session.Events!.Menus001!;
+        var menu = _session.Events!.Menus!;
         string label = menu.Snapshot.Entries.Single(entry => entry.StartsWith(species + " ", StringComparison.OrdinalIgnoreCase));
         SelectFollowerPlaytestMenu("Party", label);
         SelectFollowerPlaytestMenu("PartyAction", command, confirm: false);
@@ -142,7 +142,7 @@ public partial class TraversalHost
 
     private void SelectFollowerPlaytestMenu(string page, string label, bool confirm = true)
     {
-        var menu = _session.Events!.Menus001!;
+        var menu = _session.Events!.Menus!;
         var view = menu.Snapshot;
         if (view.Page != page || !view.Entries.Contains(label))
             throw new InvalidOperationException($"Missing menu entry {page}/{label}: {string.Join(", ", view.Entries)}");

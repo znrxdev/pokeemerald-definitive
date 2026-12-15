@@ -42,13 +42,13 @@ public partial class TraversalHost
         var sample=_battleVisual003.Sample;
         string? label=null;
         object state=_session.Snapshot;
-        if(sample.Event is {Kind:BattleVisualKind003.Transition} transition&&sample.Tick<3)
+        if(sample.Event is {Kind:BattleVisualKind.Transition} transition&&sample.Tick<3)
         {
             label="wally-world-transition102";
             if(_trainerOverlay?.WorldBefore003 is null)throw new InvalidOperationException("Missing field snapshot for the initial wipe.");
             state=new{Kind=transition.Kind.ToString(),sample.Tick,WorldSnapshotPresent=true};
         }
-        else if(!_battleVisual003.Busy&&CurrentBattleSnapshot()?.Bag005 is {} bag)
+        else if(!_battleVisual003.Busy&&CurrentBattleSnapshot()?.BattleBag is {} bag)
         {
             if(bag.Page=="BattleBagAction")label="bag-use102";
             else if(bag.Entries.Contains("CLOSE BAG"))label="bag-close102";
@@ -129,12 +129,12 @@ public partial class TraversalHost
             if(world.Map!="MAP_PETALBURG_CITY")
             {
                 var exit=_session.Catalogue.Find(world.Map)!.Warps.First(w=>w.DestinationMap=="MAP_PETALBURG_CITY");
-                Inject(StoryReplay066.Toward(_session,exit.X,exit.Y)?.ToString());return;
+                Inject(StoryReplay.Toward(_session,exit.X,exit.Y)?.ToString());return;
             }
             if(_reviewStage102==0)
             {
                 if(world is not{X:16,Y:15}||world.Phase!="Idle")
-                {Inject(StoryReplay066.Toward(_session,16,15)?.ToString());return;}
+                {Inject(StoryReplay.Toward(_session,16,15)?.ToString());return;}
                 Inject(null);_reviewStage102=1;
             }
             if(_reviewStage102==1)
@@ -149,7 +149,7 @@ public partial class TraversalHost
             }
             else if(_reviewStage102==2)
             {
-                var menu=_session.Events!.Menus001!;
+                var menu=_session.Events!.Menus!;
                 var view=menu.Snapshot;
                 if(view.Entries[view.Selection]=="SAVE") {TrainerProofKey(Key.Z);_reviewStage102=3;}
                 else TrainerProofKey(Key.Down);

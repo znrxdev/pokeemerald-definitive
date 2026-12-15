@@ -15,8 +15,8 @@ public partial class TraversalHost
     {
         Party = _session.Party.Snapshot(), _session.GameState.RandomState, _session.GameState.PlayerIdentity,
         Inventory = _session.GameState.Inventory.CaptureCheckpoint(), _session.GameState.Wallet.Money,
-        Acquisition = _session.GameState.CampaignServices005!.Acquisition006!.Capture(),
-        Storage = _session.GameState.CampaignServices005.Storage.Snapshot(), World = _session.WorldSnapshot
+        Acquisition = _session.GameState.CampaignServices!.Acquisition!.Capture(),
+        Storage = _session.GameState.CampaignServices.Storage.Snapshot(), World = _session.WorldSnapshot
     });
 
     private void PokedexHeldKey002(Key key, bool pressed)
@@ -32,10 +32,10 @@ public partial class TraversalHost
         try
         {
             if (++_pokedexProofFrame002 > 450) throw new InvalidOperationException("Held Dex proof stalled.");
-            var menu = _session.Events?.Menus001 ?? throw new InvalidOperationException("Missing normal menu.");
+            var menu = _session.Events?.Menus ?? throw new InvalidOperationException("Missing normal menu.");
             if (!_normalCampaign || _evidence is null) throw new InvalidOperationException("Private Continue required.");
-            if (menu.Snapshot.PokedexFieldTransition002 is not null) return;
-            if (menu.Snapshot.Pokedex?.InfoTransition002 is not null) return;
+            if (menu.Snapshot.PokedexFieldTransition is not null) return;
+            if (menu.Snapshot.Pokedex?.InfoTransition is not null) return;
             var view = menu.Snapshot.Pokedex;
             switch (_dexHeldStage002)
             {
@@ -50,8 +50,8 @@ public partial class TraversalHost
                 case 1:
                     if (menu.Page == "Pause") { TrainerProofKey(Key.Z); return; }
                     view = menu.Snapshot.Pokedex;
-                    if (view is not { Page: PokedexPage002.List, Selection: 0 } || view.Rows.Count < 17 ||
-                        view.Settings.Order != PokedexOrder002.Numerical)
+                    if (view is not { Page: PokedexPage.List, Selection: 0 } || view.Rows.Count < 17 ||
+                        view.Settings.Order != PokedexOrder.Numerical)
                         throw new InvalidOperationException("The original legal source save must open the numerical list.");
                     _dexHeldStage002++;
                     return;
@@ -64,7 +64,7 @@ public partial class TraversalHost
                     _dexHeldTimeline002.Add(new
                     {
                         Tick = _dexHeldFrame002, view.Selection, view.ScrollOffset,
-                        view.ScrollSpeed002, view.ScrollTicks002, view.ScrollWaiting002
+                        view.ScrollSpeed, view.ScrollTicks, view.ScrollWaiting
                     });
                     if (!_pokedexProofCapturePending002 && view.Selection != _dexHeldLastCapture002 &&
                         view.Selection is 1 or 5 or 9 or 13 or 15)
@@ -81,7 +81,7 @@ public partial class TraversalHost
                     return;
                 case 4:
                     if (++_dexHeldFrame002 < 5 || _pokedexProofCapturePending002) return;
-                    if (view is not { Selection: 15, ScrollOffset: 0, ScrollSpeed002: 0, ScrollWaiting002: false })
+                    if (view is not { Selection: 15, ScrollOffset: 0, ScrollSpeed: 0, ScrollWaiting: false })
                         throw new InvalidOperationException("Release did not settle the fifteenth source row.");
                     CapturePokedexHeldSample002();
                     _dexHeldStage002++;
@@ -115,15 +115,15 @@ public partial class TraversalHost
         try
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            var view = _session.Events!.Menus001!.Snapshot.Pokedex!;
+            var view = _session.Events!.Menus!.Snapshot.Pokedex!;
             Directory.CreateDirectory(_evidence!);
             string path = Path.Combine(_evidence!, $"held-{++_dexHeldSample002:D2}.png");
             using var image = _viewport.GetTexture().GetImage();
             if (File.Exists(path) || image.SavePng(path) != Error.Ok) throw new IOException("Cannot preserve held Dex frame.");
             _dexHeldSamples002.Add(new
             {
-                File = Path.GetFileName(path), view.Selection, view.ScrollOffset, view.ScrollSpeed002,
-                view.ScrollTicks002, view.ScrollWaiting002, Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)))
+                File = Path.GetFileName(path), view.Selection, view.ScrollOffset, view.ScrollSpeed,
+                view.ScrollTicks, view.ScrollWaiting, Sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)))
             });
         }
         catch (Exception error) { Fail(error); }

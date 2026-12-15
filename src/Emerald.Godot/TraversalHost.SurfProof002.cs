@@ -27,13 +27,13 @@ public partial class TraversalHost
         bool party = _route102ProofMode == "surf-party";
         if (_battleVisual003.Busy || _session.WildMenu is not null)
             throw new InvalidOperationException("The shoreline proof must reach the pond without an unrelated battle.");
-        if (_session.SurfEffect002 is {} effect)
+        if (_session.SurfEffect is {} effect)
         {
             Inject(null);
             if (!_surfProofPhases002.Contains(effect.Phase)) _surfProofPhases002.Add(effect.Phase);
             if (effect.Phase == "MonHold" && effect.Elapsed is >= 12 and < 25 && _surfMon002?.Visible == true)
             {
-                _surfAppearanceProof002 ??= new{effect.Species,effect.Personality,effect.Gender002,effect.Shiny002,
+                _surfAppearanceProof002 ??= new{effect.Species,effect.Personality,effect.Gender,effect.Shiny,
                     Resource=_surfMon002.Texture.ResourcePath,effect.MonX,CenterY=80};
                 CaptureSurf002("surf-original-field-move");
             }
@@ -48,7 +48,7 @@ public partial class TraversalHost
             if (_route102ProofFrames % 8 == 0) TrainerProofKey(Key.Z);
             return;
         }
-        if (party && events.Menus001 is { IsOpen: true } menu)
+        if (party && events.Menus is { IsOpen: true } menu)
         {
             Inject(null);
             if (_route102ProofFrames % 8 != 0) return;
@@ -81,11 +81,11 @@ public partial class TraversalHost
 
         if (view.Map == "MAP_PETALBURG_CITY" && !read)
         {
-            Inject(view is { X: 29, Y: 16 } ? "Right" : StoryReplay066.Toward(_session, 29, 16)?.ToString());
+            Inject(view is { X: 29, Y: 16 } ? "Right" : StoryReplay.Toward(_session, 29, 16)?.ToString());
             return;
         }
         if (view.Map != "MAP_ROUTE102") throw new InvalidOperationException("The expected pond is in Route 102.");
-        if (_session.IsSurfing002)
+        if (_session.IsSurfing)
         {
             if (locked) throw new InvalidOperationException("The ordinary campaign entered water without its badge.");
             if (read)
@@ -128,17 +128,17 @@ public partial class TraversalHost
             return;
         }
         if (view is not { X: 39, Y: 2 })
-        { Inject(StoryReplay066.Toward(_session, 39, 2)?.ToString()); return; }
+        { Inject(StoryReplay.Toward(_session, 39, 2)?.ToString()); return; }
         if (view.Facing != Facing.Right) { Inject("Right"); return; }
         Inject(null);
         if (_surfProofStep002 == 0)
         {
-            if (_session.InspectSurf002().Allowed == locked) throw new InvalidOperationException("Wrong Surf prerequisite result.");
+            if (_session.InspectSurf().Allowed == locked) throw new InvalidOperationException("Wrong Surf prerequisite result.");
             _surfProofStep002 = 1;
             TrainerProofKey(party ? Key.Enter : Key.Z);
             if (locked)
             {
-                if (events.IsActive || _session.SurfOwnsInput002) throw new InvalidOperationException("Locked Surf started from normal interaction.");
+                if (events.IsActive || _session.SurfOwnsInput) throw new InvalidOperationException("Locked Surf started from normal interaction.");
                 Inject("Right");
             }
             return;
@@ -167,7 +167,7 @@ public partial class TraversalHost
             JsonSerializer.Serialize(file, new
             {
                 Status = "PASS_DIRECTED", Mode = _route102ProofMode, Process = System.Environment.ProcessId,
-                CappedFps = Engine.MaxFps, World = _session.Snapshot, _session.IsSurfing002, _session.SourceMapMusic005,
+                CappedFps = Engine.MaxFps, World = _session.Snapshot, _session.IsSurfing, _session.SourceMapMusic,
                 _session.GameState.PlayerIdentity, _session.GameState.RandomState,
                 Fingerprint = PersistentFingerprint(_session), LoadedOnWaterFingerprint = _surfSavedFingerprint002,
                 SaveSha256 = Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
