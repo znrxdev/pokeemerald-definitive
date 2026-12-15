@@ -1,13 +1,13 @@
 using System.Globalization;
 
-namespace Emerald.Core;
+namespace Emerald.BattleImport;
 
 /// <summary>
 /// Resolves the small, deterministic integer-expression subset used by the
 /// Expansion data generators. Unknown identifiers and unsupported C syntax are
 /// rejected instead of being guessed.
 /// </summary>
-public sealed class ExpansionMacroResolver
+internal sealed class ExpansionMacroResolver
 {
     private readonly IReadOnlyDictionary<string, long> _symbols;
 

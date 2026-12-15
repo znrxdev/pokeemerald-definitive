@@ -21,7 +21,7 @@ internal sealed partial class SourceSceneSpecials
             selected.ScriptSymbol != SourceItemBallLowering002.Entry ||
             selected.GraphicsId != "OBJ_EVENT_GFX_ITEM_BALL" ||
             world.CurrentMap.StartsWith("MAP_BATTLE_PYRAMID",StringComparison.Ordinal) ||
-            !state.Inventory.UsesSourcePockets133)
+            !state.Inventory.UsesSourcePockets)
             throw new NotSupportedException("Ordinary source item balls require their original actor, map and source BAG.");
         var definition = world.Maps.Find(selected.Map)?.Objects.SingleOrDefault(o => o.LocalId == selected.LocalId)
             ?? throw new InvalidOperationException("Missing selected item-ball template.");
@@ -38,7 +38,7 @@ internal sealed partial class SourceSceneSpecials
             string symbol = value.GetString() ?? throw new InvalidDataException("Missing item-ball identity.");
             if (ushort.TryParse(symbol,NumberStyles.None,CultureInfo.InvariantCulture,out ushort number)) item=(ItemId)number;
             else if (ItemCatalog.TryResolveRuntimeId(symbol,out var runtime)) item=runtime;
-            else if (SourceBerryCatalog002.Berries.SingleOrDefault(berry=>berry.ItemSymbol==symbol) is { } berry) item=(ItemId)berry.ItemId;
+            else if (BerryCatalog.Berries.SingleOrDefault(berry=>berry.ItemSymbol==symbol) is { } berry) item=(ItemId)berry.ItemId;
             else throw new NotSupportedException("Item-ball identity has no reviewed catalog join: "+symbol);
         }
         var details=CampaignItemServices001.Describe(item);
@@ -90,18 +90,18 @@ internal sealed partial class SourceSceneSpecials
         if (item.HasSpace!=true || actor is null || world.HasFlag(item.Flag) || world.HasCommittedItem(key) ||
             !state.Inventory.CanAdd(item.Item,item.Amount))
             throw new InvalidOperationException("The source pickup changed after its capacity check; nothing was granted.");
-        var before=state.Inventory.CaptureCheckpoint104();
+        var before=state.Inventory.CaptureCheckpoint();
         var facing=actor.Facing;
         if (!state.Inventory.TryAdd(item.Item,item.Amount))
             throw new InvalidOperationException("The source BAG changed before pickup commit.");
         if (!item.Objects.RemoveObject(world,item.LocalId))
         {
-            state.Inventory.RestoreCheckpointInPlace008(before);
+            state.Inventory.RestoreCheckpointInPlace(before);
             throw new InvalidOperationException("The selected item actor changed; BAG restored.");
         }
         if (!world.TryCommitItem(key))
         {
-            state.Inventory.RestoreCheckpointInPlace008(before);
+            state.Inventory.RestoreCheckpointInPlace(before);
             world.ClearFlag(item.Flag);
             if (!item.Objects.AddObject(world,item.LocalId)) throw new InvalidOperationException("Cannot restore the conflicting pickup actor.");
             item.Objects.Find(item.LocalId)!.SetFacing(facing);

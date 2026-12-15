@@ -58,9 +58,9 @@ public sealed class BattleEvolutionBatch105
             var before = _state.Party.Slots[entry.Slot];
             if (before is null || before.Personality != entry.Personality ||
                 before.Pokemon.Species != entry.Species ||
-                SourceEvolutionRules105.LevelTarget(before, entry.Level) is not { } target)
+                EvolutionRules.LevelTarget(before, entry.Level) is not { } target)
                 continue;
-            var after = SourceEvolutionRules105.PrepareByLevel(before, entry.Level);
+            var after = EvolutionRules.PrepareByLevel(before, entry.Level);
             if (after is null)
             {
                 _deferred107.Add(new(entry.Slot, before.Personality, target,
@@ -70,7 +70,7 @@ public sealed class BattleEvolutionBatch105
                 // release the World continuation when this finite queue ends.
                 continue;
             }
-            var moves = SourceEvolutionRules105.EvolutionMoves(target, after.Pokemon.Level)
+            var moves = EvolutionRules.EvolutionMoves(target, after.Pokemon.Level)
                 .Select(move => (MoveId)move.MoveId).Distinct()
                 .Where(move => before.Moves.All(old => old.MoveId != (int)move)).ToArray();
             if (UnavailableMove107(moves) is { } reason)

@@ -24,7 +24,7 @@ public sealed partial class CampaignMenuSession001
             _storageExitPrompt005 = null;
             if (yes != prompt.ContinueQuestion)
             {
-                state.Party.CompactForPc005();
+                state.Party.CompactForPc();
                 SourceSounds005?.Play(_eventOwner??"storage-close", "SE_PC_OFF");
                 Set("StorageMenu");
                 _selected = _storageMenuSelection005;

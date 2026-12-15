@@ -11,7 +11,6 @@
     <EmbeddedResource Include="../../data/generated/berry-items-002.json" LogicalName="Emerald.Core.Data.berry-items-002.json" />
     <EmbeddedResource Include="../../data/generated/bag-berry-alias-002.json" LogicalName="Emerald.Core.Data.bag-berry-alias-002.json" />
     <EmbeddedResource Include="../../data/generated/pokedex-catalog-002.json" LogicalName="Emerald.Core.Data.pokedex-catalog-002.json" />
-    <EmbeddedResource Include="../../data/generated/pokedex-habitat-002.json" LogicalName="Emerald.Core.Data.pokedex-habitat-002.json" />
     <EmbeddedResource Include="../../data/generated/bag-pockets-133.json" LogicalName="Emerald.Core.Data.bag-pockets-133.json" />
     <EmbeddedResource Include="../../data/generated/bag-pockets-campaign-002.json" LogicalName="Emerald.Core.Data.bag-pockets-campaign-002.json" />
     <EmbeddedResource Include="../../data/generated/storage-rules-067.json" LogicalName="Emerald.Core.Data.storage-rules-067.json" />

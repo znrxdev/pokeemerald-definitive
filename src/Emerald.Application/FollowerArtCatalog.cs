@@ -100,7 +100,7 @@ public sealed class FollowerArtCatalog
     {
         var species = member.Pokemon.Species;
         var gender = BattleCardData001.Gender(member.Personality, SpeciesCatalog.Get(species).GenderRatio);
-        return new(species, form, variant, gender, PokemonAppearanceRules002.IsShiny(member));
+        return new(species, form, variant, gender, PokemonAppearanceRules.IsShiny(member));
     }
 
     private static bool ValidToken(string? token) => token is { Length: > 0 } &&

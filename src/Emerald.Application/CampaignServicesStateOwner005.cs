@@ -22,7 +22,7 @@ public sealed class CampaignServicesStateOwner005
     private readonly PartyState _party;
     private readonly string[] _boxNames;
     private readonly byte[] _wallpapers;
-    public PokemonStorageState067 Storage { get; }
+    public PokemonStorageState Storage { get; }
     public IReadOnlyList<string> BoxNames { get; }
     public IReadOnlyList<byte> Wallpapers { get; }
     public WaldaWallpaper005 Walda { get; internal set; } = WaldaWallpaper005.Initial;
@@ -30,19 +30,19 @@ public sealed class CampaignServicesStateOwner005
     public EasyChatProfile002? EasyChatProfile002 { get; internal set; }
     public QuestionnaireAnswer002? Questionnaire002 { get; internal set; }
     internal const int MailboxCapacity002 = 10;
-    internal WrittenMail002?[] Mailbox002 { get; } = new WrittenMail002?[MailboxCapacity002];
-    public IReadOnlyList<WrittenMail002?> MailboxSnapshot002() => Array.AsReadOnly(Mailbox002.ToArray());
+    internal WrittenMail?[] Mailbox002 { get; } = new WrittenMail?[MailboxCapacity002];
+    public IReadOnlyList<WrittenMail?> MailboxSnapshot002() => Array.AsReadOnly(Mailbox002.ToArray());
 
-    internal CampaignServicesStateOwner005(PartyState party) : this(party, new PokemonStorageState067(),
-        Enumerable.Range(1, SourceStorageRules067.BoxCount).Select(box => $"BOX{box}").ToArray(),
-        Enumerable.Range(0, SourceStorageRules067.BoxCount).Select(box => (byte)(box % 4)).ToArray()) { }
+    internal CampaignServicesStateOwner005(PartyState party) : this(party, new PokemonStorageState(),
+        Enumerable.Range(1, PokemonStorageRules.BoxCount).Select(box => $"BOX{box}").ToArray(),
+        Enumerable.Range(0, PokemonStorageRules.BoxCount).Select(box => (byte)(box % 4)).ToArray()) { }
 
-    internal CampaignServicesStateOwner005(PartyState party, PokemonStorageState067 storage,
+    internal CampaignServicesStateOwner005(PartyState party, PokemonStorageState storage,
         string[] names, byte[] wallpapers)
     {
-        if (names is null || names.Length != SourceStorageRules067.BoxCount ||
+        if (names is null || names.Length != PokemonStorageRules.BoxCount ||
             names.Any(name => string.IsNullOrWhiteSpace(name) || name.Length > 8 || name.Any(char.IsControl)) ||
-            wallpapers is null || wallpapers.Length != SourceStorageRules067.BoxCount ||
+            wallpapers is null || wallpapers.Length != PokemonStorageRules.BoxCount ||
             wallpapers.Any(wallpaper => wallpaper >= 17))
             throw new InvalidDataException("Invalid box names or wallpapers.");
 
@@ -69,24 +69,24 @@ public sealed class CampaignServicesStateOwner005
         _wallpapers[Storage.CurrentBox] = wallpaper;
     }
 
-    public void Deposit(int partySlot, StorageSlot067 destination)
+    public void Deposit(int partySlot, StorageSlot destination)
     {
         if (partySlot < 0 || partySlot >= PartyState.MaxPartySize || _party.Slots[partySlot] is not { } member)
             throw new InvalidOperationException("Select an occupied party slot.");
         if (!_party.UsableSlots().Any(slot => slot != partySlot))
             throw new InvalidOperationException("That's your last usable Pokémon.");
 
-        Storage.PlaceFromPc005(destination, member);
-        _party.RemoveAndCompact005(partySlot);
+        Storage.PlaceFromPc(destination, member);
+        _party.RemoveAndCompact(partySlot);
     }
 
-    public void Withdraw(StorageSlot067 source)
+    public void Withdraw(StorageSlot source)
     {
         var member = Storage.Get(source) ?? throw new InvalidOperationException("Select an occupied box slot.");
         _party.Add(member);
         Storage.Remove(source);
     }
-    public void WithdrawToSlot005(StorageSlot067 source,int partySlot)
+    public void WithdrawToSlot005(StorageSlot source,int partySlot)
     {
         if(partySlot is <0 or >=PartyState.MaxPartySize||_party.Slots[partySlot] is not null)
             throw new InvalidOperationException("Select an empty party slot.");
@@ -95,8 +95,8 @@ public sealed class CampaignServicesStateOwner005
         Storage.Remove(source);
     }
 
-    public void Move(StorageSlot067 source, StorageSlot067 destination) => Storage.Move(source, destination);
-    public void SetMarkings005(int? partySlot, StorageSlot067? boxSlot, PartyPokemon expected, byte markings)
+    public void Move(StorageSlot source, StorageSlot destination) => Storage.Move(source, destination);
+    public void SetMarkings005(int? partySlot, StorageSlot? boxSlot, PartyPokemon expected, byte markings)
     {
         if (partySlot.HasValue == boxSlot.HasValue) throw new ArgumentException("Select one Pokémon owner.");
         if (markings > 15) throw new ArgumentOutOfRangeException(nameof(markings));
@@ -109,21 +109,21 @@ public sealed class CampaignServicesStateOwner005
         if (origin.Markings == markings) return;
         var updated = (current with { Origin005 = origin with { Markings = markings } }).Validate();
         if (partySlot is { } target) _party.UpdateSlot(target, _ => updated);
-        else Storage.ReplaceFromPc005(boxSlot!.Value, current, updated);
+        else Storage.ReplaceFromPc(boxSlot!.Value, current, updated);
     }
-    public void SwapPartyWithBox005(int partySlot,StorageSlot067 boxSlot)
+    public void SwapPartyWithBox005(int partySlot,StorageSlot boxSlot)
     {
         if(partySlot is <0 or >=PartyState.MaxPartySize||_party.Slots[partySlot] is not {} party)
             throw new InvalidOperationException("Select an occupied party slot.");
         var boxed=Storage.Get(boxSlot)??throw new InvalidOperationException("Select an occupied box slot.");
-        // The HM guard in SourceStorageRules067 belongs to catch-time party
+        // The HM guard in PokemonStorageRules belongs to catch-time party
         // replacement. CanShiftMon in the ordinary PC checks live party HP.
         if(_party.Slots.Any(mon=>mon?.Personality==boxed.Personality))
             throw new InvalidOperationException("This party/box exchange is not available.");
         if(boxed.IsFainted&&!_party.UsableSlots().Any(slot=>slot!=partySlot))
             throw new InvalidOperationException("That's your last usable Pokémon.");
         boxed.Validate();party.Validate();
-        Storage.ReplaceFromPc005(boxSlot,boxed,party);
+        Storage.ReplaceFromPc(boxSlot,boxed,party);
         _party.SetSlot(partySlot,boxed);
         if(_party.Active is { IsFainted:true })
             _party.SelectActive(_party.UsableSlots().First());

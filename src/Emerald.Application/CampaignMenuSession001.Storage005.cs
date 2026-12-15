@@ -3,7 +3,7 @@ using Emerald.Core;
 namespace Emerald.Application;
 
 public sealed record StorageView005(string Mode,int Box,string BoxName,int Wallpaper,bool PartyVisible,
-    string Area,int Position,PartyPokemon? Selected,PartyPokemon? Held,IReadOnlyList<StoredPokemon067> BoxMembers,
+    string Area,int Position,PartyPokemon? Selected,PartyPokemon? Held,IReadOnlyList<StoredPokemon> BoxMembers,
     IReadOnlyList<PartyPokemonSnapshot> Party,IReadOnlyList<string> Actions,int ActionSelection,
     string? Notice,CampaignPokemonSummary005? Summary)
 {
@@ -180,7 +180,7 @@ public sealed partial class CampaignMenuSession001
                     PlaceStorageHeld005();
             }
             else if(_storageParty005&&_storageMode005!="OPTION_DEPOSIT")
-            {state.Party.CompactForPc005();_storageParty005=false;_storageArea005="Box";_storagePosition005=0;}
+            {state.Party.CompactForPc();_storageParty005=false;_storageArea005="Box";_storagePosition005=0;}
             else BeginStorageExitPrompt005(continueQuestion: true);
         }
         else if(command is CampaignMenuCommand001.Left or CampaignMenuCommand001.Right&&_storageArea005=="Title")
@@ -269,7 +269,7 @@ public sealed partial class CampaignMenuSession001
         _storageGiveTarget005=null;
     }
     private void ChangeBox005(int direction)
-        =>BeginBoxScroll005((StorageOwner005.Storage.CurrentBox+SourceStorageRules067.BoxCount+direction)%SourceStorageRules067.BoxCount,direction);
+        =>BeginBoxScroll005((StorageOwner005.Storage.CurrentBox+PokemonStorageRules.BoxCount+direction)%PokemonStorageRules.BoxCount,direction);
     private void MoveStorageCursor005(CampaignMenuCommand001 command)
     {
         if(command==CampaignMenuCommand001.Start&&_storageArea005 is "Box" or "Buttons")
@@ -313,7 +313,7 @@ public sealed partial class CampaignMenuSession001
 
     private void HideStorageParty005()
     {
-        if(_storageHeld005 is null&&_storageItemOwner005 is null)state.Party.CompactForPc005();
+        if(_storageHeld005 is null&&_storageItemOwner005 is null)state.Party.CompactForPc();
         _storageArea005="Box";_storagePosition005=0;_storageParty005=false;
     }
     private void BeginStorageHold005()
@@ -345,7 +345,7 @@ public sealed partial class CampaignMenuSession001
             }
             if(from.Party&&to.Party)
             {
-                if(destination is null)state.Party.MoveToEmptySlotForPc005(from.Slot,to.Slot);
+                if(destination is null)state.Party.MoveToEmptySlotForPc(from.Slot,to.Slot);
                 else
                 {
                     // The reserved origin is logically absent while the hand
@@ -356,7 +356,7 @@ public sealed partial class CampaignMenuSession001
                 }
             }
             else if(!from.Party&&!to.Party)
-                StorageOwner005.Storage.SwapFromPc005(new(from.Box,from.Slot),new(to.Box,to.Slot));
+                StorageOwner005.Storage.SwapFromPc(new(from.Box,from.Slot),new(to.Box,to.Slot));
             else if(from.Party)
             {
                 if(_storageHeld005!.HeldItem is {} item&&SourceStorageReleaseRules005.IsMail(item))

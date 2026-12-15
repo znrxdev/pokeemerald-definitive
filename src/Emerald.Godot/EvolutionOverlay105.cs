@@ -143,7 +143,7 @@ public partial class EvolutionOverlay105 : Control, INativePaletteCanvas005
 
     private Texture2D? FrontTexture(EvolutionSpeciesArt105? art, PartyPokemon member, bool second)
     {
-        bool shiny = PokemonAppearanceRules002.IsShiny(member) == true;
+        bool shiny = PokemonAppearanceRules.IsShiny(member) == true;
         var species = member.Pokemon.Species;
         var gender = BattleCardData001.Gender(member.Personality, SpeciesCatalog.Get(species).GenderRatio);
         string? resource = null;

@@ -50,10 +50,10 @@ public sealed partial class CampaignMenuSession001
         if (history.Seen.Count == 0) return;
         // National mode also requires the native saved magic value. Campaign 002
         // has no legal producer for it or a save field that represents it.
-        _pokedex002 ??= new(PokedexCatalog002.Original, () => PokedexHistory002, () => false,
+        _pokedex002 ??= new(PokedexCatalog.Original, () => PokedexHistory002, () => false,
             initialSettings: state.PokedexPreferences002,
             rememberSettings: state.RememberPokedexPreferences002,
-            habitat: number => PokedexHabitat002.ForNationalNumber(number,
+            habitat: number => PokedexHabitat.ForNationalNumber(number,
                 hasFlag ?? (_ => false), worldVar?.Invoke("VAR_ALTERING_CAVE_WILD_SET") ?? 0),
             isCryPlaying: () => ReadPokedexCryPlaying002?.Invoke() == true,
             isEffectPlaying: () => SourceSounds005?.Playback().EffectsBusy == true,

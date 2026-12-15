@@ -35,7 +35,7 @@ public sealed class Questionnaire002Tests
             DynamicObjects=at.World.DynamicObjects,Metatiles=at.World.Metatiles,
             Flags=domain.World.Flags.Concat(dex ? ["FLAG_SYS_POKEDEX_GET"]:Array.Empty<string>()).Concat(unlocked ? [Gift]:Array.Empty<string>()).ToArray() } };
         return fresh.CreateGameSaveCandidate(domain,fresh.GameState.PlayerIdentity,services:fresh.CaptureCampaignServices005(),
-            acquisition:fresh.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:fresh.GameState.Inventory.StackSnapshot008().ToArray(),
+            acquisition:fresh.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:fresh.GameState.Inventory.StackSnapshot().ToArray(),
             campaignBerries002:fresh.CaptureCampaignStateV2(),advanceBerryTime002:false,pokedexPreferences002:fresh.GameState.PokedexPreferences002,
             questionnaire002:answer is null ? null : QuestionnaireAnswer002.FromPhrase(answer));
     }

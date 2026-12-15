@@ -39,7 +39,7 @@ public static class SourceSpeciesFacts
     Source=$"{row.SourcePath} sha256:{row.SourceSha256}; Forge plan:{document.SourcePlanSha256}"};
    if(!entries.TryAdd(id,data))throw new InvalidDataException("Duplicate source species: "+row.Identifier);
   }
-  if(Enum.GetValues<SpeciesId>().Any(id=>!entries.ContainsKey(id)&&!SourceEvolutionRules105.TryGetMetadata((ushort)id,out _)))
+  if(Enum.GetValues<SpeciesId>().Any(id=>!entries.ContainsKey(id)&&!EvolutionRules.TryGetMetadata((ushort)id,out _)))
    throw new InvalidDataException("Incomplete executable source species set.");
   return new ReadOnlyDictionary<SpeciesId,SpeciesData>(entries);
  }

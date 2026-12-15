@@ -54,7 +54,7 @@ public sealed class GameSaveV1Tests
         var map = JsonSerializer.Deserialize<ImportedMap>(Corpus("route102.json"))!;
         var content = new EventContentCatalog(JsonSerializer.Deserialize<SourceEventBundle>(Corpus("trainer-events.json"), EventContentCatalog.JsonOptions)!, trainerBattlesEnabled: true);
         var state = start.CreateState();
-        if (sourceBag) state = new(state.Party, state.RandomState, inventory: InventoryState.CreateSourcePockets133());
+        if (sourceBag) state = new(state.Party, state.RandomState, inventory: InventoryState.CreateSourcePockets());
         return new(new([ImportedWorldAdapter.Adapt(map)]), start.Map, start.X, start.Y, start.Facing,
             eventContent: content, gameState: state, trainers: start.Configuration());
     }

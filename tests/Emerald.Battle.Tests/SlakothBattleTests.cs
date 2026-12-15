@@ -22,8 +22,8 @@ public sealed class SlakothBattleTests
         {
             Pokemon = wild.Pokemon with { Level = 18, Experience = ExperienceTables.For(GrowthRate.Slow, 18) }
         };
-        Assert.Null(SourceEvolutionRules105.LevelTarget(atEighteen, 18));
-        var vigoroth = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(atEighteen, 17));
+        Assert.Null(EvolutionRules.LevelTarget(atEighteen, 18));
+        var vigoroth = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(atEighteen, 17));
         Assert.Equal(SpeciesId.Vigoroth, vigoroth.Pokemon.Species);
         Assert.Equal(SourceTruantRules.VitalSpirit, vigoroth.Pokemon.AbilityId);
         Assert.Equal(wild.Personality, vigoroth.Personality);
@@ -32,10 +32,10 @@ public sealed class SlakothBattleTests
         {
             Pokemon = vigoroth.Pokemon with { Level = 36, Experience = ExperienceTables.For(GrowthRate.Slow, 36) }
         };
-        var slaking = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(atThirtySix, 35));
+        var slaking = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(atThirtySix, 35));
         Assert.Equal(SpeciesId.Slaking, slaking.Pokemon.Species);
         Assert.Equal(SourceTruantRules.Truant, slaking.Pokemon.AbilityId);
-        Assert.Contains(SourceEvolutionRules105.EvolutionMoves(SpeciesId.Slaking, 36),
+        Assert.Contains(EvolutionRules.EvolutionMoves(SpeciesId.Slaking, 36),
             move => (MoveId)move.MoveId == MoveId.Swagger);
     }
 

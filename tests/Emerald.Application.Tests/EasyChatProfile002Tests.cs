@@ -161,7 +161,7 @@ public sealed class EasyChatProfile002Tests
         };
         return fresh.CreateGameSaveCandidate(domain, fresh.GameState.PlayerIdentity,
             services: fresh.CaptureCampaignServices005(), acquisition: fresh.GameState.CampaignServices005!.Acquisition006!.Capture(),
-            stacks008: fresh.GameState.Inventory.StackSnapshot008().ToArray(), campaignBerries002: fresh.CaptureCampaignStateV2(),
+            stacks008: fresh.GameState.Inventory.StackSnapshot().ToArray(), campaignBerries002: fresh.CaptureCampaignStateV2(),
             advanceBerryTime002: false, pokedexPreferences002: legacyPreferences ? null : fresh.GameState.PokedexPreferences002);
     }
 

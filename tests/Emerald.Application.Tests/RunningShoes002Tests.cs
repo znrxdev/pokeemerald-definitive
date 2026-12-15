@@ -28,7 +28,7 @@ public sealed class RunningShoes002Tests
         var mom = Assert.Single(session.Actors, actor => actor.LocalId == "LOCALID_LITTLEROOT_MOM");
         Assert.Equal((doorX, (ushort)9, Facing.Down), (mom.X, mom.Y, mom.Facing));
         var random = session.GameState.RandomState;
-        var inventory = session.GameState.Inventory.CaptureCheckpoint104();
+        var inventory = session.GameState.Inventory.CaptureCheckpoint();
         Assert.True(EventProductCommands.Activate(session).Accepted);
         var observed = Settle(session);
         Assert.Contains("LittlerootTown_Text_WearTheseRunningShoes", observed);

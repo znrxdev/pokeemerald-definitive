@@ -22,7 +22,7 @@ internal static class SharedBattleFrontFrames
         foreach (ushort id in frames.Species)
         {
             var species = (SpeciesId)id;
-            if (!PokedexCatalog002.Original.TrySpecies(species, out var entry) || !entry.IsCanonical)
+            if (!PokedexCatalog.Original.TrySpecies(species, out var entry) || !entry.IsCanonical)
                 throw new InvalidDataException($"Battle front frame {id} needs a canonical species.");
             var front = sprites.GetProperty(entry.NationalNumber.ToString(System.Globalization.CultureInfo.InvariantCulture));
             string sourceFolder = $"graphics/pokemon/{SourceBattleSpecies002.ArtKey(species)}";

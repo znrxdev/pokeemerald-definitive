@@ -6,9 +6,9 @@ using Emerald.Core;
 namespace Emerald.Application;
 
 public sealed record SavedBoxPokemon005(int Box, int Position, SavedPokemonV1 Pokemon,
-    uint? OriginalTrainerId, PokemonOrigin005? Origin);
+    uint? OriginalTrainerId, PokemonOrigin? Origin);
 
-public sealed record CampaignServicesState005(PokemonOrigin005?[] PartyOrigins, ushort[] BagOrder,
+public sealed record CampaignServicesState005(PokemonOrigin?[] PartyOrigins, ushort[] BagOrder,
     int CurrentBox, string[] BoxNames, byte[] Wallpapers, SavedBoxPokemon005[] BoxPokemon)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -108,11 +108,11 @@ public sealed partial class TraversalSession
     private void RestoreCampaignServices005(CampaignServicesState005 saved)
     {
         if (saved.PartyOrigins is not { Length: PartyState.MaxPartySize } || saved.BoxPokemon is null ||
-            saved.BoxPokemon.Length > SourceStorageRules067.BoxCount * SourceStorageRules067.BoxSize)
+            saved.BoxPokemon.Length > PokemonStorageRules.BoxCount * PokemonStorageRules.BoxSize)
             throw new InvalidDataException("Invalid campaign services slot counts.");
 
         var identities = Party.Slots.OfType<PartyPokemon>().Select(p => p.Personality).ToHashSet();
-        var stored = new List<StoredPokemon067>(saved.BoxPokemon.Length);
+        var stored = new List<StoredPokemon>(saved.BoxPokemon.Length);
         foreach (var box in saved.BoxPokemon)
         {
             if (box?.Pokemon is null || !identities.Add(box.Pokemon.Personality))
@@ -122,7 +122,7 @@ public sealed partial class TraversalSession
             stored.Add(new(new(box.Box, box.Position), member.Validate()));
         }
 
-        var storage = PokemonStorageState067.FromCheckpoint105(new(saved.CurrentBox, stored));
+        var storage = PokemonStorageState.FromCheckpoint(new(saved.CurrentBox, stored));
         var services = new CampaignServicesStateOwner005(Party, storage, saved.BoxNames, saved.Wallpapers)
         { Walda = saved.Walda ?? WaldaWallpaper005.Initial };
         for (int i = 0; i < PartyState.MaxPartySize; i++)

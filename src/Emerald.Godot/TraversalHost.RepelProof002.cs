@@ -137,7 +137,7 @@ public partial class TraversalHost
             SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
             Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
             _session.WorldSnapshot.Position,RemainingSteps=_session.WorldSnapshot.Vars.GetValueOrDefault("VAR_REPEL_STEP_COUNT"),
-            Inventory=_session.GameState.Inventory.StackSnapshot008(),Sounds=_session.Events!.Sounds!.Requests,
+            Inventory=_session.GameState.Inventory.StackSnapshot(),Sounds=_session.Events!.Sounds!.Requests,
             CappedFps=Engine.MaxFps,Process=System.Environment.ProcessId
         },new JsonSerializerOptions{WriteIndented=true});
         GD.Print("REPEL002 PASS "+_route102ProofMode);

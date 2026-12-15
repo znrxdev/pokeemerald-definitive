@@ -7,7 +7,7 @@ public sealed record PokedexFieldTransitionView002(PokedexFieldPhase002 Phase, i
 public sealed partial class CampaignMenuSession001
 {
     internal Func<bool>? PokedexNaturalLight002 { get; init; }
-    internal Func<Emerald.Core.PokedexHabitatMarker002>? PokedexPlayerMarker002 { get; init; }
+    internal Func<PokedexHabitatMarker>? PokedexPlayerMarker002 { get; init; }
     private PokedexFieldPhase002? _pokedexFieldPhase002;
     private SourcePaletteFade005? _pokedexFieldFade002;
     private int _pokedexFieldTick002, _pokedexFieldLoadStart002;

@@ -19,11 +19,11 @@ public sealed class PcHeldTransfers005Tests
         s.Party.SetSlot(3,afterHole);
         var storage=s.GameState.CampaignServices005!.Storage;
         var held=Mon(2,ItemId.Potion);
-        storage.PlaceFromPc005(new(0,0),held);
-        for(int slot=1;slot<SourceStorageRules067.BoxSize;slot++)
-            storage.PlaceFromPc005(new(0,slot),Mon((uint)(10+slot)));
-        for(int slot=0;slot<SourceStorageRules067.BoxSize;slot++)
-            storage.PlaceFromPc005(new(1,slot),Mon((uint)(100+slot)));
+        storage.PlaceFromPc(new(0,0),held);
+        for(int slot=1;slot<PokemonStorageRules.BoxSize;slot++)
+            storage.PlaceFromPc(new(0,slot),Mon((uint)(10+slot)));
+        for(int slot=0;slot<PokemonStorageRules.BoxSize;slot++)
+            storage.PlaceFromPc(new(1,slot),Mon((uint)(100+slot)));
         var before=s.GameState.RandomState;
         var menu=s.Events!.Menus001!;
         Assert.False(menu.Execute("hand-transfer","StorageMenu"));
@@ -75,9 +75,9 @@ public sealed class PcHeldTransfers005Tests
         for(uint i=1;i<=6;i++)s.Party.Add(Mon(i));
         var storage=s.GameState.CampaignServices005!.Storage;
         var held=Mon(7,ItemId.Potion);
-        storage.PlaceFromPc005(new(0,0),held);
+        storage.PlaceFromPc(new(0,0),held);
         var protectedMember=Mon(8,move:57);
-        storage.PlaceFromPc005(new(0,1),protectedMember);
+        storage.PlaceFromPc(new(0,1),protectedMember);
         Assert.True(s.GameState.Inventory.TryAdd(ItemId.Potion,999));
         var rng=s.GameState.RandomState;
         var menu=s.Events!.Menus001!;

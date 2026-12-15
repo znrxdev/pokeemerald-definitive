@@ -17,7 +17,7 @@ internal sealed class BattleBagMenu005
     private static bool CanUse(ItemId item) => BattleItemEffects.StatBoost(item) is not null ||
         BattleItemEffects.IsBagMedicine(item) || CaptureMechanics.IsActiveBall(item);
 
-    private CampaignMenuItemView001[] Items(InventoryState inventory) => inventory.PocketStacks008(CampaignMenuSession001.Pockets[_pocket])
+    private CampaignMenuItemView001[] Items(InventoryState inventory) => inventory.PocketStacks(CampaignMenuSession001.Pockets[_pocket])
         .Select(row => (Definition: CampaignItemServices001.Describe(row.Item), Quantity: row.Quantity))
         .Select(row => new CampaignMenuItemView001(row.Definition.Item, row.Definition.Name, row.Quantity, row.Definition.Description))
         .ToArray();

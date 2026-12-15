@@ -33,7 +33,7 @@ public sealed class TrainerBag103Tests
     public void SharedMedicineRecordsHealingBeforeTheSingleOpponentResponse(ItemId item,ushort hp)
     {
         var (session,policy)=Session(Member(1,20));
-        var inventory=InventoryState.CreateSourcePockets133();
+        var inventory=InventoryState.CreateSourcePockets();
         inventory.TryAdd(item,2);
         var random=new Sfc32Random(1);
         var result=session.UsePlayerItem(inventory,item,0,-1,ref random);
@@ -60,7 +60,7 @@ public sealed class TrainerBag103Tests
     {
         var (session,policy)=Session(Member(1,ability:ability));
         var before=session.PlayerParty.Active!;
-        var inventory=InventoryState.CreateSourcePockets133();
+        var inventory=InventoryState.CreateSourcePockets();
         inventory.TryAdd(item,2);
         var random=new Sfc32Random(1);
         var result=session.UsePlayerItem(inventory,item,0,-1,ref random);
@@ -93,7 +93,7 @@ public sealed class TrainerBag103Tests
         var active=Member(1) with { OriginalTrainerId=9, Origin005=new("HOENN",0,5,metSection,3,ball,friendship,0,0,false,false) };
         var reserve=Member(3) with { OriginalTrainerId=9, Origin005=active.Origin005 };
         var (session,policy)=Session(active,reserve);
-        var bag=InventoryState.CreateSourcePockets133();
+        var bag=InventoryState.CreateSourcePockets();
         Assert.True(bag.TryAdd(ItemId.XDefense,2));
         var random=new Sfc32Random(1);
         var result=session.UsePlayerItem(bag,ItemId.XDefense,0,-1,ref random,section);
@@ -114,7 +114,7 @@ public sealed class TrainerBag103Tests
     {
         var active=Member(1) with { OriginalTrainerId=9, Origin005=new("HOENN",0,5,17,3,14,100,0,0,false,false) };
         var (session,policy)=Session(active,reserve:Member(3));
-        var inventory=InventoryState.CreateSourcePockets133();
+        var inventory=InventoryState.CreateSourcePockets();
         inventory.TryAdd(ItemId.XSpeed,2);
         var random=new Sfc32Random(1);
         var rng=random.Capture();
@@ -132,7 +132,7 @@ public sealed class TrainerBag103Tests
     public void ContraryWhiteHerbPairFailsAtomicallyUntilItsSourceItemContinuationIsVerified()
     {
         var (session,policy)=Session(Member(1,ability:126) with{HeldItem=ItemId.WhiteHerb});
-        var inventory=InventoryState.CreateSourcePockets133();
+        var inventory=InventoryState.CreateSourcePockets();
         inventory.TryAdd(ItemId.XAttack,1);
         var random=new Sfc32Random(1);
         var before=random;

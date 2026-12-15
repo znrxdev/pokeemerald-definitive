@@ -60,19 +60,23 @@ public sealed record SpeciesData(
 
 public static class SpeciesCatalog
 {
-    public static IReadOnlyDictionary<ushort, ValidatedSpeciesMetadata> ValidatedMetadata => GeneratedSpeciesMetadata.Entries;
-    public static int ValidatedSpeciesCount => GeneratedSpeciesMetadata.SpeciesCount;
-    public static int ValidatedLearnsetEntryCount => GeneratedSpeciesMetadata.LearnsetEntryCount;
+    // Loading one profile must not require or expand the coverage of another.
+    private static readonly Lazy<SpeciesMetadataTable> Selected = new(() => new("Emerald.Core.Data.species-metadata-013b.json"));
+    private static readonly Lazy<SpeciesMetadataTable> Encounters = new(SpeciesMetadataTable.LoadEncounters);
+
+    public static IReadOnlyDictionary<ushort, ValidatedSpeciesMetadata> ValidatedMetadata => Selected.Value.Entries;
+    public static int ValidatedSpeciesCount => Selected.Value.SelectedSpecies;
+    public static int ValidatedLearnsetEntryCount => Selected.Value.LearnsetEntries;
 
     public static bool TryGetMetadata(ushort speciesId, out ValidatedSpeciesMetadata metadata)
-        => GeneratedWildSpeciesMetadata.Entries.TryGetValue(speciesId, out metadata!)
-            || GeneratedSpeciesMetadata.Entries.TryGetValue(speciesId, out metadata!)
-            || SourceEvolutionRules105.TryGetMetadata(speciesId, out metadata!);
+        => Encounters.Value.Entries.TryGetValue(speciesId, out metadata!)
+            || Selected.Value.Entries.TryGetValue(speciesId, out metadata!)
+            || EvolutionRules.TryGetMetadata(speciesId, out metadata!);
 
     public static SpeciesData Get(SpeciesId species)
     {
         if(SourceSpeciesFacts.Entries.TryGetValue(species,out var verified))return verified;
-        if(SourceEvolutionRules105.TryGetMetadata((ushort)species,out var evolution))return FromMetadata(evolution,(ushort)species);
+        if(EvolutionRules.TryGetMetadata((ushort)species,out var evolution))return FromMetadata(evolution,(ushort)species);
         if(TryGetMetadata((ushort)species,out var metadata))return FromMetadata(metadata,(ushort)species);
         throw new KeyNotFoundException($"Unknown source species ID {(ushort)species}.");
     }

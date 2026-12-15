@@ -18,7 +18,7 @@ public partial class TraversalHost
     private object SurfResolutionState002() => new
     {
         _session.GameState.PlayerIdentity, _session.GameState.RandomState,
-        Party = _session.Party.Snapshot(), Bag = _session.GameState.Inventory.StackSnapshot008(),
+        Party = _session.Party.Snapshot(), Bag = _session.GameState.Inventory.StackSnapshot(),
         Money = _session.GameState.Wallet.Money, _session.Respawn,
         Acquisition = _session.GameState.CampaignServices005!.Acquisition006!.Capture(),
         Storage = _session.GameState.CampaignServices005.Storage.Snapshot()

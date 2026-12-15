@@ -24,7 +24,7 @@ public static class SourceTurnOrderRules067
         var data=JsonSerializer.Deserialize<Profile>(bytes)??throw new InvalidDataException("Missing source order profile.");
         using var berryStream=typeof(SourceTurnOrderRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.berry-turn-order-002.json")!;
         var berries=JsonSerializer.Deserialize<BerryProfile>(berryStream)??throw new InvalidDataException("Missing source berry order profile.");
-        var expected=SourceBerryCatalog002.Berries.Select(b=>b.ItemId).Append((ushort)ItemId.WailmerPail).Order();
+        var expected=BerryCatalog.Berries.Select(b=>b.ItemId).Append((ushort)ItemId.WailmerPail).Order();
         if(data.Schema!=1 || data.Generation!=9 || berries.Schema!=1 || berries.Generation!=data.Generation ||
             !string.Equals(berries.BaseSha256,Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)),StringComparison.OrdinalIgnoreCase) ||
             !berries.Items.Select(i=>i.Id).SequenceEqual(expected) || berries.SourceHashes.Count<5 ||

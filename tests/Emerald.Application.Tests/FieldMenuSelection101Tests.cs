@@ -118,7 +118,7 @@ public sealed class FieldMenuSelection101Tests
     public void BeforeDexAcquisitionConditionalEntriesStillRestoreByActionIdentity()
     {
         var state = new ApplicationGameState(new PartyState(), new Sfc32Random(1).Capture(),
-            new(3000), InventoryState.CreateSourcePockets133());
+            new(3000), InventoryState.CreateSourcePockets());
         bool obtained = false;
         var menu = WithParty(state, flag => flag == "FLAG_SYS_POKEDEX_GET" && obtained);
         menu.OpenField();
@@ -139,7 +139,7 @@ public sealed class FieldMenuSelection101Tests
     public void EmptyPartyAndUnavailableDexStartAndReturnAtTheFirstAvailableAction()
     {
         var state = new ApplicationGameState(new PartyState(), new Sfc32Random(1).Capture(),
-            new(3000), InventoryState.CreateSourcePockets133());
+            new(3000), InventoryState.CreateSourcePockets());
         var menu = new CampaignMenuSession001(state, () => false);
         var random = state.RandomState;
         menu.OpenField();

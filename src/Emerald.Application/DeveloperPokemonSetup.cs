@@ -19,7 +19,7 @@ public sealed record DeveloperPokemonSetup(SpeciesId Species, byte Level)
 public sealed partial class TraversalSession
 {
     public static IReadOnlyList<SpeciesData> DeveloperSpecies { get; } = Array.AsReadOnly(
-        PokedexCatalog002.Original.National.Values.Where(entry => SpeciesCatalog.TryGetMetadata(entry.SpeciesId, out _))
+        PokedexCatalog.Original.National.Values.Where(entry => SpeciesCatalog.TryGetMetadata(entry.SpeciesId, out _))
             .Select(entry => (SpeciesId)entry.SpeciesId).Concat(Enum.GetValues<SpeciesId>()).Distinct()
             .Select(SpeciesCatalog.Get).OrderBy(species => species.Name, StringComparer.OrdinalIgnoreCase).ToArray());
 
@@ -123,7 +123,7 @@ public sealed partial class TraversalSession
             AbilitySlot105 = ability,
             Pokerus = 0,
             Origin005 = new(PlayerName, (byte)PlayerGender, setup.Level, 0, 3, 1, setup.Friendship ?? species.Friendship,
-                0, 0, false, setup.Shiny != PokemonAppearanceRules002.IsShiny(personality, owner.OriginalTrainerId, false))
+                0, 0, false, setup.Shiny != PokemonAppearanceRules.IsShiny(personality, owner.OriginalTrainerId, false))
         }).Validate();
     }
 

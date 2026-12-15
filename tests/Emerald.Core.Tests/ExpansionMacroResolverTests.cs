@@ -1,3 +1,4 @@
+using Emerald.BattleImport;
 using Emerald.Core;
 
 namespace Emerald.Core.Tests;

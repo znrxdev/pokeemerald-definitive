@@ -47,8 +47,8 @@ public sealed class PokemonMarkings005Tests
     {
         var session = LegalNewGameTests.New(); LegalNewGameTests.SettleTruck(session);
         var state = session.GameState; var owner = state.CampaignServices005!;
-        var member = Mon(11); var slot = new StorageSlot067(2, 3);
-        if (boxed) owner.Storage.PlaceFromPc005(slot, member);
+        var member = Mon(11); var slot = new StorageSlot(2, 3);
+        if (boxed) owner.Storage.PlaceFromPc(slot, member);
         else { session.Party.Add(member); session.Party.SelectActive(0); }
         var random = state.RandomState;
         owner.SetMarkings005(boxed ? null : 0, boxed ? slot : null, member, 15);
@@ -74,7 +74,7 @@ public sealed class PokemonMarkings005Tests
         LegalNewGameTests.SettleTruck(session);
         var storage=session.GameState.CampaignServices005!.Storage;
         var held=Mon(22);var target=Mon(33,8);
-        storage.PlaceFromPc005(new(0,0),held);storage.PlaceFromPc005(new(0,1),target);
+        storage.PlaceFromPc(new(0,0),held);storage.PlaceFromPc(new(0,1),target);
         var rng=session.GameState.RandomState;
         var menu=session.Events!.Menus001!;
         Assert.False(menu.Execute("held-marks","StorageMenu"));
@@ -113,7 +113,7 @@ public sealed class PokemonMarkings005Tests
     {
         var session = LegalNewGameTests.New(); LegalNewGameTests.SettleTruck(session);
         var member = Mon(14); var owner = session.GameState.CampaignServices005!;
-        owner.Storage.PlaceFromPc005(new(0, 0), member);
+        owner.Storage.PlaceFromPc(new(0, 0), member);
         var menus = session.Events!.Menus001!; Assert.False(menus.Execute("mark-test", "StorageMenu"));
         void Press(CampaignMenuCommand001 command = CampaignMenuCommand001.Confirm) =>
             Assert.True(menus.Handle(menus.Snapshot.Revision, command));

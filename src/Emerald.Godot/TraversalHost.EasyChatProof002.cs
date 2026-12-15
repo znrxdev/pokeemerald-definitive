@@ -197,7 +197,7 @@ public partial class TraversalHost
         return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new
         {
             saved.Party, saved.ActiveSlot, saved.Inventory, saved.WorldRandom, saved.Money, state.PlayerIdentity,
-            Stacks = state.Inventory.StackSnapshot008(), Otids = _session.Party.Slots.Select(mon => mon?.OriginalTrainerId),
+            Stacks = state.Inventory.StackSnapshot(), Otids = _session.Party.Slots.Select(mon => mon?.OriginalTrainerId),
             Storage = owner.Storage.Snapshot(), PcItems = state.PcItems001.Snapshot(), Pokedex = owner.Acquisition006?.Capture()
         })));
     }

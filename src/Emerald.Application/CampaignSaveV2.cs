@@ -46,7 +46,7 @@ internal static class CampaignSaveCodec
         // This existing field now carries its source slot semantics. Restore to
         // a private validator before touching the live Application owner.
         if(c.PcItems.Any(i=>i is null))throw new InvalidDataException("Missing PC item slot.");
-        new PcItemStorage001().RestoreInPlace(c.PcItems.Select(i=>new PcItemStack001((ItemId)i.Id,i.Count)));
+        new PcItemStorage().RestoreInPlace(c.PcItems.Select(i=>new InventoryStack((ItemId)i.Id,i.Count)));
         for(int i=0;i<PartyState.MaxPartySize;i++)if(domain.Party[i] is null&&c.PartyOriginalTrainerIds[i] is not null)throw new InvalidDataException("OTID assigned to an empty slot.");
     }
 }
@@ -65,7 +65,7 @@ public sealed partial class TraversalSession
     private void RestoreCampaignState(CampaignStateV1 campaign,GameSaveStateV1 domain)
     {
         CampaignSaveCodec.Validate(campaign,domain);_world.RestoreSceneState(campaign.Scene);
-        GameState.PcItems001.RestoreInPlace(campaign.PcItems.Select(i=>new PcItemStack001((ItemId)i.Id,i.Count)));
+        GameState.PcItems001.RestoreInPlace(campaign.PcItems.Select(i=>new InventoryStack((ItemId)i.Id,i.Count)));
         var clock=Events?.ClockState??throw new InvalidDataException("Campaign scene capabilities absent.");
         clock.Restore(campaign.Clock);
         for(int i=0;i<PartyState.MaxPartySize;i++)if(Party.Slots[i] is {} p)Party.UpdateSlot(i,m=>m with{OriginalTrainerId=campaign.PartyOriginalTrainerIds[i]});

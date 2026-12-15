@@ -4,9 +4,9 @@ namespace Emerald.Application;
 
 public sealed partial class ApplicationGameState
 {
-    public TelevisionState002? Television002 {get;internal set;}
+    public TelevisionState? Television002 {get;internal set;}
     public string? TelevisionRestriction002 {get;internal set;}
-    internal void QuitSourceShop002(IReadOnlyList<TvPurchase002> purchases,string map,string name,bool champion)
+    internal void QuitSourceShop002(IReadOnlyList<TvPurchase> purchases,string map,string name,bool champion)
     {
         if(Television002 is null)
         {
@@ -15,8 +15,8 @@ public sealed partial class ApplicationGameState
         }
         if(champion)throw new NotSupportedException("Post-Champion news require their own source TV contract.");
         var random=Random;
-        var next=SourceTelevisionRules002.QuitShop(Television002,purchases,map,
-            SourceTelevisionRules002.ShopSection(map),PlayerIdentity!.OriginalTrainerId,name,ref random);
+        var next=TelevisionRules.QuitShop(Television002,purchases,map,
+            TelevisionRules.ShopSection(map),PlayerIdentity!.OriginalTrainerId,name,ref random);
         Television002=next;Random=random;TelevisionRestriction002=null;
     }
 }
@@ -87,7 +87,7 @@ public sealed partial class EncounterBattleSession067
         }
         ushort attempts=checked((ushort)_televisionAttempts002.Values.Sum(n=>(int)n));
         ushort species=checked((ushort)Battle.Opponent.Species);
-        var next=SourceTelevisionRules002.EndBattle(tv,(ushort)Session.ActivePokemon.Pokemon.Species,species,
+        var next=TelevisionRules.EndBattle(tv,(ushort)Session.ActivePokemon.Pokemon.Species,species,
             caught is null?null:(ushort)caught.Pokemon.Species,caught?.Nickname,SpeciesCatalog.Get((SpeciesId)species).Name,
             caught?.Origin005?.BallId??0,attempts,Outcome switch{EncounterOutcome.Won=>(byte)1,
                 EncounterOutcome.OpponentEscaped=>(byte)6,_=>(byte)0},location.Value,steps,

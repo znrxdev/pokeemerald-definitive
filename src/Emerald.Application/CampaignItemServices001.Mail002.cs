@@ -11,7 +11,7 @@ public sealed partial class CampaignItemServices001
             slot is < 0 or >= PartyState.MaxPartySize || !ReferenceEquals(state.Party.Slots[slot], expected) ||
             expected.Origin005?.IsEgg == true || !SelectedStackFits008(ItemId.OrangeMail, 1, bagSlot))
             return new(false, "That MAIL can't be given.");
-        var letter = new WrittenMail002(ItemId.OrangeMail, WrittenMail002.SpeciesOf(expected), author,
+        var letter = new WrittenMail(ItemId.OrangeMail, WrittenMail.SpeciesOf(expected), author,
             identity.OriginalTrainerId, words);
         // The selected stack must still match, then source GIVE uses RemoveBagItem by identity.
         return ChangeHeldItem005(slot, null, letter.Item, letter);
@@ -39,7 +39,7 @@ public sealed partial class CampaignItemServices001
         return new(true, destination >= 0 ? "The MAIL was sent to your PC." : "MAIL was taken from the\nPOKéMON.");
     }
 
-    internal CampaignItemResult001 MoveMailboxMailToBag002(int slot, WrittenMail002 expected)
+    internal CampaignItemResult001 MoveMailboxMailToBag002(int slot, WrittenMail expected)
     {
         if (MailboxFor002(slot, expected) is not { } mailbox)
             return new(false, "There is no written MAIL.");
@@ -50,7 +50,7 @@ public sealed partial class CampaignItemServices001
         return new(true, "The MAIL was returned to the BAG\nwith its message erased.");
     }
 
-    internal CampaignItemResult001 GiveMailboxMail002(int slot, WrittenMail002 expected, int recipient)
+    internal CampaignItemResult001 GiveMailboxMail002(int slot, WrittenMail expected, int recipient)
     {
         if (MailboxFor002(slot, expected) is not { } mailbox)
             return new(false, "There is no written MAIL.");
@@ -66,7 +66,7 @@ public sealed partial class CampaignItemServices001
         return new(true, "MAIL was transferred from\nthe MAILBOX.");
     }
 
-    private WrittenMail002?[]? MailboxFor002(int slot, WrittenMail002 expected)
+    private WrittenMail?[]? MailboxFor002(int slot, WrittenMail expected)
     {
         var mailbox = state.CampaignServices005?.Mailbox002;
         return mailbox is not null && slot >= 0 && slot < mailbox.Length &&
@@ -79,7 +79,7 @@ public sealed partial class CampaignItemServices001
         catch (NotSupportedException) { return false; }
     }
 
-    private static void RemoveMailboxLetter002(WrittenMail002?[] mailbox, int slot)
+    private static void RemoveMailboxLetter002(WrittenMail?[] mailbox, int slot)
     {
         mailbox[slot] = null;
         int destination = 0;

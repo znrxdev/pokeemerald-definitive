@@ -1,17 +1,17 @@
 using System.Text.Json;
 
-namespace Emerald.Core;
+namespace Emerald.Application;
 
-public readonly record struct PokedexHabitatCell002(int X, int Y);
-public readonly record struct PokedexHabitatMarker002(int X, int Y);
-public sealed record PokedexHabitatView002(IReadOnlyList<PokedexHabitatCell002> Cells,
-    IReadOnlyList<PokedexHabitatMarker002> Markers);
+public readonly record struct PokedexHabitatCell(int X, int Y);
+public readonly record struct PokedexHabitatMarker(int X, int Y);
+public sealed record PokedexHabitatView(IReadOnlyList<PokedexHabitatCell> Cells,
+    IReadOnlyList<PokedexHabitatMarker> Markers);
 
 /// <summary>The classic Area screen uses the Hoenn map section grid and
 /// original encounter membership, with progress gates for named landmarks.</summary>
-public static class PokedexHabitat002
+public static class PokedexHabitat
 {
-    public static PokedexHabitatMarker002 PlayerMarker(string section, int x, int y, int mapWidth, int mapHeight,
+    public static PokedexHabitatMarker PlayerMarker(string section, int x, int y, int mapWidth, int mapHeight,
         bool indoor = false)
     {
         if (!Original.Value.Sections.TryGetValue(section, out var rect) ||
@@ -35,7 +35,7 @@ public static class PokedexHabitat002
 
     private static readonly Lazy<HabitatDocument> Original = new(() =>
     {
-        using var source = typeof(PokedexHabitat002).Assembly.GetManifestResourceStream(
+        using var source = typeof(PokedexHabitat).Assembly.GetManifestResourceStream(
             "Emerald.Core.Data.pokedex-habitat-002.json") ?? throw new InvalidDataException("Missing Pokédex habitat data.");
         var document = JsonSerializer.Deserialize<HabitatDocument>(source);
         if (document is not { Schema: 1, AlteringVariants: > 0 } ||
@@ -45,7 +45,7 @@ public static class PokedexHabitat002
         return document;
     });
 
-    public static PokedexHabitatView002 ForNationalNumber(int number, Func<string, bool> hasFlag,
+    public static PokedexHabitatView ForNationalNumber(int number, Func<string, bool> hasFlag,
         int alteringCaveSet = 0)
     {
         var document = Original.Value;
@@ -57,12 +57,12 @@ public static class PokedexHabitat002
             if (entry.Flag is { } flag && !hasFlag(flag) || entry.Variant is int set && set != variant) continue;
             (entry.Special ? special : normal).Add(entry.Section);
         }
-        var cells = new List<PokedexHabitatCell002>();
+        var cells = new List<PokedexHabitatCell>();
         for (int y = 0; y < document.Grid.Length; y++)
         for (int x = 0; x < document.Grid[y].Length; x++)
             if (normal.Contains(document.Grid[y][x]))
                 cells.Add(new((x + 1) * 8, y * 8 + 24));
-        var markers = new List<PokedexHabitatMarker002>();
+        var markers = new List<PokedexHabitatMarker>();
         foreach (string section in special.Order(StringComparer.Ordinal))
             if (document.Sections.TryGetValue(section, out var rect))
                 markers.Add(new(8 * (rect[0] + 1) + 4 * rect[2], 8 * rect[1] + 24 + 4 * rect[3]));

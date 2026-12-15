@@ -78,7 +78,7 @@ public sealed class PcCursor005Tests
             new(Emerald.Core.SpeciesId.Mudkip,5,135,Emerald.Core.NatureId.Hardy,default,default,67),[new(33,3,56)]);
         session.Party.Add(Mon(1));session.Party.SetSlot(3,Mon(2));
         var held=Mon(3);var storage=session.GameState.CampaignServices005!.Storage;
-        storage.PlaceFromPc005(new(0,0),held);
+        storage.PlaceFromPc(new(0,0),held);
         var random=session.GameState.RandomState;
         var menu=session.Events!.Menus001!;
         Assert.False(menu.Execute("native-held-party-cursor","StorageMenu"));

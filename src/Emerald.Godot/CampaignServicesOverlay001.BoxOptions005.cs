@@ -34,7 +34,7 @@ public partial class CampaignServicesOverlay001
     }
 
     private void DrawBoxScrollLayer005(string name,int wallpaper,WaldaWallpaper005? walda,
-        IReadOnlyList<Emerald.Core.StoredPokemon067> members,int offset,uint? held)
+        IReadOnlyList<Emerald.Core.StoredPokemon> members,int offset,uint? held)
     {
         DrawClippedBoxTexture005(BoxWallpaper005(wallpaper,walda),80+offset,16,160,144);
         foreach (var row in members)

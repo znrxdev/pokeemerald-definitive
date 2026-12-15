@@ -254,7 +254,7 @@ public partial class TraversalHost
         return true;
     }
 
-    private void AssertWrittenMailProofLetter002(WrittenMail002? letter)
+    private void AssertWrittenMailProofLetter002(WrittenMail? letter)
     {
         if (letter is null || letter.Item != ItemId.OrangeMail || !letter.Words.SequenceEqual(WrittenMailProofWords002) ||
             letter.Species != 252 || letter.Author != _session.PlayerName ||

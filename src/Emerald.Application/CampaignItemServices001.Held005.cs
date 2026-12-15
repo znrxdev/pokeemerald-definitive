@@ -6,11 +6,11 @@ public sealed partial class CampaignItemServices001
 {
     /// <summary>The same party/BAG transaction also serves the existing boxed owner.
     /// The preview inventory is never published as a second live owner.</summary>
-    public CampaignItemResult001 ChangeHeld005(int? partySlot,StorageSlot067? boxSlot,ItemId? item)
+    public CampaignItemResult001 ChangeHeld005(int? partySlot,StorageSlot? boxSlot,ItemId? item)
         => ChangeHeldItem005(partySlot, boxSlot, item, null);
 
-    private CampaignItemResult001 ChangeHeldItem005(int? partySlot, StorageSlot067? boxSlot, ItemId? item,
-        WrittenMail002? written)
+    private CampaignItemResult001 ChangeHeldItem005(int? partySlot, StorageSlot? boxSlot, ItemId? item,
+        WrittenMail? written)
     {
         if(partySlot.HasValue==boxSlot.HasValue)throw new ArgumentException("Select one existing Pokémon owner.");
         PartyPokemon member;
@@ -27,7 +27,7 @@ public sealed partial class CampaignItemServices001
         if(item is {} give && written is null && (!Describe(give).OrdinaryTransferReviewed || SourceStorageReleaseRules005.IsMail(give)))
             return new(false,"That item can't be held.");
         if(item is null&&member.HeldItem is null)return new(false,"No item is held.");
-        var candidate=InventoryState.FromCheckpoint104(state.Inventory.CaptureCheckpoint104());
+        var candidate=InventoryState.FromCheckpoint(state.Inventory.CaptureCheckpoint());
         if(item is {} selected&&!candidate.TryRemove(selected,1))return new(false,"The item is no longer in the BAG.");
         if(member.HeldItem is {} old)
         {
@@ -40,7 +40,7 @@ public sealed partial class CampaignItemServices001
         if(item is {} remove&&!state.Inventory.TryRemove(remove,1))throw new InvalidOperationException("BAG changed after held-item preflight.");
         if(member.HeldItem is {} prior&&!state.Inventory.TryAdd(prior,1))throw new InvalidOperationException("BAG changed after held-item preflight.");
         if(partySlot is {} target)state.Party.UpdateSlot(target,_=>updated);
-        else state.CampaignServices005!.Storage.ReplaceFromPc005(boxSlot!.Value,member,updated);
+        else state.CampaignServices005!.Storage.ReplaceFromPc(boxSlot!.Value,member,updated);
         string name=member.Nickname??SpeciesCatalog.Get(member.Pokemon.Species).Name;
         string message=item is {} newItem?member.HeldItem is {} replaced
             ?$"The {Describe(replaced).Name} was taken and\nreplaced with the {Describe(newItem).Name}."

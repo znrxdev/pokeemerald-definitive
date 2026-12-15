@@ -31,7 +31,7 @@ public sealed class DeveloperConfigurationTests
         int slot = Array.FindIndex(session.Party.Slots.ToArray(), member => member?.Pokemon.Level == 100);
         var before = session.Party.Slots[slot]!;
         Assert.Equal(start, session.WorldSnapshot.Position);
-        Assert.True(PokemonAppearanceRules002.IsShiny(before));
+        Assert.True(PokemonAppearanceRules.IsShiny(before));
         Assert.Equal(BattleDisplayGender001.Female, BattleCardData001.Gender(before.Personality,
             SpeciesCatalog.Get(before.Pokemon.Species).GenderRatio));
         Assert.Equal(ExperienceTables.For(before.Pokemon.GetSpeciesFacts().GrowthRate, 100), before.Pokemon.Experience);

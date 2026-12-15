@@ -10,7 +10,7 @@ public sealed class PokedexHeldScroll002Tests
         var history = new PokedexState();
         history.Grant();
         history.RegisterSeen(SpeciesId.Wingull);
-        var dex = new PokedexSession002(PokedexCatalog002.Original, () => history, () => false);
+        var dex = new PokedexSession002(PokedexCatalog.Original, () => history, () => false);
         Assert.True(dex.Open());
         return dex;
     }
@@ -147,8 +147,8 @@ public sealed class PokedexHeldScroll002Tests
         history.RegisterSeen(SpeciesId.Treecko);
         history.RegisterSeen(SpeciesId.Wurmple);
         history.RegisterSeen(SpeciesId.Wingull);
-        var before = history.CaptureCheckpoint105();
-        var dex = new PokedexSession002(PokedexCatalog002.Original, () => history, () => false);
+        var before = history.CaptureCheckpoint();
+        var dex = new PokedexSession002(PokedexCatalog.Original, () => history, () => false);
         Assert.True(dex.Open());
         Assert.Equal(3, dex.Search(new()));
         dex.SetHeldListInput002(false, true);
@@ -159,8 +159,8 @@ public sealed class PokedexHeldScroll002Tests
         for (int tick = 0; tick < 40; tick++) dex.Tick();
         Assert.Equal(2, dex.Snapshot.Selection);
         Assert.All(dex.Snapshot.Rows, row => Assert.True(row.Seen));
-        Assert.Equal(before.Seen, history.CaptureCheckpoint105().Seen);
-        Assert.Equal(before.Caught, history.CaptureCheckpoint105().Caught);
+        Assert.Equal(before.Seen, history.CaptureCheckpoint().Seen);
+        Assert.Equal(before.Caught, history.CaptureCheckpoint().Caught);
     }
 
     [Fact]

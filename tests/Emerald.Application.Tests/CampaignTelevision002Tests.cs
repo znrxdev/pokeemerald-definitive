@@ -37,8 +37,8 @@ public sealed class CampaignTelevision002Tests
     [InlineData("MAP_PETALBURG_CITY_MART",7)]
     public void RealMartMenuRecordsCommittedPurchasesAndConsumesExactlyOnceOnQuit(string map,int location)
     {
-        var state=new ApplicationGameState(new(),new(0xffff0000,0,0,0,1),new(20000),InventoryState.CreateSourcePockets133());
-        state.RestorePlayerIdentity(new(0xaabb1234));state.Television002=TelevisionState002.NewGame();
+        var state=new ApplicationGameState(new(),new(0xffff0000,0,0,0,1),new(20000),InventoryState.CreateSourcePockets());
+        state.RestorePlayerIdentity(new(0xaabb1234));state.Television002=TelevisionState.NewGame();
         var menu=new CampaignMenuSession001(state,()=>true,hasFlag:_=>false,playerName:()=>"HOENN",currentMap:()=>map);
         Assert.False(menu.Execute("shop","Mart",[ItemId.Potion]));
         Tap(menu,CampaignMenuCommand001.Confirm); // BUY
@@ -55,7 +55,7 @@ public sealed class CampaignTelevision002Tests
         Assert.False(menu.IsOpen);Assert.Equal(new Sfc32State(0,0,0xffff0000,1,1),state.RandomState);
         var show=state.Television002!.Shows[5]!;
         Assert.Equal((byte)22,show.Kind);Assert.Equal((byte)location,show.Shopping!.Location);
-        Assert.Equal(new TvPurchase002[]{new((ushort)ItemId.Potion,20),new(0,0),new(0,0)},show.Shopping.Purchases);
+        Assert.Equal(new TvPurchase[]{new((ushort)ItemId.Potion,20),new(0,0),new(0,0)},show.Shopping.Purchases);
         Assert.True(menu.Execute("shop","Mart",[ItemId.Potion]));
         Assert.False(menu.Handle(menu.Snapshot.Revision,CampaignMenuCommand001.Cancel));
         Assert.Equal(1u,state.RandomState.Counter);
@@ -64,7 +64,7 @@ public sealed class CampaignTelevision002Tests
     public void EmptyShopStillDrawsButHistoricalUnknownRecordsDoNotInventAStreamOrQueue()
     {
         var state=new ApplicationGameState(new(),new(0xffff0000,0,0,0,1));
-        state.RestorePlayerIdentity(new(0xaabb1234));state.Television002=TelevisionState002.NewGame();
+        state.RestorePlayerIdentity(new(0xaabb1234));state.Television002=TelevisionState.NewGame();
         var menu=new CampaignMenuSession001(state,()=>true,hasFlag:_=>false,playerName:()=>"HOENN",currentMap:()=>"MAP_OLDALE_TOWN_MART");
         menu.Execute("shop","Mart",[ItemId.Potion]);Tap(menu,CampaignMenuCommand001.Cancel);
         Assert.Equal(1u,state.RandomState.Counter);Assert.All(state.Television002.Shows,Assert.Null);
@@ -77,12 +77,12 @@ public sealed class CampaignTelevision002Tests
     public void DailyKeepsTvRecordsBeforeClearingCountersAndDoesNotAddRngDraws()
     {
         long host=0;var s=DailyCalendar002Tests.AtMidnight(DailyCalendar002Tests.New(()=>host));
-        var slots=new TvShow002?[25];slots[24]=new(25,0,"",0,Masters:new(20,261,0,252,17));
-        s.GameState.Television002=TelevisionState002.Restore(slots);host=60;
+        var slots=new TvShow?[25];slots[24]=new(25,0,"",0,Masters:new(20,261,0,252,17));
+        s.GameState.Television002=TelevisionState.Restore(slots);host=60;
         Assert.True(s.ProcessBerryTime002());
         var shows=s.GameState.Television002.Shows;
         Assert.Equal((byte)25,shows[5]!.Kind);Assert.Null(shows[24]);
-        Assert.Equal(new TvNumberOne002(5,133),shows[6]!.NumberOne);
+        Assert.Equal(new TvNumberOne(5,133),shows[6]!.NumberOne);
         Assert.Equal((ushort)s.GameState.PlayerIdentity!.OriginalTrainerId,shows[6]!.TrainerId);
         Assert.Equal(0,s.WorldSnapshot.Vars["VAR_DAILY_PICKED_BERRIES"]);
         Assert.Equal(new Sfc32State(1536843402,3954377179,2437523358,17,1),s.GameState.RandomState);
@@ -122,7 +122,7 @@ public sealed class CampaignTelevision002Tests
         }
         var random=state.RandomState;var party=JsonSerializer.Serialize(state.Party.Snapshot());
         battle.CompleteTelevision002(65530,16,"HOENN");
-        Assert.Equal(new TvShow002(25,0,"",0,Masters:new(1,(ushort)SpeciesId.Zigzagoon,65530,(ushort)SpeciesId.Mudkip,16)),state.Television002.Shows[24]);
+        Assert.Equal(new TvShow(25,0,"",0,Masters:new(1,(ushort)SpeciesId.Zigzagoon,65530,(ushort)SpeciesId.Mudkip,16)),state.Television002.Shows[24]);
         Assert.Single(state.Television002.Shows,s=>s is not null);Assert.Equal(random,state.RandomState);
         battle.CompleteTelevision002(65531,17,"HOENN");Assert.Equal((ushort)1,state.Television002.Shows[24]!.Masters!.Caught);
         Assert.Equal(random,state.RandomState);Assert.Equal(party,JsonSerializer.Serialize(state.Party.Snapshot()));
@@ -140,10 +140,10 @@ public sealed class CampaignTelevision002Tests
             case 2:state["television"]!["unexpected"]=1;break;
             case 3:state["baseSave"]!["schemaVersion"]=14;break;
             case 4:state["baseSave"]!["integritySha256"]=new string('0',64);break;
-            case 5:state["television"]!["shows"]![0]=JsonSerializer.SerializeToNode(new TvShow002(37,1,"HOENN",2,NumberOne:new(5,20)),GameSaveJson.Options);break;
-            case 6:state["television"]!["shows"]![5]=JsonSerializer.SerializeToNode(new TvShow002(37,
+            case 5:state["television"]!["shows"]![0]=JsonSerializer.SerializeToNode(new TvShow(37,1,"HOENN",2,NumberOne:new(5,20)),GameSaveJson.Options);break;
+            case 6:state["television"]!["shows"]![5]=JsonSerializer.SerializeToNode(new TvShow(37,
                 unchecked((ushort)(s.GameState.PlayerIdentity!.OriginalTrainerId+1)),"HOENN",2,NumberOne:new(5,20)),GameSaveJson.Options);break;
-            case 7:state["television"]!["shows"]![5]=JsonSerializer.SerializeToNode(new TvShow002(37,
+            case 7:state["television"]!["shows"]![5]=JsonSerializer.SerializeToNode(new TvShow(37,
                 unchecked((ushort)s.GameState.PlayerIdentity!.OriginalTrainerId),"OTHER",2,NumberOne:new(5,20)),GameSaveJson.Options);break;
         }
         node["integritySha256"]=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));

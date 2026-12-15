@@ -77,9 +77,9 @@ public partial class CampaignServicesOverlay001
             description = moving ? "Move the\n" + item.Name + "\nwhere?"
                 : sorting ? "Sort items how?"
                 : context ? item.Name+"\nis selected." : item.Description;
-            if(SourceBerryItemCatalog002.TryGet(item.Id,out var berry))
+            if(BerryItemCatalog.TryGet(item.Id,out var berry))
             {
-                int columns=SourceBerryItemCatalog002.AtlasColumns;
+                int columns=BerryItemCatalog.AtlasColumns;
                 DrawObjRegion005(_source.Texture("source-berry-icons-002"),new(8,72,32,32),
                     new(berry.AtlasIndex%columns*32,berry.AtlasIndex/columns*32,32,32));
             }

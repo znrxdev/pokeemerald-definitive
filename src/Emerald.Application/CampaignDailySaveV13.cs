@@ -4,7 +4,7 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-internal sealed record SavedDailyState002(string Contract,uint DailySeed,byte WeatherCycle,DewfordTrendState002[] Trends)
+internal sealed record SavedDailyState002(string Contract,uint DailySeed,byte WeatherCycle,DewfordTrendState[] Trends)
 {
     internal CampaignDailyState002 Restore()
     {

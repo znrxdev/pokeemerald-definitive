@@ -46,7 +46,7 @@ public partial class TraversalHost
             else if(editor.Page==EasyChatPage002.Keyboard)
             {
                 int index=editor.PhraseRow*2+editor.PhraseColumn;
-                var name=SourceEasyChatCatalog002.Original.Groups[QuestionnairePassword002[index]>>9].Name;
+                var name=EasyChatCatalog.Original.Groups[QuestionnairePassword002[index]>>9].Name;
                 int target=Array.IndexOf(editor.Groups.ToArray(),name);
                 if(target<0||editor.Alphabet)throw new InvalidOperationException("The source password group is unavailable.");
                 int row=editor.Row+editor.KeyboardScroll;

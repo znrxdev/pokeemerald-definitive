@@ -2,7 +2,7 @@ namespace Emerald.Core;
 
 /// <summary>MON_DATA_IS_SHINY from the effective Expansion source. Pure presentation
 /// identity: no random draws and no inferred values for absent legacy provenance.</summary>
-public static class PokemonAppearanceRules002
+public static class PokemonAppearanceRules
 {
     public static bool IsShiny(uint personality, uint originalTrainerId, bool modifier) =>
         (((personality >> 16) ^ (personality & 0xFFFF) ^

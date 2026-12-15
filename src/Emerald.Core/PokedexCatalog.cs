@@ -6,7 +6,7 @@ namespace Emerald.Core;
 
 /// <summary>Read-only source data. Species identifiers, national numbers and the
 /// configured regional order are deliberately distinct identities.</summary>
-public sealed record PokedexSpecies002
+public sealed record PokedexSpecies
 {
     public ushort SpeciesId { get; init; }
     public string Symbol { get; init; } = "";
@@ -26,27 +26,27 @@ public sealed record PokedexSpecies002
     public int TrainerOffset { get; init; }
 }
 
-public sealed class PokedexCatalog002
+public sealed class PokedexCatalog
 {
     public const string ResourceName = "Emerald.Core.Data.pokedex-catalog-002.json";
-    private static readonly Lazy<PokedexCatalog002> Source = new(() =>
+    private static readonly Lazy<PokedexCatalog> Source = new(() =>
     {
-        using var stream = typeof(PokedexCatalog002).Assembly.GetManifestResourceStream(ResourceName)
+        using var stream = typeof(PokedexCatalog).Assembly.GetManifestResourceStream(ResourceName)
             ?? throw new InvalidDataException("The verified Pokédex projection is absent.");
         using var reader = new StreamReader(stream);
         return Parse(reader.ReadToEnd());
     });
-    public static PokedexCatalog002 Original => Source.Value;
-    public IReadOnlyDictionary<ushort, PokedexSpecies002> Species { get; }
-    public IReadOnlyDictionary<int, PokedexSpecies002> National { get; }
-    public IReadOnlyList<PokedexSpecies002> Regional { get; }
+    public static PokedexCatalog Original => Source.Value;
+    public IReadOnlyDictionary<ushort, PokedexSpecies> Species { get; }
+    public IReadOnlyDictionary<int, PokedexSpecies> National { get; }
+    public IReadOnlyList<PokedexSpecies> Regional { get; }
     public IReadOnlyDictionary<string, IReadOnlyList<int>> Orders { get; }
     public IReadOnlyDictionary<string, string> SourceHashes { get; }
 
-    private PokedexCatalog002(Document document)
+    private PokedexCatalog(Document document)
     {
-        Species = new ReadOnlyDictionary<ushort, PokedexSpecies002>(document.Species.ToDictionary(x => x.SpeciesId));
-        National = new ReadOnlyDictionary<int, PokedexSpecies002>(document.Species.Where(x => x.IsCanonical)
+        Species = new ReadOnlyDictionary<ushort, PokedexSpecies>(document.Species.ToDictionary(x => x.SpeciesId));
+        National = new ReadOnlyDictionary<int, PokedexSpecies>(document.Species.Where(x => x.IsCanonical)
             .ToDictionary(x => x.NationalNumber));
         Regional = Array.AsReadOnly(National.Values.Where(x => x.RegionalNumber > 0)
             .OrderBy(x => x.RegionalNumber).ToArray());
@@ -55,11 +55,11 @@ public sealed class PokedexCatalog002
         SourceHashes = new ReadOnlyDictionary<string, string>(document.SourceHashes);
     }
 
-    public bool TrySpecies(SpeciesId id, out PokedexSpecies002 entry) => Species.TryGetValue((ushort)id, out entry!);
-    public PokedexSpecies002 Entry(int nationalNumber) => National.TryGetValue(nationalNumber, out var entry)
+    public bool TrySpecies(SpeciesId id, out PokedexSpecies entry) => Species.TryGetValue((ushort)id, out entry!);
+    public PokedexSpecies Entry(int nationalNumber) => National.TryGetValue(nationalNumber, out var entry)
         ? entry : throw new ArgumentOutOfRangeException(nameof(nationalNumber));
 
-    public static PokedexCatalog002 Parse(string json)
+    public static PokedexCatalog Parse(string json)
     {
         var document = JsonSerializer.Deserialize<Document>(json,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
@@ -97,7 +97,7 @@ public sealed class PokedexCatalog002
     {
         public int Schema { get; init; }
         public Dictionary<string, string> SourceHashes { get; init; } = [];
-        public PokedexSpecies002[] Species { get; init; } = [];
+        public PokedexSpecies[] Species { get; init; } = [];
         public Dictionary<string, int[]> Orders { get; init; } = [];
     }
 }

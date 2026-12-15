@@ -7,7 +7,7 @@ public sealed partial class ApplicationGameState
     /// <summary>Persistent owner shared by the bedroom PC and Pokémon Center
     /// PlayerPC. A fresh empty application does not acquire the new-game Potion
     /// implicitly: the legal new-game factory initializes the source item once.</summary>
-    public PcItemStorage001 PcItems001 { get; } = new();
+    public PcItemStorage PcItems001 { get; } = new();
 }
 
 public sealed record CampaignItemDefinition001(ItemId Item, string Name, uint Price,
@@ -67,7 +67,7 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
         if (early is not null) return early;
         var shop = CampaignShopItems002.FirstOrDefault(row => row.Item == item);
         if (shop is not null) return shop;
-        if (SourceBerryItemCatalog002.TryGet(item,out var berry))
+        if (BerryItemCatalog.TryGet(item,out var berry))
             return new(item,berry.Name,berry.Price,berry.Pocket,berry.Description,!berry.Important,$"src/data/items.h:{berry.SourceLine}")
             {Important=berry.Important};
         var metadata = ItemCatalog.Get((ushort)item);
@@ -147,10 +147,10 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
         ushort requestedBonus = definition.Pocket == "POCKET_POKE_BALLS" ? (ushort)(quantity / 10) : (ushort)0;
         if (requestedBonus > 0)
         {
-            var candidate = InventoryState.FromCheckpoint104(state.Inventory.CaptureCheckpoint104());
+            var candidate = InventoryState.FromCheckpoint(state.Inventory.CaptureCheckpoint());
             if (!candidate.TryAdd(item, quantity))
                 throw new InvalidOperationException("Purchase preflight differs from the source BAG.");
-            ushort bonus = (ushort)Math.Min(requestedBonus, candidate.FreeSpaceForItem133(ItemId.PremierBall));
+            ushort bonus = (ushort)Math.Min(requestedBonus, candidate.FreeSpaceForItem(ItemId.PremierBall));
             if (!candidate.CanAdd(ItemId.PremierBall, bonus))
                 throw new InvalidOperationException("Premier preflight differs from physical BAG space.");
         }
@@ -162,7 +162,7 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
 
     internal ushort AwardPremierBonus(ushort requested)
     {
-        ushort amount = (ushort)Math.Min(requested, state.Inventory.FreeSpaceForItem133(ItemId.PremierBall));
+        ushort amount = (ushort)Math.Min(requested, state.Inventory.FreeSpaceForItem(ItemId.PremierBall));
         if (amount > 0 && !state.Inventory.TryAdd(ItemId.PremierBall, amount))
             throw new InvalidOperationException("The BAG changed during the source mart continuation.");
         return amount;
@@ -171,7 +171,7 @@ public sealed partial class CampaignItemServices001(ApplicationGameState state)
     private bool SelectedStackFits008(ItemId item, ushort quantity, int? slot)
     {
         if (slot is null) return true;
-        var stack = state.Inventory.PocketStacks008(Describe(item).Pocket).ElementAtOrDefault(slot.Value);
+        var stack = state.Inventory.PocketStacks(Describe(item).Pocket).ElementAtOrDefault(slot.Value);
         return stack is not null && stack.Item == item && stack.Quantity >= quantity;
     }
 

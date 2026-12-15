@@ -39,11 +39,11 @@ internal static class CampaignRewards
         // Una partida puede conservar el recibo aunque aún falte cerrar el diálogo.
         if (!world.HasCommittedItem(receipt))
         {
-            var before = state.Inventory.CaptureCheckpoint104();
+            var before = state.Inventory.CaptureCheckpoint();
             if (!state.Inventory.TryAdd((ItemId)item, quantity)) return false;
             if (!world.TryCommitItem(receipt))
             {
-                state.Inventory.RestoreCheckpointInPlace008(before);
+                state.Inventory.RestoreCheckpointInPlace(before);
                 throw new InvalidOperationException("Conflicting gift receipt.");
             }
         }

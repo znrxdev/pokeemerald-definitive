@@ -69,7 +69,7 @@ public sealed record CampaignPokemonSummary005(
             ownerMatches ? location is null ? "gText_XNatureMetSomewhereAt" : "gText_XNatureMetAtYZ" :
             origin.MetGameVersion is > 0 and <= 5 && location is not null
                 ? "gText_XNatureProbablyMetAt" : "gText_XNatureObtainedInTrade";
-        bool? shiny = PokemonAppearanceRules002.IsShiny(member);
+        bool? shiny = PokemonAppearanceRules.IsShiny(member);
 
         var moves = member.Moves.Select(move =>
         {

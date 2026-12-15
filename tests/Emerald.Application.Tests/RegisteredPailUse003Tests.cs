@@ -39,11 +39,11 @@ public sealed class RegisteredPailUse003Tests
     }
 
     [Theory]
-    [InlineData(BerryStage002.Planted,1)]
-    [InlineData(BerryStage002.Sprouted,2)]
-    [InlineData(BerryStage002.Taller,4)]
-    [InlineData(BerryStage002.Flowering,8)]
-    public void RegisteredUseWatersTheExactStageBeforeTheOriginalCallbackWithoutRng(BerryStage002 stage, byte bit)
+    [InlineData(BerryStage.Planted,1)]
+    [InlineData(BerryStage.Sprouted,2)]
+    [InlineData(BerryStage.Taller,4)]
+    [InlineData(BerryStage.Flowering,8)]
+    public void RegisteredUseWatersTheExactStageBeforeTheOriginalCallbackWithoutRng(BerryStage stage, byte bit)
     {
         var s = BerryPlotInteraction002Tests.AtPlots(plantingPlot:1,pail:true,stage:stage);
         s.GameState.ToggleRegisteredKeyItem002(ItemId.WailmerPail);

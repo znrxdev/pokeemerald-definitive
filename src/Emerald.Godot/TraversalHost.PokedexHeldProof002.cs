@@ -14,7 +14,7 @@ public partial class TraversalHost
     private string PokedexHeldResources002() => JsonSerializer.Serialize(new
     {
         Party = _session.Party.Snapshot(), _session.GameState.RandomState, _session.GameState.PlayerIdentity,
-        Inventory = _session.GameState.Inventory.CaptureCheckpoint104(), _session.GameState.Wallet.Money,
+        Inventory = _session.GameState.Inventory.CaptureCheckpoint(), _session.GameState.Wallet.Money,
         Acquisition = _session.GameState.CampaignServices005!.Acquisition006!.Capture(),
         Storage = _session.GameState.CampaignServices005.Storage.Snapshot(), World = _session.WorldSnapshot
     });

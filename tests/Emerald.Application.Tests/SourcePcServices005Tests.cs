@@ -13,14 +13,14 @@ public sealed class SourcePcServices005Tests
     public void NativeCaptureAndPcPlacementHaveDifferentPpContracts()
     {
         var member=Mon(1) with {CurrentHp=1,Status=new(PrimaryStatusCondition.Paralysis)};
-        var captured=new PokemonStorageState067();captured.Deposit(new(0,0),member);
+        var captured=new PokemonStorageState();captured.Deposit(new(0,0),member);
         Assert.Equal(new byte[]{56,40},captured.Get(new(0,0))!.Moves.Select(move=>move.CurrentPp));
         Assert.Equal(1,captured.Get(new(0,0))!.CurrentHp);
-        var placed=new PokemonStorageState067();placed.PlaceFromPc005(new(0,0),member);
+        var placed=new PokemonStorageState();placed.PlaceFromPc(new(0,0),member);
         Assert.Same(member,placed.Get(new(0,0)));
         Assert.Equal(new byte[]{3,0},placed.Get(new(0,0))!.Moves.Select(move=>move.CurrentPp));
         Assert.Equal(PrimaryStatusCondition.Paralysis,placed.Get(new(0,0))!.Status.Condition);
-        Assert.Throws<InvalidOperationException>(()=>placed.PlaceFromPc005(new(0,1),member));
+        Assert.Throws<InvalidOperationException>(()=>placed.PlaceFromPc(new(0,1),member));
         Assert.Null(placed.Get(new(0,1)));
     }
     [Fact]
@@ -28,10 +28,10 @@ public sealed class SourcePcServices005Tests
     {
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);var owner=session.GameState.CampaignServices005!;
         var party=Mon(1);var reserve=Mon(2);session.Party.Add(party);session.Party.SelectActive(0);
-        owner.Storage.PlaceFromPc005(new(0,0),reserve with{CurrentHp=0});
+        owner.Storage.PlaceFromPc(new(0,0),reserve with{CurrentHp=0});
         Assert.Throws<InvalidOperationException>(()=>owner.SwapPartyWithBox005(0,new(0,0)));
         Assert.Same(party,session.Party.Active);Assert.Equal(2u,owner.Storage.Get(new(0,0))!.Personality);
-        owner.Storage.PlaceFromPc005(new(0,1),reserve with{Personality=3});
+        owner.Storage.PlaceFromPc(new(0,1),reserve with{Personality=3});
         var random=session.GameState.RandomState;owner.SwapPartyWithBox005(0,new(0,1));
         Assert.Equal(3u,session.Party.Active!.Personality);Assert.Same(party,owner.Storage.Get(new(0,1)));
         Assert.Equal(new byte[]{3,0},session.Party.Active.Moves.Select(move=>move.CurrentPp));
@@ -80,16 +80,16 @@ public sealed class SourcePcServices005Tests
     {
         var session=LegalNewGameTests.New();var owner=session.GameState.CampaignServices005!;
         var first=Mon(10);var boxed=Mon(11);session.Party.Add(first);session.Party.SelectActive(0);
-        owner.Storage.PlaceFromPc005(new(0,0),boxed);owner.WithdrawToSlot005(new(0,0),5);
+        owner.Storage.PlaceFromPc(new(0,0),boxed);owner.WithdrawToSlot005(new(0,0),5);
         Assert.Same(boxed,session.Party.Slots[5]);Assert.Null(session.Party.Slots[1]);Assert.Same(first,session.Party.Active);
-        session.Party.CompactForPc005();Assert.Same(boxed,session.Party.Slots[1]);Assert.Null(session.Party.Slots[5]);
+        session.Party.CompactForPc();Assert.Same(boxed,session.Party.Slots[1]);Assert.Null(session.Party.Slots[5]);
         Assert.Equal(new byte[]{3,0},boxed.Moves.Select(move=>move.CurrentPp));Assert.Same(first,session.Party.Active);
     }
     [Fact]
     public void SharedHeldItemServiceSupportsTheBoxWithoutChangingPokemonOrRandom()
     {
         var session=LegalNewGameTests.New();var state=session.GameState;var owner=state.CampaignServices005!;
-        var member=Mon(7);owner.Storage.PlaceFromPc005(new(0,0),member);var random=state.RandomState;
+        var member=Mon(7);owner.Storage.PlaceFromPc(new(0,0),member);var random=state.RandomState;
         var service=new CampaignItemServices001(state);
         Assert.False(service.ChangeHeld005(null,new(0,0),ItemId.Potion).Accepted);
         Assert.Same(member,owner.Storage.Get(new(0,0)));Assert.Equal(0,state.Inventory.Count(ItemId.Potion));
@@ -153,7 +153,7 @@ public sealed class SourcePcServices005Tests
     public void BoxSummaryInspectorDoesNotAdvertiseUnacceptedEditsAndShowsRealMoveDetails()
     {
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);
-        var member=Mon(30);session.GameState.CampaignServices005!.Storage.PlaceFromPc005(new(0,0),member);
+        var member=Mon(30);session.GameState.CampaignServices005!.Storage.PlaceFromPc(new(0,0),member);
         var random=session.GameState.RandomState;var menus=session.Events!.Menus001!;
         Assert.False(menus.Execute("pc-inspector","StorageMenu"));
         void Press(CampaignMenuCommand001 command=CampaignMenuCommand001.Confirm)=>Assert.True(menus.Handle(menus.Snapshot.Revision,command));

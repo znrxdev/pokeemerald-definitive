@@ -53,7 +53,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     private readonly int[] _bagScrolls=new int[5];
     private long _revision;
     private readonly CampaignItemServices001 _items=new(state);
-    private TvPurchase002[] _tvPurchases002=[new(0,0),new(0,0),new(0,0)];
+    private TvPurchase[] _tvPurchases002=[new(0,0),new(0,0),new(0,0)];
     internal SourceFieldItemUse002? FieldItems002 {get;init;}
     internal Func<int,SurfEligibility002>? SurfPermission002 {get;set;}
     internal Action<int>? SurfRequest002 {get;set;}
@@ -75,7 +75,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
     public bool EventOwned=>_eventOwner is not null;
     public string Page=>_page;
     private int[] Slots=>Enumerable.Range(0,PartyState.MaxPartySize).Where(i=>state.Party.Slots[i] is not null).ToArray();
-    private InventoryStack008[] BagStacks008=>state.Inventory.PocketStacks008(Pockets[_pocket]).ToArray();
+    private InventoryStack[] BagStacks008=>state.Inventory.PocketStacks(Pockets[_pocket]).ToArray();
     private ItemId[] Bag=>BagStacks008.Select(stack=>stack.Item).ToArray();
     private int _bagItemSlot008;
     private int SelectedBagQuantity008 => BagStacks008.ElementAtOrDefault(_bagItemSlot008) is {} stack &&
@@ -123,7 +123,7 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
                     if(currentMap is null||playerName is null||hasFlag is null||state.PlayerIdentity is null)
                         throw new InvalidOperationException("A native TV shop needs the real world/name/identity context.");
                     if(hasFlag("FLAG_SYS_GAME_CLEAR"))throw new NotSupportedException("Post-Champion shop news require their source contract.");
-                    _=SourceTelevisionRules002.ShopSection(currentMap());
+                    _=TelevisionRules.ShopSection(currentMap());
                 }
                 var items=stock?.ToArray() ?? (service=="Mart"?CampaignItemServices001.StockOldale(adventureStarted()).Select(row=>row.Item).ToArray():[]);
                 if(items.Length==0 || items.Distinct().Count()!=items.Length)
@@ -554,11 +554,11 @@ public sealed partial class CampaignMenuSession001(ApplicationGameState state,Fu
         {
             "Withdraw"=>_items.Withdraw(_pcSlot,(ushort)_quantity),"Deposit"=>_items.Deposit(_item,(ushort)_quantity,_bagItemSlot008),
             "TossPc"=>_items.Toss(_pcSlot,(ushort)_quantity,true),"Buy"=>_items.Buy(_martStock002!,_item,(ushort)_quantity),
-            "Sell"=>_items.Sell(_item,(ushort)_quantity,_bagItemSlot008),"TossBag"=>CampaignItemServices001.CanTransferLooseItem002(_item)&&state.Inventory.TryRemovePocketStack008(Pockets[_pocket],_bagItemSlot008,(ushort)_quantity)?new(true,"Items discarded."):new(false,"This item cannot be discarded."),
+            "Sell"=>_items.Sell(_item,(ushort)_quantity,_bagItemSlot008),"TossBag"=>CampaignItemServices001.CanTransferLooseItem002(_item)&&state.Inventory.TryRemovePocketStack(Pockets[_pocket],_bagItemSlot008,(ushort)_quantity)?new(true,"Items discarded."):new(false,"This item cannot be discarded."),
             _=>new(false,"Unreviewed transaction.")
         };
         if(result.Accepted&&_transaction=="Buy")
-            _tvPurchases002=SourceTelevisionRules002.RecordPurchase(_tvPurchases002,(ushort)_item,(ushort)_quantity);
+            _tvPurchases002=TelevisionRules.RecordPurchase(_tvPurchases002,(ushort)_item,(ushort)_quantity);
         if (result.Accepted && _transaction is "Buy" or "Sell")
             SourceSounds005?.Play(_eventOwner ?? "mart", "SE_SHOP");
         _pendingPremierBonus = result.PendingPremierBonus;

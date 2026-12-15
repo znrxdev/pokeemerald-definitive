@@ -92,14 +92,14 @@ internal static class CampaignEvolutionCodec105
         var replacements = party.Where(entry => slots.ContainsKey(entry.Member!.Personality))
             .Select(entry => (entry.Slot, Member: (entry.Member! with
                 { AbilitySlot105 = slots[entry.Member!.Personality] }).Validate())).ToArray();
-        PokemonStorageSnapshot067? restoredBox = checkpoint is null ? null : checkpoint with
+        PokemonStorageSnapshot? restoredBox = checkpoint is null ? null : checkpoint with
         {
             Members = checkpoint.Members.Select(entry => slots.TryGetValue(entry.Member.Personality, out var slot)
                 ? entry with { Member = (entry.Member with { AbilitySlot105 = slot }).Validate() } : entry).ToArray()
         };
         // Preflight the whole plan before updating the shared owners. Party IDs
         // and positions are identical, and SetSlot receives validated members.
-        if (restoredBox is not null) storage!.RestoreInPlace006(restoredBox);
+        if (restoredBox is not null) storage!.RestoreInPlace(restoredBox);
         foreach (var replacement in replacements) session.Party.SetSlot(replacement.Slot, replacement.Member);
     }
 
@@ -131,11 +131,11 @@ internal static class CampaignEvolutionCodec105
         var party = decoded.Domain.Party.OfType<SavedPokemonV1>();
         var boxed = decoded.Services?.BoxPokemon;
         if (decoded.Services is not null && (boxed is null ||
-            boxed.Length > SourceStorageRules067.BoxCount * SourceStorageRules067.BoxSize ||
+            boxed.Length > PokemonStorageRules.BoxCount * PokemonStorageRules.BoxSize ||
             boxed.Any(entry => entry?.Pokemon is null) ||
             boxed.Select(entry => (entry.Box, entry.Position)).Distinct().Count() != boxed.Length ||
-            boxed.Any(entry => entry.Box < 0 || entry.Box >= SourceStorageRules067.BoxCount ||
-                entry.Position < 0 || entry.Position >= SourceStorageRules067.BoxSize)))
+            boxed.Any(entry => entry.Box < 0 || entry.Box >= PokemonStorageRules.BoxCount ||
+                entry.Position < 0 || entry.Position >= PokemonStorageRules.BoxSize)))
             throw new InvalidDataException("Ability slots require valid saved PC slots.");
         var members = party.Concat(boxed?.Select(entry => entry.Pokemon) ?? Enumerable.Empty<SavedPokemonV1>()).ToArray();
         if (members.Select(member => member.Personality).Distinct().Count() != members.Length)
@@ -164,7 +164,7 @@ internal static class CampaignEvolutionCodec105
         foreach (var row in rows)
             if (row is null || !slots.TryAdd(row.Personality, row.Slot) ||
                 !members.TryGetValue(row.Personality, out var pokemon) ||
-                !SourceEvolutionRules105.ValidateAbilitySlot(pokemon.Species, pokemon.AbilityId, row.Slot))
+                !EvolutionRules.ValidateAbilitySlot(pokemon.Species, pokemon.AbilityId, row.Slot))
                 throw new InvalidDataException("Invalid, missing or duplicate Pokémon identity/ability-slot record.");
         return slots;
     }

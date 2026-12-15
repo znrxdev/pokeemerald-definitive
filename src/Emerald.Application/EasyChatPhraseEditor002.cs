@@ -12,7 +12,7 @@ public enum EasyChatMotion002
 
 public sealed record EasyChatEditorView002(string Owner, EasyChatPurpose002 Purpose, EasyChatPage002 Page,
     IReadOnlyList<ushort> Draft, int PhraseColumn, int PhraseRow, bool Alphabet,
-    IReadOnlyList<string> Groups, IReadOnlyList<EasyChatWord002> Words,
+    IReadOnlyList<string> Groups, IReadOnlyList<EasyChatWord> Words,
     int Column, int Row, int KeyboardScroll, int WordScroll, int PreviousScroll, bool Yes,
     EasyChatMotion002 Motion, int MotionTick, int MotionDuration, long Revision, long Tick);
 
@@ -23,12 +23,12 @@ internal sealed class EasyChatPhraseEditor002
     private static readonly int[][] LetterRows = [[1, 2, 3, 4, 5, 6, 0], [7, 8, 9, 10, 11, 12],
         [13, 14, 15, 16, 17, 18, 19], [20, 21, 22, 23, 24, 25, 26]];
     private const int VisibleRows = 4;
-    private readonly SourceEasyChatCatalog002 _catalog;
-    private readonly EasyChatUnlocks002 _unlocks;
-    private readonly IReadOnlyList<EasyChatGroup002> _groups;
+    private readonly EasyChatCatalog _catalog;
+    private readonly EasyChatUnlocks _unlocks;
+    private readonly IReadOnlyList<EasyChatGroup> _groups;
     private readonly IReadOnlyList<string> _groupNames;
     private readonly ushort[] _initial, _draft;
-    private IReadOnlyList<EasyChatWord002> _words = [];
+    private IReadOnlyList<EasyChatWord> _words = [];
     private readonly int _phraseRows;
     private int _phraseColumn, _phraseRow, _keyboardColumn, _keyboardRow, _keyboardScroll;
     private int _wordColumn, _wordRow, _wordScroll, _previousScroll;
@@ -41,7 +41,7 @@ internal sealed class EasyChatPhraseEditor002
     private long _revision, _tick;
 
     public EasyChatPhraseEditor002(string owner, EasyChatPurpose002 purpose, IReadOnlyList<ushort> initial,
-        EasyChatUnlocks002 unlocks, SourceEasyChatCatalog002? catalog = null)
+        EasyChatUnlocks unlocks, EasyChatCatalog? catalog = null)
     {
         if (string.IsNullOrWhiteSpace(owner)) throw new ArgumentException("A source screen needs a continuation owner.", nameof(owner));
         Owner = owner;
@@ -55,7 +55,7 @@ internal sealed class EasyChatPhraseEditor002
         if (initial.Count != (_phraseRows == 2 ? 4 : 9)) throw new ArgumentException("Unexpected source phrase length.", nameof(initial));
         _initial = initial.ToArray();
         _draft = initial.ToArray();
-        _catalog = catalog ?? SourceEasyChatCatalog002.Original;
+        _catalog = catalog ?? EasyChatCatalog.Original;
         _unlocks = unlocks;
         _groups = _catalog.AvailableGroups(unlocks);
         _groupNames = _groups.Select(group => group.Name).ToArray();
@@ -139,7 +139,7 @@ internal sealed class EasyChatPhraseEditor002
             case CampaignMenuCommand001.Start:
             case CampaignMenuCommand001.Confirm:
                 bool publish = Purpose == EasyChatPurpose002.Questionnaire ||
-                    _draft.Any(word => word != SourceEasyChatCatalog002.EmptyWord) && !_draft.SequenceEqual(_initial);
+                    _draft.Any(word => word != EasyChatCatalog.EmptyWord) && !_draft.SequenceEqual(_initial);
                 OpenPrompt(publish ? EasyChatPage002.ConfirmPrompt : EasyChatPage002.ExitPrompt, publish);
                 return true;
             case CampaignMenuCommand001.Up:
@@ -175,7 +175,7 @@ internal sealed class EasyChatPhraseEditor002
                 switch (_keyboardRow)
                 {
                     case 0: SwitchKeyboard(); break;
-                    case 1: _draft[_phraseRow * 2 + _phraseColumn] = SourceEasyChatCatalog002.EmptyWord; break;
+                    case 1: _draft[_phraseRow * 2 + _phraseColumn] = EasyChatCatalog.EmptyWord; break;
                     case 2: CloseKeyboard(); break;
                 }
                 return true;
@@ -323,7 +323,7 @@ internal sealed class EasyChatPhraseEditor002
         }
         if (_page == EasyChatPage002.DeleteAllPrompt)
         {
-            Array.Fill(_draft, SourceEasyChatCatalog002.EmptyWord);
+            Array.Fill(_draft, EasyChatCatalog.EmptyWord);
             _page = EasyChatPage002.Footer;
             Animate(EasyChatMotion002.Prompt, 2);
             return true;

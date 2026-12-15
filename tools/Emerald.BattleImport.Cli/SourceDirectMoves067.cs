@@ -1,3 +1,4 @@
+using Emerald.BattleImport;
 using Emerald.Core;
 using Emerald.Battle;
 using System.Text.RegularExpressions;

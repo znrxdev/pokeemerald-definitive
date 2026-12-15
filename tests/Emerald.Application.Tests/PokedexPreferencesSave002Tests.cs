@@ -34,7 +34,7 @@ public sealed class PokedexPreferencesSave002Tests
             CampaignAcquisitionState006.EmeraldUnlockedLinkFlags);
         return s.CreateGameSaveCandidate(domain,s.GameState.PlayerIdentity,
             services:s.CaptureCampaignServices005(),acquisition:history,
-            stacks008:s.GameState.Inventory.StackSnapshot008().ToArray(),
+            stacks008:s.GameState.Inventory.StackSnapshot().ToArray(),
             campaignBerries002:s.CaptureCampaignStateV2(),advanceBerryTime002:false);
     }
     private static void Press(CampaignMenuSession001 menu,CampaignMenuCommand001 command)
@@ -202,11 +202,11 @@ public sealed class PokedexPreferencesSave002Tests
         Assert.True(SourceSpeciesFacts.Entries.ContainsKey(SpeciesId.Ralts));
         foreach(var species in SourceSpeciesFacts.Entries.Keys)
         {
-            var checkpoint=new PokedexCheckpoint105(true,[species],[species]);
-            var copy=PokedexState.FromCheckpoint105(checkpoint);
+            var checkpoint=new PokedexCheckpoint(true,[species],[species]);
+            var copy=PokedexState.FromCheckpoint(checkpoint);
             Assert.Contains(species,copy.Seen);Assert.Contains(species,copy.Caught);
         }
-        Assert.Throws<InvalidDataException>(()=>PokedexState.FromCheckpoint105(new(true,[(SpeciesId)65535],[])));
-        Assert.Throws<InvalidDataException>(()=>PokedexState.FromCheckpoint105(new(true,[],[SpeciesId.Ralts])));
+        Assert.Throws<InvalidDataException>(()=>PokedexState.FromCheckpoint(new(true,[(SpeciesId)65535],[])));
+        Assert.Throws<InvalidDataException>(()=>PokedexState.FromCheckpoint(new(true,[],[SpeciesId.Ralts])));
     }
 }

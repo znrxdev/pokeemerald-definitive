@@ -7,7 +7,7 @@ namespace Emerald.Application;
 internal static class GameSaveValidation
 {
     private static readonly IReadOnlyDictionary<int, ValidatedMoveMetadata> KnownMoves = MoveParityCatalog.Entries.ToDictionary(p => (int)p.Metadata.Id, p => p.Metadata);
-    public static void Validate(GameSaveStateV1 state, WorldMapCatalogue maps, InventoryStack008[]? stacks008=null)
+    public static void Validate(GameSaveStateV1 state, WorldMapCatalogue maps, InventoryStack[]? stacks008=null)
     {
         if (state.Party is null || state.Party.Length != PartyState.MaxPartySize || state.ActiveSlot is < -1 or >= PartyState.MaxPartySize
             || state.ActiveSlot >= 0 && state.Party[state.ActiveSlot] is null)
@@ -24,7 +24,7 @@ internal static class GameSaveValidation
             || bag.Items.Any(i => i is null || i.Count == 0 || i.Id == 0 || (bag.SourcePocketProfile is null && !KnownItem(i.Id)))
             || bag.Items.Select(i => i.Id).Distinct().Count() != bag.Items.Length)
             throw new InvalidDataException("Invalid inventory items, quantities or capacity.");
-        _ = InventoryState.FromCheckpoint104(new(bag.DistinctItemCapacity, bag.Items.ToDictionary(i => (ItemId)i.Id, i => i.Count))
+        _ = InventoryState.FromCheckpoint(new(bag.DistinctItemCapacity, bag.Items.ToDictionary(i => (ItemId)i.Id, i => i.Count))
             { SourcePocketProfile133 = bag.SourcePocketProfile, SourceStacks008 = stacks008 });
         ValidateWorld(state.World ?? throw new InvalidDataException("Missing world."), maps);
         ValidateActors(state.Actors ?? throw new InvalidDataException("Missing source actors."), state.World, maps);

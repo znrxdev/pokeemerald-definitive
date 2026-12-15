@@ -9,8 +9,8 @@ public sealed record QuestionnaireAnswer002(ushort First, ushort Second, ushort 
     internal ushort[] Words() => [First, Second, Third, Fourth];
     internal void Validate()
     {
-        if (Words().Any(id => id != SourceEasyChatCatalog002.EmptyWord &&
-                !SourceEasyChatCatalog002.Original.Words.ContainsKey(id)))
+        if (Words().Any(id => id != EasyChatCatalog.EmptyWord &&
+                !EasyChatCatalog.Original.Words.ContainsKey(id)))
             throw new InvalidDataException("The questionnaire contains an unknown source word.");
     }
     internal static QuestionnaireAnswer002 FromPhrase(IReadOnlyList<ushort> words)

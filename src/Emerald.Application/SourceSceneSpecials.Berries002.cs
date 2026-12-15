@@ -19,7 +19,7 @@ internal sealed partial class SourceSceneSpecials
     internal void BindBerryPlot002(string execution,SourceObjectEvent selected)
     {
         if(_berryPlot002 is not null) throw new InvalidOperationException("A berry plot already belongs to an event.");
-        if(!world.IsFreshNewGame || !state.Inventory.UsesSourcePockets133 || selected.Map!=world.CurrentMap ||
+        if(!world.IsFreshNewGame || !state.Inventory.UsesSourcePockets || selected.Map!=world.CurrentMap ||
             world.Maps.Find(selected.Map)?.Objects.SingleOrDefault(o=>o.LocalId==selected.LocalId)?.BerryPlotId002 is not {} id)
             throw new NotSupportedException("A source berry event needs its original plot and campaign bag.");
         _berryPlot002=new(execution,selected.Map,selected.LocalId,id);
@@ -44,9 +44,9 @@ internal sealed partial class SourceSceneSpecials
         var plot=RequireBerryPlot002(execution);
         return special switch
         {
-            "PlayerHasBerries"=>state.Inventory.PocketStacks008("POCKET_BERRIES").Count>0?1:0,
+            "PlayerHasBerries"=>state.Inventory.PocketStacks("POCKET_BERRIES").Count>0?1:0,
             "PlayerHasMulch"=>0, // Effective OW_BERRY_MULCH_USAGE is FALSE.
-            "CanWaterBerryPlot"=>world.BerryPlot002(plot.PlotId).Stage is >=BerryStage002.Planted and <=BerryStage002.Flowering?1:0,
+            "CanWaterBerryPlot"=>world.BerryPlot002(plot.PlotId).Stage is >=BerryStage.Planted and <=BerryStage.Flowering?1:0,
             _=>throw new NotSupportedException("Unknown source berry query: "+special)
         };
     }
@@ -66,13 +66,13 @@ internal sealed partial class SourceSceneSpecials
                 ReadBerryPlot002(plot,tree);
                 return true;
             case "ObjectEventInteractionGetBerryName":
-                world.SetTextVariable("STR_VAR_1",SourceBerryCatalog002.Get(tree.Berry).Name);
+                world.SetTextVariable("STR_VAR_1",BerryCatalog.Get(tree.Berry).Name);
                 return true;
             case "ObjectEventInteractionGetBerryCountString":
                 var item=BerryItem002(tree);
                 world.SetVar("VAR_0x8006",item.Id);
                 world.SetVar("VAR_RESULT",0);
-                world.SetTextVariable("STR_VAR_1",tree.Stage==BerryStage002.Ripe && tree.Yield!=1?item.Plural:item.Name);
+                world.SetTextVariable("STR_VAR_1",tree.Stage==BerryStage.Ripe && tree.Yield!=1?item.Plural:item.Name);
                 return true;
             case "BufferBerryCare002":
                 if(string.IsNullOrWhiteSpace(argument) || argument.Any(c=>!char.IsAsciiLetter(c) && c!=' '))
@@ -92,18 +92,18 @@ internal sealed partial class SourceSceneSpecials
                 AddBerryDaily002("VAR_DAILY_PICKED_BERRIES",world.GetVar("VAR_0x8006"));
                 return true;
             case "ObjectEventInteractionRemoveBerryTree":
-                if(!_pickedBerry002 || tree!=BerryTreeState002.Empty) throw new InvalidOperationException("Harvest did not empty this plot.");
+                if(!_pickedBerry002 || tree!=BerryTreeState.Empty) throw new InvalidOperationException("Harvest did not empty this plot.");
                 _pickedBerry002=false;
                 BerryJustPicked002?.Invoke(plot.PlotId);
                 return true;
             case "Bag_ChooseBerry":
-                if(tree.Stage!=BerryStage002.Empty) throw new InvalidOperationException("Planting requires empty soil.");
+                if(tree.Stage!=BerryStage.Empty) throw new InvalidOperationException("Planting requires empty soil.");
                 if(!Menus001.Execute(execution,"BerryPlantBag002")) return false;
                 _completedMenu005=(execution,special,Menus001.SourceMenuResult005);
                 return true;
             case "PrepareBerryPlant002":
                 var selected=(ItemId)checked((ushort)world.GetVar("VAR_ITEM_ID"));
-                if(tree.Stage!=BerryStage002.Empty || SourceBerryCatalog002.ForItem(selected) is null || state.Inventory.Count(selected)==0)
+                if(tree.Stage!=BerryStage.Empty || BerryCatalog.ForItem(selected) is null || state.Inventory.Count(selected)==0)
                     throw new InvalidOperationException("The chosen berry is not available for this empty plot.");
                 if(world.GetVar("GAME_STAT_GAME_STAT_PLANTED_BERRIES")==int.MaxValue)
                     throw new InvalidOperationException("The planting statistic is out of range.");
@@ -118,7 +118,7 @@ internal sealed partial class SourceSceneSpecials
             case "ObjectEventInteractionWaterBerryTree":
                 if(state.Inventory.Count(ItemId.WailmerPail)==0)
                     throw new InvalidOperationException("Watering requires the owned Wailmer Pail.");
-                var watering=BerryGrowthRules002.Water(tree);
+                var watering=BerryGrowthRules.Water(tree);
                 if(!watering.Applied) throw new InvalidOperationException("The current berry stage cannot be watered.");
                 world.SetBerryPlot002(plot.PlotId,watering.Tree);
                 return true;
@@ -129,12 +129,12 @@ internal sealed partial class SourceSceneSpecials
         }
     }
 
-    private static SourceBerryItem002 BerryItem002(BerryTreeState002 tree)=>
-        SourceBerryItemCatalog002.Get((ItemId)SourceBerryCatalog002.Get(tree.Berry).ItemId);
+    private static BerryItem BerryItem002(BerryTreeState tree)=>
+        BerryItemCatalog.Get((ItemId)BerryCatalog.Get(tree.Berry).ItemId);
 
-    private void ReadBerryPlot002(BerryPlotBinding002 plot,BerryTreeState002 tree)
+    private void ReadBerryPlot002(BerryPlotBinding002 plot,BerryTreeState tree)
     {
-        if(tree.StopGrowth) world.SetBerryPlot002(plot.PlotId,BerryGrowthRules002.Seen(tree));
+        if(tree.StopGrowth) world.SetBerryPlot002(plot.PlotId,BerryGrowthRules.Seen(tree));
         world.SetVar("VAR_0x8004",BerryIsSparkling002?.Invoke(plot.PlotId)==true?255:(int)tree.Stage);
         world.SetVar("VAR_0x8005",BitOperations.PopCount(tree.Watered));
         world.SetVar("VAR_0x8006",tree.Yield);
@@ -142,9 +142,9 @@ internal sealed partial class SourceSceneSpecials
         world.SetTextVariable("STR_VAR_1",item is null?"":tree.Yield==1?item.Name:item.Plural);
     }
 
-    private void PickBerryPlot002(string execution,BerryPlotBinding002 plot,BerryTreeState002 tree)
+    private void PickBerryPlot002(string execution,BerryPlotBinding002 plot,BerryTreeState tree)
     {
-        if(tree.Stage!=BerryStage002.Ripe) throw new InvalidOperationException("The selected berry tree is no longer ripe.");
+        if(tree.Stage!=BerryStage.Ripe) throw new InvalidOperationException("The selected berry tree is no longer ripe.");
         if(fanfare.Snapshot is {TaskActive:true} pending && pending.ExecutionId!=execution)
             throw new InvalidOperationException("Another event still owns the fanfare.");
         var item=(ItemId)BerryItem002(tree).Id;
@@ -155,17 +155,17 @@ internal sealed partial class SourceSceneSpecials
         }
         // The source success branch removes the tree before its first
         // suspension. Commit capacity, full yield and soil together.
-        world.SetBerryPlot002(plot.PlotId,BerryTreeState002.Empty);
+        world.SetBerryPlot002(plot.PlotId,BerryTreeState.Empty);
         _pickedBerry002=true;
         world.SetVar("VAR_0x8004",1);
     }
 
-    private void PlantBerryPlot002(BerryPlotBinding002 plot,BerryTreeState002 tree)
+    private void PlantBerryPlot002(BerryPlotBinding002 plot,BerryTreeState tree)
     {
-        if(_preparedPlant002 is not {} item || tree.Stage!=BerryStage002.Empty ||
-            world.GetVar("VAR_ITEM_ID")!=(ushort)item || SourceBerryCatalog002.ForItem(item) is not {} berry)
+        if(_preparedPlant002 is not {} item || tree.Stage!=BerryStage.Empty ||
+            world.GetVar("VAR_ITEM_ID")!=(ushort)item || BerryCatalog.ForItem(item) is not {} berry)
             throw new InvalidOperationException("The planting transaction no longer matches this plot.");
-        var planted=BerryGrowthRules002.Plant(berry.Id);
+        var planted=BerryGrowthRules.Plant(berry.Id);
         // BagPocket_RemoveItem starts at the first matching pile, even if the
         // planting selector highlighted a later pile of the same berry.
         if(!state.Inventory.TryRemove(item,1))

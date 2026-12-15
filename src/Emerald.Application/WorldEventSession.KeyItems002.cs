@@ -9,7 +9,7 @@ public sealed partial class WorldEventSession
     private const string NoRegisteredItemEvent002 = "EventScript_SelectWithoutRegisteredItem";
     private const string DadsAdviceEvent002 = "ItemUseOnField_DadsAdvice003";
     private ApplicationGameState? _keyItemState002;
-    private (SourceObjectEvent Object, int Plot, BerryTreeState002 Before, BerryTreeState002 Watered)? _preparedPail002;
+    private (SourceObjectEvent Object, int Plot, BerryTreeState Before, BerryTreeState Watered)? _preparedPail002;
 
     private void BindKeyItemUse002(ApplicationGameState? state)
     {
@@ -34,11 +34,11 @@ public sealed partial class WorldEventSession
             return Result(false, "CannotUseHere");
         if (actor?.Definition.GraphicsId == "OBJ_EVENT_GFX_SUDOWOODO")
             return Result(false, "UnsupportedSudowoodoFieldUse");
-        if (!_world.IsFreshNewGame || !_keyItemState002.Inventory.UsesSourcePockets133 ||
+        if (!_world.IsFreshNewGame || !_keyItemState002.Inventory.UsesSourcePockets ||
             actor is null || actor.Definition.ScriptSymbol != "BerryTreeScript" || definition?.BerryPlotId002 is not { } plot)
             return Result(false, "CannotUseHere");
         var before = _world.BerryPlot002(plot);
-        var water = BerryGrowthRules002.Water(before);
+        var water = BerryGrowthRules.Water(before);
         if (!water.Applied) return Result(false, "CannotUseHere");
         // Validate the complete original callback and its messages before
         // TryToWaterBerryTree's pre-callback mutation.

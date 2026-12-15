@@ -31,7 +31,7 @@ public sealed class SourceItemBall002Tests
         var pokemon=new PersistentPokemon(SpeciesId.Mudkip,5,
             ExperienceTables.For(SpeciesCatalog.Get(SpeciesId.Mudkip).GrowthRate,5),NatureId.Hardy,IndividualValues.Max,new(),67);
         party.Add(PartyPokemon.Create(123,pokemon,[new(33,35,35)]));party.SelectActive(0);
-        var owner=new ApplicationGameState(party,new Sfc32Random(17).Capture(),new(2700),bag??InventoryState.CreateSourcePockets133());
+        var owner=new ApplicationGameState(party,new Sfc32Random(17).Capture(),new(2700),bag??InventoryState.CreateSourcePockets());
         var session=new TraversalSession(new([map]),map.Id,11,14,Facing.Down,eventContent:content,gameState:owner,options:new(TextSpeed.Instant));
         session.Events!.Sounds!.ReadPlayback=()=>new(false,false); // explicit headless playback input, runtime is validated separately.
         return session;
@@ -93,14 +93,14 @@ public sealed class SourceItemBall002Tests
     [Fact]
     public void FullBagKeepsActorFlagPilesAndRngAndRunsTheOriginalFailureBranch()
     {
-        var bag=InventoryState.CreateSourcePockets133();
+        var bag=InventoryState.CreateSourcePockets();
         Assert.True(bag.TryAdd(ItemId.Potion,29970)); // source30 physical ITEM slots,999 each.
-        var before=JsonSerializer.Serialize(bag.CaptureCheckpoint104());
+        var before=JsonSerializer.Serialize(bag.CaptureCheckpoint());
         var s=Create(bag:bag);var random=s.GameState.RandomState;
         var messages=Run(s);
         Assert.Equal("Obtained the Potion!",messages["gText_ObtainedTheItem"]);
         Assert.Equal("Too bad!\nThe BAG is full…",messages["gText_TooBadBagIsFull"]);
-        Assert.Equal(before,JsonSerializer.Serialize(bag.CaptureCheckpoint104()));
+        Assert.Equal(before,JsonSerializer.Serialize(bag.CaptureCheckpoint()));
         Assert.DoesNotContain("FLAG_ITEM_ROUTE_102_POTION",s.WorldSnapshot.Flags);
         Assert.Contains(s.Actors,actor=>actor.LocalId=="LOCALID_6"&&!actor.IsInvisible);
         Assert.Empty(s.CaptureGameSave().World.ItemLedger);
@@ -122,9 +122,9 @@ public sealed class SourceItemBall002Tests
     public void UnrepresentedTemplateIsRejectedBeforeItemsFlagsOrFanfare(string item,byte amount,string flag,string map)
     {
         var s=Create(item,amount,map,flag:flag);
-        var before=JsonSerializer.Serialize(s.GameState.Inventory.CaptureCheckpoint104());
+        var before=JsonSerializer.Serialize(s.GameState.Inventory.CaptureCheckpoint());
         Assert.False(EventProductCommands.Activate(s).Accepted);
-        Assert.Equal(before,JsonSerializer.Serialize(s.GameState.Inventory.CaptureCheckpoint104()));
+        Assert.Equal(before,JsonSerializer.Serialize(s.GameState.Inventory.CaptureCheckpoint()));
         s.Tick(null);
         Assert.Empty(s.CaptureGameSave().World.ItemLedger);
         Assert.DoesNotContain("FLAG_ITEM_ROUTE_102_POTION",s.WorldSnapshot.Flags);
@@ -178,7 +178,7 @@ public sealed class SourceItemBall002Tests
         Assert.False(EventProductCommands.Activate(s).Accepted);
         s.Tick(null);
         Assert.Empty(s.GameState.Inventory.Snapshot());
-        Assert.False(s.GameState.Inventory.UsesSourcePockets133);
+        Assert.False(s.GameState.Inventory.UsesSourcePockets);
         Assert.DoesNotContain("FLAG_ITEM_ROUTE_102_POTION",s.WorldSnapshot.Flags);
         Assert.Single(s.Actors);
         Assert.Empty(s.CaptureGameSave().World.ItemLedger);

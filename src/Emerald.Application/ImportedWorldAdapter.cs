@@ -59,10 +59,10 @@ public static class ImportedWorldAdapter
         if(Str(row,"graphics_id")!="OBJ_EVENT_GFX_BERRY_TREE" || Str(row,"script")!="BerryTreeScript")
             throw new InvalidDataException("Unreviewed source berry plot actor.");
         var value=row.GetProperty("trainer_sight_or_berry_tree_id");
-        if(value.ValueKind==JsonValueKind.String && SourceBerryCatalog002.Plots.TryGetValue(value.GetString()!,out var named))
+        if(value.ValueKind==JsonValueKind.String && BerryCatalog.Plots.TryGetValue(value.GetString()!,out var named))
             return named;
         int id=Int(row,"trainer_sight_or_berry_tree_id");
-        return id is >=0 and <SourceBerryCatalog002.PlotCount ? id :
+        return id is >=0 and <BerryCatalog.PlotCount ? id :
             throw new InvalidDataException("Berry plot ID is out of source range.");
     }
     private static int WarpId(JsonElement w) => w.GetProperty("dest_warp_id").ValueKind==JsonValueKind.String && w.GetProperty("dest_warp_id").GetString()=="WARP_ID_DYNAMIC" ? 0x7F : Int(w,"dest_warp_id");

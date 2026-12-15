@@ -10,16 +10,16 @@ public sealed record GameSaveV2Identity(string Format, int SchemaVersion, string
 
 internal sealed record DecodedGameSave001(GameSaveStateV1 Domain, PlayerTrainerIdentity001? PlayerIdentity, int SchemaVersion,CampaignStateV1? Campaign=null, CampaignServicesState005? Services=null, CampaignAcquisitionCheckpoint006? Acquisition=null)
 {
-    public Emerald.Core.InventoryStack008[]? BagStacks008 { get; init; }
+    public Emerald.Core.InventoryStack[]? BagStacks008 { get; init; }
     public CampaignStateV2? CampaignBerries002 { get; init; }
     public PokedexSettings002? PokedexPreferences002 { get; init; }
     public EasyChatProfile002? EasyChatProfile002 { get; init; }
-    public SavedCampaignMail002? WrittenMail002 { get; init; }
+    public SavedCampaignMail002? WrittenMail { get; init; }
     public Emerald.Core.ItemId? RegisteredKeyItem002 {get;init;}
     public long? LastBerryUpdateSeconds002 { get; init; }
     public QuestionnaireAnswer002? Questionnaire002 { get; init; }
     public CampaignDailyState002? DailyState002 {get;init;}
-    public Emerald.Core.TelevisionState002? Television002 {get;init;}
+    public Emerald.Core.TelevisionState? Television002 {get;init;}
     public SavedAbilitySlot105[]? AbilitySlots105 {get;init;}
     public SavedAbilityKnowledge107[]? AbilityKnowledge107 { get; init; }
     public uint? FollowerPersonality { get; init; }
@@ -80,7 +80,7 @@ internal static class GameSaveIdentityCodec001
             return CampaignEasyChatSaveCodec002.Encode(session);
         if (session.IsCampaign) return session.GameState.PokedexPreferences002 is null
             ? CampaignBerrySaveCodec002.Encode(session) : CampaignPokedexSaveCodec002.Encode(session);
-        if (session.GameState.Inventory.RequiresStackSave008)
+        if (session.GameState.Inventory.RequiresStackSave)
             return CampaignBagSaveCodec008.Encode(session);
         if (session.GameState.CampaignServices005?.Acquisition006 is not null)
             return CampaignAcquisitionSaveCodec006.Encode(session);

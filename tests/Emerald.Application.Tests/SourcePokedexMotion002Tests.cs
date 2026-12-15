@@ -55,8 +55,8 @@ public sealed class SourcePokedexMotion002Tests
     public void PageClockResetsOnReentryAndDoesNotAdvanceBehindAnInfoPage()
     {
         var history=new PokedexState();history.Grant();history.RegisterCaught(SpeciesId.Mudkip);
-        var before=history.CaptureCheckpoint105();
-        var dex=new PokedexSession002(PokedexCatalog002.Original,()=>history,()=>false);
+        var before=history.CaptureCheckpoint();
+        var dex=new PokedexSession002(PokedexCatalog.Original,()=>history,()=>false);
         Assert.True(dex.Open());Assert.Equal(0,dex.Snapshot.ListAnimationTick002);
         for(int i=0;i<35;i++)dex.Tick();
         Assert.Equal(3,dex.Snapshot.ListAnimationTick002);
@@ -76,7 +76,7 @@ public sealed class SourcePokedexMotion002Tests
         for(int i=0;i<50;i++)dex.Tick();
         Assert.Null(dex.Snapshot.InfoTransition002);
         Assert.Equal(0,dex.Snapshot.ListAnimationTick002);
-        Assert.Equal(before.Seen,history.CaptureCheckpoint105().Seen);
-        Assert.Equal(before.Caught,history.CaptureCheckpoint105().Caught);
+        Assert.Equal(before.Seen,history.CaptureCheckpoint().Seen);
+        Assert.Equal(before.Caught,history.CaptureCheckpoint().Caught);
     }
 }

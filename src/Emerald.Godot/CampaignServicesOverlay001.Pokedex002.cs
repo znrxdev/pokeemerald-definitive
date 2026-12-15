@@ -230,8 +230,8 @@ public partial class CampaignServicesOverlay001
         }
     }
 
-    private void DrawDexArea(PokedexHabitatView002 habitat, PokedexAreaGlowView002 glow,
-        PokedexHabitatMarker002? player, PlayerAvatar avatar)
+    private void DrawDexArea(PokedexHabitatView habitat, PokedexAreaGlowView002 glow,
+        PokedexHabitatMarker? player, PlayerAvatar avatar)
     {
 #if DEBUG
         PokedexAreaRenderedFrame002 = glow;
@@ -261,7 +261,7 @@ public partial class CampaignServicesOverlay001
             foreach (var marker in habitat.Markers) DexObjArt("area-marker", marker.X - 8, marker.Y - 8);
     }
 
-    private void DrawPokedexPlayerMarker002(PokedexHabitatMarker002? marker, PlayerAvatar avatar)
+    private void DrawPokedexPlayerMarker002(PokedexHabitatMarker? marker, PlayerAvatar avatar)
     {
         if (marker is not { } position) return;
         var icon = GD.Load<Texture2D>("res://RegionMapOriginal008/" +

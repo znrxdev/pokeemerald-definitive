@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 namespace Emerald.Core;
 
+public readonly record struct MoveState(int MoveId, byte CurrentPp, byte MaxPp);
+
 /// <summary>
 /// Save-facing party member state. Expansion's stable per-mon identity is the
 /// personality value; battle-local stat stages and volatile effects do not live here.
@@ -13,26 +15,51 @@ public sealed record PartyPokemon(
     PersistentStatus Status)
 {
     /// <summary>Absent in legacy data; populated explicitly for source-owned campaign acquisitions.</summary>
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
-    public uint? OriginalTrainerId {get;init;}
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public uint? OriginalTrainerId
+    {
+        get; init;
+    }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public PokemonOrigin005? Origin005 { get; init; }
+    public PokemonOrigin? Origin005
+    {
+        get; init;
+    }
 
     /// <summary>Null means the source species name is displayed. The saved
     /// nickname is deliberately separate from PersistentPokemon.Species.</summary>
-    public string? Nickname { get; init; }
-    public ItemId? HeldItem { get; init; }
+    public string? Nickname
+    {
+        get; init;
+    }
+    public ItemId? HeldItem
+    {
+        get; init;
+    }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public WrittenMail002? HeldMail002 { get; init; }
+    public WrittenMail? HeldMail002
+    {
+        get; init;
+    }
     /// <summary>Native packed strain/days byte. Null preserves absent legacy ownership.</summary>
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]public byte? Pokerus {get;init;}
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public byte? Pokerus
+    {
+        get; init;
+    }
     /// <summary>Explicit native ability slot recorded prospectively. Legacy identity keeps null.</summary>
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
-    public byte? AbilitySlot105 { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public byte? AbilitySlot105
+    {
+        get; init;
+    }
     /// <summary>Prospective bound on possible native slots. Null retains unknown legacy history.</summary>
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
-    public byte? AbilitySlotMask107 { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public byte? AbilitySlotMask107
+    {
+        get; init;
+    }
 
     public ushort MaxHp => Pokemon.CalculateStats().Hp;
     public bool IsFainted => CurrentHp == 0;
@@ -42,16 +69,21 @@ public sealed record PartyPokemon(
         if (Pokemon.HasBattleForm)
             throw new InvalidDataException("A temporary battle form cannot occupy a party or PC slot.");
         if (AbilitySlot105 is { } slot &&
-            !SourceEvolutionRules105.ValidateAbilitySlot(Pokemon.Species, Pokemon.AbilityId, slot))
+            !EvolutionRules.ValidateAbilitySlot(Pokemon.Species, Pokemon.AbilityId, slot))
             throw new InvalidDataException("The explicit ability slot disagrees with its species and ability.");
         if (AbilitySlotMask107 is { } mask &&
-            !SourceEvolutionRules105.ValidateAbilitySlotMask107(Pokemon.Species, Pokemon.AbilityId, mask, AbilitySlot105))
+            !EvolutionRules.ValidateAbilitySlotMask(Pokemon.Species, Pokemon.AbilityId, mask, AbilitySlot105))
             throw new InvalidDataException("The ability-slot possibility mask is incompatible with its current identity.");
-        if (Moves.Count > 4) throw new ArgumentOutOfRangeException(nameof(Moves), "Expansion parties have at most four moves per Pokémon.");
-        if (CurrentHp > MaxHp) throw new ArgumentOutOfRangeException(nameof(CurrentHp));
-        if (Moves.Any(move => move.CurrentPp > move.MaxPp)) throw new ArgumentException("Current PP cannot exceed max PP.", nameof(Moves));
-        if (Moves.Select(move => move.MoveId).Distinct().Count() != Moves.Count) throw new ArgumentException("Duplicate moves are not valid in a party slot.", nameof(Moves));
-        if (Nickname is not null) NicknameRules.Validate(Nickname);
+        if (Moves.Count > 4)
+            throw new ArgumentOutOfRangeException(nameof(Moves), "Expansion parties have at most four moves per Pokémon.");
+        if (CurrentHp > MaxHp)
+            throw new ArgumentOutOfRangeException(nameof(CurrentHp));
+        if (Moves.Any(move => move.CurrentPp > move.MaxPp))
+            throw new ArgumentException("Current PP cannot exceed max PP.", nameof(Moves));
+        if (Moves.Select(move => move.MoveId).Distinct().Count() != Moves.Count)
+            throw new ArgumentException("Duplicate moves are not valid in a party slot.", nameof(Moves));
+        if (Nickname is not null)
+            NicknameRules.Validate(Nickname);
         if (HeldMail002 is { } mail && (HeldItem != mail.Item || Origin005?.IsEgg == true))
             throw new InvalidDataException("The letter does not match the party carrier and held item.");
         if (Origin005 is { } origin)
@@ -63,11 +95,14 @@ public sealed record PartyPokemon(
         return this;
     }
 
+    internal IReadOnlyList<MoveState> RestoredMoves() =>
+        Array.AsReadOnly(Moves.Select(move => move with { CurrentPp = move.MaxPp }).ToArray());
+
     public PartyPokemon Heal() => this with
     {
         CurrentHp = MaxHp,
         Status = default,
-        Moves = Array.AsReadOnly(Moves.Select(move => move with { CurrentPp = move.MaxPp }).ToArray())
+        Moves = RestoredMoves()
     };
 
     public PartyPokemon WithNickname(string? nickname) => this with { Nickname = NicknameRules.Normalize(nickname) };
@@ -81,7 +116,10 @@ public sealed record PartyPokemon(
         ItemId? heldItem = null)
     {
         var member = new PartyPokemon(personality, pokemon, currentHp ?? pokemon.CalculateStats().Hp, moves.ToArray(), status);
-        return member.Validate() with { HeldItem = heldItem };
+        return member.Validate() with
+        {
+            HeldItem = heldItem
+        };
     }
 }
 
@@ -98,9 +136,16 @@ public sealed record PartyPokemonSnapshot(
     bool Fainted,
     string? Nickname)
 {
-    public ItemId? HeldItem { get; init; }
+    public ItemId? HeldItem
+    {
+        get; init;
+    }
     /// <summary>Native packed strain/days byte. Null preserves absent legacy ownership.</summary>
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]public byte? Pokerus {get;init;}
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public byte? Pokerus
+    {
+        get; init;
+    }
 }
 
 // HeldItem is an init-only extension so existing snapshot consumers remain
@@ -113,7 +158,7 @@ public sealed record PartyStateSnapshot(int ActiveSlot, IReadOnlyList<PartyPokem
 /// Ordered six-slot party boundary matching Expansion's PARTY_SIZE. Empty slots
 /// are represented explicitly; mutation is limited to validated slot operations.
 /// </summary>
-public sealed partial class PartyState
+public sealed class PartyState
 {
     public const int MaxPartySize = 6;
     private readonly PartyPokemon?[] _slots = new PartyPokemon?[MaxPartySize];
@@ -121,10 +166,23 @@ public sealed partial class PartyState
 
     public PartyState(IEnumerable<PartyPokemon?>? slots = null)
     {
-        if (slots is null) return;
+        if (slots is null)
+            return;
         var initial = slots.ToArray();
-        if (initial.Length > MaxPartySize) throw new ArgumentOutOfRangeException(nameof(slots), "Expansion PARTY_SIZE is six.");
-        for (var i = 0; i < initial.Length; i++) SetSlot(i, initial[i]);
+        if (initial.Length > MaxPartySize)
+            throw new ArgumentOutOfRangeException(nameof(slots), "Expansion PARTY_SIZE is six.");
+        for (var i = 0; i < initial.Length; i++)
+            SetSlot(i, initial[i]);
+    }
+
+    /// <summary>Preserves a fainted active slot after a confirmed defeat; this is
+    /// restoration, not permission to select a fainted battler for a new action.</summary>
+    public static PartyState FromPersistentState(PartyPokemon?[] slots, int activeSlot)
+    {
+        if (slots.Length != MaxPartySize || activeSlot is < -1 or >= MaxPartySize
+            || activeSlot >= 0 && slots[activeSlot] is null)
+            throw new InvalidDataException("Invalid persistent party slots or active identity.");
+        return new PartyState(slots) { _activeSlot = activeSlot };
     }
 
     public int ActiveSlot => _activeSlot;
@@ -136,21 +194,25 @@ public sealed partial class PartyState
     {
         member.Validate();
         var slot = Array.FindIndex(_slots, memberAtSlot => memberAtSlot is null);
-        if (slot < 0) throw new InvalidOperationException("The party is full.");
-        SetSlot(slot, member);
+        if (slot < 0)
+            throw new InvalidOperationException("The party is full.");
+        AssignSlot(slot, member);
         return slot;
     }
 
     public void SetSlot(int slot, PartyPokemon? member)
     {
         ValidateSlot(slot);
-        if (member is not null)
-        {
-            member.Validate();
-            if (_slots.Where((_, index) => index != slot).Any(existing => existing?.Personality == member.Personality))
-                throw new InvalidOperationException($"Party identity 0x{member.Personality:X8} is already present.");
-        }
-        if (member is null && _activeSlot == slot) _activeSlot = -1;
+        AssignSlot(slot, member?.Validate());
+    }
+
+    private void AssignSlot(int slot, PartyPokemon? member)
+    {
+        if (member is not null && _slots.Where((_, index) => index != slot)
+            .Any(existing => existing?.Personality == member.Personality))
+            throw new InvalidOperationException($"Party identity 0x{member.Personality:X8} is already present.");
+        if (member is null && _activeSlot == slot)
+            _activeSlot = -1;
         _slots[slot] = member;
     }
 
@@ -162,27 +224,27 @@ public sealed partial class PartyState
             throw new InvalidOperationException("Party swap requires two occupied slots.");
 
         (_slots[first], _slots[second]) = (_slots[second], _slots[first]);
-        _activeSlot = Array.FindIndex(_slots, member => member is { IsFainted: false });
+        _activeSlot = FirstUsableSlot();
     }
 
-    public void RemoveAndCompact005(int slot)
+    public void RemoveAndCompact(int slot)
     {
-        ValidateSlot(slot);
-        if (_slots[slot] is null) throw new InvalidOperationException("Cannot remove an empty slot.");
-        uint? active = slot == _activeSlot ? null : Active?.Personality;
-        _slots[slot]=null;
-        Compact005(active);
+        RemoveForPc(slot);
+        CompactForPc();
     }
+
     /// <summary>Native PurgeMonOrBoxMon leaves a hole until the PC finishes its messages.</summary>
-    public void RemoveForPc005(int slot)
+    public void RemoveForPc(int slot)
     {
         ValidateSlot(slot);
-        if (_slots[slot] is null) throw new InvalidOperationException("Cannot remove an empty slot.");
+        if (_slots[slot] is null)
+            throw new InvalidOperationException("Cannot remove an empty slot.");
         _slots[slot] = null;
-        if (_activeSlot == slot) _activeSlot = Array.FindIndex(_slots, mon => mon is { IsFainted: false });
+        if (_activeSlot == slot)
+            _activeSlot = FirstUsableSlot();
     }
 
-    public void MoveToEmptySlotForPc005(int from, int to)
+    public void MoveToEmptySlotForPc(int from, int to)
     {
         ValidateSlot(from);
         ValidateSlot(to);
@@ -190,18 +252,20 @@ public sealed partial class PartyState
             throw new InvalidOperationException("PC placement requires an occupied source and an empty destination.");
         _slots[to] = member;
         _slots[from] = null;
-        if (_activeSlot == from) _activeSlot = to;
+        if (_activeSlot == from)
+            _activeSlot = to;
     }
-    public void CompactForPc005()=>Compact005(Active?.Personality);
-    private void Compact005(uint? active)
+
+    public void CompactForPc()
     {
+        uint? active = Active?.Personality;
         var remaining = _slots.OfType<PartyPokemon>().ToArray();
         Array.Clear(_slots);
         Array.Copy(remaining, _slots, remaining.Length);
         _activeSlot = Array.FindIndex(_slots, member => member is { IsFainted: false } &&
             member.Personality == active);
         if (_activeSlot < 0)
-            _activeSlot = Array.FindIndex(_slots, member => member is { IsFainted: false });
+            _activeSlot = FirstUsableSlot();
     }
 
     public void UpdateSlot(int slot, Func<PartyPokemon, PartyPokemon> update)
@@ -217,22 +281,26 @@ public sealed partial class PartyState
     /// <summary>Ordinary party portion of HealPlayerParty: HP, persistent status and stored PP capacity.</summary>
     public void HealAll()
     {
-        for(int i=0;i<MaxPartySize;i++)
-            if(_slots[i] is not null)
+        for (int i = 0; i < MaxPartySize; i++)
+            if (_slots[i] is not null)
                 UpdateSlot(i, member => member.Heal());
     }
 
     public bool TrySelectActive(int slot)
     {
-        if (!IsSelectable(slot)) return false;
+        if (!IsSelectable(slot))
+            return false;
         _activeSlot = slot;
         return true;
     }
 
     public void SelectActive(int slot)
     {
-        if (!TrySelectActive(slot)) throw new InvalidOperationException("The selected party slot is empty, fainted or invalid.");
+        if (!TrySelectActive(slot))
+            throw new InvalidOperationException("The selected party slot is empty, fainted or invalid.");
     }
+
+    private int FirstUsableSlot() => Array.FindIndex(_slots, member => member is { IsFainted: false });
 
     public bool IsSelectable(int slot) => slot >= 0 && slot < MaxPartySize && _slots[slot] is { IsFainted: false };
 
@@ -243,18 +311,23 @@ public sealed partial class PartyState
     {
         var slots = _slots.Select((member, slot) =>
         {
-            if (member is null) return (PartyPokemonSnapshot?)null;
+            if (member is null)
+                return (PartyPokemonSnapshot?)null;
             return new PartyPokemonSnapshot(slot, member.Personality, member.Pokemon.Species,
                 member.Pokemon.Level, member.Pokemon.Experience, member.CurrentHp, member.MaxHp,
                 member.Moves.ToArray(), member.Status, member.IsFainted, member.Nickname)
-            { HeldItem = member.HeldItem, Pokerus=member.Pokerus };
+            {
+                HeldItem = member.HeldItem,
+                Pokerus = member.Pokerus
+            };
         }).ToArray();
         return new PartyStateSnapshot(_activeSlot, slots);
     }
 
     private static void ValidateSlot(int slot)
     {
-        if (slot is < 0 or >= MaxPartySize) throw new ArgumentOutOfRangeException(nameof(slot));
+        if (slot is < 0 or >= MaxPartySize)
+            throw new ArgumentOutOfRangeException(nameof(slot));
     }
 }
 
@@ -265,7 +338,8 @@ public static class NicknameRules
 
     public static string? Normalize(string? nickname)
     {
-        if (nickname is null) return null;
+        if (nickname is null)
+            return null;
         Validate(nickname);
         return nickname;
     }

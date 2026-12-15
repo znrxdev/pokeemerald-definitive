@@ -19,13 +19,13 @@ public sealed class PokedexWaterHistory002Tests
         Assert.True(SpeciesCatalog.TryGetMetadata(id, out var metadata));
         Assert.Equal(id, metadata.Id);
         var species = (SpeciesId)id;
-        var checkpoint = new PokedexCheckpoint105(true, [species], caught ? [species] : []);
-        var restored = PokedexState.FromCheckpoint105(checkpoint);
+        var checkpoint = new PokedexCheckpoint(true, [species], caught ? [species] : []);
+        var restored = PokedexState.FromCheckpoint(checkpoint);
         Assert.True(restored.Obtained);
         Assert.Equal(checkpoint.Seen, restored.Seen.Order().ToArray());
         Assert.Equal(checkpoint.Caught, restored.Caught.Order().ToArray());
-        Assert.Equal(checkpoint.Seen, restored.CaptureCheckpoint105().Seen);
-        Assert.Equal(checkpoint.Caught, restored.CaptureCheckpoint105().Caught);
+        Assert.Equal(checkpoint.Seen, restored.CaptureCheckpoint().Seen);
+        Assert.Equal(checkpoint.Caught, restored.CaptureCheckpoint().Caught);
     }
 
     [Fact]
@@ -34,12 +34,12 @@ public sealed class PokedexWaterHistory002Tests
         var marill = (SpeciesId)183;
         foreach (var invalid in new[]
         {
-            new PokedexCheckpoint105(true, [(SpeciesId)0], []),
-            new PokedexCheckpoint105(true, [(SpeciesId)65535], []),
-            new PokedexCheckpoint105(true, [marill, marill], []),
-            new PokedexCheckpoint105(true, [marill], [marill, marill]),
-            new PokedexCheckpoint105(true, [], [marill])
+            new PokedexCheckpoint(true, [(SpeciesId)0], []),
+            new PokedexCheckpoint(true, [(SpeciesId)65535], []),
+            new PokedexCheckpoint(true, [marill, marill], []),
+            new PokedexCheckpoint(true, [marill], [marill, marill]),
+            new PokedexCheckpoint(true, [], [marill])
         })
-            Assert.Throws<InvalidDataException>(() => PokedexState.FromCheckpoint105(invalid));
+            Assert.Throws<InvalidDataException>(() => PokedexState.FromCheckpoint(invalid));
     }
 }

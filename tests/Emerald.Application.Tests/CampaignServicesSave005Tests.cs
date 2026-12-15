@@ -22,7 +22,7 @@ public sealed class CampaignServicesSave005Tests
         starter = starter with { Moves = starter.Moves.Select(m => m with { CurrentPp = 0 }).ToArray() };
         session.Party.Add(starter);
         session.Party.SelectActive(0);
-        var destination = new StorageSlot067(1, 3);
+        var destination = new StorageSlot(1, 3);
         Assert.Throws<InvalidOperationException>(() => services.Deposit(0, destination));
         Assert.Null(services.Storage.Get(destination));
         Assert.Same(starter, session.Party.Active);
@@ -36,7 +36,7 @@ public sealed class CampaignServicesSave005Tests
         // CopyMonToPC (capture) restores PP through a different entry operation.
         Assert.All(stored.Moves, m => Assert.Equal(0, m.CurrentPp));
         Assert.Equal(starter.Origin005, stored.Origin005);
-        var moved = new StorageSlot067(2, 7);
+        var moved = new StorageSlot(2, 7);
         services.Move(destination, moved);
         services.Storage.SelectBox(2);
 

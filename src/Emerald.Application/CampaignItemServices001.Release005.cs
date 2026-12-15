@@ -33,7 +33,7 @@ public static class SourceStorageReleaseRules005
 
 public sealed partial class CampaignItemServices001
 {
-    private PartyPokemon ReleaseMember005(int? partySlot,StorageSlot067? boxSlot,PartyPokemon expected)
+    private PartyPokemon ReleaseMember005(int? partySlot,StorageSlot? boxSlot,PartyPokemon expected)
     {
         if(partySlot.HasValue==boxSlot.HasValue)throw new ArgumentException("Select one Pokémon owner.");
         if(partySlot is <0 or >=PartyState.MaxPartySize)throw new ArgumentOutOfRangeException(nameof(partySlot));
@@ -41,7 +41,7 @@ public sealed partial class CampaignItemServices001
         if(member is null||!ReferenceEquals(member,expected))throw new InvalidOperationException("The selected Pokémon changed before release.");
         return member;
     }
-    public PcReleaseReview005 ReviewRelease005(int? partySlot,StorageSlot067? boxSlot,PartyPokemon expected,string map)
+    public PcReleaseReview005 ReviewRelease005(int? partySlot,StorageSlot? boxSlot,PartyPokemon expected,string map)
     {
         if(state.CampaignServices005 is null)throw new InvalidOperationException("This legacy save has no explicit campaign storage owner.");
         if(string.IsNullOrWhiteSpace(map)||!map.StartsWith("MAP_",StringComparison.Ordinal))
@@ -60,7 +60,7 @@ public sealed partial class CampaignItemServices001
         return new("Allowed",null);
     }
 
-    public CampaignItemResult001 ReleasePokemon005(int? partySlot,StorageSlot067? boxSlot,PartyPokemon expected,string map,bool fromHand=false)
+    public CampaignItemResult001 ReleasePokemon005(int? partySlot,StorageSlot? boxSlot,PartyPokemon expected,string map,bool fromHand=false)
     {
         var review=ReviewRelease005(partySlot,boxSlot,expected,map);
         if(review.Outcome!="Allowed")return new(false,review.Message??"The Pokémon came back; the native release restriction remains active.");
@@ -70,12 +70,12 @@ public sealed partial class CampaignItemServices001
         {
             // Native ReleaseMon ignores AddBagItem failure. Preserve this explicit
             // restriction instead of silently losing an item in a partial model.
-            var preview=InventoryState.FromCheckpoint104(state.Inventory.CaptureCheckpoint104());
+            var preview=InventoryState.FromCheckpoint(state.Inventory.CaptureCheckpoint());
             bool fits;try{fits=preview.TryAdd(item,1);}catch(NotSupportedException){fits=false;}
             if(!fits)return new(false,"Release cannot return the held item to this BAG; no Pokémon or item was changed.");
             if(!state.Inventory.TryAdd(item,1))throw new InvalidOperationException("BAG changed after release preflight.");
         }
-        if(partySlot is {} slot)state.Party.RemoveForPc005(slot);
+        if(partySlot is {} slot)state.Party.RemoveForPc(slot);
         else state.CampaignServices005!.Storage.Remove(boxSlot!.Value);
         return new(true,SourcePcUi005.StorageMessage005("MSG_WAS_RELEASED",expected.Nickname??SpeciesCatalog.Get(expected.Pokemon.Species).Name));
     }

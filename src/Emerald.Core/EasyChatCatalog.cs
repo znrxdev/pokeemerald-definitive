@@ -5,44 +5,44 @@ using System.Text.RegularExpressions;
 
 namespace Emerald.Core;
 
-public sealed record EasyChatWord002(ushort Id, string Symbol, string Text, bool Enabled,
+public sealed record EasyChatWord(ushort Id, string Symbol, string Text, bool Enabled,
     string SourcePath, int SourceLine);
-public sealed record EasyChatGroup002(byte Id, string Symbol, string Name, IReadOnlyList<ushort> Order);
-public sealed record EasyChatAlphabet002(string Name, IReadOnlyList<IReadOnlyList<ushort>> Alternatives);
+public sealed record EasyChatGroup(byte Id, string Symbol, string Name, IReadOnlyList<ushort> Order);
+public sealed record EasyChatAlphabet(string Name, IReadOnlyList<IReadOnlyList<ushort>> Alternatives);
 
 /// <summary>Explicit facts supplied by the campaign owner. A missing historical
 /// Pokédex or trendy bitfield must not be inferred from a campaign milestone.</summary>
-public sealed record EasyChatUnlocks002(IReadOnlySet<int> SeenNational, bool GameClear = false,
+public sealed record EasyChatUnlocks(IReadOnlySet<int> SeenNational, bool GameClear = false,
     bool National = false, bool TrendySayings = false, IReadOnlySet<int>? UnlockedTrendyIndices = null);
 
 /// <summary>The configured source vocabulary and original ordering. This is
 /// not the Battle move catalog and it grants no executable Battle handlers.</summary>
-public sealed class SourceEasyChatCatalog002
+public sealed class EasyChatCatalog
 {
     public const ushort EmptyWord = ushort.MaxValue;
     private const string Resource = "Emerald.Core.Data.easy-chat-catalog-002.json";
-    private static readonly Lazy<SourceEasyChatCatalog002> Source = new(() =>
+    private static readonly Lazy<EasyChatCatalog> Source = new(() =>
     {
-        using var stream = typeof(SourceEasyChatCatalog002).Assembly.GetManifestResourceStream(Resource)
+        using var stream = typeof(EasyChatCatalog).Assembly.GetManifestResourceStream(Resource)
             ?? throw new InvalidDataException("The source Easy Chat projection is absent.");
         using var reader = new StreamReader(stream);
         return Parse(reader.ReadToEnd());
     });
 
-    public static SourceEasyChatCatalog002 Original => Source.Value;
-    public IReadOnlyDictionary<ushort, EasyChatWord002> Words { get; }
-    public IReadOnlyList<EasyChatGroup002> Groups { get; }
-    public IReadOnlyList<EasyChatAlphabet002> Alphabet { get; }
+    public static EasyChatCatalog Original => Source.Value;
+    public IReadOnlyDictionary<ushort, EasyChatWord> Words { get; }
+    public IReadOnlyList<EasyChatGroup> Groups { get; }
+    public IReadOnlyList<EasyChatAlphabet> Alphabet { get; }
     public IReadOnlyList<ushort> DefaultProfile { get; }
     public IReadOnlyDictionary<string, string> SourceHashes { get; }
 
     private sealed record Group(byte Id, string Symbol, string Name, ushort[] Order);
     private sealed record Letter(string Name, ushort[][] Alternatives);
     private sealed record Document(int Schema, int PackingBits, int EmptyWord, Group[] Groups,
-        EasyChatWord002[] Words, Letter[] Alphabet, ushort[] DefaultProfile,
+        EasyChatWord[] Words, Letter[] Alphabet, ushort[] DefaultProfile,
         Dictionary<string, string> SourceHashes, Dictionary<string, string> ReusedInputs, string Scope);
 
-    private SourceEasyChatCatalog002(Document value)
+    private EasyChatCatalog(Document value)
     {
         if (value.Schema != 1 || value.PackingBits != 9 || value.EmptyWord != EmptyWord ||
             value.Groups is not { Length: 22 } || value.Words is not { Length: > 0 } ||
@@ -75,17 +75,17 @@ public sealed class SourceEasyChatCatalog002
             value.DefaultProfile.Any(id => !words.ContainsKey(id)))
             throw new InvalidDataException("Invalid alphabet alternatives or default profile.");
 
-        Words = new ReadOnlyDictionary<ushort, EasyChatWord002>(words);
+        Words = new ReadOnlyDictionary<ushort, EasyChatWord>(words);
         Groups = Array.AsReadOnly(value.Groups.OrderBy(group => group.Id).Select(group =>
-            new EasyChatGroup002(group.Id, group.Symbol, group.Name, Array.AsReadOnly(group.Order.ToArray()))).ToArray());
-        Alphabet = Array.AsReadOnly(value.Alphabet.Select(letter => new EasyChatAlphabet002(letter.Name,
+            new EasyChatGroup(group.Id, group.Symbol, group.Name, Array.AsReadOnly(group.Order.ToArray()))).ToArray());
+        Alphabet = Array.AsReadOnly(value.Alphabet.Select(letter => new EasyChatAlphabet(letter.Name,
             Array.AsReadOnly(letter.Alternatives.Select(options =>
                 (IReadOnlyList<ushort>)Array.AsReadOnly(options.ToArray())).ToArray()))).ToArray());
         DefaultProfile = Array.AsReadOnly(value.DefaultProfile.ToArray());
         SourceHashes = new ReadOnlyDictionary<string, string>(new Dictionary<string, string>(value.SourceHashes, StringComparer.Ordinal));
     }
 
-    public static SourceEasyChatCatalog002 Parse(string json)
+    public static EasyChatCatalog Parse(string json)
     {
         var value = JsonSerializer.Deserialize<Document>(json, new JsonSerializerOptions
         { PropertyNameCaseInsensitive = true, UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow })
@@ -93,31 +93,31 @@ public sealed class SourceEasyChatCatalog002
         return new(value);
     }
 
-    public IReadOnlyList<EasyChatGroup002> AvailableGroups(EasyChatUnlocks002 facts)
+    public IReadOnlyList<EasyChatGroup> AvailableGroups(EasyChatUnlocks facts)
     {
         ValidateFacts(facts);
         return Groups.Where(group => GroupAvailable(group.Id, facts)).ToArray();
     }
 
-    public IReadOnlyList<EasyChatWord002> WordsInGroup(byte group, EasyChatUnlocks002 facts)
+    public IReadOnlyList<EasyChatWord> WordsInGroup(byte group, EasyChatUnlocks facts)
     {
         if (group >= Groups.Count) throw new ArgumentOutOfRangeException(nameof(group));
         ValidateFacts(facts);
         return Groups[group].Order.Where(id => WordAvailable(id, facts)).Select(id => Words[id]).ToArray();
     }
 
-    public IReadOnlyList<EasyChatWord002> WordsByLetter(int letter, EasyChatUnlocks002 facts)
+    public IReadOnlyList<EasyChatWord> WordsByLetter(int letter, EasyChatUnlocks facts)
     {
         if (letter < 0 || letter >= Alphabet.Count) throw new ArgumentOutOfRangeException(nameof(letter));
         ValidateFacts(facts);
-        var result = new List<EasyChatWord002>();
+        var result = new List<EasyChatWord>();
         foreach (var alternatives in Alphabet[letter].Alternatives)
             foreach (ushort id in alternatives)
                 if (WordAvailable(id, facts)) { result.Add(Words[id]); break; }
         return result;
     }
 
-    public bool CanSelect(ushort id, EasyChatUnlocks002 facts)
+    public bool CanSelect(ushort id, EasyChatUnlocks facts)
     {
         ValidateFacts(facts);
         return id == EmptyWord || Words.ContainsKey(id) && WordAvailable(id, facts);
@@ -126,17 +126,17 @@ public sealed class SourceEasyChatCatalog002
     public string Text(ushort id) => id == EmptyWord ? "" : Words.TryGetValue(id, out var word)
         ? word.Text : throw new ArgumentOutOfRangeException(nameof(id));
 
-    private static void ValidateFacts(EasyChatUnlocks002 facts)
+    private static void ValidateFacts(EasyChatUnlocks facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(facts.SeenNational);
-        if (facts.SeenNational.Any(number => number < 1 || number > PokedexCatalog002.Original.National.Count) ||
+        if (facts.SeenNational.Any(number => number < 1 || number > PokedexCatalog.Original.National.Count) ||
             facts.TrendySayings && facts.UnlockedTrendyIndices is null ||
             facts.UnlockedTrendyIndices?.Any(index => index is < 0 or > 32) == true)
             throw new ArgumentException("Missing or invalid Easy Chat unlock facts.", nameof(facts));
     }
 
-    private static bool GroupAvailable(byte group, EasyChatUnlocks002 facts) => group switch
+    private static bool GroupAvailable(byte group, EasyChatUnlocks facts) => group switch
     {
         0 => facts.SeenNational.Count > 0,
         >= 1 and <= 16 => true,
@@ -146,14 +146,14 @@ public sealed class SourceEasyChatCatalog002
         _ => false
     };
 
-    private bool WordAvailable(ushort id, EasyChatUnlocks002 facts)
+    private bool WordAvailable(ushort id, EasyChatUnlocks facts)
     {
         var word = Words[id];
         byte group = (byte)(id >> 9);
         if (!GroupAvailable(group, facts)) return false;
         return group switch
         {
-            0 => PokedexCatalog002.Original.Species.TryGetValue((ushort)(id & 511), out var species) &&
+            0 => PokedexCatalog.Original.Species.TryGetValue((ushort)(id & 511), out var species) &&
                 facts.SeenNational.Contains(species.NationalNumber),
             // Effective source returns TRUE for the entire national group;
             // its extra restricted-species GET_SEEN call has no returned value.

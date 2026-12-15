@@ -15,8 +15,8 @@ public sealed class PcStorageGroup005Tests
         PartyPokemon Mon(uint identity) => PartyPokemon.Create(identity,
             new(SpeciesId.Mudkip,5,135,NatureId.Hardy,default,default,67),[new(33,3,56)]);
         var first=Mon(1);var last=Mon(2);var hole=Mon(3);var blocker=Mon(4);
-        storage.PlaceFromPc005(new(0,0),first);storage.PlaceFromPc005(new(0,2),last);
-        storage.PlaceFromPc005(new(1,3),hole);storage.PlaceFromPc005(new(1,5),blocker);
+        storage.PlaceFromPc(new(0,0),first);storage.PlaceFromPc(new(0,2),last);
+        storage.PlaceFromPc(new(1,3),hole);storage.PlaceFromPc(new(1,5),blocker);
         var before=storage.Snapshot().Members.ToArray();
         var rng=session.GameState.RandomState;
         var menu=session.Events!.Menus001!;
@@ -58,7 +58,7 @@ public sealed class PcStorageGroup005Tests
         PartyPokemon Mon(uint identity) => PartyPokemon.Create(identity,
             new(SpeciesId.Mudkip,5,135,NatureId.Hardy,default,default,67),[new(33,3,56)]);
         var a=Mon(11);var b=Mon(12);
-        storage.PlaceFromPc005(new(0,0),a);storage.PlaceFromPc005(new(0,1),b);
+        storage.PlaceFromPc(new(0,0),a);storage.PlaceFromPc(new(0,1),b);
         var menu=session.Events!.Menus001!;
         Assert.False(menu.Execute("pc-group-overlap","StorageMenu"));
         void Press(CampaignMenuCommand001 command)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));

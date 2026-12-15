@@ -143,7 +143,7 @@ public partial class TraversalHost
         _surfBannerRight002.Visible = width > left;
         _surfMon002!.Visible = effect.MonVisible;
         if (!effect.MonVisible) return;
-        if (!PokedexCatalog002.Original.TrySpecies(effect.Species, out var species))
+        if (!PokedexCatalog.Original.TrySpecies(effect.Species, out var species))
             throw new InvalidDataException("Surf Pokémon has no source presentation identity.");
         int national = species.NationalNumber;
         string resource=effect.Shiny002==true

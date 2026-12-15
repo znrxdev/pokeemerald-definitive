@@ -23,7 +23,7 @@ public partial class TraversalHost
     private long _wallyPromptClip002;
     private int _wallyPromptFrame002;
     private string PlayerResourcesWally002()=>JsonSerializer.Serialize(new{
-        Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint104(),
+        Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint(),
         _session.GameState.PlayerIdentity,_session.GameState.Wallet.Money,
         Storage=_session.GameState.CampaignServices005!.Storage.Snapshot(),
         Acquisition=_session.GameState.CampaignServices005.Acquisition006!.Capture()});

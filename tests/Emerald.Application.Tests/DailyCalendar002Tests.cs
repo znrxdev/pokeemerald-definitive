@@ -11,7 +11,7 @@ namespace Emerald.Application.Tests;
 public sealed class DailyCalendar002Tests
 {
     private static CampaignDailyState002 Tied()=>CampaignDailyState002.Restore(42,3,
-        Enumerable.Range(0,5).Select(i=>new DewfordTrendState002(30,30,false,(ushort)i,5120,6656)).ToArray());
+        Enumerable.Range(0,5).Select(i=>new DewfordTrendState(30,30,false,(ushort)i,5120,6656)).ToArray());
     internal static TraversalSession New(Func<long> seconds,uint seed=0)
     {
         var data=LegalNewGameTests.Content();
@@ -39,12 +39,12 @@ public sealed class DailyCalendar002Tests
         var campaign=s.CaptureCampaignStateV2();var plots=campaign.Scene.BerryPlots.ToArray();
         // PECHA flower, one minute left, watered in all four stages: min2,
         // range1, independent roll6367 -> (3+1)/4 => yield3.
-        plots[1]=new(3,BerryStage002.Flowering,1,0,15,0,false,100,0);
+        plots[1]=new(3,BerryStage.Flowering,1,0,15,0,false,100,0);
         var result=shell.CreateGameSaveCandidate(domain,s.GameState.PlayerIdentity,services:s.CaptureCampaignServices005(),
-            acquisition:s.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:s.GameState.Inventory.StackSnapshot008().ToArray(),
+            acquisition:s.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:s.GameState.Inventory.StackSnapshot().ToArray(),
             campaignBerries002:campaign with{Scene=campaign.Scene with{BerryPlots=plots}},advanceBerryTime002:false,
             lastBerryUpdateSeconds002:s.Events.ClockState.LastBerryUpdateSeconds002,dailyState002:legacy?null:Tied(),
-            television002:legacy?null:TelevisionState002.NewGame());
+            television002:legacy?null:TelevisionState.NewGame());
         if(member)
         {
             var pokemon=new PersistentPokemon(SpeciesId.Mudkip,5,135,NatureId.Hardy,IndividualValues.Max,new(),67);
@@ -90,7 +90,7 @@ public sealed class DailyCalendar002Tests
         Assert.DoesNotContain("FLAG_DAILY_FLOWER_SHOP_RECEIVED_BERRY",s.WorldSnapshot.Flags);
         Assert.DoesNotContain("FLAG_NATIVE_BIT_2336",s.WorldSnapshot.Flags);
         Assert.Contains("FLAG_SYS_SHOAL_ITEM",s.WorldSnapshot.Flags);
-        Assert.Equal(BerryStage002.Ripe,s.BerryPlots002[1].Stage);Assert.Equal((byte)3,s.BerryPlots002[1].Yield);
+        Assert.Equal(BerryStage.Ripe,s.BerryPlots002[1].Stage);Assert.Equal((byte)3,s.BerryPlots002[1].Yield);
         Assert.Equal(86400,s.Events!.ClockState.LastBerryUpdateSeconds002);
         var rng=s.GameState.RandomState;Assert.False(s.ProcessBerryTime002());Assert.Equal(rng,s.GameState.RandomState);
         host=20;Assert.False(s.ProcessBerryTime002());Assert.Equal(rng,s.GameState.RandomState);

@@ -64,7 +64,7 @@ public sealed partial class TraversalSession
         if (SaveBlockedReason is { } reason)
             throw new InvalidOperationException(reason);
 
-        var bag = GameState.Inventory.CaptureCheckpoint104();
+        var bag = GameState.Inventory.CaptureCheckpoint();
         var rng = GameState.RandomState;
         var state = new GameSaveStateV1(
             Party.Slots.Select(ToSaved).ToArray(),
@@ -98,7 +98,7 @@ public sealed partial class TraversalSession
             advanceBerryTime002: advanceBerryTime002,
             pokedexPreferences002: saved.PokedexPreferences002,
             easyChatProfile002: saved.EasyChatProfile002,
-            writtenMail002: saved.WrittenMail002,
+            writtenMail002: saved.WrittenMail,
             registeredKeyItem002: saved.RegisteredKeyItem002,
             lastBerryUpdateSeconds002: saved.LastBerryUpdateSeconds002,
             questionnaire002: saved.Questionnaire002,
@@ -120,7 +120,7 @@ public sealed partial class TraversalSession
         CampaignStateV1? campaign = null,
         CampaignServicesState005? services = null,
         CampaignAcquisitionCheckpoint006? acquisition = null,
-        InventoryStack008[]? stacks008 = null,
+        InventoryStack[]? stacks008 = null,
         CampaignStateV2? campaignBerries002 = null,
         bool advanceBerryTime002 = true,
         PokedexSettings002? pokedexPreferences002 = null,
@@ -130,7 +130,7 @@ public sealed partial class TraversalSession
         long? lastBerryUpdateSeconds002 = null,
         QuestionnaireAnswer002? questionnaire002 = null,
         CampaignDailyState002? dailyState002 = null,
-        TelevisionState002? television002 = null)
+        TelevisionState? television002 = null)
     {
         if (SaveBlockedReason is { } reason)
             throw new InvalidOperationException("Load unavailable: " + reason);
@@ -227,7 +227,7 @@ public sealed partial class TraversalSession
     }
 
     private static InventoryState RestoreInventory(
-        SavedInventoryV1 inventory, InventoryStack008[]? stacks, CampaignServicesState005? services, bool isCampaign)
+        SavedInventoryV1 inventory, InventoryStack[]? stacks, CampaignServicesState005? services, bool isCampaign)
     {
         // El archivo enumera los objetos por ID. La campaña conserva por separado su orden en la mochila.
         var items = inventory.Items.ToDictionary(item => (ItemId)item.Id, item => item.Count);
@@ -239,7 +239,7 @@ public sealed partial class TraversalSession
             items = order.ToDictionary(id => (ItemId)id, id => items[(ItemId)id]);
         }
 
-        return InventoryState.FromCheckpoint104(new(inventory.DistinctItemCapacity, items)
+        return InventoryState.FromCheckpoint(new(inventory.DistinctItemCapacity, items)
         {
             SourcePocketProfile133 = inventory.SourcePocketProfile,
             SourceStacks008 = stacks

@@ -23,7 +23,7 @@ public static class SourceProgressionRules067
         var data=JsonSerializer.Deserialize<Document>(bytes)??throw new InvalidDataException("Empty source progression data.");
         var historicalSpecies = data.Species.Select(row => (SpeciesId)row.Id).ToHashSet();
         if(historicalSpecies.Count!=data.Species.Length||historicalSpecies.Any(id=>!Enum.IsDefined(id))||
-            Enum.GetValues<SpeciesId>().Any(id=>!historicalSpecies.Contains(id)&&SourceEvolutionRules105.Learnset(id) is null))
+            Enum.GetValues<SpeciesId>().Any(id=>!historicalSpecies.Contains(id)&&EvolutionRules.Learnset(id) is null))
             throw new InvalidDataException("The historical progression species set changed.");
         using var waterStream=typeof(SourceProgressionRules067).Assembly.GetManifestResourceStream("Emerald.Battle.Data.water-progression-002.json")
             ??throw new InvalidDataException("Missing water progression data.");
@@ -67,7 +67,7 @@ public static class SourceProgressionRules067
     {
         if (StarterLearnsets.TryGetValue(species, out var starter))
             return starter.Select(move => new LevelUpMove(move.Level, (MoveId)move.Id)).ToArray();
-        if (SourceEvolutionRules105.Learnset(species) is { } evolution)
+        if (EvolutionRules.Learnset(species) is { } evolution)
             return evolution.Select(move => new LevelUpMove((byte)move.Level, (MoveId)move.MoveId)).ToArray();
         return Species[species].Moves.Select(move => new LevelUpMove(move.Level, (MoveId)move.Id)).ToArray();
     }
@@ -101,7 +101,7 @@ public static class SourceProgressionRules067
     }
     public static EffortValues Yield(SpeciesId species)
     {
-        if (SourceEvolutionRules105.EffortYield(species) is { } evolution) return evolution;
+        if (EvolutionRules.EffortYield(species) is { } evolution) return evolution;
         var v=Species[species].Effort;return new(v[0],v[1],v[2],v[3],v[4],v[5]);
     }
     public static uint Experience(PersistentPokemon defeated,PersistentPokemon recipient,bool sharedOnly=false)
@@ -111,7 +111,7 @@ public static class SourceProgressionRules067
         // GEN_LATEST split rules grant the held item recipient half the base
         // amount before applying level scaling. A participant already gets full EXP.
         if(sharedOnly)value=Math.Max(1,value/2);
-        int evolution=SourceEvolutionRules105.UnevolvedBonusLevel(recipient.Species) ??
+        int evolution=EvolutionRules.UnevolvedBonusLevel(recipient.Species) ??
             Species[recipient.Species].UnevolvedBonusLevel;
         if(evolution>0&&recipient.Level>=evolution)value=value*4915/4096;
         value=value*Data.ScalingFactors[defeated.Level*2+10]/Data.ScalingFactors[defeated.Level+recipient.Level+10]+1;
@@ -120,7 +120,7 @@ public static class SourceProgressionRules067
     }
     public static EffortValues YieldFor(SpeciesId defeated,PartyPokemon recipient)
     {
-        var value=Yield(defeated);int multiplier=PokerusRules121.ExplicitEffortMultiplier(recipient.Pokerus);
+        var value=Yield(defeated);int multiplier=PokerusRules.ExplicitEffortMultiplier(recipient.Pokerus);
         return new((ushort)(value.Hp*multiplier),(ushort)(value.Attack*multiplier),(ushort)(value.Defense*multiplier),
             (ushort)(value.Speed*multiplier),(ushort)(value.SpecialAttack*multiplier),(ushort)(value.SpecialDefense*multiplier));
     }

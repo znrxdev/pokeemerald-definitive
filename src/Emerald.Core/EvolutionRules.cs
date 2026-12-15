@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace Emerald.Core;
 
 /// <summary>Level evolution edges and the matching species data projected from Expansion.</summary>
-public static class SourceEvolutionRules105
+public static class EvolutionRules
 {
     private const string Resource = "Emerald.Core.Data.early-evolution-105.json";
     private const string Route104Resource = "Emerald.Core.Data.hoenn-route104-species.json";
@@ -44,7 +44,7 @@ public static class SourceEvolutionRules105
             ResolveAbility(abilities.Select(value => checked((ushort)value)).ToArray(), slot) == ability;
     }
 
-    public static byte CompatibleAbilitySlots107(SpeciesId species, ushort ability)
+    public static byte CompatibleAbilitySlots(SpeciesId species, ushort ability)
     {
         if (ability == 0) return 0;
         var slots = SpeciesCatalog.Get(species).Abilities.Select(value => checked((ushort)value)).ToArray();
@@ -55,8 +55,8 @@ public static class SourceEvolutionRules105
         return compatible;
     }
 
-    public static bool ValidateAbilitySlotMask107(SpeciesId species, ushort ability, byte mask, byte? exactSlot)
-        => mask is >= 1 and <= 7 && (mask & CompatibleAbilitySlots107(species, ability)) != 0 &&
+    public static bool ValidateAbilitySlotMask(SpeciesId species, ushort ability, byte mask, byte? exactSlot)
+        => mask is >= 1 and <= 7 && (mask & CompatibleAbilitySlots(species, ability)) != 0 &&
             (exactSlot is null || ValidateAbilitySlot(species, ability, exactSlot.Value) && (mask & (1 << exactSlot.Value)) != 0);
 
     // battle_main.c also requires that this party member gained a level in the current battle.
@@ -90,7 +90,7 @@ public static class SourceEvolutionRules105
         member.Validate();
         byte possible = (byte)((member.AbilitySlotMask107 ?? 7) &
             (member.AbilitySlot105 is { } slot ? 1 << slot : 7) &
-            CompatibleAbilitySlots107(member.Pokemon.Species, member.Pokemon.AbilityId));
+            CompatibleAbilitySlots(member.Pokemon.Species, member.Pokemon.AbilityId));
         var abilities = Enumerable.Range(0, 3).Where(slot => (possible & (1 << slot)) != 0)
             .Select(slot => ResolveAbility(target.AbilityIds, slot)).Distinct().ToArray();
         if (abilities.Length != 1) return null;
@@ -117,7 +117,7 @@ public static class SourceEvolutionRules105
 
     private static IReadOnlyDictionary<SpeciesId, Entry> Load(string resource)
     {
-        using var stream = typeof(SourceEvolutionRules105).Assembly.GetManifestResourceStream(resource)
+        using var stream = typeof(EvolutionRules).Assembly.GetManifestResourceStream(resource)
             ?? throw new InvalidDataException("Missing source evolution data.");
         var data = JsonSerializer.Deserialize<Document>(stream)
             ?? throw new InvalidDataException("Empty source evolution data.");

@@ -191,7 +191,7 @@ public sealed class WrittenMail002Tests
         Assert.True(service.TakeHeldMail002(0, toMailbox: true).Accepted);
         var slots = session.GameState.CampaignServices005!.Mailbox002;
         var first = slots[0]!;
-        var second = new WrittenMail002(first.Item, first.Species, "CANCEL", first.AuthorTrainerId, Words);
+        var second = new WrittenMail(first.Item, first.Species, "CANCEL", first.AuthorTrainerId, Words);
         slots[1] = second;
         Assert.True(service.ChangeHeld005(0, null, ItemId.Potion).Accepted);
         Assert.False(service.GiveMailboxMail002(0, first, 0).Accepted);
@@ -214,7 +214,7 @@ public sealed class WrittenMail002Tests
         var identity = session.GameState.PlayerIdentity!;
         WriteLetter(session);
         var mon = session.Party.Slots[0]!;
-        var letter = Assert.IsType<WrittenMail002>(mon.HeldMail002);
+        var letter = Assert.IsType<WrittenMail>(mon.HeldMail002);
         Assert.Equal(ItemId.OrangeMail, mon.HeldItem);
         Assert.Equal(1234u, mon.Personality);
         Assert.Equal((ushort)SpeciesId.Treecko, letter.Species);
@@ -304,7 +304,7 @@ public sealed class WrittenMail002Tests
         Assert.True(control.GameState.RandomState == mailed.GameState.RandomState,
             JsonSerializer.Serialize(new { Tested = tested.Turn, Control = compared.Turn }));
         var storage = mailed.GameState.CampaignServices005!.Storage;
-        Assert.Throws<InvalidOperationException>(() => storage.PlaceFromPc005(new(0,0), carrier));
+        Assert.Throws<InvalidOperationException>(() => storage.PlaceFromPc(new(0,0), carrier));
         Assert.Equal(0, storage.Count);
     }
 
@@ -316,7 +316,7 @@ public sealed class WrittenMail002Tests
         const string map = "MAP_ROUTE102";
         var creation = new Sfc32Random(1);
         var bare = CampaignBattleRules066.Create(SpeciesId.Treecko, 5, ref creation);
-        var letter = new WrittenMail002(ItemId.OrangeMail, (ushort)SpeciesId.Treecko, "HOENN", 21, Words);
+        var letter = new WrittenMail(ItemId.OrangeMail, (ushort)SpeciesId.Treecko, "HOENN", 21, Words);
         var carrier = (bare with { HeldItem = letter.Item, HeldMail002 = letter }).Validate();
         var expectedState = ApplicationGameState.Empty(17);
         var actualState = ApplicationGameState.Empty(17);

@@ -17,10 +17,10 @@ public sealed class DewfordTrendRules002Tests
         uint[] parts=value.EnumerateArray().Select(part=>part.GetUInt32()).ToArray();
         return new(parts[0],parts[1],parts[2],parts[3],parts[4]);
     }
-    private static DewfordTrendState002[] Rows(JsonElement value)=>value.EnumerateArray().Select(row=>
+    private static DewfordTrendState[] Rows(JsonElement value)=>value.EnumerateArray().Select(row=>
     {
         int[] parts=row.EnumerateArray().Select(part=>part.GetInt32()).ToArray();
-        return new DewfordTrendState002((byte)parts[0],(byte)parts[1],parts[2]!=0,(ushort)parts[3],(ushort)parts[4],(ushort)parts[5]);
+        return new DewfordTrendState((byte)parts[0],(byte)parts[1],parts[2]!=0,(ushort)parts[3],(ushort)parts[4],(ushort)parts[5]);
     }).ToArray();
 
     [Theory]
@@ -30,8 +30,8 @@ public sealed class DewfordTrendRules002Tests
         using var document=JsonDocument.Parse(json);var data=document.RootElement;
         var random=new Sfc32Random();random.Restore(State(data.GetProperty("Before")));
         var rows=data.GetProperty("Operation").GetString()=="initialize"
-            ? DewfordTrendRules002.Initialize(ref random)
-            : DewfordTrendRules002.Advance(Rows(data.GetProperty("Input")),data.GetProperty("Days").GetUInt16(),ref random);
+            ? DewfordTrendRules.Initialize(ref random)
+            : DewfordTrendRules.Advance(Rows(data.GetProperty("Input")),data.GetProperty("Days").GetUInt16(),ref random);
         Assert.Equal(Rows(data.GetProperty("Result")),rows);
         Assert.Equal(State(data.GetProperty("After")),random.Capture());
         Assert.Equal(data.GetProperty("Next16").GetUInt16(),random.Next16());
@@ -42,8 +42,8 @@ public sealed class DewfordTrendRules002Tests
     {
         // Separate JS scalar calculation from static source, not this engine.
         var random=new Sfc32Random();random.Restore(new Sfc32State(2725650939,1238749131,1526257089,19,1));
-        var actual=DewfordTrendRules002.Initialize(ref random);
-        DewfordTrendState002[] expected=[new(64,79,true,61857,5142,6150),new(52,98,false,61921,5167,6666),
+        var actual=DewfordTrendRules.Initialize(ref random);
+        DewfordTrendState[] expected=[new(64,79,true,61857,5142,6150),new(52,98,false,61921,5167,6666),
             new(49,64,false,44611,5127,6144),new(44,56,true,221,5164,6167),new(38,50,false,41547,5153,6172)];
         Assert.Equal(expected,actual);
         Assert.Equal(new Sfc32State(2872384571,3013993546,271678002,55,1),random.Capture());
@@ -55,12 +55,12 @@ public sealed class DewfordTrendRules002Tests
     [Fact]
     public void EqualTrendsConsumeTenTiesAfterADayButZeroDaysNeitherSortsNorConsumes()
     {
-        var rows=Enumerable.Range(0,5).Select(index=>new DewfordTrendState002(30,30,false,(ushort)index,5120,6656)).ToArray();
+        var rows=Enumerable.Range(0,5).Select(index=>new DewfordTrendState(30,30,false,(ushort)index,5120,6656)).ToArray();
         var random=new Sfc32Random();random.Restore(new Sfc32State(1,2,3,4,1));
         var initial=random.Capture();
-        Assert.Equal(rows,DewfordTrendRules002.Advance(rows,0,ref random));
+        Assert.Equal(rows,DewfordTrendRules.Advance(rows,0,ref random));
         Assert.Equal(initial,random.Capture());
-        var changed=DewfordTrendRules002.Advance(rows,1,ref random);
+        var changed=DewfordTrendRules.Advance(rows,1,ref random);
         Assert.All(changed,row=>Assert.Equal((byte)25,row.Trendiness));
         Assert.All(changed,row=>Assert.False(row.Gaining));
         Assert.Equal(14u,random.Capture().Counter); // all 10 comparisons tied
@@ -71,12 +71,12 @@ public sealed class DewfordTrendRules002Tests
     [InlineData(0)] [InlineData(1)] [InlineData(2)]
     public void InvalidOrAbsentHistoricalTrendsRejectBeforeDrawingOrMutatingRows(int error)
     {
-        var valid=Enumerable.Repeat(new DewfordTrendState002(30,60,true,0,5120,6144),5).ToArray();
+        var valid=Enumerable.Repeat(new DewfordTrendState(30,60,true,0,5120,6144),5).ToArray();
         var input=error==0?valid.Take(4).ToArray():valid.ToArray();
         if(error==1)input[4]=input[4] with{Maximum=0};
         if(error==2)input[4]=input[4] with{FirstWord=65534};
         var random=new Sfc32Random(0);var before=random.Capture();
-        Assert.Throws<InvalidDataException>(()=>DewfordTrendRules002.Advance(input,1,ref random));
+        Assert.Throws<InvalidDataException>(()=>DewfordTrendRules.Advance(input,1,ref random));
         Assert.Equal(before,random.Capture());Assert.All(valid,row=>Assert.Equal((byte)60,row.Maximum));
     }
 }

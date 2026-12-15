@@ -279,7 +279,7 @@ public sealed class FollowerTests
             CampaignBattleRules066.Create(SpeciesId.Torchic, 5, ref random)
         ]);
         party.SelectActive(0);
-        var state = new ApplicationGameState(party, random.Capture(), inventory: InventoryState.CreateSourcePockets133());
+        var state = new ApplicationGameState(party, random.Capture(), inventory: InventoryState.CreateSourcePockets());
         var maps = new WorldMapCatalogue([Map("West", "East", Facing.Right), Map("East", "West", Facing.Left)]);
         return new(maps, "West", 1, 1, Facing.Right,
             diagnosticVariables: null, eventContent: withMenus ? new(new(1, [], [], new string('0', 64)), sceneServicesEnabled: true) : null,

@@ -1,7 +1,7 @@
 namespace Emerald.Core;
 
 /// <summary>The letter itself, independent of the current carrier or mailbox position.</summary>
-public sealed class WrittenMail002
+public sealed class WrittenMail
 {
     public const int WordCount = 9;
     public ItemId Item { get; }
@@ -10,13 +10,13 @@ public sealed class WrittenMail002
     public uint AuthorTrainerId { get; }
     public IReadOnlyList<ushort> Words { get; }
 
-    public WrittenMail002(ItemId item, ushort species, string author, uint authorTrainerId, IReadOnlyList<ushort> words)
+    public WrittenMail(ItemId item, ushort species, string author, uint authorTrainerId, IReadOnlyList<ushort> words)
     {
         if (item != ItemId.OrangeMail ||
             !(species is >= 30000 and < 30028 || CompleteSpeciesCatalog.TryGet(species, out _)) ||
             author is not { Length: >= 1 and <= 7 } || !author.All(char.IsLetterOrDigit) ||
-            words is not { Count: WordCount } || words.All(id => id == SourceEasyChatCatalog002.EmptyWord) ||
-            words.Any(id => id != SourceEasyChatCatalog002.EmptyWord && !SourceEasyChatCatalog002.Original.Words.ContainsKey(id)))
+            words is not { Count: WordCount } || words.All(id => id == EasyChatCatalog.EmptyWord) ||
+            words.Any(id => id != EasyChatCatalog.EmptyWord && !EasyChatCatalog.Original.Words.ContainsKey(id)))
             throw new InvalidDataException("Invalid source Orange Mail letter.");
         Item = item;
         Species = species;

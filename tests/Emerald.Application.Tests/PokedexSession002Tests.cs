@@ -21,7 +21,7 @@ public sealed class PokedexSession002Tests
         Orders = new { Alphabetical = new[] { 1, 2, 3 }, Weight = new[] { 2, 3, 1 }, Height = new[] { 2, 3, 1 } }
     });
 
-    private static PokedexSpecies002 Entry(ushort id, int nat, int region, string name, string color,
+    private static PokedexSpecies Entry(ushort id, int nat, int region, string name, string color,
         string[] types, int height, int weight) => new()
     {
         SpeciesId = id, Symbol = "SPECIES_" + name, NationalNumber = nat, RegionalNumber = region,
@@ -31,7 +31,7 @@ public sealed class PokedexSession002Tests
     };
 
     private static PokedexSession002 Session(PokedexState dex, bool national = false) =>
-        new(PokedexCatalog002.Parse(Projection()), () => dex, () => national);
+        new(PokedexCatalog.Parse(Projection()), () => dex, () => national);
     private static void Press(PokedexSession002 session, PokedexCommand002 command)
     {
         Assert.True(session.Handle(session.Snapshot.Revision, command));
@@ -50,7 +50,7 @@ public sealed class PokedexSession002Tests
         history.RegisterSeen((SpeciesId)110);
         bool cryPlaying = true;
         int cryPolls = 0;
-        var dex = new PokedexSession002(PokedexCatalog002.Parse(Projection()), () => history, () => false,
+        var dex = new PokedexSession002(PokedexCatalog.Parse(Projection()), () => history, () => false,
             isCryPlaying: () => { cryPolls++; return cryPlaying; });
         Assert.True(dex.Open());
         if (results) Assert.Equal(1, dex.Search(new(FirstLetterFrom: 'B', FirstLetterTo: 'B')));
@@ -198,9 +198,9 @@ public sealed class PokedexSession002Tests
         var history = new PokedexState();
         history.Grant();
         history.RegisterCaught((SpeciesId)110);
-        var before = history.CaptureCheckpoint105();
+        var before = history.CaptureCheckpoint();
         bool playing = false;
-        var dex = new PokedexSession002(PokedexCatalog002.Parse(Projection()), () => history, () => false,
+        var dex = new PokedexSession002(PokedexCatalog.Parse(Projection()), () => history, () => false,
             isCryPlaying: () => playing);
         Assert.True(dex.Open());
         Press(dex, PokedexCommand002.Confirm);
@@ -246,7 +246,7 @@ public sealed class PokedexSession002Tests
         Assert.False(dex.Snapshot.CryArrowActive002);
         A();
         Assert.Equal((4, 2), (dex.Snapshot.CrySequence, dex.Snapshot.CryStopSequence002));
-        Assert.Equal(JsonSerializer.Serialize(before), JsonSerializer.Serialize(history.CaptureCheckpoint105()));
+        Assert.Equal(JsonSerializer.Serialize(before), JsonSerializer.Serialize(history.CaptureCheckpoint()));
     }
 
     [Fact]
@@ -287,7 +287,7 @@ public sealed class PokedexSession002Tests
         history.Grant();
         history.RegisterSeen((SpeciesId)110);
         bool playing = true;
-        var dex = new PokedexSession002(PokedexCatalog002.Parse(Projection()), () => history, () => false,
+        var dex = new PokedexSession002(PokedexCatalog.Parse(Projection()), () => history, () => false,
             isEffectPlaying: () => playing);
         Assert.True(dex.Open());
         Assert.True(dex.Handle(dex.Snapshot.Revision, PokedexCommand002.Select));
@@ -343,7 +343,7 @@ public sealed class PokedexSession002Tests
     [Fact]
     public void EntryRequiresObtainedHistoryAndDoesNotInventUnknownLegacy()
     {
-        var absent = new PokedexSession002(PokedexCatalog002.Parse(Projection()), () => null, () => false);
+        var absent = new PokedexSession002(PokedexCatalog.Parse(Projection()), () => null, () => false);
         Assert.False(absent.Open());
         var dex = new PokedexState();
         var session = Session(dex);
@@ -360,7 +360,7 @@ public sealed class PokedexSession002Tests
     public void RegionalNumbersRetainUnknownGapsAndTrimAfterLastSeen()
     {
         var dex = new PokedexState(); dex.Grant(); dex.RegisterSeen((SpeciesId)100);
-        var before = JsonSerializer.Serialize(dex.CaptureCheckpoint105());
+        var before = JsonSerializer.Serialize(dex.CaptureCheckpoint());
         var session = Session(dex); Assert.True(session.Open());
         Assert.Equal(new[] { 2, 1 }, session.Snapshot.Rows.Select(x => x.NationalNumber));
         Assert.Equal(new[] { 1, 2 }, session.Snapshot.Rows.Select(x => x.DisplayNumber));
@@ -371,7 +371,7 @@ public sealed class PokedexSession002Tests
         Assert.Equal("ALPHA", session.Snapshot.Info!.Name);
         Assert.Null(session.Snapshot.Info.Description);
         Assert.Null(session.Snapshot.Info.HeightDecimeters);
-        Assert.Equal(before, JsonSerializer.Serialize(dex.CaptureCheckpoint105()));
+        Assert.Equal(before, JsonSerializer.Serialize(dex.CaptureCheckpoint()));
     }
 
     [Fact]
@@ -442,15 +442,15 @@ public sealed class PokedexSession002Tests
     public void CatalogRejectsDuplicateNumbersMissingOrdersAndBadProvenance()
     {
         var good = Projection();
-        Assert.Throws<InvalidDataException>(() => PokedexCatalog002.Parse(good.Replace(new string('a', 64), "bad")));
-        Assert.Throws<InvalidDataException>(() => PokedexCatalog002.Parse(good.Replace("\"NationalNumber\":3", "\"NationalNumber\":2")));
-        Assert.Throws<InvalidDataException>(() => PokedexCatalog002.Parse(good.Replace("\"Height\":[2,3,1]", "\"Height\":[2,3,3]")));
+        Assert.Throws<InvalidDataException>(() => PokedexCatalog.Parse(good.Replace(new string('a', 64), "bad")));
+        Assert.Throws<InvalidDataException>(() => PokedexCatalog.Parse(good.Replace("\"NationalNumber\":3", "\"NationalNumber\":2")));
+        Assert.Throws<InvalidDataException>(() => PokedexCatalog.Parse(good.Replace("\"Height\":[2,3,1]", "\"Height\":[2,3,3]")));
     }
 
     [Fact]
     public void EffectiveCatalogAndAreaUseNativeNumbersAndLocations()
     {
-        var catalog = PokedexCatalog002.Original;
+        var catalog = PokedexCatalog.Original;
         Assert.Equal(1571, catalog.Species.Count);
         Assert.Equal(1025, catalog.National.Count);
         Assert.Equal(214, catalog.Regional.Count);
@@ -459,8 +459,8 @@ public sealed class PokedexSession002Tests
         Assert.Equal("Pecharunt", catalog.Entry(1025).Name);
         Assert.Equal((5, 50), (catalog.Entry(252).HeightDecimeters, catalog.Entry(252).WeightHectograms));
         Assert.Contains("protector of the forest", catalog.Entry(252).Description);
-        Assert.Empty(PokedexHabitat002.ForNationalNumber(252, _ => false).Cells);
-        var ralts = PokedexHabitat002.ForNationalNumber(280, _ => false);
+        Assert.Empty(PokedexHabitat.ForNationalNumber(252, _ => false).Cells);
+        var ralts = PokedexHabitat.ForNationalNumber(280, _ => false);
         Assert.NotEmpty(ralts.Cells);
         Assert.Empty(ralts.Markers);
     }

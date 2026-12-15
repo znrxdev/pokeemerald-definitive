@@ -77,13 +77,13 @@ public sealed class CampaignEvolutionSaveV15Tests
         var session = New();
         uint personality = cascoon ? 0x00040001u : 0x00050001u;
         var wurmple = Member(personality, SpeciesId.Wurmple, slot == 0 ? (ushort)19 : (ushort)50, slot);
-        var cocoon = SourceEvolutionRules105.PrepareByLevel(wurmple, 6)!;
+        var cocoon = EvolutionRules.PrepareByLevel(wurmple, 6)!;
         Assert.Equal((SpeciesId)(cascoon ? 268 : 266), cocoon.Pokemon.Species);
         Assert.Equal(61, cocoon.Pokemon.AbilityId);
         session.Party.Add(cocoon);
         var beforeRandom = session.GameState.RandomState;
         var storage = session.GameState.CampaignServices005!.Storage;
-        storage.PlaceFromPc005(new(2, 11), session.Party.Slots[0]!);
+        storage.PlaceFromPc(new(2, 11), session.Party.Slots[0]!);
         session.Party.SetSlot(0, null);
         storage.SelectBox(2);
 
@@ -106,7 +106,7 @@ public sealed class CampaignEvolutionSaveV15Tests
             Pokemon = boxed.Pokemon with
             { Level = 10, Experience = ExperienceTables.For(SpeciesCatalog.Get(boxed.Pokemon.Species).GrowthRate, 10) }
         };
-        var adult = SourceEvolutionRules105.PrepareByLevel(ready, 9)!;
+        var adult = EvolutionRules.PrepareByLevel(ready, 9)!;
         Assert.Equal((SpeciesId)adultId, adult.Pokemon.Species);
         Assert.Equal(adultAbility, adult.Pokemon.AbilityId);
         Assert.Equal(slot, adult.AbilitySlot105);
@@ -121,7 +121,7 @@ public sealed class CampaignEvolutionSaveV15Tests
         var session = New();
         session.Party.Add(Member(11, (SpeciesId)266, 61, 2));
         session.Party.Add(Member(12, SpeciesId.Wurmple, 19, null));
-        session.GameState.CampaignServices005!.Storage.PlaceFromPc005(new(3, 9), Member(13, (SpeciesId)268, 61, 0));
+        session.GameState.CampaignServices005!.Storage.PlaceFromPc(new(3, 9), Member(13, (SpeciesId)268, 61, 0));
         var bytes = Envelope(session);
         var decoded = Decode(bytes);
         Assert.Equal(15, decoded.SchemaVersion);
@@ -205,7 +205,7 @@ public sealed class CampaignEvolutionSaveV15Tests
     {
         var session = New();
         session.Party.Add(Member(10, (SpeciesId)266, 61, null));
-        session.GameState.CampaignServices005!.Storage.PlaceFromPc005(new(0, 0), Member(11, (SpeciesId)268, 61, null));
+        session.GameState.CampaignServices005!.Storage.PlaceFromPc(new(0, 0), Member(11, (SpeciesId)268, 61, null));
         var beforeParty = session.Party.Slots[0];
         var beforeBox = session.GameState.CampaignServices005.Storage.Get(new(0, 0));
         Assert.Throws<InvalidDataException>(() => CampaignEvolutionCodec105.Restore(session,

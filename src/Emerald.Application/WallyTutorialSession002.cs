@@ -42,7 +42,7 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
     public string? ResourceFingerprint=>_resourceFingerprint;
 
     private string Fingerprint()=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new{
-        Party=state.Party.Snapshot(),Bag=state.Inventory.CaptureCheckpoint104(),state.Wallet.Money,state.PlayerIdentity,
+        Party=state.Party.Snapshot(),Bag=state.Inventory.CaptureCheckpoint(),state.Wallet.Money,state.PlayerIdentity,
         Storage=state.CampaignServices005?.Storage.Snapshot(),Acquisition=state.CampaignServices005?.Acquisition006?.Capture()})));
     private void ValidateResources()
     {
@@ -118,8 +118,8 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
             { PlayerIdentity003=_zigzagoon!.Personality,OpponentIdentity003=_ralts!.Personality,
                 // These freshly generated temporary NPC mons have a known zero
                 // shinyModifier, although no player acquisition origin is attached.
-                PlayerShiny002=PokemonAppearanceRules002.IsShiny(_zigzagoon.Personality,_zigzagoon.OriginalTrainerId!.Value,false),
-                OpponentShiny002=PokemonAppearanceRules002.IsShiny(_ralts.Personality,_ralts.OriginalTrainerId!.Value,false),
+                PlayerShiny002=PokemonAppearanceRules.IsShiny(_zigzagoon.Personality,_zigzagoon.OriginalTrainerId!.Value,false),
+                OpponentShiny002=PokemonAppearanceRules.IsShiny(_ralts.Personality,_ralts.OriginalTrainerId!.Value,false),
                 PlayerTrainerSymbol002="TRAINER_PIC_WALLY",CatchTutorial002=true,
                 PlayerTrainerStanding002=Phase is WallyTutorialPhase002.Recall or WallyTutorialPhase002.ChooseBag or WallyTutorialPhase002.OpenBag or WallyTutorialPhase002.Bag or WallyTutorialPhase002.Capture,
                 PlayerName="ZIGZAGOON",OpponentName="RALTS",PlayerStatus=b.PlayerPersistentStatus.Condition,OpponentStatus=b.OpponentPersistentStatus.Condition,
@@ -147,7 +147,7 @@ public sealed class WallyTutorialSession002(ApplicationGameState state,SourceSou
         }
         if(Phase==WallyTutorialPhase002.Moves){SelectSound();ResolveTurn();return;}
         if(Phase==WallyTutorialPhase002.ChooseBag){SelectSound();Phase=WallyTutorialPhase002.OpenBag;_timer=64;_revision++;return;}
-        SelectSound();_inventory=InventoryState.CreateSourcePockets133();
+        SelectSound();_inventory=InventoryState.CreateSourcePockets();
         if(!_inventory.TryAdd(ItemId.Potion,1)||!_inventory.TryAdd(ItemId.PokeBall,1))throw new InvalidOperationException("Source tutorial bag could not be prepared.");
         _bag=new();Phase=WallyTutorialPhase002.Bag;_timer=0;_revision++;
     }

@@ -30,7 +30,7 @@ public static class GiftItemNames
 {
     public static string? Plural(ItemId item, string name)
     {
-        if (SourceBerryItemCatalog002.TryGet(item, out var berry)) return berry.Plural;
+        if (BerryItemCatalog.TryGet(item, out var berry)) return berry.Plural;
         return item is ItemId.Potion or ItemId.PokeBall or ItemId.GreatBall or ItemId.PremierBall or
             ItemId.SuperPotion or ItemId.Repel or ItemId.ParalyzeHeal || (ushort)item is 43 or 47 ? name + "s" : null;
     }

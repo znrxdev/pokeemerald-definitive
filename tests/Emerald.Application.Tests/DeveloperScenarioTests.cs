@@ -137,7 +137,7 @@ public sealed class DeveloperScenarioTests
         var game = NewGameSessionFactory.Create(catalogue, events, new("PRUEBA", PlayerAvatar.Brendan), reset,
             scripts, doors, _ => WarpResourceStatus.Available, testEntropySeed: 87453, clockState: new WorldClock(() => 0));
         game.PrepareDeveloperScenario(DeveloperScenario.All.Single(scenario => scenario.Id == id),
-            member => member.Pokemon.Species == SpeciesId.Zigzagoon && PokemonAppearanceRules002.IsShiny(member) == false);
+            member => member.Pokemon.Species == SpeciesId.Zigzagoon && PokemonAppearanceRules.IsShiny(member) == false);
         game.BindDeveloperAccess(static () => true);
         return game;
     }

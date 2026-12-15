@@ -140,7 +140,7 @@ public partial class TraversalHost
             SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
             Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
             _session.WorldSnapshot.Position,_session.GameState.Wallet.Money,
-            Inventory=_session.GameState.Inventory.StackSnapshot008(),
+            Inventory=_session.GameState.Inventory.StackSnapshot(),
             CappedFps=Engine.MaxFps,Process=System.Environment.ProcessId
         },new JsonSerializerOptions{WriteIndented=true});
         GD.Print("SOURCE_MART002 PASS "+_route102ProofMode);

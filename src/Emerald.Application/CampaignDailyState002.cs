@@ -10,19 +10,19 @@ public sealed class CampaignDailyState002
     public const string Contract="native-daily-rng-known-fields-v1";
     public uint DailySeed {get;}
     public byte WeatherCycle {get;}
-    public IReadOnlyList<DewfordTrendState002> Trends {get;}
-    private CampaignDailyState002(uint seed,byte weather,IReadOnlyList<DewfordTrendState002> trends)
+    public IReadOnlyList<DewfordTrendState> Trends {get;}
+    private CampaignDailyState002(uint seed,byte weather,IReadOnlyList<DewfordTrendState> trends)
     {
         if(weather>3)throw new InvalidDataException("Invalid weather cycle.");
-        DewfordTrendRules002.Validate(trends);
+        DewfordTrendRules.Validate(trends);
         DailySeed=seed;WeatherCycle=weather;Trends=Array.AsReadOnly(trends.ToArray());
     }
-    internal static CampaignDailyState002 Restore(uint seed,byte weather,IReadOnlyList<DewfordTrendState002> trends)
+    internal static CampaignDailyState002 Restore(uint seed,byte weather,IReadOnlyList<DewfordTrendState> trends)
         =>new(seed,weather,trends);
     internal static (CampaignDailyState002 State,uint Lottery) Initialize(ref Sfc32Random random)
     {
         var pending=random;
-        var trends=DewfordTrendRules002.Initialize(ref pending);
+        var trends=DewfordTrendRules.Initialize(ref pending);
         uint lottery=pending.Next32(); // new_game.c ResetLotteryCorner
         uint seed=pending.Next32();    // clock.c UpdateDailySeed follows
         var owner=new CampaignDailyState002(seed,0,trends);
@@ -34,7 +34,7 @@ public sealed class CampaignDailyState002
         if(days==0)return this;
         var pending=random;
         uint seed=pending.Next32();
-        var trends=DewfordTrendRules002.Advance(Trends,days,ref pending);
+        var trends=DewfordTrendRules.Advance(Trends,days,ref pending);
         var owner=new CampaignDailyState002(seed,(byte)(unchecked((ushort)(WeatherCycle+days))%4),trends);
         random=pending;
         return owner;
@@ -59,7 +59,7 @@ public sealed partial class TraversalSession
         _world.SetVar("VAR_MIRAGE_RND_H",0);_world.SetVar("VAR_MIRAGE_RND_L",0);
         SetLottery002(lottery);
         _world.SetVar("VAR_POKELOT_PRIZE_ITEM",0);
-        foreach(string variable in SourceDailyCalendarRules002.NumberOneThresholds.Keys)_world.SetVar(variable,0);
+        foreach(string variable in DailyCalendarRules.NumberOneThresholds.Keys)_world.SetVar(variable,0);
         _world.SetVar("VAR_FRONTIER_MANIAC_FACILITY",0);
         _world.SetVar("VAR_FRONTIER_GAMBLER_CHALLENGE",0);
         // ResetMapFlags has already established its own VAR_BIRCH_STATE.

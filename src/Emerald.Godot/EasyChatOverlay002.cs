@@ -81,7 +81,7 @@ public partial class EasyChatOverlay002 : Control
         }
         else
         {
-            string title = view.Purpose == EasyChatPurpose002.Questionnaire ? SourceQuestionnaireRules002.Text("Questionnaire") : "PROFILE";
+            string title = view.Purpose == EasyChatPurpose002.Questionnaire ? QuestionnaireRules.Text("Questionnaire") : "PROFILE";
             _art.Text(this, title, (240 - _art.Measure(title)) / 2, 1, "normal", TitleInk, TitleShadow);
             DrawFrame(new(2,3,26,6), "frame-orange");
         }
@@ -94,7 +94,7 @@ public partial class EasyChatOverlay002 : Control
             for (int column = 0; column < 2 && row * 2 + column < view.Draft.Count; column++)
             {
                 ushort id = view.Draft[row * 2 + column];
-                bool empty = id == SourceEasyChatCatalog002.EmptyWord;
+                bool empty = id == EasyChatCatalog.EmptyWord;
                 string word = EasyChatDisplayText002.Word(id, showEmpty: true);
                 _art.Text(this, word, x, top + 1 + row * 16, "normal", empty ? Empty : Ink, Shadow, clip);
                 if (row == view.PhraseRow && column == view.PhraseColumn) phraseCursorX = x - 4;
@@ -257,10 +257,10 @@ public partial class EasyChatOverlay002 : Control
         if (view.Purpose == EasyChatPurpose002.Questionnaire)
             (first, second) = view.Page switch
             {
-                EasyChatPage002.ExitPrompt => (SourceQuestionnaireRules002.Text("QuitEditing"), ""),
+                EasyChatPage002.ExitPrompt => (QuestionnaireRules.Text("QuitEditing"), ""),
                 EasyChatPage002.DeleteAllPrompt => (first,second),
-                EasyChatPage002.ConfirmPrompt => (SourceQuestionnaireRules002.Text("TheAnswer"), SourceQuestionnaireRules002.Text("IsAsShownOkay")),
-                _ => (SourceQuestionnaireRules002.Text("CombineFourWordsOrPhrases"), SourceQuestionnaireRules002.Text("AndFillOutTheQuestionnaire"))
+                EasyChatPage002.ConfirmPrompt => (QuestionnaireRules.Text("TheAnswer"), QuestionnaireRules.Text("IsAsShownOkay")),
+                _ => (QuestionnaireRules.Text("CombineFourWordsOrPhrases"), QuestionnaireRules.Text("AndFillOutTheQuestionnaire"))
             };
         Text(first, 24, 121);
         Text(second, 24, 137);

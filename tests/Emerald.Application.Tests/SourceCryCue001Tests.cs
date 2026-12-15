@@ -62,7 +62,7 @@ public sealed class SourceCryCue001Tests
         var art=SourceBattleSpecies002.Find(species)!;
         Assert.Equal($"res://PokedexOriginal002/species/{national}.png",art.FrontResource);
         Assert.Equal(cue.Resource,art.CryResource);
-        Assert.Equal(national,PokedexCatalog002.Original.Species[art.Species].NationalNumber);
+        Assert.Equal(national,PokedexCatalog.Original.Species[art.Species].NationalNumber);
     }
 
     [Fact]

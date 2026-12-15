@@ -15,9 +15,9 @@ public sealed class PcBoxShift005Tests
             new(SpeciesId.Mudkip,5,135,NatureId.Hardy,default,default,67), [new(33,3,56)]);
         var storage = session.GameState.CampaignServices005!.Storage;
         var a = Mon(1); var b = Mon(2); var c = Mon(3);
-        storage.PlaceFromPc005(new(0, 0), a);
-        storage.PlaceFromPc005(new(0, 1), b);
-        storage.PlaceFromPc005(new(0, 2), c);
+        storage.PlaceFromPc(new(0, 0), a);
+        storage.PlaceFromPc(new(0, 1), b);
+        storage.PlaceFromPc(new(0, 2), c);
         var random = session.GameState.RandomState;
         var menu = session.Events!.Menus001!;
         Assert.False(menu.Execute("box-shift-test", "StorageMenu"));
@@ -65,7 +65,7 @@ public sealed class PcBoxShift005Tests
         session.Party.Add(partyMember);
         session.Party.SelectActive(0);
         var storage=session.GameState.CampaignServices005!.Storage;
-        storage.PlaceFromPc005(new(0,0),boxed);
+        storage.PlaceFromPc(new(0,0),boxed);
         var menu=session.Events!.Menus001!;
         Assert.False(menu.Execute("cross-shift-test","StorageMenu"));
         void Press(CampaignMenuCommand001 key=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,key));

@@ -82,7 +82,7 @@ internal static class CampaignAbilityKnowledgeCodec107
         var masks = ValidateRows(rows, owned.ToDictionary(member => member.Personality));
         foreach (var member in owned.Where(member => member.AbilitySlotMask107.HasValue && masks.ContainsKey(member.Personality)))
         {
-            int compatible = SourceEvolutionRules105.CompatibleAbilitySlots107(member.Pokemon.Species, member.Pokemon.AbilityId);
+            int compatible = EvolutionRules.CompatibleAbilitySlots(member.Pokemon.Species, member.Pokemon.AbilityId);
             int exact = member.AbilitySlot105 is { } slot ? 1 << slot : 7;
             int oldSet = member.AbilitySlotMask107!.Value & compatible & exact;
             int restored = masks[member.Personality] & compatible & exact;
@@ -92,14 +92,14 @@ internal static class CampaignAbilityKnowledgeCodec107
         var replacements = party.Where(entry => masks.ContainsKey(entry.Member!.Personality))
             .Select(entry => (entry.Slot, Member: (entry.Member! with
                 { AbilitySlotMask107 = masks[entry.Member!.Personality] }).Validate())).ToArray();
-        PokemonStorageSnapshot067? restoredBox = snapshot is null ? null : snapshot with
+        PokemonStorageSnapshot? restoredBox = snapshot is null ? null : snapshot with
         {
             Members = snapshot.Members.Select(entry => masks.TryGetValue(entry.Member.Personality, out var mask)
                 ? entry with { Member = (entry.Member with { AbilitySlotMask107 = mask }).Validate() } : entry).ToArray()
         };
         // Preflight all structural PC constraints before the first shared-owner write.
-        if (restoredBox is not null) _ = PokemonStorageState067.FromCheckpoint105(restoredBox);
-        if (restoredBox is not null) storage!.RestoreInPlace006(restoredBox);
+        if (restoredBox is not null) _ = PokemonStorageState.FromCheckpoint(restoredBox);
+        if (restoredBox is not null) storage!.RestoreInPlace(restoredBox);
         foreach (var replacement in replacements) session.Party.SetSlot(replacement.Slot, replacement.Member);
     }
 
@@ -114,12 +114,12 @@ internal static class CampaignAbilityKnowledgeCodec107
         IReadOnlyDictionary<uint, PartyPokemon> members)
     {
         if (rows is null || rows.Count == 0 || rows.Count > members.Count ||
-            members.Count > PartyState.MaxPartySize + SourceStorageRules067.BoxCount * SourceStorageRules067.BoxSize)
+            members.Count > PartyState.MaxPartySize + PokemonStorageRules.BoxCount * PokemonStorageRules.BoxSize)
             throw new InvalidDataException("Ability knowledge requires nonempty rows for existing owned members.");
         var result = new Dictionary<uint, byte>();
         foreach (var row in rows)
             if (row is null || !result.TryAdd(row.Personality, row.Mask) || !members.TryGetValue(row.Personality, out var member) ||
-                !SourceEvolutionRules105.ValidateAbilitySlotMask107(member.Pokemon.Species, member.Pokemon.AbilityId, row.Mask, member.AbilitySlot105))
+                !EvolutionRules.ValidateAbilitySlotMask(member.Pokemon.Species, member.Pokemon.AbilityId, row.Mask, member.AbilitySlot105))
                 throw new InvalidDataException("Invalid, incompatible or duplicate ability knowledge row.");
         return result;
     }

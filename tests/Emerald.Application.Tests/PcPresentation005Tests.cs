@@ -60,7 +60,7 @@ public sealed class PcPresentation005Tests
         LegalNewGameTests.SettleTruck(session);
         var member=PartyPokemon.Create(8,new(SpeciesId.Mudkip,5,135,NatureId.Hardy,default,default,67),[new(33,3,56)]);
         var storage=session.GameState.CampaignServices005!.Storage;
-        storage.PlaceFromPc005(new(0,0),member);
+        storage.PlaceFromPc(new(0,0),member);
         var menu=session.Events!.Menus001!;
         Assert.False(menu.Execute("pc-holding-close","StorageMenu"));
         void Press(CampaignMenuCommand001 command=Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,command));

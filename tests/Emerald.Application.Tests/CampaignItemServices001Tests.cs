@@ -8,7 +8,7 @@ namespace Emerald.Application.Tests;
 public sealed class CampaignItemServices001Tests
 {
     private static ApplicationGameState State(uint money = 3000, InventoryState? bag = null)
-        => new(new(), new Sfc32Random(17).Capture(), new(money), bag ?? InventoryState.CreateSourcePockets133());
+        => new(new(), new Sfc32Random(17).Capture(), new(money), bag ?? InventoryState.CreateSourcePockets());
 
     private static string Fingerprint(ApplicationGameState state) => JsonSerializer.Serialize(new
     {
@@ -36,9 +36,9 @@ public sealed class CampaignItemServices001Tests
     [Fact]
     public void PcUsesFiftyPhysicalStacksAndCanStoreRepeatedIdsPast999()
     {
-        var pc = new PcItemStorage001();
+        var pc = new PcItemStorage();
         Assert.True(pc.TryAdd(ItemId.Potion, 1000));
-        Assert.Equal(new[] { new PcItemStack001(ItemId.Potion, 999), new(ItemId.Potion, 1) }, pc.Snapshot());
+        Assert.Equal(new[] { new InventoryStack(ItemId.Potion, 999), new(ItemId.Potion, 1) }, pc.Snapshot());
         Assert.True(pc.TryAdd(ItemId.Potion, 48950));
         Assert.Equal(50, pc.SlotCount);
         Assert.All(pc.Snapshot(), row => Assert.Equal((ushort)999, row.Quantity));
@@ -52,14 +52,14 @@ public sealed class CampaignItemServices001Tests
     [Fact]
     public void RestoreRetainsStackOrderAndRejectsInvalidCheckpointAtomically()
     {
-        var pc = new PcItemStorage001();
-        PcItemStack001[] rows = [new(ItemId.Potion, 700), new(ItemId.ParalyzeHeal, 3), new(ItemId.Potion, 999)];
+        var pc = new PcItemStorage();
+        InventoryStack[] rows = [new(ItemId.Potion, 700), new(ItemId.ParalyzeHeal, 3), new(ItemId.Potion, 999)];
         pc.RestoreInPlace(rows);
         Assert.Equal(rows, pc.Snapshot());
         Assert.Throws<InvalidDataException>(() => pc.RestoreInPlace([new(ItemId.Potion, 1000)]));
         Assert.Throws<InvalidDataException>(() => pc.RestoreInPlace([new(ItemId.Potion, 0)]));
         Assert.Throws<InvalidDataException>(() => pc.RestoreInPlace([new((ItemId)65535, 1)]));
-        Assert.Throws<InvalidDataException>(() => pc.RestoreInPlace(Enumerable.Repeat(new PcItemStack001(ItemId.Potion, 1), 51)));
+        Assert.Throws<InvalidDataException>(() => pc.RestoreInPlace(Enumerable.Repeat(new InventoryStack(ItemId.Potion, 1), 51)));
         Assert.Equal(rows, pc.Snapshot());
     }
 
@@ -115,8 +115,8 @@ public sealed class CampaignItemServices001Tests
         Assert.True(state.PcItems001.TryAdd(ItemId.Potion, 1));
         var rng = state.RandomState;
         Assert.True(new CampaignItemServices001(state).Withdraw(0, 1).Accepted);
-        Assert.Equal(new[] {new InventoryStack008(ItemId.Potion,999),new(ItemId.Potion,1)},
-            state.Inventory.PocketStacks008("POCKET_ITEMS"));
+        Assert.Equal(new[] {new InventoryStack(ItemId.Potion,999),new(ItemId.Potion,1)},
+            state.Inventory.PocketStacks("POCKET_ITEMS"));
         Assert.Empty(state.PcItems001.Snapshot());
         Assert.Equal(rng,state.RandomState);
     }
@@ -195,7 +195,7 @@ public sealed class CampaignItemServices001Tests
     [InlineData(0, 0)]
     public void PremierBonusUsesOnlyFreeSpaceInTheSourceBallPocket(int initial, int granted)
     {
-        var bag = InventoryState.CreateSourcePockets133();
+        var bag = InventoryState.CreateSourcePockets();
         Assert.True(bag.TryAdd(ItemId.PokeBall, 1));
         if (initial > 0) Assert.True(bag.TryAdd(ItemId.PremierBall, (ushort)initial));
         foreach (var id in Enumerable.Range(2, 16).Where(id => id != 5).Take(initial > 0 ? 14 : 15))
@@ -221,18 +221,18 @@ public sealed class CampaignItemServices001Tests
         Assert.True(result.Accepted,result.Reason);
         Assert.Equal(1000u,state.Wallet.Money);
         Assert.Equal(2,service.AwardPremierBonus(result.PendingPremierBonus));
-        Assert.Equal(new ushort[] {999,1},state.Inventory.PocketStacks008("POCKET_POKE_BALLS")
+        Assert.Equal(new ushort[] {999,1},state.Inventory.PocketStacks("POCKET_POKE_BALLS")
             .Where(row=>row.Item==ItemId.PremierBall).Select(row=>row.Quantity));
     }
 
     [Fact]
     public void PurchaseOccupyingTheLastBallSlotLeavesNoRoomForTheGift()
     {
-        var bag = InventoryState.CreateSourcePockets133();
+        var bag = InventoryState.CreateSourcePockets();
         foreach (var id in Enumerable.Range(2, 16).Where(id => id != 5))
             Assert.True(bag.TryAdd((ItemId)id, 1));
         var service = new CampaignItemServices001(State(3000, bag));
-        Assert.Equal(999, bag.FreeSpaceForItem133(ItemId.PremierBall));
+        Assert.Equal(999, bag.FreeSpaceForItem(ItemId.PremierBall));
         var purchase = service.BuyOldale(ItemId.PokeBall, 10, true);
         Assert.True(purchase.Accepted, purchase.Reason);
         Assert.Equal(0, service.AwardPremierBonus(purchase.PendingPremierBonus));

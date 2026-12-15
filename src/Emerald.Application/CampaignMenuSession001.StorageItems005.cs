@@ -121,7 +121,7 @@ public sealed partial class CampaignMenuSession001
     private void WriteStorageItemOwner005(StoragePoint005 point, PartyPokemon before, PartyPokemon after)
     {
         if (point.Party) state.Party.UpdateSlot(point.Slot, _ => after);
-        else StorageOwner005.Storage.ReplaceFromPc005(new(point.Box, point.Slot), before, after);
+        else StorageOwner005.Storage.ReplaceFromPc(new(point.Box, point.Slot), before, after);
     }
 
     private void MoveStorageItemFromHand005()

@@ -22,7 +22,7 @@ public sealed class CampaignBagStacks008Tests
         var bag = session.GameState.Inventory;
         bag.TryAdd(ItemId.PremierBall, 1000);
         bag.TryAdd(ItemId.PokeBall, 22);
-        bag.ReorderSourceStacks008("POCKET_POKE_BALLS", [2,1,0]);
+        bag.ReorderSourceStacks("POCKET_POKE_BALLS", [2,1,0]);
         var rng = session.GameState.RandomState;
         var otid = session.GameState.PlayerIdentity;
         var history = JsonSerializer.Serialize(session.GameState.CampaignServices005!.Acquisition006!.Capture());
@@ -33,13 +33,13 @@ public sealed class CampaignBagStacks008Tests
         var bytes = File.ReadAllBytes(Path.Combine(directory,"stacks.json"));
         var decoded = GameSaveIdentityCodec001.Decode(bytes);
         Assert.Equal(5,decoded.SchemaVersion);
-        Assert.Equal(bag.StackSnapshot008(),decoded.BagStacks008);
+        Assert.Equal(bag.StackSnapshot(),decoded.BagStacks008);
         var load = store.Load("stacks.json",session);
         Assert.True(load.Success,load.Reason);
         Assert.Equal(rng,load.Candidate!.GameState.RandomState);
         Assert.Equal(otid,load.Candidate.GameState.PlayerIdentity);
         Assert.Equal(history,JsonSerializer.Serialize(load.Candidate.GameState.CampaignServices005!.Acquisition006!.Capture()));
-        Assert.Equal(bag.StackSnapshot008(),load.Candidate.GameState.Inventory.StackSnapshot008());
+        Assert.Equal(bag.StackSnapshot(),load.Candidate.GameState.Inventory.StackSnapshot());
         Assert.Equal(bytes,CampaignBagSaveCodec008.Encode(load.Candidate));
     }
 
@@ -78,7 +78,7 @@ public sealed class CampaignBagStacks008Tests
         Press(CampaignMenuCommand001.Confirm);
         Assert.Equal(999,state.Inventory.Count(ItemId.Potion));
         Assert.Equal(sell ? new ushort[] {998,1} : new ushort[] {999},
-            state.Inventory.PocketStacks008("POCKET_ITEMS").Select(row=>row.Quantity));
+            state.Inventory.PocketStacks("POCKET_ITEMS").Select(row=>row.Quantity));
     }
 
     [Fact]
@@ -108,14 +108,14 @@ public sealed class CampaignBagStacks008Tests
         var bag=state.Inventory;
         bag.TryAdd(ItemId.PokeBall,1000);
         bag.TryAdd(ItemId.PremierBall,7);
-        bag.ReorderSourceStacks008("POCKET_POKE_BALLS",[1,2,0]);
-        var before=bag.StackSnapshot008();
+        bag.ReorderSourceStacks("POCKET_POKE_BALLS",[1,2,0]);
+        var before=bag.StackSnapshot();
         var rollback=state.CaptureBattleRollback();
         bag.TryRemove(ItemId.PokeBall,1000);
         bag.TryAdd(ItemId.Potion,3);
         state.RestoreBattleRollback(rollback);
         Assert.Same(bag,state.Inventory);
-        Assert.Equal(before,bag.StackSnapshot008());
+        Assert.Equal(before,bag.StackSnapshot());
         Assert.Equal(rollback.Random,state.RandomState);
     }
 

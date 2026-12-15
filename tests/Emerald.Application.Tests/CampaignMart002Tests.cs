@@ -18,7 +18,7 @@ public sealed class CampaignMart002Tests
             : expanded ? new ushort[]{1,28,43,44,47} : new ushort[]{28,43,44,47})
         .Select(id=>(ItemId)id).ToArray();
     private static ApplicationGameState State(uint money=3000) =>
-        new(new(),new Sfc32Random(17).Capture(),new(money),InventoryState.CreateSourcePockets133());
+        new(new(),new Sfc32Random(17).Capture(),new(money),InventoryState.CreateSourcePockets());
     private static void Press(CampaignMenuSession001 menu,CampaignMenuCommand001 command) =>
         Assert.True(menu.Handle(menu.Snapshot.Revision,command));
     private static void SelectItem(CampaignMenuSession001 menu,ItemId item)
@@ -128,7 +128,7 @@ public sealed class CampaignMart002Tests
     public void ShopAndShoppingRecordUseTheSameRegisteredLocation(string map, byte section)
     {
         Assert.Equal(section, SourceShopCatalog.RegionSection(map));
-        Assert.Equal(section, SourceTelevisionRules002.ShopSection(map));
+        Assert.Equal(section, TelevisionRules.ShopSection(map));
     }
 
     [Fact]
@@ -246,7 +246,7 @@ public sealed class CampaignMart002Tests
         var load=store.Load("purchased.json",session);
         Assert.True(load.Success,load.Reason);
         var restored=load.Candidate!.GameState;
-        Assert.Equal(state.Inventory.StackSnapshot008(),restored.Inventory.StackSnapshot008());
+        Assert.Equal(state.Inventory.StackSnapshot(),restored.Inventory.StackSnapshot());
         Assert.Equal(state.Wallet.Money,restored.Wallet.Money);
         Assert.Equal(random,restored.RandomState);
         Assert.Equal(state.PlayerIdentity,restored.PlayerIdentity);
@@ -270,8 +270,8 @@ public sealed class CampaignMart002Tests
         Assert.Equal(pocket,definition.Pocket);
         Assert.NotEmpty(definition.Description);
         Assert.Equal(item==ItemId.EscapeRope,definition.Important);
-        var inventory=InventoryState.CreateSourcePockets133();
+        var inventory=InventoryState.CreateSourcePockets();
         Assert.True(inventory.TryAdd(item,1));
-        Assert.Equal(item,Assert.Single(inventory.PocketStacks008(pocket)).Item);
+        Assert.Equal(item,Assert.Single(inventory.PocketStacks(pocket)).Item);
     }
 }

@@ -16,8 +16,8 @@ public sealed class PcStorageItemHand005Tests
         var first=Mon(1,ItemId.Potion);
         var other=Mon(2,ItemId.Awakening);
         var storage=session.GameState.CampaignServices005!.Storage;
-        storage.PlaceFromPc005(new(0,0),first);
-        storage.PlaceFromPc005(new(0,1),other);
+        storage.PlaceFromPc(new(0,0),first);
+        storage.PlaceFromPc(new(0,1),other);
         var menu=session.Events!.Menus001!;
         Assert.False(menu.Execute("move-items-test","StorageMenu"));
         var random=session.GameState.RandomState;

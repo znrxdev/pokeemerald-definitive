@@ -132,7 +132,7 @@ public sealed class MegaBattleMenuTests
         var lead = Member(1, SpeciesId.Manectric, 20, move, stone ? ItemId.Manectite : null);
         var party = new PartyState([lead]);
         party.SelectActive(0);
-        var state = new ApplicationGameState(party, new Sfc32Random(61).Capture(), inventory: InventoryState.CreateSourcePockets133());
+        var state = new ApplicationGameState(party, new Sfc32Random(61).Capture(), inventory: InventoryState.CreateSourcePockets());
         if (ring) Assert.True(state.Inventory.TryAdd(ItemId.MegaRing, 1));
         state.ConfigureBattleForms(ReviewedMegaForms.Rules, (_, _) => art);
         var encounter = new EncounterBattleSession067("mega", state, Member(2, foe, foeLevel, MoveId.Harden), new(0, 0));

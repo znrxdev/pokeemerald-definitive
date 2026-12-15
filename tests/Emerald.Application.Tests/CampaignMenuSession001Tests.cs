@@ -11,7 +11,7 @@ public sealed class CampaignMenuSession001Tests
     {
         var r=new Sfc32Random(1);var party=new PartyState();
         if(mon){party.Add(CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref r) with{OriginalTrainerId=123,Nickname="MUDDY"});party.SelectActive(0);}
-        return new(party,r.Capture(),new(3000),InventoryState.CreateSourcePockets133());
+        return new(party,r.Capture(),new(3000),InventoryState.CreateSourcePockets());
     }
     private static void Press(CampaignMenuSession001 m,CampaignMenuCommand001 key)=>Assert.True(m.Handle(m.Snapshot.Revision,key));
     private static void Pick(CampaignMenuSession001 m,string text)
@@ -227,7 +227,7 @@ public sealed class CampaignMenuSession001Tests
         Press(m,CampaignMenuCommand001.Down);
         Press(m,CampaignMenuCommand001.Down);
         Press(m,CampaignMenuCommand001.Confirm);
-        Assert.Equal(new[]{new PcItemStack001(ItemId.Potion,999),new(ItemId.Antidote,1),new(ItemId.Potion,2)},
+        Assert.Equal(new[]{new InventoryStack(ItemId.Potion,999),new(ItemId.Antidote,1),new(ItemId.Potion,2)},
             s.PcItems001.Snapshot());
         Press(m,CampaignMenuCommand001.Confirm);
         Assert.Equal("Quantity",m.Page);

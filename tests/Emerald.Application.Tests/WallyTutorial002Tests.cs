@@ -40,13 +40,13 @@ public sealed class WallyTutorial002Tests
     {
         var party=new PartyState();var separate=new Sfc32Random(891);
         party.Add(SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Treecko,8,ref separate));party.SelectActive(0);
-        var bag=InventoryState.CreateSourcePockets133();Assert.True(bag.TryAdd(ItemId.PokeBall,7));Assert.True(bag.TryAdd(ItemId.Potion,3));
+        var bag=InventoryState.CreateSourcePockets();Assert.True(bag.TryAdd(ItemId.PokeBall,7));Assert.True(bag.TryAdd(ItemId.Potion,3));
         var owner=new ApplicationGameState(party,new Sfc32Random(seed).Capture(),new(2345),bag);
         owner.InitializeExplicitDiagnosticIdentity(0x12345678);
         owner.CampaignServices005=new(party){Acquisition006=CampaignAcquisitionState006.Fresh()};
         return owner;
     }
-    private static string Resources(ApplicationGameState state)=>JsonSerializer.Serialize(new{Party=state.Party.Snapshot(),Bag=state.Inventory.CaptureCheckpoint104(),state.Wallet.Money,
+    private static string Resources(ApplicationGameState state)=>JsonSerializer.Serialize(new{Party=state.Party.Snapshot(),Bag=state.Inventory.CaptureCheckpoint(),state.Wallet.Money,
         state.PlayerIdentity,Storage=state.CampaignServices005!.Storage.Snapshot(),Acquisition=state.CampaignServices005.Acquisition006!.Capture()});
     private static Sfc32State State(JsonElement e)=>new(e[0].GetUInt32(),e[1].GetUInt32(),e[2].GetUInt32(),e[3].GetUInt32(),e[4].GetUInt32());
     private static JsonDocument Oracle()=>JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Corpus/wally-tutorial-turns002.json")));

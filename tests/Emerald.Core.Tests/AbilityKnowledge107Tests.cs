@@ -53,8 +53,8 @@ public sealed class AbilityKnowledge107Tests
         }
         before.Validate();
         byte previousLevel = source == 265 ? (byte)6 : (byte)9;
-        Assert.Equal((SpeciesId)target, SourceEvolutionRules105.LevelTarget(before, previousLevel));
-        var after = SourceEvolutionRules105.PrepareByLevel(before, previousLevel);
+        Assert.Equal((SpeciesId)target, EvolutionRules.LevelTarget(before, previousLevel));
+        var after = EvolutionRules.PrepareByLevel(before, previousLevel);
         Assert.Equal(mask, before.AbilitySlotMask107);
         Assert.Equal(exact, before.AbilitySlot105);
         Assert.Equal(ability, before.Pokemon.AbilityId);
@@ -84,13 +84,13 @@ public sealed class AbilityKnowledge107Tests
         ushort cocoon, ushort adult, ushort initialAbility, byte mask, ushort finalAbility)
     {
         var original = Member(265, cocoon, initialAbility);
-        var first = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(original, 6));
+        var first = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(original, 6));
         Assert.Null(original.AbilitySlot105);
         Assert.Null(original.AbilitySlotMask107);
         Assert.Null(first.AbilitySlot105);
         Assert.Equal(mask, first.AbilitySlotMask107);
         var leveled = first with { Pokemon = first.Pokemon with { Level = 10, Experience = 1000 } };
-        var second = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(leveled, 9));
+        var second = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(leveled, 9));
         Assert.Equal((SpeciesId)adult, second.Pokemon.Species);
         Assert.Equal(finalAbility, second.Pokemon.AbilityId);
         Assert.Equal(mask, second.AbilitySlotMask107);
@@ -109,7 +109,7 @@ public sealed class AbilityKnowledge107Tests
             HeldItem = ItemId.OranBerry,
             Status = new(PrimaryStatusCondition.ToxicPoison, 4)
         };
-        var after = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(before, 6));
+        var after = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(before, 6));
         Assert.Equal(before, after with
         {
             Pokemon = before.Pokemon,
@@ -131,7 +131,7 @@ public sealed class AbilityKnowledge107Tests
     public void CocoonWithoutProvenanceRemainsAmbiguousForEveryPersonality(uint personality)
     {
         var legacy = Member(266, 267, 61) with { Personality = personality };
-        Assert.Null(SourceEvolutionRules105.PrepareByLevel(legacy, 9));
+        Assert.Null(EvolutionRules.PrepareByLevel(legacy, 9));
         Assert.Null(legacy.AbilitySlot105);
         Assert.Null(legacy.AbilitySlotMask107);
     }

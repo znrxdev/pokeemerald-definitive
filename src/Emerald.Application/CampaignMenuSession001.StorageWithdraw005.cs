@@ -56,7 +56,7 @@ public sealed partial class CampaignMenuSession001
         else if(frame==WithdrawPanelFrames005+2*WithdrawHandFrames005)PlayBoxSelect005();
         else if(frame==2*WithdrawPanelFrames005+2*WithdrawHandFrames005)
         {
-            state.Party.CompactForPc005();
+            state.Party.CompactForPc();
             FinishStorageWithdraw005();
         }
         _revision++;

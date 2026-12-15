@@ -97,7 +97,7 @@ public sealed class BattlePartyMenu005
         {
             if(_sendToBox006)
             {
-                if(SourceStorageRules067.CanSwapOut(_party.Slots[SelectedPartySlot]!))
+                if(PokemonStorageRules.CanSwapOut(_party.Slots[SelectedPartySlot]!))
                     return new(SwitchSlot:SelectedPartySlot);
                 _notice="Cannot send that mon to the box,\nbecause it knows a HM move.";
             }

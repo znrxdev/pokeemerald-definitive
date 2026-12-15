@@ -35,18 +35,18 @@ public sealed class NincadaBattleTests
     {
         var random = new Sfc32Random(42);
         var nincada = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Nincada, 19, ref random);
-        Assert.Null(SourceEvolutionRules105.LevelTarget(nincada, 18));
+        Assert.Null(EvolutionRules.LevelTarget(nincada, 18));
         var leveled = nincada with
         {
             Pokemon = nincada.Pokemon with { Level = 20, Experience = ExperienceTables.For(GrowthRate.Erratic, 20) }
         };
-        Assert.Null(SourceEvolutionRules105.LevelTarget(leveled, 20));
-        var evolved = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(leveled, 19));
+        Assert.Null(EvolutionRules.LevelTarget(leveled, 20));
+        var evolved = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(leveled, 19));
         Assert.Equal(SpeciesId.Ninjask, evolved.Pokemon.Species);
         Assert.Equal(3, evolved.Pokemon.AbilityId);
         Assert.Equal(leveled.Personality, evolved.Personality);
         Assert.Equal(leveled.Pokemon.Experience, evolved.Pokemon.Experience);
-        Assert.Equal(new[] { 103, 210, 104 }, SourceEvolutionRules105.EvolutionMoves(SpeciesId.Ninjask, 20)
+        Assert.Equal(new[] { 103, 210, 104 }, EvolutionRules.EvolutionMoves(SpeciesId.Ninjask, 20)
             .Select(move => (int)move.MoveId));
     }
 

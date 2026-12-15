@@ -53,7 +53,7 @@ public sealed class SurfField002Tests
         return shell.CreateGameSaveCandidate(owner with { World = world, Actors = location.Actors },
             original.GameState.PlayerIdentity, services: original.CaptureCampaignServices005(),
             acquisition: original.GameState.CampaignServices005!.Acquisition006!.Capture(),
-            stacks008: original.GameState.Inventory.StackSnapshot008().ToArray(),
+            stacks008: original.GameState.Inventory.StackSnapshot().ToArray(),
             campaignBerries002: original.CaptureCampaignStateV2());
     }
 

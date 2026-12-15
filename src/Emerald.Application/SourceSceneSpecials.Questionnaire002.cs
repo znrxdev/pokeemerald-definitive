@@ -10,7 +10,7 @@ internal sealed partial class SourceSceneSpecials
     internal void BindQuestionnaire002(NativeObjectRegistry objects)
     {
         if (state.CampaignServices005 is null ||
-            !SourceQuestionnaireRules002.Clerks.TryGetValue(world.CurrentMap,out var clerk))
+            !QuestionnaireRules.Clerks.TryGetValue(world.CurrentMap,out var clerk))
             throw new NotSupportedException("The questionnaire requires a represented source Mart and campaign owner.");
         var actor = objects.Find(clerk.Symbol);
         if (actor?.Definition.Map != world.CurrentMap || actor.Definition.GraphicsId != "OBJ_EVENT_GFX_MART_EMPLOYEE")
@@ -21,7 +21,7 @@ internal sealed partial class SourceSceneSpecials
     private int QuestionnaireClerk002()
     {
         if (_questionnaireClerk002 is null ||
-            !SourceQuestionnaireRules002.Clerks.TryGetValue(world.CurrentMap,out var clerk) ||
+            !QuestionnaireRules.Clerks.TryGetValue(world.CurrentMap,out var clerk) ||
             clerk.Symbol != _questionnaireClerk002)
             throw new InvalidOperationException("No validated questionnaire employee.");
         return clerk.Id;

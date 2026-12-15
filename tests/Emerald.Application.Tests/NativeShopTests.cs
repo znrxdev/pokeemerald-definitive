@@ -58,7 +58,7 @@ public sealed class NativeShopTests
             world.SetFlag("FLAG_ADVENTURE_STARTED");
 
         var owner = new ApplicationGameState(new(), new Sfc32Random(12).Capture(), new(750),
-            InventoryState.CreateSourcePockets133());
+            InventoryState.CreateSourcePockets());
         var clock = new WorldClock(() => 10000);
         var services = new SourceSceneSpecials(world, new(clock), clock, new(world, owner), owner,
             new(), new(), new());

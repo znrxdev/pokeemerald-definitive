@@ -4,9 +4,9 @@ using MapPosition=Emerald.World.MapPosition;
 
 namespace Emerald.Application;
 
-public sealed record BerryPlotView002(string Map,string LocalId,int PlotId,ushort X,ushort Y,BerryTreeState002 Tree)
+public sealed record BerryPlotView002(string Map,string LocalId,int PlotId,ushort X,ushort Y,BerryTreeState Tree)
 {
-    public BerryVisualState002 Visual {get;init;}=new(Tree.Berry,Tree.Stage,0,Tree.Stage!=BerryStage002.Empty,false,null);
+    public BerryVisualState002 Visual {get;init;}=new(Tree.Berry,Tree.Stage,0,Tree.Stage!=BerryStage.Empty,false,null);
 }
 
 public sealed partial class TraversalSession
@@ -56,7 +56,7 @@ public sealed partial class TraversalSession
         _berryCameraFocus002=_world.Position;
         foreach(var plot in ActiveBerryPlots002())
             if(plot.Tree.StopGrowth && Math.Abs(plot.X-_world.Position.X)<=7 && Math.Abs(plot.Y-_world.Position.Y)<=4)
-                _world.SetBerryPlot002(plot.PlotId,BerryGrowthRules002.Seen(plot.Tree));
+                _world.SetBerryPlot002(plot.PlotId,BerryGrowthRules.Seen(plot.Tree));
     }
     private int _berryFieldFrames002;
     private bool _berryTimeDeferred002;
@@ -126,10 +126,10 @@ public sealed partial class TraversalSession
                 int value=_world.GetVar(symbol);
                 return value is >=0 and <=65535?value:throw new InvalidDataException("Invalid daily source variable: "+symbol);
             }
-            mirage=SourceDailyCalendarRules002.AdvanceLocal((uint)((Read16("VAR_MIRAGE_RND_H")<<16)|Read16("VAR_MIRAGE_RND_L")),days);
+            mirage=DailyCalendarRules.AdvanceLocal((uint)((Read16("VAR_MIRAGE_RND_H")<<16)|Read16("VAR_MIRAGE_RND_L")),days);
             // TV resolves WorldOfMasters, then NumberOne before the counters
             // reset. This opening profile has known-empty news/outbreaks.
-            television=SourceTelevisionRules002.Daily(television!,SourceDailyCalendarRules002.NumberOneThresholds.Keys
+            television=TelevisionRules.Daily(television!,DailyCalendarRules.NumberOneThresholds.Keys
                 .Select(name=>checked((ushort)Read16(name))).ToArray(),SourceSteps002(),
                 GameState.PlayerIdentity!.OriginalTrainerId,PlayerName);
             dailyVariables=new(StringComparer.Ordinal)
@@ -139,23 +139,23 @@ public sealed partial class TraversalSession
                 ["VAR_FRONTIER_GAMBLER_CHALLENGE"]=unchecked((ushort)(Read16("VAR_FRONTIER_GAMBLER_CHALLENGE")+days))%12,
                 ["VAR_DAYS"]=day,["VAR_MIRAGE_RND_H"]=(ushort)(mirage>>16),["VAR_MIRAGE_RND_L"]=(ushort)mirage
             };
-            foreach(string variable in SourceDailyCalendarRules002.NumberOneThresholds.Keys)
+            foreach(string variable in DailyCalendarRules.NumberOneThresholds.Keys)
             { _=Read16(variable);dailyVariables.Add(variable,0); }
-            lottery=SourceDailyCalendarRules002.AdvanceLocal(random.Next16(),days);
+            lottery=DailyCalendarRules.AdvanceLocal(random.Next16(),days);
         }
-        var next=elapsed>0?BerryGrowthRules002.AdvanceAll(_world.BerryPlots002,elapsed,ref random):_world.BerryPlots002;
+        var next=elapsed>0?BerryGrowthRules.AdvanceAll(_world.BerryPlots002,elapsed,ref random):_world.BerryPlots002;
         // All potentially failing calculation/validation precedes the commit.
         _world.RestoreBerryPlots002(next);
         if(days>0)
         {
             foreach(var pair in dailyVariables!)_world.SetVar(pair.Key,pair.Value);
             SetLottery002(lottery);
-            foreach(string flag in SourceDailyCalendarRules002.DailyFlags)_world.ClearFlag(flag);
+            foreach(string flag in DailyCalendarRules.DailyFlags)_world.ClearFlag(flag);
             for(int bit=0x920;bit<=0x95f;bit++)_world.ClearFlag("FLAG_NATIVE_BIT_"+bit);
             _world.SetFlag("FLAG_SYS_SHOAL_ITEM");
             for(int slot=0;slot<PartyState.MaxPartySize;slot++)
                 if(Party.Slots[slot] is {} member)
-                    Party.UpdateSlot(slot,mon=>mon with{Pokerus=SourceDailyCalendarRules002.AdvancePokerus(member.Pokerus!.Value,days)});
+                    Party.UpdateSlot(slot,mon=>mon with{Pokerus=PokerusRules.AdvanceDays(member.Pokerus!.Value,days)});
             GameState.DailyState002=daily;
             GameState.Television002=television;
         }

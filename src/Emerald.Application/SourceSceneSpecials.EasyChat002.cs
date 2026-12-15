@@ -35,17 +35,17 @@ internal sealed partial class SourceSceneSpecials
                 return false;
             case "ShowEasyChatScreen":
                 int purpose = world.GetVar("VAR_0x8004");
-                bool questionnaire = purpose == SourceQuestionnaireRules002.Purpose;
+                bool questionnaire = purpose == QuestionnaireRules.Purpose;
                 if (purpose != 0 && !questionnaire)
                     throw new NotSupportedException("Unreviewed field Easy Chat purpose.");
                 if (_easyChatEditor002 is null)
                 {
                     var initial = questionnaire
-                        ? services.Questionnaire002?.Words() ?? Enumerable.Repeat(SourceEasyChatCatalog002.EmptyWord,4).ToArray()
+                        ? services.Questionnaire002?.Words() ?? Enumerable.Repeat(EasyChatCatalog.EmptyWord,4).ToArray()
                         : services.EasyChatProfile002?.Words() ??
                         (world.HasFlag(CampaignEasyChatSaveCodec002.ProfileFlag)
-                            ? Enumerable.Repeat(SourceEasyChatCatalog002.EmptyWord, 4).ToArray()
-                            : SourceEasyChatCatalog002.Original.DefaultProfile.ToArray());
+                            ? Enumerable.Repeat(EasyChatCatalog.EmptyWord, 4).ToArray()
+                            : EasyChatCatalog.Original.DefaultProfile.ToArray());
                     _easyChatEditor002 = new(owner, questionnaire ? EasyChatPurpose002.Questionnaire : EasyChatPurpose002.Profile,
                         initial, EasyChatUnlocksFor(services, world.HasFlag));
                     return false;
@@ -62,7 +62,7 @@ internal sealed partial class SourceSceneSpecials
                     // Cancelling does not invoke that callback (type stays 20).
                     if (_easyChatEditor002.PhraseConfirmed)
                         world.SetVar("VAR_0x8004", _easyChatEditor002.ConfirmedPhrase.SequenceEqual(
-                            SourceQuestionnaireRules002.MysteryGiftPhrase) ? 2 : 0);
+                            QuestionnaireRules.MysteryGiftPhrase) ? 2 : 0);
                 }
                 else if (_easyChatEditor002.Result == 1)
                 {
@@ -79,19 +79,19 @@ internal sealed partial class SourceSceneSpecials
                 const string source = "src/easy_chat.c";
                 string text = EasyChatDisplayText002.Profile(saved);
                 dialogue.ShowAutomatically002(new(1, "EasyChatPlayerProfile002", source, 5331,
-                    SourceEasyChatCatalog002.Original.SourceHashes[source], text, text, []));
+                    EasyChatCatalog.Original.SourceHashes[source], text, text, []));
                 return true;
             default:
                 throw new NotSupportedException("Unreviewed Easy Chat special: " + special);
         }
     }
 
-    internal static EasyChatUnlocks002 EasyChatUnlocksFor(CampaignServicesStateOwner005 services, Func<string, bool>? hasFlag)
+    internal static EasyChatUnlocks EasyChatUnlocksFor(CampaignServicesStateOwner005 services, Func<string, bool>? hasFlag)
     {
         if (hasFlag?.Invoke("FLAG_UNLOCKED_TRENDY_SAYINGS") == true)
             throw new NotSupportedException("The native trendy saying bitfield has no represented campaign owner.");
         var seen = services.Acquisition006?.Pokedex?.Seen.Select(id =>
-                PokedexCatalog002.Original.TrySpecies(id, out var entry) ? entry.NationalNumber : 0)
+                PokedexCatalog.Original.TrySpecies(id, out var entry) ? entry.NationalNumber : 0)
             .Where(number => number != 0).ToHashSet() ?? [];
         // Campaign 002 has no producer for the saved National Dex magic.
         return new(seen, GameClear: hasFlag?.Invoke("FLAG_SYS_GAME_CLEAR") == true);
@@ -140,8 +140,8 @@ public static class EasyChatDisplayText002
 {
     public static string Word(ushort id, bool showEmpty = false)
     {
-        if (id == SourceEasyChatCatalog002.EmptyWord) return showEmpty ? "------------" : "";
-        if (!SourceEasyChatCatalog002.Original.Words.TryGetValue(id, out var word)) return "???";
+        if (id == EasyChatCatalog.EmptyWord) return showEmpty ? "------------" : "";
+        if (!EasyChatCatalog.Original.Words.TryGetValue(id, out var word)) return "???";
         return word.Text.Replace("{PK}", "\uE053", StringComparison.Ordinal)
             .Replace("{POKEBLOCK}", "\uE055\uE056\uE057\uE058\uE059", StringComparison.Ordinal);
     }

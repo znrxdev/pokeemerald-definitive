@@ -29,7 +29,7 @@ public sealed class TrainerBerryMedicine002Tests
         var foes=new PartyState([Member(2,79)]);foes.SelectActive(0);
         var seed=new Sfc32Random(77).Capture();var policy=new Policy();
         var session=new TrainerBattleSession(party,new TrainerPartyProjection(foes,seed,seed,"Explicit independent berry item fixture."),policy);
-        var bag=InventoryState.CreateSourcePockets133();bag.TryAdd(berry,2);
+        var bag=InventoryState.CreateSourcePockets();bag.TryAdd(berry,2);
         var random=new Sfc32Random(1);
         var result=session.UsePlayerItem(bag,berry,slot,-1,ref random);
         Assert.True(result.Accepted);
@@ -57,7 +57,7 @@ public sealed class TrainerBerryMedicine002Tests
         var foes=new PartyState([Member(2,79)]);foes.SelectActive(0);
         var seed=new Sfc32Random(77).Capture();var policy=new Policy();
         var session=new TrainerBattleSession(party,new TrainerPartyProjection(foes,seed,seed,"Explicit no-effect fixture."),policy);
-        var bag=InventoryState.CreateSourcePockets133();bag.TryAdd(berry,2);
+        var bag=InventoryState.CreateSourcePockets();bag.TryAdd(berry,2);
         var random=new Sfc32Random(1);var before=random.Capture();
         Assert.False(session.UsePlayerItem(bag,berry,0,-1,ref random).Accepted);
         Assert.Equal(0,policy.Selections);Assert.Equal(2,bag.Count(berry));

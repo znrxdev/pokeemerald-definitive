@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace Emerald.Core;
 
 /// <summary>Expansion's SFC32 stream (STREAM1), kept byte-for-byte modulo uint.</summary>

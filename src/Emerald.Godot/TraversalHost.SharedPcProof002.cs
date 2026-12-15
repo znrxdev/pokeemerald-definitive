@@ -21,8 +21,8 @@ public partial class TraversalHost
         mon.Personality,mon.Pokemon.Species,mon.Pokemon.Nature,mon.Pokemon.IVs,mon.Pokemon.AbilityId,
         mon.OriginalTrainerId,mon.Origin005,mon.Nickname,mon.HeldItem,mon.Pokerus});
     private object SharedPcOwners002()=>new{
-        Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint104() with{
-            SourceStacks008=_session.GameState.Inventory.StackSnapshot008().ToArray()},
+        Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint() with{
+            SourceStacks008=_session.GameState.Inventory.StackSnapshot().ToArray()},
         _session.GameState.PlayerIdentity,_session.GameState.Wallet.Money,
         PcItems=_session.GameState.PcItems001.Snapshot(),
         Storage=_session.GameState.CampaignServices005!.Storage.Snapshot(),

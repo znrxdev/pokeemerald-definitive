@@ -135,7 +135,7 @@ public partial class CampaignServicesOverlay001
     {
         var species = SpeciesCatalog.Get(member.Pokemon.Species);
         var gender = BattleCardData001.Gender(member.Personality, species.GenderRatio);
-        if (SpeciesPortrait(species.Id, gender, PokemonAppearanceRules002.IsShiny(member) == true) is not { } original)
+        if (SpeciesPortrait(species.Id, gender, PokemonAppearanceRules.IsShiny(member) == true) is not { } original)
             return null;
         int size = SourcePcVisualRules005.PortraitMosaicSize(_pcMosaicElapsed005);
         if (size == 1) return original;

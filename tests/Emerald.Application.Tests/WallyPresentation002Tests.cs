@@ -30,14 +30,14 @@ public sealed class WallyPresentation002Tests
     {
         var random=new Sfc32Random(891);var party=new PartyState();
         party.Add(SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Treecko,8,ref random));party.SelectActive(0);
-        var bag=InventoryState.CreateSourcePockets133();Assert.True(bag.TryAdd(ItemId.PokeBall,7));
+        var bag=InventoryState.CreateSourcePockets();Assert.True(bag.TryAdd(ItemId.PokeBall,7));
         var state=new ApplicationGameState(party,new Sfc32Random(seed).Capture(),new(2345),bag);
         state.InitializeExplicitDiagnosticIdentity(0x12345678);
         state.CampaignServices005=new(party){Acquisition006=CampaignAcquisitionState006.Fresh()};
         return state;
     }
     private static string Resources(ApplicationGameState state)=>JsonSerializer.Serialize(new{
-        Party=state.Party.Snapshot(),Bag=state.Inventory.CaptureCheckpoint104(),state.PlayerIdentity,state.Wallet.Money,
+        Party=state.Party.Snapshot(),Bag=state.Inventory.CaptureCheckpoint(),state.PlayerIdentity,state.Wallet.Money,
         Storage=state.CampaignServices005!.Storage.Snapshot(),Acquisition=state.CampaignServices005.Acquisition006!.Capture()});
 
     [Fact]

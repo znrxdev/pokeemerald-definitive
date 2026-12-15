@@ -124,8 +124,8 @@ public partial class TraversalHost
             if(_route102ProofFrames%8!=0) return;
         }
         var tree=_session.BerryPlots002[plotId];
-        if(water?tree.Stage!=BerryStage002.Planted:
-            _berryProofStep002<2?tree.Stage!=BerryStage002.Ripe:tree.Stage!=BerryStage002.Empty)
+        if(water?tree.Stage!=BerryStage.Planted:
+            _berryProofStep002<2?tree.Stage!=BerryStage.Ripe:tree.Stage!=BerryStage.Empty)
             throw new InvalidOperationException("Unexpected original plot stage: "+tree.Stage);
         _berryProofStep002++;
         TrainerProofKey(Key.Z);
@@ -135,8 +135,8 @@ public partial class TraversalHost
     {
         var plots=_session.BerryPlots002;
         var bag=_session.GameState.Inventory;
-        if(_session.Snapshot.Map!="MAP_ROUTE102" || plots[1].Stage!=BerryStage002.Planted || plots[1].Berry!=3 ||
-            plots[2].Stage!=BerryStage002.Planted || plots[2].Berry!=7 ||
+        if(_session.Snapshot.Map!="MAP_ROUTE102" || plots[1].Stage!=BerryStage.Planted || plots[1].Berry!=3 ||
+            plots[2].Stage!=BerryStage.Planted || plots[2].Berry!=7 ||
             bag.Count(BerryProofItems002[0])!=1 || bag.Count(BerryProofItems002[1])!=1 ||
             bag.Count(ItemId.WailmerPail)!=(water?1:0) || plots[2].Watered!=(water?1:0))
             throw new InvalidOperationException("Berry plot ownership, inventory or watering failed.");
@@ -149,7 +149,7 @@ public partial class TraversalHost
                 Process=System.Environment.ProcessId,CappedFps=Engine.MaxFps,
                 SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
                 Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
-                Plots=new[]{plots[1],plots[2]},Bag=bag.StackSnapshot008(),_session.PlayerGender,
+                Plots=new[]{plots[1],plots[2]},Bag=bag.StackSnapshot(),_session.PlayerGender,
                 ActorGraphic=_campaignActorDefinitions[_avatar].GraphicsId,Captures=_berryProofFramesCaptured002.ToArray(),
                 WateringGraphic=_berryProofWateringActor002,Clock=_session.Events!.ClockState.Capture002(),
                 WaterSteps=_session.Events!.MovementSignals.Count(s=>s.Kind=="StepStarted"&&s.Command=="walk_in_place_normal_up"),

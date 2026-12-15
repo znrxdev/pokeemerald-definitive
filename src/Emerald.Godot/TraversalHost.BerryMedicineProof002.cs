@@ -195,7 +195,7 @@ public partial class TraversalHost
             SourceSHA256=_bagBerrySourceHash002,SaveSHA256=ProfileProofSaveHash002(),
             Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
             World=_session.WorldSnapshot.Position,Party=_session.Party.Snapshot(),
-            Bag=_session.GameState.Inventory.StackSnapshot008(),Receipts=_bagBerryReceipts002,
+            Bag=_session.GameState.Inventory.StackSnapshot(),Receipts=_bagBerryReceipts002,
             Encounters=_session.WildObservations,Result=_session.LastWildResults,
             Process=System.Environment.ProcessId,AutonomousGameplay="NOT_TESTED"
         },new JsonSerializerOptions{WriteIndented=true});

@@ -31,10 +31,10 @@ public sealed partial class EncounterBattleSession067
     private readonly ushort? _regionMapSection;
     private ref Sfc32Random _random=>ref _state.Random;
     private readonly bool _sourcePokerusExit123;
-    public PokerusExitResult122? PokerusExit {get;private set;}
+    public PostBattlePokerusResult? PokerusExit {get;private set;}
     private readonly PartyPokemon _opponent;
     public uint OpponentPersonality=>_opponent.Personality;
-    public bool? OpponentShiny002=>PokemonAppearanceRules002.IsShiny(_opponent);
+    public bool? OpponentShiny002=>PokemonAppearanceRules.IsShiny(_opponent);
     private readonly CaptureContext _captureContext;
     private readonly HashSet<int> _participants=[];
     private readonly Dictionary<int,MoveLearningSession> _learning=[];
@@ -43,7 +43,7 @@ public sealed partial class EncounterBattleSession067
     internal Action? CaptureCommitProbe006 { get; set; }
     public string? FatalFailure006 { get; private set; }
     public bool CapturePlacementPending=>_pendingCaught is not null;
-    public StorageSlot067? CapturedBoxSlot {get;private set;}
+    public StorageSlot? CapturedBoxSlot {get;private set;}
     public int? CapturedPartySlot {get;private set;}
     public PartyPokemon? CaughtPokemon006 => _pendingCaught ?? (CapturedPartySlot is {} slot ? Party.Slots[slot] :
         CapturedBoxSlot is {} box?Storage.Get(box):null);
@@ -64,7 +64,7 @@ public sealed partial class EncounterBattleSession067
     public InventoryState Inventory {get;}
     internal ItemId? RegisteredKeyItem002 => _state.RegisteredKeyItem002;
     public PokedexState Pokedex {get;}
-    public PokemonStorageState067 Storage {get;}
+    public PokemonStorageState Storage {get;}
     public PartyBattleSession Session {get;}
     public BattleState Battle=>Session.Battle;
     public CampaignBattleTerrain002 Terrain002 {get;}
@@ -107,7 +107,7 @@ public sealed partial class EncounterBattleSession067
         if(string.IsNullOrWhiteSpace(id))throw new ArgumentException("Encounter identity is required.",nameof(id));
         if(sourcePokerusExit123)
         {
-            PokerusExit122.ValidateParty(party);
+            PostBattlePokerus.ValidateParty(party);
             if(captureAllowed&&!opponent.Pokerus.HasValue)throw new NotSupportedException("A capturable opponent requires an explicit persistent Pokerus byte.");
         }
         context.Validate();opponent.Validate();
@@ -124,13 +124,13 @@ public sealed partial class EncounterBattleSession067
         Battle.SwitchOpponent(opponent);Session.ResolveEntryEvents067(ref _random);Pokedex.RegisterSeen(opponent.Pokemon.Species);_participants.Add(party.ActiveSlot);
     }
 
-    public PokerusExitResult122? CompleteNormalReturn123()
+    public PostBattlePokerusResult? CompleteNormalReturn123()
     {
         if(!_sourcePokerusExit123||Outcome==EncounterOutcome.Interrupted)return null;
         if(PokerusExit is not null)return PokerusExit;
         if(RewardsPending||Outcome is EncounterOutcome.Active or EncounterOutcome.AwaitingForcedSwitch or EncounterOutcome.AwaitingMoveLearning or EncounterOutcome.AwaitingCapturePlacement)
             throw new InvalidOperationException("Settle the encounter and all capture/progression ownership before returning.");
-        PokerusExit=PokerusExit122.CompleteNormalBattle(Party,ref _random);Revision++;return PokerusExit;
+        PokerusExit=PostBattlePokerus.CompleteNormalBattle(Party,ref _random);Revision++;return PokerusExit;
     }
 
     public EncounterActionResult Submit(EncounterAction action)
@@ -148,8 +148,8 @@ public sealed partial class EncounterBattleSession067
             if(Storage.Contains(caught.Personality)||Party.Slots.Any(m=>m?.Personality==caught.Personality))return Reject("Caught identity already exists");
             if(action.Kind==EncounterActionKind.SwapCapturedIntoParty)
             {
-                if(!SourceStorageRules067.SwapIntoParty||action.Slot<0||action.Slot>=PartyState.MaxPartySize||Party.Slots[action.Slot] is not{} selected)return Reject("Select a party member to send to the PC");
-                if(!SourceStorageRules067.CanSwapOut(selected))return Reject("A Pokémon knowing an HM cannot be sent to the PC here");
+                if(!PokemonStorageRules.SwapIntoParty||action.Slot<0||action.Slot>=PartyState.MaxPartySize||Party.Slots[action.Slot] is not{} selected)return Reject("Select a party member to send to the PC");
+                if(!PokemonStorageRules.CanSwapOut(selected))return Reject("A Pokémon knowing an HM cannot be sent to the PC here");
                 if(Storage.Contains(selected.Personality))return Reject("Party identity is already stored");
                 Storage.Deposit(destination,selected);Party.SetSlot(action.Slot,caught);CapturedPartySlot=action.Slot;
             }

@@ -20,11 +20,11 @@ public static class NewGameSessionFactory
         if(map.Width!=5||map.Height!=5||map.Cell(2,2) is not{Collision:0})throw new InvalidDataException("Source truck center differs.");
         if(!content.SceneServicesEnabled||!content.MovementEnabled)throw new InvalidOperationException("Campaign scene capabilities are required.");
         uint seed=testEntropySeed??BitConverter.ToUInt32(RandomNumberGenerator.GetBytes(4));
-        var state=new ApplicationGameState(new(),new Sfc32Random(seed).Capture(),new(3000),InventoryState.CreateSourcePockets133());
+        var state=new ApplicationGameState(new(),new Sfc32Random(seed).Capture(),new(3000),InventoryState.CreateSourcePockets());
         state.CampaignServices005 = new(state.Party) { Acquisition006 = CampaignAcquisitionState006.Fresh() };
         state.RememberPokedexPreferences002(new()); // ResetPokedex: Hoenn / numerical.
         state.RestoreRegisteredKeyItem002((ItemId)0); // new_game.c: registeredItem = ITEM_NONE.
-        state.Television002=TelevisionState002.NewGame(); // ClearTVShowData, no RNG.
+        state.Television002=TelevisionState.NewGame(); // ClearTVShowData, no RNG.
         state.PcItems001.RestoreInPlace([new(ItemId.Potion,1)]);
         state.BeginNewGamePlayerIdentity(seed);state.CompleteNewGamePlayerIdentity();
         state.NewGameTrace=new(seed,state.RandomState,state.PlayerIdentity!.OriginalTrainerId,RngContract);

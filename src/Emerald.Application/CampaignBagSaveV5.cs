@@ -6,7 +6,7 @@ namespace Emerald.Application;
 
 internal sealed record GameSaveStateV5Bag(GameSaveStateV1 Domain, PlayerTrainerIdentity001 PlayerIdentity,
     CampaignStateV1 Campaign, CampaignServicesState005 Services, CampaignAcquisitionCheckpoint006? Acquisition,
-    InventoryStack008[] BagStacks);
+    InventoryStack[] BagStacks);
 internal sealed record GameSaveV5Bag(string Format, int SchemaVersion, string Compatibility,
     GameSaveStateV5Bag State, string IntegritySha256);
 
@@ -19,13 +19,13 @@ internal static class CampaignBagSaveCodec008
 
     internal static byte[] Encode(TraversalSession session)
     {
-        if (!session.GameState.Inventory.UsesSourcePockets133 || session.GameState.CampaignServices005 is not {} owner)
+        if (!session.GameState.Inventory.UsesSourcePockets || session.GameState.CampaignServices005 is not {} owner)
             throw new InvalidDataException("Physical BAG persistence requires campaign services and source pockets.");
         var payload = new GameSaveStateV5Bag(session.CaptureGameSave(),
             session.GameState.PlayerIdentity ?? throw new InvalidDataException("Campaign OTID unavailable."),
             session.CaptureCampaignState() ?? throw new InvalidDataException("Campaign state unavailable."),
             session.CaptureCampaignServices005(), owner.Acquisition006?.Capture(),
-            session.GameState.Inventory.StackSnapshot008().ToArray());
+            session.GameState.Inventory.StackSnapshot().ToArray());
         return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV5Bag(GameSaveJson.Format, 5, Compatibility,
             payload, Digest(payload)), GameSaveJson.Options);
     }

@@ -32,14 +32,14 @@ public sealed record PokedexView002(PokedexPage002 Page, PokedexSettings002 Sett
     public int ScrollTicks002 { get; init; }
     public bool ScrollWaiting002 { get; init; }
     public PokedexSearchView002? Search { get; init; }
-    public PokedexHabitatView002? Habitat { get; init; }
+    public PokedexHabitatView? Habitat { get; init; }
     public PokedexInfoTransitionView002? InfoTransition002 { get; init; }
     public long CryStopSequence002 { get; init; }
     public bool? CryArrowActive002 { get; init; }
     public long CryControlTick002 { get; init; }
     public long CryDelayedRestartSequence002 { get; init; }
     public PokedexAreaGlowView002? AreaGlow002 { get; init; }
-    public PokedexHabitatMarker002? PlayerMarker002 { get; init; }
+    public PokedexHabitatMarker? PlayerMarker002 { get; init; }
     public string? PrecedingSound { get; init; }
 }
 
@@ -49,11 +49,11 @@ public sealed record PokedexSearchView002(int Top, int Field, int Option, bool E
 
 /// <summary>Transient view over the existing acquisition owner. Viewing, sorting
 /// and cries never mutate encounter/capture history, party, items or RNG.</summary>
-public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<PokedexState?> history,
+public sealed partial class PokedexSession002(PokedexCatalog catalog, Func<PokedexState?> history,
     Func<bool> nationalUnlocked, PokedexSettings002? initialSettings = null,
-    Func<int, PokedexHabitatView002>? habitat = null, Action<PokedexSettings002>? rememberSettings = null,
+    Func<int, PokedexHabitatView>? habitat = null, Action<PokedexSettings002>? rememberSettings = null,
     Func<bool>? isCryPlaying = null, Func<bool>? isEffectPlaying = null,
-    Func<PokedexHabitatMarker002?>? playerMarker = null)
+    Func<PokedexHabitatMarker?>? playerMarker = null)
 {
     private PokedexSettings002 _settings = initialSettings ?? new();
     private PokedexSettings002? _resultSettings;
@@ -71,7 +71,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
     private PokedexSearch002? _search;
     private int _searchTop, _searchField = -1, _searchOption = -1;
     private readonly int[] _searchValues = new int[6];
-    private PokedexHabitatView002? _habitat;
+    private PokedexHabitatView? _habitat;
     public bool IsOpen => _page != PokedexPage002.Closed;
     public PokedexSettings002 Settings => _settings;
     private PokedexSettings002 ViewSettings => _resultSettings ?? _settings;
@@ -519,7 +519,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         return true;
     }
 
-    private IEnumerable<PokedexSpecies002> Domain() => ViewSettings.Mode == PokedexMode002.National && nationalUnlocked()
+    private IEnumerable<PokedexSpecies> Domain() => ViewSettings.Mode == PokedexMode002.National && nationalUnlocked()
         ? catalog.National.Values.OrderBy(x => x.NationalNumber) : catalog.Regional;
 
     private (HashSet<int> Seen, HashSet<int> Caught) Flags()
@@ -539,7 +539,7 @@ public sealed partial class PokedexSession002(PokedexCatalog002 catalog, Func<Po
         _nationalCaught = flags.Caught.Count;
         var domain = Domain().ToArray();
         var admitted = domain.Select(x => x.NationalNumber).ToHashSet();
-        IEnumerable<PokedexSpecies002> entries;
+        IEnumerable<PokedexSpecies> entries;
         var settings = ViewSettings;
         if (settings.Order == PokedexOrder002.Numerical)
         {

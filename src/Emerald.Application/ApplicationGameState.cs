@@ -28,7 +28,7 @@ public sealed partial class ApplicationGameState
         Party.Slots.Select(p => p is null ? null : p with { Moves = p.Moves.ToArray() }).ToArray(),
         Party.ActiveSlot, RandomState, Inventory.Snapshot().ToDictionary(p => p.Key, p => p.Value),
         CampaignServices005?.Storage.Snapshot(), CampaignServices005?.Acquisition006?.Capture())
-        { Bag008 = Inventory.CaptureCheckpoint104() };
+        { Bag008 = Inventory.CaptureCheckpoint() };
 
     internal void RestoreBattleRollback(BattleRollback snapshot)
     {
@@ -36,17 +36,17 @@ public sealed partial class ApplicationGameState
         for (int slot = 0; slot < PartyState.MaxPartySize; slot++) Party.SetSlot(slot, null);
         for (int slot = 0; slot < snapshot.Party.Length; slot++) Party.SetSlot(slot, snapshot.Party[slot]);
         if (snapshot.ActiveSlot >= 0) Party.SelectActive(snapshot.ActiveSlot);
-        Inventory.RestoreCheckpointInPlace008(snapshot.Bag008 ??
+        Inventory.RestoreCheckpointInPlace(snapshot.Bag008 ??
             throw new InvalidOperationException("Battle recovery requires the exact BAG checkpoint."));
         _random.Restore(snapshot.Random);
-        if (snapshot.Storage is { } storage) CampaignServices005!.Storage.RestoreInPlace006(storage);
+        if (snapshot.Storage is { } storage) CampaignServices005!.Storage.RestoreInPlace(storage);
         if (snapshot.Acquisition is { } acquisition) CampaignServices005!.Acquisition006!.RestoreInPlace(acquisition);
     }
 }
 
 internal sealed record BattleRollback(PartyPokemon?[] Party, int ActiveSlot, Sfc32State Random,
-    Dictionary<ItemId, ushort> Items, PokemonStorageSnapshot067? Storage,
+    Dictionary<ItemId, ushort> Items, PokemonStorageSnapshot? Storage,
     CampaignAcquisitionCheckpoint006? Acquisition)
 {
-    public InventoryCheckpoint104? Bag008 { get; init; }
+    public InventoryCheckpoint? Bag008 { get; init; }
 }

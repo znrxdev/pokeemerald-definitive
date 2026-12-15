@@ -5,7 +5,7 @@ namespace Emerald.Application;
 public sealed record StorageBoxChooser005(int Index, string Name, int Occupancy);
 public sealed record StorageBoxOptions005(IReadOnlyList<string> Entries, int Selection, string Message,
     StorageBoxChooser005? Chooser);
-public sealed record StorageBoxScroll005(string Name, int Wallpaper, IReadOnlyList<StoredPokemon067> Members,
+public sealed record StorageBoxScroll005(string Name, int Wallpaper, IReadOnlyList<StoredPokemon> Members,
     int Offset, int IncomingOffset);
 
 public sealed partial class CampaignMenuSession001
@@ -44,7 +44,7 @@ public sealed partial class CampaignMenuSession001
     {
         int current = StorageOwner005.Storage.CurrentBox;
         if (_boxCandidate005 == current) return;
-        int count = SourceStorageRules067.BoxCount;
+        int count = PokemonStorageRules.BoxCount;
         BeginBoxScroll005(_boxCandidate005,(_boxCandidate005-current+count)%count<count/2?1:-1);
     }
 
@@ -137,7 +137,7 @@ public sealed partial class CampaignMenuSession001
             if (command is CampaignMenuCommand001.Left or CampaignMenuCommand001.Right)
             {
                 PlayBoxSelect005();
-                int count = SourceStorageRules067.BoxCount;
+                int count = PokemonStorageRules.BoxCount;
                 _boxCandidate005 = (_boxCandidate005 + count + (command == CampaignMenuCommand001.Left ? -1 : 1)) % count;
             }
             else if (command == CampaignMenuCommand001.Confirm)
@@ -246,7 +246,7 @@ public sealed partial class CampaignMenuSession001
             return;
         }
         var storage = StorageOwner005.Storage;
-        int free = Enumerable.Range(0, SourceStorageRules067.BoxSize).FirstOrDefault(slot =>
+        int free = Enumerable.Range(0, PokemonStorageRules.BoxSize).FirstOrDefault(slot =>
             storage.Get(new(_boxCandidate005, slot)) is null ||
             _storageHeldFrom005==new StoragePoint005(false,_boxCandidate005,slot), -1);
         if (free < 0)
@@ -258,7 +258,7 @@ public sealed partial class CampaignMenuSession001
         {
             PlaceStorageHeldAt005(new(false,_boxCandidate005,free));
             if(_storageHeld005 is not null)return;
-            state.Party.CompactForPc005();
+            state.Party.CompactForPc();
         }
         else StorageOwner005.Deposit(point.Slot, new(_boxCandidate005, free));
         _lastDepositBox005 = _boxCandidate005;

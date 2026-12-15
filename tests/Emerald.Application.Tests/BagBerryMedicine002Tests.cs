@@ -15,7 +15,7 @@ public sealed class BagBerryMedicine002Tests
         var member=Member(1);
         if(berry==ItemId.PechaBerry)member=member with{Status=new(PrimaryStatusCondition.ToxicPoison,6)};
         var party=new PartyState([member]);party.SelectActive(0);
-        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),inventory:InventoryState.CreateSourcePockets133());
+        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),inventory:InventoryState.CreateSourcePockets());
         Assert.True(state.Inventory.TryAdd(berry,2));
         return state;
     }

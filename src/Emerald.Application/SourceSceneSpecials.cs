@@ -23,7 +23,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         {
             var map = world.Maps.Find(world.CurrentMap)!;
             using var header = System.Text.Json.JsonDocument.Parse(map.OriginalHeaderJson);
-            return PokedexHabitat002.PlayerMarker(header.RootElement.GetProperty("region_map_section").GetString()!,
+            return PokedexHabitat.PlayerMarker(header.RootElement.GetProperty("region_map_section").GetString()!,
                 world.Position.X, world.Position.Y, map.Width, map.Height,
                 header.RootElement.GetProperty("map_type").GetString() == "MAP_TYPE_INDOOR");
         }
@@ -124,7 +124,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             "BufferUnionRoomPlayerName" => 0,
             "IsStarterInParty" => state.Party.Slots.Any(mon => mon?.Pokemon.Species ==
                 StarterRescueSession.SpeciesForChoice(world.GetVar("VAR_STARTER_MON"))) ? 1 : 0,
-            "IsPokerusInParty" => state.Party.Slots.Any(mon => (mon?.Pokerus.GetValueOrDefault() & 0xF) > 0) ? 1 : 0,
+            "IsPokerusInParty" => PokerusRules.HasContagiousMember(state.Party) ? 1 : 0,
             "TryBufferWaldaPhrase" => BufferWaldaPhrase(),
             "TryGetWallpaperWithWaldaPhrase" => ResolveWaldaPhrase(),
             _ => throw new NotSupportedException("Unimplemented source special query: " + special)

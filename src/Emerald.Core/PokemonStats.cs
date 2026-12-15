@@ -130,12 +130,6 @@ public static class ExperienceTables
         _ => throw new ArgumentOutOfRangeException(nameof(growthRate)),
     };
 
-    public static byte GetLevel(uint experience)
-    {
-        for (byte level = 1; level <= 100; level++) if (MediumSlow(level) > experience) return (byte)(level - 1);
-        return 100;
-    }
-
     public static byte GetLevel(uint experience, GrowthRate growthRate)
     {
         for (byte level = 1; level <= 100; level++) if (For(growthRate, level) > experience) return (byte)(level - 1);

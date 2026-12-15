@@ -133,7 +133,7 @@ public sealed class LegalNewGameTests
             var store=new GameSaveStore(Path.Combine(Path.GetTempPath(),"NewGame001-story",Guid.NewGuid().ToString("N")));s.Tick(null);
             Assert.True(store.Save("story.json",s).Success);var reloaded=store.Load("story.json",s);Assert.True(reloaded.Success,reloaded.Reason);
             Assert.Equal(JsonSerializer.Serialize(s.CaptureGameSave()),JsonSerializer.Serialize(reloaded.Candidate!.CaptureGameSave()));Assert.Equal(s.Party.Active.OriginalTrainerId,reloaded.Candidate.Party.Active!.OriginalTrainerId);
-            Assert.Equal(new PokemonOrigin005("HOENN", (byte)avatar, 5, 16, 3, 1, 50, 0, 0, false, false), s.Party.Active.Origin005);
+            Assert.Equal(new PokemonOrigin("HOENN", (byte)avatar, 5, 16, 3, 1, 50, 0, 0, false, false), s.Party.Active.Origin005);
             Assert.Equal(s.Party.Active.Origin005, reloaded.Candidate.Party.Active.Origin005);
             Assert.Equal(s.GameState.RandomState,reloaded.Candidate.GameState.RandomState);
         }

@@ -39,7 +39,7 @@ public sealed partial class TraversalSession
             return new(fx.Owner,fx.Phase,fx.Elapsed,fx.Slot,fx.Member.Pokemon.Species,fx.Member.Personality,
                 x,top,bottom,monX,show,fx.StreakX)
             {
-                Shiny002=PokemonAppearanceRules002.IsShiny(fx.Member),
+                Shiny002=PokemonAppearanceRules.IsShiny(fx.Member),
                 Gender002=BattleCardData001.Gender(fx.Member.Personality,SpeciesCatalog.Get(fx.Member.Pokemon.Species).GenderRatio)
             };
         }

@@ -5,12 +5,12 @@ namespace Emerald.Application;
 public sealed partial class CampaignMenuSession001
 {
     private int _mailboxSelection002, _mailboxScroll002, _mailboxSlot002;
-    private WrittenMail002? _mailboxLetter002;
+    private WrittenMail? _mailboxLetter002;
 
-    private WrittenMail002?[] Mailbox002 => state.CampaignServices005?.Mailbox002 ?? [];
+    private WrittenMail?[] Mailbox002 => state.CampaignServices005?.Mailbox002 ?? [];
     private int[] MailboxSlots002() => Enumerable.Range(0, Mailbox002.Length)
         .Where(index => Mailbox002[index] is not null).ToArray();
-    private string[] MailboxEntries002() => Mailbox002.OfType<WrittenMail002>()
+    private string[] MailboxEntries002() => Mailbox002.OfType<WrittenMail>()
         .Select(letter => letter.Author).Append("CANCEL").ToArray();
 
     private void OpenMailbox002()

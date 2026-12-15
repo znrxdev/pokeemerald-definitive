@@ -26,7 +26,7 @@ public sealed class ShopBattleItems002Tests
             { OriginalTrainerId=9, Origin005=new("HOENN",0,5,16,3,1,199,0,0,false,false) };
         var party=new PartyState([member]);
         party.SelectActive(0);
-        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(5000),InventoryState.CreateSourcePockets133());
+        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(5000),InventoryState.CreateSourcePockets());
         Assert.True(new CampaignItemServices001(state).Buy([item],item,1).Accepted);
         var encounter=new EncounterBattleSession067("shop-item002",state,Member(2,MoveId.Withdraw),new(0,0,false),
             regionMapSection:16);
@@ -71,7 +71,7 @@ public sealed class ShopBattleItems002Tests
         var state=start.CreateState();
         var session=new TraversalSession(new([route]),start.Map,start.X,start.Y,start.Facing,
             eventContent:content,gameState:state,trainers:start.Configuration());
-        var origin=new PokemonOrigin005("HOENN",0,5,17,3,14,199,0,0,false,false);
+        var origin=new PokemonOrigin("HOENN",0,5,17,3,14,199,0,0,false,false);
         state.Party.UpdateSlot(0, member=>member with { OriginalTrainerId=9, Origin005=origin });
         Assert.True(state.Inventory.TryAdd(ItemId.XAttack,1));
         Assert.True(session.Interact().Accepted);
@@ -112,7 +112,7 @@ public sealed class ShopBattleItems002Tests
     {
         var party=new PartyState([Member(1,MoveId.Tackle,20)]);
         party.SelectActive(0);
-        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(5000),InventoryState.CreateSourcePockets133());
+        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(5000),InventoryState.CreateSourcePockets());
         Assert.True(state.Inventory.TryAdd(ItemId.XAttack,4));
         var battle=new EncounterBattleSession067("capped-item002",state,Member(2,MoveId.Withdraw),new(0,0,false));
         var menu=new EncounterBattleMenu067(battle);
@@ -149,7 +149,7 @@ public sealed class ShopBattleItems002Tests
     {
         var party=new PartyState([Member(1,MoveId.Tackle,20)]);
         party.SelectActive(0);
-        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(3000),InventoryState.CreateSourcePockets133());
+        var state=new ApplicationGameState(party,new Sfc32Random(1).Capture(),new(3000),InventoryState.CreateSourcePockets());
         var rng=state.RandomState;
         Assert.True(new CampaignItemServices001(state).Buy([ItemId.SuperPotion],ItemId.SuperPotion,2).Accepted);
         var menu=new CampaignMenuSession001(state,()=>true);

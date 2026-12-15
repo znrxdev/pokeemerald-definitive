@@ -44,7 +44,7 @@ public sealed partial class CampaignMenuSession001
             int moving = indices[_bagMoveFrom005];
             indices.RemoveAt(_bagMoveFrom005);
             indices.Insert(target, moving);
-            state.Inventory.ReorderSourceStacks008(Pockets[_pocket], indices);
+            state.Inventory.ReorderSourceStacks(Pockets[_pocket], indices);
         }
         _selected = target;
         Set("Bag");
@@ -81,7 +81,7 @@ public sealed partial class CampaignMenuSession001
             "Index" when _pocket == 3 => slots.OrderBy(slot => items[slot]),
             _ => throw new InvalidOperationException("Unexpected source bag sort command.")
         };
-        state.Inventory.ReorderSourceStacks008(Pockets[_pocket], ordered.ToArray());
+        state.Inventory.ReorderSourceStacks(Pockets[_pocket], ordered.ToArray());
         _notice = "Items sorted by " + option.ToLowerInvariant() + "!";
         Set("BagSortNotice");
     }

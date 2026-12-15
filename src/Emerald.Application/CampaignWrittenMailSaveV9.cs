@@ -6,8 +6,8 @@ namespace Emerald.Application;
 
 internal sealed record SavedMailLetter002(ushort Item, ushort Species, string Author, uint AuthorTrainerId, ushort[] Words)
 {
-    internal WrittenMail002 ToLetter() => new((ItemId)Item, Species, Author, AuthorTrainerId, Words);
-    internal static SavedMailLetter002? FromLetter(WrittenMail002? letter) => letter is null
+    internal WrittenMail ToLetter() => new((ItemId)Item, Species, Author, AuthorTrainerId, Words);
+    internal static SavedMailLetter002? FromLetter(WrittenMail? letter) => letter is null
         ? null : new((ushort)letter.Item, letter.Species, letter.Author, letter.AuthorTrainerId, letter.Words.ToArray());
 }
 
@@ -63,7 +63,7 @@ internal static class CampaignWrittenMailCodec002
             CampaignBerries002 = campaign.Campaign,
             PokedexPreferences002 = payload.PokedexPreferences,
             EasyChatProfile002 = payload.Profile,
-            WrittenMail002 = payload.Mail
+            WrittenMail = payload.Mail
         };
     }
 

@@ -28,7 +28,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
             var moves=b?.PlayerMoves.Select(m=>new CampaignMoveView(m,MoveCatalog.Get(m).Name,b.PlayerPp[m],MoveCatalog.Get(m).Pp){Type=MoveCatalog.Get(m).Type}).ToArray()??[];
             var picker = _phase == "Choosing" ? Selection.View : null;
             return new(_owner,_revision,picker?.Phase ?? _phase,picker?.Selection ?? _starter,picker?.Yes ?? true,_action,_move,_message,b?.Player.Species,b?.Opponent.Species,b?.Player.Level??0,b?.Opponent.Level??0,b?.PlayerHp??0,b?.Player.CalculateStats().Hp??0,b?.OpponentHp??0,b?.Opponent.CalculateStats().Hp??0,moves,LastOutcome,state.RandomState)
-            { PlayerIdentity003=Party.Active?.Personality??0,PlayerShiny002=Party.Active is {} displayed?PokemonAppearanceRules002.IsShiny(displayed):null,
+            { PlayerIdentity003=Party.Active?.Personality??0,PlayerShiny002=Party.Active is {} displayed?PokemonAppearanceRules.IsShiny(displayed):null,
                 OpponentShiny002=_opponentShiny002,
                 PlayerGender=Party.Active is {} mon?BattleCardData001.Gender(mon.Personality,SpeciesCatalog.Get(mon.Pokemon.Species).GenderRatio):null,PlayerExperience=Party.Active is {} active?BattleExperienceView001.From(active.Pokemon):null };
         }
@@ -100,7 +100,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
         var opponent=CampaignBattleRules066.Create(SpeciesId.Zigzagoon,2,ref pending);
         // The scripted wild creation uses OTID_STRUCT_PLAYER_ID and the fresh
         // zero modifier. This presentation projection never draws another PID.
-        bool opponentShiny=PokemonAppearanceRules002.IsShiny(opponent.Personality,state.PlayerIdentity!.OriginalTrainerId,false);
+        bool opponentShiny=PokemonAppearanceRules.IsShiny(opponent.Personality,state.PlayerIdentity!.OriginalTrainerId,false);
         var candidate=new PartyState();candidate.Add(player);candidate.SelectActive(0);
         _=new PartyBattleSession(candidate,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,criticalOptions:new(FirstBattle:true));
         Random=pending;_opponentShiny002=opponentShiny;

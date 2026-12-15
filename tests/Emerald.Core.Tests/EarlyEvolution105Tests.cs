@@ -13,19 +13,19 @@ public sealed class EarlyEvolution105Tests
     public void SelectsWurmpleBranchFromUpperHalfOnly(uint upper, ushort target)
     {
         var member = Wurmple((upper << 16) | (upper % 10 < 5 ? 9u : 0u));
-        Assert.Equal((SpeciesId)target, SourceEvolutionRules105.LevelTarget(member, 6));
-        Assert.Equal((SpeciesId)target, SourceEvolutionRules105.PrepareByLevel(member, 6)!.Pokemon.Species);
+        Assert.Equal((SpeciesId)target, EvolutionRules.LevelTarget(member, 6));
+        Assert.Equal((SpeciesId)target, EvolutionRules.PrepareByLevel(member, 6)!.Pokemon.Species);
     }
 
     [Fact]
     public void UsesMinimumLevelPlusGainAndPreventsEvolutionWithEverstone()
     {
         var member = Wurmple(0x00050000, 9);
-        Assert.Null(SourceEvolutionRules105.LevelTarget(Wurmple(0x00050000, 6), 5));
-        Assert.Null(SourceEvolutionRules105.LevelTarget(member, 9));
-        Assert.Null(SourceEvolutionRules105.LevelTarget(member with { HeldItem = (ItemId)245 }, 8));
-        Assert.Equal((SpeciesId)266, SourceEvolutionRules105.LevelTarget(member, 8));
-        Assert.Equal(7, SourceEvolutionRules105.UnevolvedBonusLevel(SpeciesId.Wurmple));
+        Assert.Null(EvolutionRules.LevelTarget(Wurmple(0x00050000, 6), 5));
+        Assert.Null(EvolutionRules.LevelTarget(member, 9));
+        Assert.Null(EvolutionRules.LevelTarget(member with { HeldItem = (ItemId)245 }, 8));
+        Assert.Equal((SpeciesId)266, EvolutionRules.LevelTarget(member, 8));
+        Assert.Equal(7, EvolutionRules.UnevolvedBonusLevel(SpeciesId.Wurmple));
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class EarlyEvolution105Tests
             Pokerus = 0x21,
             HeldItem = ItemId.OranBerry
         };
-        var evolved = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(member, 6));
+        var evolved = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(member, 6));
         Assert.Equal((SpeciesId)266, evolved.Pokemon.Species);
         Assert.Equal(61, evolved.Pokemon.AbilityId);
         Assert.Equal(member.Pokemon, evolved.Pokemon with { Species = SpeciesId.Wurmple, AbilityId = 19 });
@@ -56,11 +56,11 @@ public sealed class EarlyEvolution105Tests
     public void KeepsAFaintedMemberFaintedAndResolvesOnlyTheDefaultName()
     {
         var member = Wurmple(0x00040000) with { CurrentHp = 0, Nickname = "Wurmple" };
-        var evolved = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(member, 6));
+        var evolved = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(member, 6));
         Assert.True(evolved.IsFainted);
         Assert.Null(evolved.Nickname);
         Assert.Equal("Cascoon", SpeciesCatalog.Get(evolved.Pokemon.Species).Name);
-        Assert.Null(SourceEvolutionRules105.PrepareByLevel(member with { Pokemon = member.Pokemon with { AbilityId = 0 } }, 6));
+        Assert.Null(EvolutionRules.PrepareByLevel(member with { Pokemon = member.Pokemon with { AbilityId = 0 } }, 6));
     }
 
     [Theory]
@@ -70,12 +70,12 @@ public sealed class EarlyEvolution105Tests
     {
         var member = Wurmple(0, 10);
         member = member with { Pokemon = member.Pokemon with { Species = (SpeciesId)cocoon, AbilityId = 61 } };
-        Assert.Equal((SpeciesId)adult, SourceEvolutionRules105.LevelTarget(member, 9));
-        Assert.Equal((ushort)106, Assert.Single(SourceEvolutionRules105.EvolutionMoves((SpeciesId)cocoon, 7)).MoveId);
-        Assert.Equal((ushort)16, Assert.Single(SourceEvolutionRules105.EvolutionMoves((SpeciesId)adult, 10)).MoveId);
+        Assert.Equal((SpeciesId)adult, EvolutionRules.LevelTarget(member, 9));
+        Assert.Equal((ushort)106, Assert.Single(EvolutionRules.EvolutionMoves((SpeciesId)cocoon, 7)).MoveId);
+        Assert.Equal((ushort)16, Assert.Single(EvolutionRules.EvolutionMoves((SpeciesId)adult, 10)).MoveId);
         // Shed Skin can be the resolution of more than one slot. The saved ID
         // alone cannot establish which subsequent ability the individual gets.
-        Assert.Null(SourceEvolutionRules105.PrepareByLevel(member, 9));
+        Assert.Null(EvolutionRules.PrepareByLevel(member, 9));
     }
 
     private static PartyPokemon Wurmple(uint pid, byte level = 7)

@@ -19,8 +19,8 @@ public sealed class PokedexFieldTransitions002Tests
     public void AreaPlayerIconUsesOriginalMapDivisionsAndEightPixelShift(string section, int x, int y,
         int width, int height, bool indoor, int px, int py)
     {
-        Assert.Equal(new Emerald.Core.PokedexHabitatMarker002(px, py),
-            Emerald.Core.PokedexHabitat002.PlayerMarker(section, x, y, width, height, indoor));
+        Assert.Equal(new PokedexHabitatMarker(px, py),
+            PokedexHabitat.PlayerMarker(section, x, y, width, height, indoor));
     }
 
     [Theory]

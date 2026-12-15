@@ -2,12 +2,12 @@ using System.Text.Json;
 
 namespace Emerald.Core;
 
-public sealed record DewfordTrendState002(byte Trendiness, byte Maximum, bool Gaining,
+public sealed record DewfordTrendState(byte Trendiness, byte Maximum, bool Gaining,
     ushort RandomValue, ushort FirstWord, ushort SecondWord);
 
 /// <summary>The original five saved trends, with the native comparison order
 /// and shared stream consumption. No clock, saves or implicit legacy defaults.</summary>
-public static class DewfordTrendRules002
+public static class DewfordTrendRules
 {
     private sealed record Group(int Id, int Count);
     private sealed record Configuration(int Schema, int Count, Dictionary<string,Group> Groups,
@@ -16,7 +16,7 @@ public static class DewfordTrendRules002
 
     private static Configuration Load()
     {
-        using var stream = typeof(DewfordTrendRules002).Assembly.GetManifestResourceStream(
+        using var stream = typeof(DewfordTrendRules).Assembly.GetManifestResourceStream(
             "Emerald.Core.Data.daily-trends-rules-002.json")
             ?? throw new InvalidDataException("The source Dewford profile is absent.");
         var source = JsonSerializer.Deserialize<Configuration>(stream);
@@ -30,10 +30,10 @@ public static class DewfordTrendRules002
         return source;
     }
 
-    public static IReadOnlyList<DewfordTrendState002> Initialize(ref Sfc32Random random)
+    public static IReadOnlyList<DewfordTrendState> Initialize(ref Sfc32Random random)
     {
         var pending = random;
-        var rows = new DewfordTrendState002[Source.Count];
+        var rows = new DewfordTrendState[Source.Count];
         for (int index = 0; index < rows.Length; index++)
         {
             ushort first = PickWord("CONDITIONS",ref pending);
@@ -62,15 +62,15 @@ public static class DewfordTrendRules002
         return checked((ushort)((source.Id << 9) | random.Next16() % source.Count));
     }
 
-    public static void Validate(IReadOnlyList<DewfordTrendState002> rows)
+    public static void Validate(IReadOnlyList<DewfordTrendState> rows)
     {
         if (rows is null || rows.Count != Source.Count || rows.Any(row => row is null || row.Maximum is 0 or >127 ||
-            row.Trendiness > 127 || !SourceEasyChatCatalog002.Original.Words.ContainsKey(row.FirstWord) ||
-            !SourceEasyChatCatalog002.Original.Words.ContainsKey(row.SecondWord)))
+            row.Trendiness > 127 || !EasyChatCatalog.Original.Words.ContainsKey(row.FirstWord) ||
+            !EasyChatCatalog.Original.Words.ContainsKey(row.SecondWord)))
             throw new InvalidDataException("Dewford requires five explicit, valid source trends.");
     }
 
-    public static IReadOnlyList<DewfordTrendState002> Advance(IReadOnlyList<DewfordTrendState002> previous,
+    public static IReadOnlyList<DewfordTrendState> Advance(IReadOnlyList<DewfordTrendState> previous,
         ushort days,ref Sfc32Random random)
     {
         Validate(previous);
@@ -116,7 +116,7 @@ public static class DewfordTrendRules002
         return Array.AsReadOnly(rows);
     }
 
-    private static void Sort(DewfordTrendState002[] rows,ref Sfc32Random random)
+    private static void Sort(DewfordTrendState[] rows,ref Sfc32Random random)
     {
         for (int left = 0; left < rows.Length; left++)
         for (int right = left + 1; right < rows.Length; right++)

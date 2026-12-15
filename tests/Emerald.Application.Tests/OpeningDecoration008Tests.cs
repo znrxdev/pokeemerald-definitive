@@ -13,7 +13,7 @@ public sealed class OpeningDecoration008Tests
     {
         var session=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(session);
         var state=session.GameState;
-        var before=JsonSerializer.Serialize(new{state.RandomState,Items=state.Inventory.CaptureCheckpoint104(),
+        var before=JsonSerializer.Serialize(new{state.RandomState,Items=state.Inventory.CaptureCheckpoint(),
             Pc=state.PcItems001.Snapshot(),Party=state.Party.Snapshot()});
         var menu=new CampaignMenuSession001(state,()=>false);
         void Press(CampaignMenuCommand001 c=CampaignMenuCommand001.Confirm)=>Assert.True(menu.Handle(menu.Snapshot.Revision,c));
@@ -32,7 +32,7 @@ public sealed class OpeningDecoration008Tests
         Assert.Equal("BedroomPC",menu.Page);Assert.Equal(2,menu.Snapshot.Selection);
         Press(CampaignMenuCommand001.Cancel);
         Assert.True(menu.Execute("source-bedroom","BedroomPC"));
-        Assert.Equal(before,JsonSerializer.Serialize(new{state.RandomState,Items=state.Inventory.CaptureCheckpoint104(),
+        Assert.Equal(before,JsonSerializer.Serialize(new{state.RandomState,Items=state.Inventory.CaptureCheckpoint(),
             Pc=state.PcItems001.Snapshot(),Party=state.Party.Snapshot()}));
     }
 }

@@ -3,7 +3,7 @@ using Emerald.Core;
 namespace Emerald.Application;
 
 public sealed record CampaignMailPreviewView002(ItemId Item, int BackgroundFade, int SpriteFade, bool Ready,
-    WrittenMail002? Letter = null);
+    WrittenMail? Letter = null);
 
 public sealed partial class CampaignMenuSession001
 {
@@ -16,7 +16,7 @@ public sealed partial class CampaignMenuSession001
     private MailPreviewPhase002 _mailPreviewPhase002;
     private SourcePaletteFade005? _mailPreviewFade002;
     private ItemId _mailPreviewItem002;
-    private WrittenMail002? _mailPreviewLetter002;
+    private WrittenMail? _mailPreviewLetter002;
     private string? _mailPreviewReturn002;
     private MailDraft002? _mailDraft002;
 
@@ -35,7 +35,7 @@ public sealed partial class CampaignMenuSession001
         BeginMailPreview002(_item, "Bag", null);
     }
 
-    private void BeginMailPreview002(ItemId item, string returnPage, WrittenMail002? letter)
+    private void BeginMailPreview002(ItemId item, string returnPage, WrittenMail? letter)
     {
         _mailPreviewItem002 = item;
         _mailPreviewLetter002 = letter;
@@ -55,7 +55,7 @@ public sealed partial class CampaignMenuSession001
             return;
         }
 
-        var initial = Enumerable.Repeat(SourceEasyChatCatalog002.EmptyWord, WrittenMail002.WordCount).ToArray();
+        var initial = Enumerable.Repeat(EasyChatCatalog.EmptyWord, WrittenMail.WordCount).ToArray();
         var editor = new EasyChatPhraseEditor002(MailEditorOwner002, EasyChatPurpose002.Mail, initial,
             SourceSceneSpecials.EasyChatUnlocksFor(services, hasFlag));
         _mailDraft002 = new(editor, member, _partySlot, _bagItemSlot008, author, destination);

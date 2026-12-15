@@ -20,8 +20,8 @@ public sealed record EasyChatProfile002(ushort First, ushort Second, ushort Thir
     internal void Validate()
     {
         var words = Words();
-        if (words.All(id => id == SourceEasyChatCatalog002.EmptyWord) ||
-            words.Any(id => id != SourceEasyChatCatalog002.EmptyWord && !SourceEasyChatCatalog002.Original.Words.ContainsKey(id)))
+        if (words.All(id => id == EasyChatCatalog.EmptyWord) ||
+            words.Any(id => id != EasyChatCatalog.EmptyWord && !EasyChatCatalog.Original.Words.ContainsKey(id)))
             throw new InvalidDataException("Invalid confirmed Easy Chat profile.");
     }
 }

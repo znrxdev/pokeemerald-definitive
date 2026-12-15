@@ -9,7 +9,7 @@ public sealed record StorageGroupView005(bool Selecting, IReadOnlyList<int> High
 public sealed partial class CampaignMenuSession001
 {
     private int? _groupAnchor005;
-    private StoredPokemon067[]? _groupMembers005;
+    private StoredPokemon[]? _groupMembers005;
     private int _groupMotion005, _groupDx005, _groupDy005;
     private int _groupLeft005,_groupRight005,_groupTop005,_groupBottom005;
     private bool _groupLifting005, _groupPlacing005;
@@ -40,7 +40,7 @@ public sealed partial class CampaignMenuSession001
     {
         if(_groupAnchor005 is not {} anchor)return null;
         if(_groupMembers005 is null)
-            return new(true,Enumerable.Range(0,SourceStorageRules067.BoxSize)
+            return new(true,Enumerable.Range(0,PokemonStorageRules.BoxSize)
                 .Where(position=>InSelection005(position,anchor,_storagePosition005)).ToArray(),[],0,0,0);
         var icons=_groupMembers005.Select(row=>new StorageGroupIcon005(
             row.Slot.Position+_storagePosition005-anchor,row.Member.Pokemon.Species)).ToArray();
@@ -48,13 +48,13 @@ public sealed partial class CampaignMenuSession001
         return new(false,[],icons,-4*_groupDx005*_groupMotion005,-4*_groupDy005*_groupMotion005,lift);
     }
 
-    private IReadOnlyList<StoredPokemon067> VisibleBoxMembers005(int box) =>
+    private IReadOnlyList<StoredPokemon> VisibleBoxMembers005(int box) =>
         StorageOwner005.Storage.Snapshot().Members.Where(row=>row.Slot.Box==box&&
             !(_groupMembers005?.Any(group=>group.Member.Personality==row.Member.Personality)??false)).ToArray();
 
     private static bool InSelection005(int position,int first,int last)
     {
-        int columns=SourceStorageRules067.BoxColumns;
+        int columns=PokemonStorageRules.BoxColumns;
         int x=position%columns,y=position/columns;
         return x>=Math.Min(first%columns,last%columns)&&x<=Math.Max(first%columns,last%columns)&&
             y>=Math.Min(first/columns,last/columns)&&y<=Math.Max(first/columns,last/columns);
@@ -64,7 +64,7 @@ public sealed partial class CampaignMenuSession001
     {
         if(_groupAnchor005 is not {} anchor)return false;
         if(_groupMotion005!=0)return true;
-        int columns=SourceStorageRules067.BoxColumns;
+        int columns=PokemonStorageRules.BoxColumns;
         if(_groupMembers005 is null&&command==CampaignMenuCommand001.ConfirmReleased)
         {
             if(anchor==_storagePosition005)
@@ -90,8 +90,8 @@ public sealed partial class CampaignMenuSession001
         {
             int box=StorageOwner005.Storage.CurrentBox;
             var plan=_groupMembers005.Select(row=>(row.Slot,
-                new StorageSlot067(box,row.Slot.Position+_storagePosition005-anchor),row.Member)).ToArray();
-            if(StorageOwner005.Storage.TryMoveBoxGroup005(plan))
+                new StorageSlot(box,row.Slot.Position+_storagePosition005-anchor),row.Member)).ToArray();
+            if(StorageOwner005.Storage.TryMoveBoxGroup(plan))
             {
                 _groupDx005=_groupDy005=0;
                 _groupPlacing005=true;
@@ -108,21 +108,21 @@ public sealed partial class CampaignMenuSession001
             int x=_storagePosition005%columns+dx,y=_storagePosition005/columns+dy;
             if(_groupMembers005 is null)
             {
-                if(x>=0&&x<columns&&y>=0&&y<SourceStorageRules067.BoxRows)
+                if(x>=0&&x<columns&&y>=0&&y<PokemonStorageRules.BoxRows)
                     _storagePosition005=y*columns+x;
                 else PlayStorageGroupFailure005();
             }
             else
             {
                 bool fits=x+_groupLeft005>=0&&x+_groupRight005<columns&&
-                    y+_groupTop005>=0&&y+_groupBottom005<SourceStorageRules067.BoxRows;
+                    y+_groupTop005>=0&&y+_groupBottom005<PokemonStorageRules.BoxRows;
                 if(fits)
                 {
                     _storagePosition005=y*columns+x;
                     _groupDx005=dx;_groupDy005=dy;_groupMotion005=6;
                 }
                 else if(dx!=0)
-                    BeginBoxScroll005((StorageOwner005.Storage.CurrentBox+SourceStorageRules067.BoxCount+dx)%SourceStorageRules067.BoxCount,dx);
+                    BeginBoxScroll005((StorageOwner005.Storage.CurrentBox+PokemonStorageRules.BoxCount+dx)%PokemonStorageRules.BoxCount,dx);
                 else PlayStorageGroupFailure005();
             }
         }

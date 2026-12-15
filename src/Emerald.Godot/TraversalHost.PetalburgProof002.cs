@@ -201,7 +201,7 @@ public partial class TraversalHost
             Setup="Private copy of verified legal Calvin victory. No injected party, position, flags, items, RNG or battle results.",
             SaveSha256=Convert.ToHexString(SHA256.HashData(System.IO.File.ReadAllBytes(SaveFile))),
             Fingerprint=PersistentFingerprint(_session),_session.GameState.PlayerIdentity,_session.GameState.RandomState,
-            _session.WorldSnapshot.Position,_session.Respawn,Inventory=_session.GameState.Inventory.StackSnapshot008(),
+            _session.WorldSnapshot.Position,_session.Respawn,Inventory=_session.GameState.Inventory.StackSnapshot(),
             RemainingRepel=_session.WorldSnapshot.Vars.GetValueOrDefault("VAR_REPEL_STEP_COUNT"),
             Money=_session.GameState.Wallet.Money,Party=_session.CaptureGameSave().Party,CappedFps=Engine.MaxFps,Process=System.Environment.ProcessId},
             new JsonSerializerOptions{WriteIndented=true});

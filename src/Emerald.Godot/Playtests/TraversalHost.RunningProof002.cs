@@ -35,7 +35,7 @@ public partial class TraversalHost
             }
             string Owned() => JsonSerializer.Serialize(new
             {
-                Party = _session.Party.Snapshot(), Bag = _session.GameState.Inventory.CaptureCheckpoint104(),
+                Party = _session.Party.Snapshot(), Bag = _session.GameState.Inventory.CaptureCheckpoint(),
                 _session.GameState.Wallet.Money, _session.GameState.PlayerIdentity, _session.GameState.RandomState
             });
             var view = _session.Snapshot;

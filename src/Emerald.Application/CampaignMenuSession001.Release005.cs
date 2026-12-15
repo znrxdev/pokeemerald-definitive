@@ -35,7 +35,7 @@ public sealed partial class CampaignMenuSession001
     private void EndRelease005()
     {
         if(_storageReleasePhase005=="Bye"&&_storageReleaseTarget005?.Party==true&&_storageParty005)
-            state.Party.CompactForPc005();
+            state.Party.CompactForPc();
         _storageReleasePhase005=null;_storageReleaseTarget005=null;_storageReleaseMember005=null;
         _storageReleaseReview005=null;_storageNotice005=null;_storageReleaseFrame005=0;
     }

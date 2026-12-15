@@ -2,6 +2,88 @@ using System.Text.Json;
 
 namespace Emerald.Core;
 
+/// <summary>Small save-facing inventory boundary for source-confirmed story rewards.</summary>
+public enum ItemId : ushort
+{
+    PrettyFeather = 156,
+    Manectite = 321,
+    MysticWater = 427,
+    PoisonBarb = 432,
+    BrightPowder = 459,
+    MentalHerb = 464,
+    PowerHerb = 480,
+    PechaBerry = 516,
+    LoadedDice = 762,
+    SafetyGoggles = 504,
+    HeavyDutyBoots = 510,
+    ProtectivePads = 507,
+    WhiteHerb = 460,
+    ExpShare = 461,
+    AdrenalineOrb = 505,
+    QuickClaw = 462,
+    ClearAmulet = 759,
+    CovertCloak = 761,
+    // Mirrors include/constants/items.h (ITEM_POKE_BALL = 1).
+    PokeBall = 1,
+    // Mirrors include/constants/items.h (ITEM_GREAT_BALL = 2).
+    GreatBall = 2,
+    // Mirrors include/constants/items.h (ITEM_ULTRA_BALL = 3).
+    UltraBall = 3,
+    // Mirrors include/constants/items.h (ITEM_MASTER_BALL = 4).
+    MasterBall = 4,
+    PremierBall = 5,
+    // Mirrors include/constants/items.h (ITEM_PARALYZE_HEAL = 44).
+    ParalyzeHeal = 44,
+    Antidote = 43,
+    Awakening = 47,
+    // Mirrors include/constants/items.h (ITEM_FULL_HEAL = 48).
+    FullHeal = 48,
+    Ether = 49,
+    MaxEther = 50,
+    Elixir = 51,
+    MaxElixir = 52,
+    // Mirrors include/constants/items.h (ITEM_ESCAPE_ROPE = 120).
+    EscapeRope = 120,
+    // Mirrors include/constants/items.h (ITEM_THUNDER_STONE = 213).
+    ThunderStone = 213,
+    // Mirrors include/constants/items.h (ITEM_REPEAT_BALL = 13).
+    RepeatBall = 13,
+    Potion = 28,
+    SuperPotion = 29,
+    Repel = 114,
+    XAttack = 121,
+    XDefense = 122,
+    XSpeed = 125,
+    OrangeMail = 199,
+    // Mirrors include/constants/items.h (ITEM_REVIVE = 33).
+    Revive = 33,
+    RareCandy = 102,
+    // Mirrors include/constants/items.h (ITEM_ORAN_BERRY = 520).
+    CheriBerry = 514,
+    OranBerry = 520,
+    SitrusBerry = 523,
+    MegaRing = 703,
+    WailmerPail = 720,
+    // Mirrors ITEM_BIG_ROOT; affects health restored by drain moves.
+    BigRoot = 491,
+    // Mirrors include/constants/items.h (ITEM_TM39 / ITEM_TM_ROCK_TOMB = 620).
+    RockTombTm = 620,
+    // ITEM_TM_SECRET_POWER is TM43, immediately after TM39.
+    SecretPowerTm = 624,
+    SteelWingTm = 628,
+    // Mirrors ITEM_TM_SHOCK_WAVE (TM34) from include/constants/items.h.
+    ShockWaveTm = 615,
+    // Mirrors ITEM_TM24 / ITEM_TM_THUNDERBOLT from include/constants/items.h.
+    ThunderboltTm = 605,
+    // Mirrors include/constants/items.h (ITEM_POKEBLOCK_CASE = 722).
+    PokeblockCase = 722,
+    Letter = 732,
+    // Mirrors include/constants/items.h (ITEM_DOWSING_MACHINE = 712).
+    DowsingMachine = 712,
+    DevonParts = 733,
+    BasementKey = 736
+}
+
 public sealed record ValidatedItemMetadata(
     ushort Id, string Identifier, string Name, uint Price,
     string? Pocket, string? UseType, string? BattleUsage, string Source)

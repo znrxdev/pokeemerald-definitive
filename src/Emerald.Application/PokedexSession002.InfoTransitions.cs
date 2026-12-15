@@ -29,7 +29,7 @@ public sealed partial class PokedexSession002
     private bool? _cryArrowActive002;
     private SourcePokedexAreaGlow002? _areaGlow002;
     private bool _areaGlowStarted002;
-    private Emerald.Core.PokedexHabitatMarker002? _playerMarker002;
+    private PokedexHabitatMarker? _playerMarker002;
 
     private void TickAreaGlow002()
     {

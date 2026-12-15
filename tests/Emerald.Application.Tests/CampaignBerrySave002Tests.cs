@@ -17,7 +17,7 @@ public sealed class CampaignBerrySave002Tests
             _=>new(true,"Imported test corpus"),new(TextSpeed.Instant),1,new(seconds));
         LegalNewGameTests.SettleTruck(s); return s;
     }
-    private static TraversalSession WithPlot(TraversalSession template,BerryTreeState002 tree,int index=1)
+    private static TraversalSession WithPlot(TraversalSession template,BerryTreeState tree,int index=1)
     {
         var domain=template.CaptureGameSave();
         domain=domain with{World=domain.World with{Flags=domain.World.Flags.Append("FLAG_SYS_CLOCK_SET").Distinct().ToArray()}};
@@ -25,13 +25,13 @@ public sealed class CampaignBerrySave002Tests
         var plots=state.Scene.BerryPlots.ToArray(); plots[index]=tree;
         return template.CreateGameSaveCandidate(domain,template.GameState.PlayerIdentity,
             services:template.CaptureCampaignServices005(),acquisition:template.GameState.CampaignServices005!.Acquisition006!.Capture(),
-            stacks008:template.GameState.Inventory.StackSnapshot008().ToArray(),
+            stacks008:template.GameState.Inventory.StackSnapshot().ToArray(),
             campaignBerries002:state with{Scene=state.Scene with{BerryPlots=plots}},advanceBerryTime002:false,
             lastBerryUpdateSeconds002:template.Events!.ClockState.LastBerryUpdateSeconds002);
     }
     // PECHA, source GEN3: 180 minutes/stage; ripe=720, min yield2.
     // These scalar expectations do not call the growth engine under test.
-    private static readonly BerryTreeState002 Planted=new(3,BerryStage002.Planted,180,0,0,0,false,100,0);
+    private static readonly BerryTreeState Planted=new(3,BerryStage.Planted,180,0,0,0,false,100,0);
     private static TraversalSession AtMap(TraversalSession s,string map,ushort x,ushort y,EventContentCatalog? events=null)
     {
         var shell=new TraversalSession(s.Catalogue,map,x,y,Facing.Down,eventContent:events??LegalNewGameTests.Content().Events,
@@ -41,7 +41,7 @@ public sealed class CampaignBerrySave002Tests
         domain=domain with{World=target.World with{PlayerName=domain.World.PlayerName,PlayerGender=domain.World.PlayerGender,
             Variables=domain.World.Variables,Flags=target.World.Flags.Append("FLAG_SYS_CLOCK_SET").Append("FLAG_SYS_POKEMON_GET").ToArray()},Actors=target.Actors};
         return shell.CreateGameSaveCandidate(domain,s.GameState.PlayerIdentity,services:s.CaptureCampaignServices005(),
-            acquisition:s.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:s.GameState.Inventory.StackSnapshot008().ToArray(),
+            acquisition:s.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:s.GameState.Inventory.StackSnapshot().ToArray(),
             campaignBerries002:s.CaptureCampaignStateV2(),advanceBerryTime002:false,
             lastBerryUpdateSeconds002:s.Events.ClockState.LastBerryUpdateSeconds002);
     }
@@ -56,7 +56,7 @@ public sealed class CampaignBerrySave002Tests
         var copy=center.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(bytes));
         Assert.Equal(Planted,copy.BerryPlots002[1]); Assert.Equal(0,copy.Events!.ClockState.LastBerryUpdateMinute002);
         var outside=AtMap(copy,"MAP_OLDALE_TOWN",8,8);
-        Assert.True(outside.ProcessBerryTime002()); Assert.Equal(BerryStage002.Sprouted,outside.BerryPlots002[1].Stage);
+        Assert.True(outside.ProcessBerryTime002()); Assert.Equal(BerryStage.Sprouted,outside.BerryPlots002[1].Stage);
         Assert.Equal(179,outside.BerryPlots002[1].MinutesUntilNextStage);
         Assert.Equal(181,outside.Events!.ClockState.LastBerryUpdateMinute002);
     }
@@ -69,7 +69,7 @@ public sealed class CampaignBerrySave002Tests
             NatureId.Hardy,IndividualValues.Max,new(),67);
         s.Party.Add(PartyPokemon.Create(100,pokemon,[new((int)MoveId.Tackle,35,35)]) with{OriginalTrainerId=s.GameState.PlayerIdentity!.OriginalTrainerId});
         s.Party.SelectActive(0);
-        s=WithPlot(s,Planted with{Stage=BerryStage002.Flowering,MinutesUntilNextStage=1,Watered=3});
+        s=WithPlot(s,Planted with{Stage=BerryStage.Flowering,MinutesUntilNextStage=1,Watered=3});
         var bundle=JsonSerializer.Deserialize<SourceEventBundle>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Corpus/route102-trainers002.json")),EventContentCatalog.JsonOptions)!;
         var content=new EventContentCatalog(bundle,movementEnabled:true,trainerBattlesEnabled:true,sourceObjectsEnabled:true,sceneServicesEnabled:true);
         s=AtMap(s,"MAP_ROUTE102",33,17,content);
@@ -94,11 +94,11 @@ public sealed class CampaignBerrySave002Tests
         var domain=s.CaptureGameSave(); var saved=s.CaptureCampaignStateV2(); var plots=saved.Scene.BerryPlots.ToArray();
         // Independent SFC32 arithmetic: draws44273,18693, then7604 from this
         // explicit state. Pomeg min2/max6, watercount1 => yields3 and3.
-        plots[1]=new(21,BerryStage002.Flowering,1,0,1,0,false,100,0);
+        plots[1]=new(21,BerryStage.Flowering,1,0,1,0,false,100,0);
         plots[127]=plots[1];
         domain=domain with{WorldRandom=new(0x12345678,0x9abcdef0,0x13579bdf,17,1)};
         s=s.CreateGameSaveCandidate(domain,s.GameState.PlayerIdentity,services:s.CaptureCampaignServices005(),
-            acquisition:s.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:s.GameState.Inventory.StackSnapshot008().ToArray(),
+            acquisition:s.GameState.CampaignServices005!.Acquisition006!.Capture(),stacks008:s.GameState.Inventory.StackSnapshot().ToArray(),
             campaignBerries002:saved with{Scene=saved.Scene with{BerryPlots=plots}},advanceBerryTime002:false);
         host+=60; var result=GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(s));
         Assert.Equal((byte)3,result.CampaignBerries002!.Scene.BerryPlots[1].Yield);
@@ -137,7 +137,7 @@ public sealed class CampaignBerrySave002Tests
         var beforeRandom=s.GameState.RandomState; host+=181*60+17;
         var bytes=GameSaveIdentityCodec001.Encode(s); var d=GameSaveIdentityCodec001.Decode(bytes);
         Assert.Equal(11,d.SchemaVersion); Assert.Null(d.Campaign); Assert.NotNull(d.CampaignBerries002);
-        Assert.Equal(BerryStage002.Sprouted,d.CampaignBerries002.Scene.BerryPlots[1].Stage);
+        Assert.Equal(BerryStage.Sprouted,d.CampaignBerries002.Scene.BerryPlots[1].Stage);
         Assert.Equal(179,d.CampaignBerries002.Scene.BerryPlots[1].MinutesUntilNextStage);
         Assert.Equal(61,d.CampaignBerries002.Scene.BerryPlots[1].MoistureClock);
         Assert.Equal(10877,d.CampaignBerries002.Clock.AbsoluteSeconds);
@@ -190,7 +190,7 @@ public sealed class CampaignBerrySave002Tests
         host++;
         Assert.True(session.ProcessBerryTime002());
         Assert.Equal(77,clock.LastBerryUpdateSeconds002);
-        Assert.Equal(BerryStage002.Sprouted,session.BerryPlots002[1].Stage);
+        Assert.Equal(BerryStage.Sprouted,session.BerryPlots002[1].Stage);
         Assert.Equal(180,session.BerryPlots002[1].MinutesUntilNextStage);
 
         host-=78;
@@ -248,13 +248,13 @@ public sealed class CampaignBerrySave002Tests
         var early=store.Load("clock.json",New(()=>host));
         Assert.True(early.Success,early.Reason);
         Assert.Equal(17,early.Candidate!.Events!.ClockState.LastBerryUpdateSeconds002);
-        Assert.Equal(BerryStage002.Planted,early.Candidate.BerryPlots002[1].Stage);
+        Assert.Equal(BerryStage.Planted,early.Candidate.BerryPlots002[1].Stage);
         Assert.Equal(ItemId.WailmerPail,early.Candidate.GameState.RegisteredKeyItem002);
         host++;
         var grown=store.Load("clock.json",New(()=>host));
         Assert.True(grown.Success,grown.Reason);
         Assert.Equal(77,grown.Candidate!.Events!.ClockState.LastBerryUpdateSeconds002);
-        Assert.Equal(BerryStage002.Sprouted,grown.Candidate.BerryPlots002[1].Stage);
+        Assert.Equal(BerryStage.Sprouted,grown.Candidate.BerryPlots002[1].Stage);
         Assert.Equal(180,grown.Candidate.BerryPlots002[1].MinutesUntilNextStage);
         Assert.Equal(ItemId.WailmerPail,grown.Candidate.GameState.RegisteredKeyItem002);
         Assert.Equal(session.GameState.PlayerIdentity,grown.Candidate.GameState.PlayerIdentity);
@@ -320,17 +320,17 @@ public sealed class CampaignBerrySave002Tests
     public void V6PreservesPhysicalPilesWaldaHistoryIdentityAndSourceEmptyTimerWithoutLegacyProjection()
     {
         long host=0; var s=New(()=>host); s.GameState.Inventory.TryAdd(ItemId.PokeBall,1000);
-        s.GameState.Inventory.ReorderSourceStacks008("POCKET_POKE_BALLS",[1,0]);
+        s.GameState.Inventory.ReorderSourceStacks("POCKET_POKE_BALLS",[1,0]);
         var services=s.GameState.CampaignServices005!;
         services.Walda=WaldaWallpaper005.Initial with{Phrase="PEEKABOO!"};
         var saved=s.CaptureCampaignStateV2(); var plots=saved.Scene.BerryPlots.ToArray();
-        plots[127]=BerryTreeState002.Empty with{MinutesUntilNextStage=180};
+        plots[127]=BerryTreeState.Empty with{MinutesUntilNextStage=180};
         var copy=s.CreateGameSaveCandidate(s.CaptureGameSave(),s.GameState.PlayerIdentity,
             services:s.CaptureCampaignServices005(),acquisition:services.Acquisition006!.Capture(),
-            stacks008:s.GameState.Inventory.StackSnapshot008().ToArray(),campaignBerries002:saved with{Scene=saved.Scene with{BerryPlots=plots}});
+            stacks008:s.GameState.Inventory.StackSnapshot().ToArray(),campaignBerries002:saved with{Scene=saved.Scene with{BerryPlots=plots}});
         Assert.Throws<InvalidOperationException>(()=>copy.CaptureCampaignState());
         var next=copy.CreateGameSaveCandidate(GameSaveIdentityCodec001.Decode(GameSaveIdentityCodec001.Encode(copy)));
-        Assert.Equal(plots,next.BerryPlots002); Assert.Equal(s.GameState.Inventory.StackSnapshot008(),next.GameState.Inventory.StackSnapshot008());
+        Assert.Equal(plots,next.BerryPlots002); Assert.Equal(s.GameState.Inventory.StackSnapshot(),next.GameState.Inventory.StackSnapshot());
         Assert.Equal(services.Walda,next.GameState.CampaignServices005!.Walda);
         Assert.Equal(JsonSerializer.Serialize(services.Acquisition006.Capture()),JsonSerializer.Serialize(next.GameState.CampaignServices005.Acquisition006!.Capture()));
         Assert.Equal(s.GameState.PlayerIdentity,next.GameState.PlayerIdentity); Assert.Equal(s.GameState.RandomState,next.GameState.RandomState);
@@ -344,7 +344,7 @@ public sealed class CampaignBerrySave002Tests
         var invalid=snapshot.ToArray(); invalid[127]=Planted with{Watered=16};
         Assert.Throws<InvalidDataException>(()=>world.RestoreBerryPlots002(invalid));
         Assert.Equal(snapshot,world.BerryPlots002);
-        var external=world.BerryPlots002.ToArray(); external[1]=BerryTreeState002.Empty;
+        var external=world.BerryPlots002.ToArray(); external[1]=BerryTreeState.Empty;
         Assert.Equal(Planted,world.BerryPlot002(1));
     }
 

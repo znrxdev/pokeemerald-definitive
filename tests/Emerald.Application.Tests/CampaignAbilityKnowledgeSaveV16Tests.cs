@@ -37,7 +37,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         var session = New();
         session.Party.Add(Member(10, mask: 3));
         session.Party.Add(Member(12, species: 265, ability: 19));
-        session.GameState.CampaignServices005!.Storage.PlaceFromPc005(new(2, 11), Member(11, species: 268, mask: 4));
+        session.GameState.CampaignServices005!.Storage.PlaceFromPc(new(2, 11), Member(11, species: 268, mask: 4));
         session.GameState.CampaignServices005.Storage.SelectBox(2);
         return session;
     }
@@ -181,7 +181,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         Assert.Null(restored.Party.Slots[0]!.AbilitySlotMask107);
         Assert.Null(restored.Party.Slots[1]!.AbilitySlot105);
         Assert.Null(restored.Party.Slots[1]!.AbilitySlotMask107);
-        Assert.Null(SourceEvolutionRules105.PrepareByLevel(restored.Party.Slots[1]!, 9));
+        Assert.Null(EvolutionRules.PrepareByLevel(restored.Party.Slots[1]!, 9));
         Assert.Equal(expected, GameSaveIdentityCodec001.Encode(restored));
         Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec107.Encode(expected, restored));
     }
@@ -220,11 +220,11 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         var session = New();
         uint personality = cocoonId == 266 ? 0x00050001u : 0x00040001u;
         var wurmple = Member(personality, 265, initialAbility);
-        var cocoon = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(wurmple, 6));
+        var cocoon = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(wurmple, 6));
         Assert.Equal((SpeciesId)cocoonId, cocoon.Pokemon.Species);
         Assert.Null(wurmple.AbilitySlotMask107);
         var storage = session.GameState.CampaignServices005!.Storage;
-        storage.PlaceFromPc005(new(2, 11), cocoon);
+        storage.PlaceFromPc(new(2, 11), cocoon);
         storage.SelectBox(2);
         var random = session.GameState.RandomState;
         byte[] bytes = GameSaveIdentityCodec001.Encode(session);
@@ -240,7 +240,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         restoredStorage.Remove(new(2, 11));
         restored.Party.Add(boxed);
         var ready = boxed with { Pokemon = boxed.Pokemon with { Level = 10, Experience = 1000 } };
-        var adult = Assert.IsType<PartyPokemon>(SourceEvolutionRules105.PrepareByLevel(ready, 9));
+        var adult = Assert.IsType<PartyPokemon>(EvolutionRules.PrepareByLevel(ready, 9));
         Assert.Equal((SpeciesId)adultId, adult.Pokemon.Species);
         Assert.Equal(adultAbility, adult.Pokemon.AbilityId);
         Assert.Equal(mask, adult.AbilitySlotMask107);
@@ -428,7 +428,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         session.Party.SetSlot(0, Member(10, species: 269, ability: 19, mask: 3));
         Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec107.Encode(oldBase, session));
         session.Party.SetSlot(0, Member(10, mask: 3));
-        session.GameState.CampaignServices005!.Storage.PlaceFromPc005(new(3, 3), Member(10));
+        session.GameState.CampaignServices005!.Storage.PlaceFromPc(new(3, 3), Member(10));
         Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec107.Capture(session));
     }
 
@@ -477,9 +477,9 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         for (int slot = 0; slot < PartyState.MaxPartySize; slot++) session.Party.Add(Member(personality++, mask: 3));
         session.Party.SelectActive(0);
         var storage = session.GameState.CampaignServices005!.Storage;
-        for (int box = 0; box < SourceStorageRules067.BoxCount; box++)
-            for (int position = 0; position < SourceStorageRules067.BoxSize; position++)
-                storage.PlaceFromPc005(new(box, position), Member(personality++, mask: 4));
+        for (int box = 0; box < PokemonStorageRules.BoxCount; box++)
+            for (int position = 0; position < PokemonStorageRules.BoxSize; position++)
+                storage.PlaceFromPc(new(box, position), Member(personality++, mask: 4));
         Assert.Equal(426, CampaignAbilityKnowledgeCodec107.Capture(session).Count);
         var random = session.GameState.RandomState;
         byte[] bytes = Envelope(session);
@@ -511,7 +511,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         }
         var decoded = GameSaveIdentityCodec001.Decode(bytes);
         Assert.NotNull(decoded.AbilitySlots105);
-        Assert.NotNull(decoded.WrittenMail002);
+        Assert.NotNull(decoded.WrittenMail);
         Assert.NotNull(decoded.Questionnaire002);
         Assert.NotNull(decoded.LastBerryUpdateSeconds002);
         Assert.NotNull(decoded.DailyState002);

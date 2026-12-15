@@ -19,8 +19,8 @@ public partial class TraversalHost
     }
 
     private string PlayerResourcesBerry002()=>JsonSerializer.Serialize(new{
-        Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint104() with{
-            SourceStacks008=_session.GameState.Inventory.StackSnapshot008().ToArray()},
+        Party=_session.Party.Snapshot(),Inventory=_session.GameState.Inventory.CaptureCheckpoint() with{
+            SourceStacks008=_session.GameState.Inventory.StackSnapshot().ToArray()},
         _session.GameState.PlayerIdentity,_session.GameState.Wallet.Money,
         Storage=_session.GameState.CampaignServices005!.Storage.Snapshot(),
         Acquisition=_session.GameState.CampaignServices005.Acquisition006!.Capture()});

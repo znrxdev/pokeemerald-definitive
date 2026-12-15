@@ -179,7 +179,7 @@ public sealed partial class TraversalSession
     private void RestockDeveloperSupplies()
     {
         var bag = GameState.Inventory;
-        var checkpoint = bag.CaptureCheckpoint104();
+        var checkpoint = bag.CaptureCheckpoint();
         try
         {
             foreach (var (item, count) in DeveloperSupplies)
@@ -191,7 +191,7 @@ public sealed partial class TraversalSession
         }
         catch
         {
-            bag.RestoreCheckpointInPlace008(checkpoint);
+            bag.RestoreCheckpointInPlace(checkpoint);
             throw;
         }
         if (GameState.Wallet.Money < DeveloperWallet)
@@ -316,7 +316,7 @@ public sealed partial class TraversalSession
             OriginalTrainerId = owner.OriginalTrainerId,
             Pokerus = 0,
             Origin005 = new(PlayerName, (byte)PlayerGender, level, 0, 3, 1, data.Friendship, 0, 0, false,
-                shiny != PokemonAppearanceRules002.IsShiny(personality, owner.OriginalTrainerId, false))
+                shiny != PokemonAppearanceRules.IsShiny(personality, owner.OriginalTrainerId, false))
         };
     }
 

@@ -51,7 +51,7 @@ public sealed class NativePokemonEventsTests
             game = loaded.Candidate!;
             Assert.Equal(given.Personality, game.Party.Active?.Personality);
 
-            game.Party.RemoveAndCompact005(game.Party.ActiveSlot);
+            game.Party.RemoveAndCompact(game.Party.ActiveSlot);
             var random = game.GameState.RandomState;
             Interact(game);
             Assert.Equal(0, game.Party.Count);
@@ -86,7 +86,7 @@ public sealed class NativePokemonEventsTests
         Assert.DoesNotContain(Flag("space"), game.WorldSnapshot.Flags);
         Assert.DoesNotContain(Flag("given"), game.WorldSnapshot.Flags);
 
-        game.Party.RemoveAndCompact005(PartyState.MaxPartySize - 1);
+        game.Party.RemoveAndCompact(PartyState.MaxPartySize - 1);
         Interact(game);
         Assert.Equal(PartyState.MaxPartySize, game.Party.Count);
         Assert.Equal(active, game.Party.Active?.Personality);
@@ -203,7 +203,7 @@ public sealed class NativePokemonEventsTests
         Assert.Equal(expected.Moves.ToArray(), member.Moves.ToArray());
         Assert.Equal(expected.CurrentHp, member.CurrentHp);
         Assert.Equal(0xAABBCCDD, member.OriginalTrainerId);
-        Assert.Equal(new PokemonOrigin005("TEST", 1, 5, 16, 3, 1, SpeciesCatalog.Get(species).Friendship,
+        Assert.Equal(new PokemonOrigin("TEST", 1, 5, 16, 3, 1, SpeciesCatalog.Get(species).Friendship,
             0, 0, false, false), member.Origin005);
         Assert.Equal((byte)0, member.Pokerus);
         Assert.Equal(member.Personality, party.ReceivedPokemon(Receipt));
@@ -230,7 +230,7 @@ public sealed class NativePokemonEventsTests
         var member = Assert.IsType<PartyPokemon>(state.Party.Active);
         Assert.Equal(0xAABBCCDD, member.OriginalTrainerId);
         Assert.Equal(member.Personality, party.ReceivedPokemon(Receipt));
-        var origin = Assert.IsType<PokemonOrigin005>(member.Origin005);
+        var origin = Assert.IsType<PokemonOrigin>(member.Origin005);
         Assert.Equal("TEST", origin.TrainerName);
         Assert.Equal(1, origin.TrainerGender);
         Assert.Equal((byte)ItemId.PokeBall, origin.BallId);

@@ -1,7 +1,7 @@
 namespace Emerald.Core;
 
 /// <summary>Persistent source acquisition data. OTID remains on PartyPokemon.</summary>
-public sealed record PokemonOrigin005(
+public sealed record PokemonOrigin(
     string TrainerName, byte TrainerGender, byte MetLevel, ushort MetLocationId,
     byte MetGameVersion, byte BallId, byte Friendship, byte Markings,
     ushort RibbonCount, bool IsEgg, bool ShinyModifier)
