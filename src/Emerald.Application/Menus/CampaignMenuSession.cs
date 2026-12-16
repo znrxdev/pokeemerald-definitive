@@ -221,7 +221,7 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
     {
         var actions=new List<string>{"SUMMARY"};
         if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==(int)MoveId.RockSmash))actions.Add("ROCK SMASH");
-        if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==Emerald.World.SourceSurfRules002.Move))actions.Add("SURF");
+        if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==Emerald.World.SourceSurfRules.Move))actions.Add("SURF");
         if(state.Party.Count>1)actions.Add("SWITCH");
         var member = state.Party.Slots[_partySlot]!;
         if (member.Origin005?.IsEgg != true)
@@ -438,7 +438,7 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
                 else if(label=="SURF")
                 {
                     var surf=SurfPermission?.Invoke(_partySlot);
-                    if(hasFlag?.Invoke(Emerald.World.SourceSurfRules002.Badge)!=true)
+                    if(hasFlag?.Invoke(Emerald.World.SourceSurfRules.Badge)!=true)
                         Notice("This can't be used until a new\nBADGE is obtained.","Party");
                     else if(surf?.Allowed!=true)
                     {

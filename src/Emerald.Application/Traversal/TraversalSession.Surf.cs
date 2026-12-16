@@ -21,7 +21,7 @@ public sealed partial class TraversalSession
         internal int Elapsed,StreakX;
     }
     private SurfAction? _surfAction;
-    public bool IsSurfing=>_world.IsSurfing002;
+    public bool IsSurfing=>_world.IsSurfing;
     public bool SurfOwnsInput=>_surfAction is not null;
     public SurfFieldEffectSnapshot? SurfEffect
     {
@@ -49,7 +49,7 @@ public sealed partial class TraversalSession
     {
         if(_surfAction is not null || _remaining!=0 || _warpTicks!=0 || WildOwnsInput || RecoveryOwnsInput ||
             Events?.Menus?.IsOpen==true || slot<0 || slot>=PartyState.MaxPartySize || Party.Slots[slot] is not {} member ||
-            !member.Moves.Any(m=>m.MoveId==SourceSurfRules002.Move))
+            !member.Moves.Any(m=>m.MoveId==SourceSurfRules.Move))
             throw new InvalidOperationException("The Surf field effect cannot take the current controls.");
         var permission=SourceSurfEligibility.Inspect(_world,Party);
         if(!permission.Allowed)throw new NotSupportedException(permission.Reason);
@@ -85,7 +85,7 @@ public sealed partial class TraversalSession
         if(fx.Phase=="Jump")
         {
             _from=_fromBeforeStep=_world.Position;
-            var result=_world.Move(_world.Facing,WorldTravelMode002.EnteringSurf);
+            var result=_world.Move(_world.Facing,WorldTravelMode.EnteringSurf);
             if(result is not (WorldMovementResult.Moved or WorldMovementResult.Warped))
             {
                 _surfAction=null;
@@ -98,7 +98,7 @@ public sealed partial class TraversalSession
             _step++;
             _movementPhase = MovementPhase.SurfMount;
             _outcome = result.ToString();
-            _duration = SourceSurfRules002.JumpTicks;
+            _duration = SourceSurfRules.JumpTicks;
             _remaining = _duration;
             _signals.Add(new(_tick,_step,"StepStarted",_to.Map,_to.X,_to.Y,"SurfMount"));
             if(result==WorldMovementResult.Warped)EnterMap();

@@ -4,7 +4,7 @@ internal sealed partial class SourceSceneSpecials
 {
     private bool ExecuteTelevision(string special)
     {
-        Emerald.World.SourceTelevisionLowering002.ValidateContext(world);
+        Emerald.World.SourceTelevisionLowering.ValidateContext(world);
         if (special == "IncrementWatchedTv002")
         {
             int count = world.GetVar("GAME_STAT_GAME_STAT_WATCHED_TV");

@@ -172,7 +172,7 @@ public sealed class Route103Campaign001Tests
         Assert.Empty(s.GameState.Inventory.Snapshot());
         Assert.Equal(s.GameState.PlayerIdentity!.OriginalTrainerId, s.Party.Active!.OriginalTrainerId);
         var request = s.Events!.TrainerBattles!.Request!;
-        Assert.True(request.NoIntroContinue131);
+        Assert.True(request.NoIntroContinue);
         Assert.Equal("TRAINER_" + (avatar == PlayerAvatar.Brendan ? "MAY" : "BRENDAN") + "_ROUTE_103_" + new[] { "TREECKO", "TORCHIC", "MUDKIP" }[starter], request.TrainerSymbol);
         Assert.True(s.Party.Active.Pokemon.Level >= 8);
         string dir = Path.Combine(Path.GetTempPath(), "Route103001", Guid.NewGuid().ToString("N"));

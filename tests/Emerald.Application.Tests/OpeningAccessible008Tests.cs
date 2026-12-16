@@ -39,7 +39,7 @@ public sealed class OpeningAccessible008Tests
         Assert.Equal("↑↓←→ {DOWN_ARROW}",SourceTextVariables.Expand(
             "{UP_ARROW}{DOWN_ARROW}{LEFT_ARROW}{RIGHT_ARROW} {PLAYER}",
             new Dictionary<string,string>{{"PLAYER","{DOWN_ARROW}"},{"DOWN_ARROW","wrong"}}));
-        Assert.Equal(new[]{0x79,0x7A,0x7B,0x7C},"↑↓←→".Select(SourceTextGlyphs008.Index));
+        Assert.Equal(new[]{0x79,0x7A,0x7B,0x7C},"↑↓←→".Select(SourceTextGlyphs.Index));
         Assert.Throws<NotSupportedException>(()=>SourceTextVariables.Expand("{UNKNOWN_ARROW}",new Dictionary<string,string>()));
     }
 }

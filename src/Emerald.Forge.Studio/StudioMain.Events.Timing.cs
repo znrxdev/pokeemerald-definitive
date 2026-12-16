@@ -51,7 +51,7 @@ public sealed partial class StudioMain
                     CustomMinimumSize = new Vector2(32, 32), StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered
                 });
         }
-        preview.AddChild(RouteLabel(Tr("Duration · {0}").FormatWith(TickDuration(Emerald.World.SourceSceneRules066.ExclamationTicks))));
+        preview.AddChild(RouteLabel(Tr("Duration · {0}").FormatWith(TickDuration(Emerald.World.SourceSceneRules.ExclamationTicks))));
     }
 
     private void BuildWaitEditor(int index, WaitAction wait)

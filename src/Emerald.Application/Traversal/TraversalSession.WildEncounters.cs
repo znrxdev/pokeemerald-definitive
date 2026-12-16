@@ -26,7 +26,7 @@ public sealed partial class TraversalSession
         bool surfing = IsSurfing;
         var map = Catalogue.Find(_world.CurrentMap)!;
         int behavior = _world.EffectiveCell(_world.CurrentMap, _world.Position.X, _world.Position.Y)!.Behavior;
-        if (surfing && !SourceSurfRules002.IsOrdinaryWater(behavior)) return;
+        if (surfing && !SourceSurfRules.IsOrdinaryWater(behavior)) return;
 
         _wildEncounters??=new(GameState);var before=GameState.CaptureBattleRollback();var checkpoint=_wildEncounters.CaptureCheckpoint();
         try

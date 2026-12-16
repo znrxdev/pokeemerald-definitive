@@ -74,8 +74,8 @@ public sealed class SourceObjectTemplateLifetime002Tests
         Relocate(objects,world,guide);
         var live = objects.Find(guide.LocalId);
         world.SetPosition(gym.Id,4,108);
-        objects.EnterConnectedMap002(gym.Id,world,[],[guide.LocalId]);
-        Assert.Same(live,objects.FindScoped002(city.Id,guide.LocalId));
+        objects.EnterConnectedMap(gym.Id,world,[],[guide.LocalId]);
+        Assert.Same(live,objects.FindScoped(city.Id,guide.LocalId));
         Assert.Equal("MOVEMENT_TYPE_FACE_UP",live!.MovementType);
         world.SetPosition(city.Id,15,9);
         objects.EnterMap(city.Id,world,[guide]);

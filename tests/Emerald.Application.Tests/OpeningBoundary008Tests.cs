@@ -25,7 +25,7 @@ public sealed class OpeningBoundary008Tests
         for(int tick=0;tick<5000;tick++)
         {
             if(s.Events!.Snapshot.EventId==expected&&s.Events.IsActive)seen=true;
-            jumped|=s.Events.MovementPoses.Any(pose=>pose.Command=="jump_in_place_right"&&pose.OffsetY<0&&pose.From==pose.To&&pose.LandingEffectDisabled008);
+            jumped|=s.Events.MovementPoses.Any(pose=>pose.Command=="jump_in_place_right"&&pose.OffsetY<0&&pose.From==pose.To&&pose.LandingEffectDisabled);
             if(seen&&!s.Events.IsActive&&!s.Events.RequiresNeutralInput&&s.SaveBlockedReason is null)break;
             if(s.Events.Snapshot.Dialogue is not null)Apply(s,new(Confirm:true));
             else if(s.Events.IsActive||s.Events.RequiresNeutralInput||s.Snapshot.Phase!="Idle"||s.WarpSnapshot.InputLocked||s.Lifecycle?.InputLocked==true)s.Tick(null);

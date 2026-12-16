@@ -69,8 +69,8 @@ public sealed partial class TraversalSession
         bool surfing = IsSurfing;
         bool running = !surfing && runHeld && _world.HasFlag(RunningShoesFlag) &&
             _world.EffectiveCell(position.Map, position.X, position.Y) is { } current &&
-            TerrainRules.AllowsRunning002(current.Behavior, _world.Elevation);
-        var mode = surfing ? WorldTravelMode002.Surfing : WorldTravelMode002.Walking;
+            TerrainRules.AllowsRunning(current.Behavior, _world.Elevation);
+        var mode = surfing ? WorldTravelMode.Surfing : WorldTravelMode.Walking;
         var result = _world.Move(direction, mode);
         if (result == WorldMovementResult.BlockedByBoundary)
         {
@@ -112,9 +112,9 @@ public sealed partial class TraversalSession
         }
         _duration = _movementPhase switch
         {
-            MovementPhase.SurfDismount => SourceSurfRules002.JumpTicks,
+            MovementPhase.SurfDismount => SourceSurfRules.JumpTicks,
             MovementPhase.LedgeJump => LedgeJumpTicks,
-            _ when surfing => SourceSurfRules002.StepTicks,
+            _ when surfing => SourceSurfRules.StepTicks,
             _ when running => RunTicks,
             _ => WalkTicks
         };

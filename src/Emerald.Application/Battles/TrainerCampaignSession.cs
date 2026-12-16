@@ -16,14 +16,14 @@ public sealed record TrainerCampaignConfiguration(Func<string, Sfc32State>? Loca
 /// <summary>Selective integration of the M98–M135 trainer lifecycle, retaining its
 /// Battle engine, party projection, action policy, item effects and progression.
 /// Campaign/replay/checkpoint/clock services outside this vertical are not promoted.</summary>
-public sealed class TrainerCampaignSession : INativeTrainerBattleService098
+public sealed class TrainerCampaignSession : INativeTrainerBattleService
 {
     private readonly ApplicationGameState _state;
     private readonly WorldState _world;
     private readonly IDialogueService _dialogue;
     private readonly TrainerCampaignConfiguration _configuration;
     private readonly Func<string, WorldAuthoredTrainer?>? _authoredTrainer;
-    private NativeTrainerBattleRequest098? _request;
+    private NativeTrainerBattleRequest? _request;
     private (string DefeatFlag, uint Money) _reward;
     private BattleRollback? _rollback;
     private string? _sceneRewardKey;
@@ -42,17 +42,17 @@ public sealed class TrainerCampaignSession : INativeTrainerBattleService098
     public Sfc32State RandomState => _state.RandomState;
     public SemanticTrainerTraceV1? GenerationTrace {get;private set;}
     public TrainerBattleSession? ActiveSession { get; private set; }
-    public NativeTrainerBattleRequest098? Request => _request;
+    public NativeTrainerBattleRequest? Request => _request;
     public TrainerCampaignPhase Phase { get; private set; }
     internal bool CanStartFromSight(bool authored) => Party.Active is { IsFainted: false } &&
         (authored || !_configuration.EditionSemanticV1 || _state.PlayerIdentity is not null);
     public static string DefeatFlagKey(ushort index) => $"FLAG_NATIVE_BIT_{index}";
 
-    public bool Update(NativeTrainerBattleRequest098 request) => UpdateBattle(request) != NativeTrainerBattleProgress.Pending;
+    public bool Update(NativeTrainerBattleRequest request) => UpdateBattle(request) != NativeTrainerBattleProgress.Pending;
 
-    NativeTrainerBattleProgress INativeTrainerBattleService098.Update(NativeTrainerBattleRequest098 request) => UpdateBattle(request);
+    NativeTrainerBattleProgress INativeTrainerBattleService.Update(NativeTrainerBattleRequest request) => UpdateBattle(request);
 
-    private NativeTrainerBattleProgress UpdateBattle(NativeTrainerBattleRequest098 request)
+    private NativeTrainerBattleProgress UpdateBattle(NativeTrainerBattleRequest request)
     {
         if (_request?.ExecutionId == request.ExecutionId && _request.Instruction == request.Instruction)
         {
@@ -61,14 +61,14 @@ public sealed class TrainerCampaignSession : INativeTrainerBattleService098
         }
         if (Phase is TrainerCampaignPhase.Intro or TrainerCampaignPhase.Active or TrainerCampaignPhase.DefeatText or TrainerCampaignPhase.Evolving)
             throw new InvalidOperationException("A different event already owns trainer Battle.");
-        bool skipIntro = request.NoIntroContinue131 || request.AuthoredNoIntro;
+        bool skipIntro = request.NoIntroContinue || request.AuthoredNoIntro;
         if (skipIntro && !string.IsNullOrEmpty(request.IntroText) || string.IsNullOrWhiteSpace(request.DefeatText))
             throw new InvalidDataException("Trainer entry text profile differs.");
         var authored = _authoredTrainer?.Invoke(request.TrainerSymbol);
-        if (request.AuthoredNoIntro && authored is null || request.NoIntroContinue131 && authored is not null)
+        if (request.AuthoredNoIntro && authored is null || request.NoIntroContinue && authored is not null)
             throw new InvalidDataException("Trainer entry does not match its definition.");
         var reward = authored is { } native ? (native.DefeatFlag, native.Definition.RewardMoney) : SourceReward(request.TrainerSymbol);
-        if (!request.NoIntroContinue131 && _world.HasFlag(reward.DefeatFlag)) return NativeTrainerBattleProgress.Skipped;
+        if (!request.NoIntroContinue && _world.HasFlag(reward.DefeatFlag)) return NativeTrainerBattleProgress.Skipped;
         if (Party.Active is null || Party.Active.IsFainted) throw new NotSupportedException("A usable owned party is required; no starter or team is invented.");
         if (_dialogue.IsOpen) throw new InvalidOperationException("A trainer cannot replace an open dialogue.");
         var rollback=_state.CaptureBattleRollback();var candidateRandom=_state.Random;
@@ -87,7 +87,7 @@ public sealed class TrainerCampaignSession : INativeTrainerBattleService098
         _reward = reward; _request = request; ActiveSession = session;
         _evolutionEntry = BattleEvolutionBatch.Capture(Party);
         Evolutions = null;
-        _sceneRewardKey=request.NoIntroContinue131?"trainer-scene:"+reward.DefeatFlag+":"+rollback.Random.A+":"+rollback.Random.B+":"+rollback.Random.C+":"+rollback.Random.Counter:null;
+        _sceneRewardKey=request.NoIntroContinue?"trainer-scene:"+reward.DefeatFlag+":"+rollback.Random.A+":"+rollback.Random.B+":"+rollback.Random.C+":"+rollback.Random.Counter:null;
         if(skipIntro){ActiveSession.PrepareEntryEvents109(ref _state.Random);Phase=TrainerCampaignPhase.Active;ObserveOutcome();}
         else{_dialogue.Show(request.IntroText); Phase = TrainerCampaignPhase.Intro;}
         return NativeTrainerBattleProgress.Pending;

@@ -114,11 +114,11 @@ public sealed class CampaignMart002Tests
         var operation = new EventOperation(EventOpCode.Special, "Pokemart:" + stock.Label,
             Argument2: JsonSerializer.Serialize(stock.Items));
 
-        Assert.Equal(Stock(true, true), SourceCampaignServiceLowering001.ReadPublishedPokemart(operation)
+        Assert.Equal(Stock(true, true), SourceCampaignServiceLowering.ReadPublishedPokemart(operation)
             .Select(ItemCatalog.ResolveRuntimeId));
-        Assert.Throws<InvalidDataException>(() => SourceCampaignServiceLowering001.ValidatePublishedPokemart(
+        Assert.Throws<InvalidDataException>(() => SourceCampaignServiceLowering.ValidatePublishedPokemart(
             operation with { Argument2 = JsonSerializer.Serialize(stock.Items.Reverse()) }));
-        Assert.Throws<InvalidDataException>(() => SourceCampaignServiceLowering001.ValidatePublishedPokemart(
+        Assert.Throws<InvalidDataException>(() => SourceCampaignServiceLowering.ValidatePublishedPokemart(
             operation with { Argument2 = JsonSerializer.Serialize(stock.Items.Skip(1)) }));
     }
 

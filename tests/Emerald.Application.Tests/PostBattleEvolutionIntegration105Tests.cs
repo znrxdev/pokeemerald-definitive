@@ -36,7 +36,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
             eventContent: source.Events, warpResources: _ => new(true, "source map fixture"),
             gameState: ApplicationGameState.Empty(1), doors: source.Doors, options: new(TextSpeed.Instant),
             clockState: new WorldClock(() => 10_000));
-        var scene = new WorldScenePersistentState(true, null,
+        var scene = new OpeningScene(true, null,
             "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F", [], [], null, null, []);
         var campaign = new OpeningCampaign(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
             new uint?[PartyState.MaxPartySize]);
@@ -672,7 +672,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         var bootstrap = new TraversalSession(source.Maps, start.Map, start.X, start.Y, start.Facing,
             eventContent: content, warpResources: _ => WarpResourceStatus.Available,
             gameState: start.CreateState(), options: new(TextSpeed.Instant));
-        var scene = new WorldScenePersistentState(true, null, "HEAL_LOCATION_OLDALE_TOWN", [], [], null, null, []);
+        var scene = new OpeningScene(true, null, "HEAL_LOCATION_OLDALE_TOWN", [], [], null, null, []);
         var campaign = new OpeningCampaign(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
             new uint?[PartyState.MaxPartySize]);
         var session = bootstrap.CreateGameSaveCandidate(bootstrap.CaptureGameSave() with { Money = 3000 }, new(1234), campaign);

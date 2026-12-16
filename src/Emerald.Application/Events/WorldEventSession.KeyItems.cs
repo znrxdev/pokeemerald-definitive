@@ -35,15 +35,15 @@ public sealed partial class WorldEventSession
         if (actor?.Definition.GraphicsId == "OBJ_EVENT_GFX_SUDOWOODO")
             return Result(false, "UnsupportedSudowoodoFieldUse");
         if (!_world.IsFreshNewGame || !_keyItemState.Inventory.UsesSourcePockets ||
-            actor is null || actor.Definition.ScriptSymbol != "BerryTreeScript" || definition?.BerryPlotId002 is not { } plot)
+            actor is null || actor.Definition.ScriptSymbol != "BerryTreeScript" || definition?.BerryPlotId is not { } plot)
             return Result(false, "CannotUseHere");
-        var before = _world.BerryPlot002(plot);
+        var before = _world.BerryPlot(plot);
         var water = BerryGrowthRules.Water(before);
         if (!water.Applied) return Result(false, "CannotUseHere");
         // Validate the complete original callback and its messages before
         // TryToWaterBerryTree's pre-callback mutation.
         if (CheckKeyItemProgram(PailEvent) is { } unsupported) return unsupported;
-        _world.SetBerryPlot002(plot, water.Tree);
+        _world.SetBerryPlot(plot, water.Tree);
         _preparedPail = (actor.Definition, plot, before, water.Tree);
         return Result(true, "WailmerPailPrepared");
     }
@@ -55,8 +55,8 @@ public sealed partial class WorldEventSession
         var result = Begin(PailEvent, prepared.Object, "Berry tree");
         if (!result.Accepted)
         {
-            if (_world.BerryPlot002(prepared.Plot) == prepared.Watered)
-                _world.SetBerryPlot002(prepared.Plot, prepared.Before);
+            if (_world.BerryPlot(prepared.Plot) == prepared.Watered)
+                _world.SetBerryPlot(prepared.Plot, prepared.Before);
         }
         return result;
     }

@@ -20,7 +20,7 @@ internal sealed partial class SourceSceneSpecials
     {
         if(_berryPlot is not null) throw new InvalidOperationException("A berry plot already belongs to an event.");
         if(!world.IsFreshNewGame || !state.Inventory.UsesSourcePockets || selected.Map!=world.CurrentMap ||
-            world.Maps.Find(selected.Map)?.Objects.SingleOrDefault(o=>o.LocalId==selected.LocalId)?.BerryPlotId002 is not {} id)
+            world.Maps.Find(selected.Map)?.Objects.SingleOrDefault(o=>o.LocalId==selected.LocalId)?.BerryPlotId is not {} id)
             throw new NotSupportedException("A source berry event needs its original plot and campaign bag.");
         _berryPlot=new(execution,selected.Map,selected.LocalId,id);
         _preparedPlant=null; _pickedBerry=false;
@@ -46,7 +46,7 @@ internal sealed partial class SourceSceneSpecials
         {
             "PlayerHasBerries"=>state.Inventory.PocketStacks("POCKET_BERRIES").Count>0?1:0,
             "PlayerHasMulch"=>0, // Effective OW_BERRY_MULCH_USAGE is FALSE.
-            "CanWaterBerryPlot"=>world.BerryPlot002(plot.PlotId).Stage is >=BerryStage.Planted and <=BerryStage.Flowering?1:0,
+            "CanWaterBerryPlot"=>world.BerryPlot(plot.PlotId).Stage is >=BerryStage.Planted and <=BerryStage.Flowering?1:0,
             _=>throw new NotSupportedException("Unknown source berry query: "+special)
         };
     }
@@ -59,7 +59,7 @@ internal sealed partial class SourceSceneSpecials
     private bool ExecuteBerryPlot(string execution,string special,string argument)
     {
         var plot=RequireBerryPlot(execution);
-        var tree=world.BerryPlot002(plot.PlotId);
+        var tree=world.BerryPlot(plot.PlotId);
         switch(special)
         {
             case "ObjectEventInteractionGetBerryTreeData":
@@ -120,7 +120,7 @@ internal sealed partial class SourceSceneSpecials
                     throw new InvalidOperationException("Watering requires the owned Wailmer Pail.");
                 var watering=BerryGrowthRules.Water(tree);
                 if(!watering.Applied) throw new InvalidOperationException("The current berry stage cannot be watered.");
-                world.SetBerryPlot002(plot.PlotId,watering.Tree);
+                world.SetBerryPlot(plot.PlotId,watering.Tree);
                 return true;
             case "DoWateringBerryTreeAnim":
                 return AnimateWatering(execution);
@@ -134,7 +134,7 @@ internal sealed partial class SourceSceneSpecials
 
     private void ReadBerryPlot(BerryPlotBinding plot,BerryTreeState tree)
     {
-        if(tree.StopGrowth) world.SetBerryPlot002(plot.PlotId,BerryGrowthRules.Seen(tree));
+        if(tree.StopGrowth) world.SetBerryPlot(plot.PlotId,BerryGrowthRules.Seen(tree));
         world.SetVar("VAR_0x8004",BerryIsSparkling?.Invoke(plot.PlotId)==true?255:(int)tree.Stage);
         world.SetVar("VAR_0x8005",BitOperations.PopCount(tree.Watered));
         world.SetVar("VAR_0x8006",tree.Yield);
@@ -155,7 +155,7 @@ internal sealed partial class SourceSceneSpecials
         }
         // The source success branch removes the tree before its first
         // suspension. Commit capacity, full yield and soil together.
-        world.SetBerryPlot002(plot.PlotId,BerryTreeState.Empty);
+        world.SetBerryPlot(plot.PlotId,BerryTreeState.Empty);
         _pickedBerry=true;
         world.SetVar("VAR_0x8004",1);
     }
@@ -170,7 +170,7 @@ internal sealed partial class SourceSceneSpecials
         // planting selector highlighted a later pile of the same berry.
         if(!state.Inventory.TryRemove(item,1))
             throw new InvalidOperationException("The planting berry is no longer in the bag.");
-        world.SetBerryPlot002(plot.PlotId,planted);
+        world.SetBerryPlot(plot.PlotId,planted);
         _preparedPlant=null;
         ReadBerryPlot(plot,planted);
     }

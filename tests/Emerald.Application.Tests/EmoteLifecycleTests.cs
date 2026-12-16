@@ -32,10 +32,10 @@ public sealed class EmoteLifecycleTests
         Assert.True(events.Snapshot.InputLocked);
         var pose = Assert.Single(events.Emotes);
         Assert.Equal(actor, pose.ObjectId);
-        Assert.Equal(SourceSceneRules066.InitialVelocity, pose.OffsetY);
-        long end = pose.StartTick + SourceSceneRules066.ExclamationTicks;
+        Assert.Equal(SourceSceneRules.InitialVelocity, pose.OffsetY);
+        long end = pose.StartTick + SourceSceneRules.ExclamationTicks;
         for (long tick = 8; tick < end; tick++) events.Tick(tick, Facing.Left);
-        Assert.Equal(SourceSceneRules066.ExclamationTicks - 1, Assert.Single(events.Emotes).Age);
+        Assert.Equal(SourceSceneRules.ExclamationTicks - 1, Assert.Single(events.Emotes).Age);
         Assert.False(world.HasFlag("FLAG_AFTER_REACTION"));
         events.Tick(end, Facing.Left);
         Assert.Empty(events.Emotes);
@@ -71,7 +71,7 @@ public sealed class EmoteLifecycleTests
         Assert.True(objects.RemoveObject(world, "guide"));
         Assert.True(objects.AddObject(world, "guide"));
         Assert.Equal("PLAYER", Assert.Single(events.Emotes).ObjectId);
-        events.Tick(SourceSceneRules066.ExclamationTicks, null);
+        events.Tick(SourceSceneRules.ExclamationTicks, null);
         Assert.Empty(events.Emotes);
     }
 

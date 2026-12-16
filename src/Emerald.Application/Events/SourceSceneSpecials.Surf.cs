@@ -20,7 +20,7 @@ internal sealed partial class SourceSceneSpecials
         if(special is "BufferSurfMember002" or "BindSurfMember002")
         {
             if(slot<0 || slot>=PartyState.MaxPartySize || state.Party.Slots[slot] is not {} member ||
-                !member.Moves.Any(m=>m.MoveId==SourceSurfRules002.Move))
+                !member.Moves.Any(m=>m.MoveId==SourceSurfRules.Move))
                 throw new InvalidOperationException("The source Surf party result is stale.");
             if(special=="BufferSurfMember002")world.SetTextVariable("STR_VAR_1",member.Nickname??SpeciesCatalog.Get(member.Pokemon.Species).Name);
             else _surfMember=(execution,slot,member.Personality);

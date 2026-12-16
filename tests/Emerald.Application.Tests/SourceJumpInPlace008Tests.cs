@@ -42,14 +42,14 @@ public sealed class SourceJumpInPlace008Tests
         }
         Apply("first","disable_jump_landing_ground_effect","jump_in_place_right");
         for(int tick=1;tick<=17;tick++)scheduler.AdvanceClock("first",tick);
-        Assert.True(Assert.Single(scheduler.Poses).LandingEffectDisabled008);
+        Assert.True(Assert.Single(scheduler.Poses).LandingEffectDisabled);
         scheduler.FinishExecution("first");
         Apply("second","jump_in_place_up");
         for(int tick=18;tick<=33;tick++)scheduler.AdvanceClock("second",tick);
-        Assert.True(Assert.Single(scheduler.Poses).LandingEffectDisabled008);
+        Assert.True(Assert.Single(scheduler.Poses).LandingEffectDisabled);
         scheduler.FinishExecution("second");
         Apply("third","enable_jump_landing_ground_effect","jump_in_place_left");
         for(int tick=34;tick<=50;tick++)scheduler.AdvanceClock("third",tick);
-        Assert.False(Assert.Single(scheduler.Poses).LandingEffectDisabled008);
+        Assert.False(Assert.Single(scheduler.Poses).LandingEffectDisabled);
     }
 }

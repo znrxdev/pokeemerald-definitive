@@ -4,7 +4,7 @@ namespace Emerald.Application;
 
 public sealed partial class TraversalSession
 {
-    public IReadOnlyList<BerryTreeState> BerryPlots => _world.BerryPlots002;
+    public IReadOnlyList<BerryTreeState> BerryPlots => _world.BerryPlots;
     public CampaignTimeline CaptureCampaignTimeline() => CaptureCampaignTimeline(Events?.ClockState.Capture()
         ?? throw new InvalidOperationException("Campaign clock missing."));
     internal CampaignTimeline CaptureCampaignTimeline(CampaignClockSnapshot clock)
@@ -13,14 +13,13 @@ public sealed partial class TraversalSession
             throw new InvalidOperationException("Not a campaign session.");
         if (SaveBlockedReason is { } reason)
             throw new InvalidOperationException(reason);
-        return new(NewGameSessionFactory.RngContract, _world.CaptureSceneStateV2(), clock,
+        return new(NewGameSessionFactory.RngContract, _world.CaptureSceneState(), clock,
             GameState.PcItems.Snapshot().Select(i => new SavedItem((ushort)i.Item, i.Quantity)).ToArray(),
             Party.Slots.Select(p => p?.OriginalTrainerId).ToArray());
     }
     private void RestoreCampaignTimeline(CampaignTimeline saved, SavedDomain domain, long? lastBerryUpdateSeconds)
     {
         GameSaveValidation.ValidateCampaign(saved, domain);
-        _world.RestoreSceneStateV2(saved.Scene);
         var clock = Events?.ClockState ?? throw new InvalidDataException("Campaign clock service missing.");
         clock.Restore(saved.Clock, lastBerryUpdateSeconds);
         RestoreCampaignItemsAndTrainers(saved.PcItems, saved.PartyOriginalTrainerIds);
@@ -95,7 +94,10 @@ public sealed partial class TraversalSession
         if (SaveBlockedReason is { } reason)
             throw new InvalidOperationException(reason);
         var clock = Events?.ClockState ?? throw new InvalidOperationException("Campaign clock service missing.");
-        return new(NewGameSessionFactory.RngContract, _world.CaptureSceneState(), new(clock.Configured, clock.MinutesOfDay),
+        var scene = _world.CaptureSceneState();
+        var opening = new OpeningScene(scene.FreshCampaign, scene.DynamicWarp, scene.Respawn, scene.SourceGraphics,
+            _world.InitialBerryTrees.ToArray(), scene.InitialBerryTimeOfDay, scene.SavedMusic, scene.SourceMetatiles);
+        return new(NewGameSessionFactory.RngContract, opening, new(clock.Configured, clock.MinutesOfDay),
             GameState.PcItems.Snapshot().Select(item => new SavedItem((ushort)item.Item, item.Quantity)).ToArray(),
             Party.Slots.Select(member => member?.OriginalTrainerId).ToArray());
     }
@@ -103,7 +105,6 @@ public sealed partial class TraversalSession
     private void RestoreCampaignState(OpeningCampaign campaign, SavedDomain domain)
     {
         GameSaveMigration.ValidateOpening(campaign, domain);
-        _world.RestoreSceneState(campaign.Scene);
         var clock = Events?.ClockState ?? throw new InvalidDataException("Campaign scene capabilities absent.");
         clock.Restore(campaign.Clock);
         RestoreCampaignItemsAndTrainers(campaign.PcItems, campaign.PartyOriginalTrainerIds);

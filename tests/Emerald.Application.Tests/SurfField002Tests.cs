@@ -128,7 +128,7 @@ public sealed class SurfField002Tests
         for (int tick = 0; tick < TraversalSession.TurnTicks; tick++) session.Tick(null);
         Assert.True(session.TryCommand(Facing.Left));
         Assert.Equal("SurfDismount", session.Snapshot.Phase);
-        for (int tick = 0; tick < SourceSurfRules002.JumpTicks; tick++)
+        for (int tick = 0; tick < SourceSurfRules.JumpTicks; tick++)
         {
             Assert.Null(session.Follower);
             session.Tick(null);
@@ -260,7 +260,7 @@ public sealed class SurfField002Tests
             }
             Assert.True(session.TryCommand(direction));
             var stepRandom = session.GameState.RandomState;
-            for (int tick = 1; tick < SourceSurfRules002.StepTicks; tick++) session.Tick(null);
+            for (int tick = 1; tick < SourceSurfRules.StepTicks; tick++) session.Tick(null);
             Assert.Equal(i, session.WildObservations.Count);
             Assert.Equal(stepRandom, session.GameState.RandomState);
             Assert.Null(session.WildBattle);
@@ -343,7 +343,7 @@ public sealed class SurfField002Tests
         }
 
         for (int step = 0; step < 5; step++)
-            Step(step % 2 == 0 ? Facing.Right : Facing.Left, SourceSurfRules002.StepTicks);
+            Step(step % 2 == 0 ? Facing.Right : Facing.Left, SourceSurfRules.StepTicks);
         Assert.All(session.WildObservations.Take(4), step => Assert.Equal(WildStepStatus.Immunity, step.Result.Status));
         var encounter = session.WildObservations.Last().Result;
         Assert.Equal(WildStepStatus.Encountered, encounter.Status);
@@ -384,8 +384,8 @@ public sealed class SurfField002Tests
         session = loaded.Candidate!;
         Assert.True(session.IsSurfing);
         Assert.Equal(caught.Origin005, session.Party.Slots[1]!.Origin005);
-        Step(Facing.Left, SourceSurfRules002.StepTicks);
-        Step(Facing.Left, SourceSurfRules002.JumpTicks);
+        Step(Facing.Left, SourceSurfRules.StepTicks);
+        Step(Facing.Left, SourceSurfRules.JumpTicks);
         Assert.False(session.IsSurfing);
         Assert.Equal((2, 2), (session.Snapshot.X, session.Snapshot.Y));
         Assert.Null(session.SaveBlockedReason);

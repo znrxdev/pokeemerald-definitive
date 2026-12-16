@@ -113,7 +113,7 @@ public sealed partial class WorldEventSession
     private string? MetatileScript(int behavior) => behavior switch
     {
         _ when behavior == SourcePcUi.PcBehavior => "EventScript_PC",
-        _ when behavior == SourceSceneRules066.TelevisionBehavior && _world.Facing == Facing.Up => "EventScript_TV",
+        _ when behavior == SourceSceneRules.TelevisionBehavior && _world.Facing == Facing.Up => "EventScript_TV",
         QuestionnaireBehavior => "EventScript_Questionnaire",
         PictureBookShelfBehavior => "EventScript_PictureBookShelf",
         BookShelfBehavior => "EventScript_BookShelf",

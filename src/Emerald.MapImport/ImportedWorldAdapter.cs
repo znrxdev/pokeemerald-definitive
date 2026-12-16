@@ -39,10 +39,10 @@ public static class ImportedWorldAdapter
             MovementRangeY=o.TryGetProperty("movement_range_y",out var rangeY)?rangeY.GetByte():(byte)0,
             NormalTrainerSightRange=o.TryGetProperty("trainer_type",out var trainer) && trainer.GetString()=="TRAINER_TYPE_NORMAL"
                 ? checked((byte)Int(o,"trainer_sight_or_berry_tree_id")) : (byte)0,
-            BerryPlotId002=BerryPlotId(o)
+            BerryPlotId=BerryPlotId(o)
         }).ToArray();
         if (objects.Select(o=>o.LocalId).Distinct().Count()!=objects.Length)throw new InvalidDataException("Duplicate object identities.");
-        var plotIds=objects.Where(o=>o.BerryPlotId002.HasValue).Select(o=>o.BerryPlotId002!.Value).ToArray();
+        var plotIds=objects.Where(o=>o.BerryPlotId.HasValue).Select(o=>o.BerryPlotId!.Value).ToArray();
         if(plotIds.Distinct().Count()!=plotIds.Length) throw new InvalidDataException("Duplicate berry plots in the same map.");
         foreach (var o in objects)if (o.Flag!="0" && !o.Flag.StartsWith("FLAG_",StringComparison.Ordinal))throw new InvalidDataException("Unknown object visibility predicate.");
         var warps = Items(header,"warp_events").Select(w=>new WorldWarp(Int(w,"x"),Int(w,"y"),Str(w,"dest_map"),WarpId(w),w.GetRawText())).ToArray();

@@ -10,7 +10,7 @@ Para seguir una conversación en Visual Studio, coloca un punto de interrupción
 
 ## Quién puede continuar
 
-`Resume` llama a `EventScriptExecutor.RunUntilSuspendedOrComplete`. En el depurador, mira `ProgramCounter`, `Context.Phase` y `Context.Trace` para ver qué instrucción se está esperando y cómo llegó ahí. [Intérprete de World](../../src/Emerald.World/EventScript.cs)
+`Resume` llama a `EventScriptExecutor.RunUntilSuspendedOrComplete`. En el depurador, mira `ProgramCounter`, `Context.Phase` y `Context.Trace` para ver qué instrucción se está esperando y cómo llegó ahí. [Intérprete de World](../../src/Emerald.World/Events/EventScriptExecutor.cs)
 
 | Observación | Siguiente punto de interrupción |
 | --- | --- |

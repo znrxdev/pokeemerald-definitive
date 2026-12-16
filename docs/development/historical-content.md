@@ -1,6 +1,6 @@
 # Cómo se conserva el contenido histórico
 
-[La campaña](../../src/Emerald.Godot/Events/campaign.json) enumera solo los documentos que consume el arranque ordinario. [HistoricalCampaign.Load](../../src/Emerald.World/HistoricalCampaign.cs) admite un lector de bytes. [TraversalHost](../../src/Emerald.Godot/TraversalHost.WorldLoading.cs) lee directamente desde `res://Events/`. Una herramienta puede pasar `name => File.ReadAllBytes(Path.Combine(eventsRoot, name))`.
+[La campaña](../../src/Emerald.Godot/Events/campaign.json) enumera solo los documentos que consume el arranque ordinario. [HistoricalCampaign.Load](../../src/Emerald.World/Campaign/HistoricalCampaign.cs) admite un lector de bytes. [TraversalHost](../../src/Emerald.Godot/TraversalHost.WorldLoading.cs) lee directamente desde `res://Events/`. Una herramienta puede pasar `name => File.ReadAllBytes(Path.Combine(eventsRoot, name))`.
 
 ## Qué se conserva
 
@@ -21,7 +21,7 @@
 2. Para recuperar texto, programas, movimiento y ciclo de mapa existen `SourceDialogueImporter`, `NativeSourceScriptCompiler`, `NativeSourceMovementCompiler` y `SourceMapScriptImporter`. Conserva la ruta y la huella de origen. `UnsupportedCommands` y `BlockReason` indican qué falta traducir. Revisa por separado equipos, encuentros, condiciones de historia, servicios y recompensas.
 3. Si incorporas un lote histórico, declara su archivo y SHA-256 en `campaign.json`. Para un ID repetido, anota en `replacesEvents` o `replacesDialogues` el ID y el archivo que lo proporcionaba justo antes. Hay 49 reemplazos de eventos y 49 de textos, incluidos duplicados idénticos. El cambio de proveedor, una sustitución sobrante o una referencia sin declarar detienen la carga.
 4. Un destino incondicional debe existir. `pendingConditions` enumera nueve destinos históricos condicionales todavía ausentes, como la ampliación de la Pokédex. Los 16 eventos bloqueados conservan su motivo de rechazo. Al recuperar un destino, retíralo también de la lista de pendientes. No se inventan instrucciones para completar una escena.
-5. Inspecciona `HistoricalCampaign.Merged`, luego [EventContentCatalog.PrepareScript](../../src/Emerald.World/EventContentCatalog.cs) y `GetExecutable`. El primero prepara las instrucciones una vez por catálogo. El segundo comprueba los requisitos de esa partida en cada intento. Para editar texto, `WithDialogueText` conserva la identificación y la procedencia. Los controles `\n`, `\p` y `\l` representan línea, página y desplazamiento.
+5. Inspecciona `HistoricalCampaign.Merged`, luego [EventContentCatalog.PrepareScript](../../src/Emerald.World/Campaign/EventContentCatalog.cs) y `GetExecutable`. El primero prepara las instrucciones una vez por catálogo. El segundo comprueba los requisitos de esa partida en cada intento. Para editar texto, `WithDialogueText` conserva la identificación y la procedencia. Los controles `\n`, `\p` y `\l` representan línea, página y desplazamiento.
 
 La huella de un documento histórico se calcula con finales LF. La huella de procedencia dentro del documento sigue identificando el insumo de la importación. Para revisar un cambio deliberado y ejecutar la regresión desde la raíz usa estos comandos.
 

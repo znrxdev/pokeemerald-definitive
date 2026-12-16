@@ -19,7 +19,7 @@ public sealed record GameLoadResult(bool Success, string Reason, TraversalSessio
 
 public sealed record SavedAbilityKnowledge(uint Personality, byte Mask);
 
-public sealed record CampaignTimeline(string RngContract, WorldScenePersistentStateV2 Scene, CampaignClockSnapshot Clock,
+public sealed record CampaignTimeline(string RngContract, WorldScenePersistentState Scene, CampaignClockSnapshot Clock,
     SavedItem[] PcItems, uint?[] PartyOriginalTrainerIds);
 
 public sealed record SavedDailyState(string Contract, uint DailySeed, byte WeatherCycle, DewfordTrendState[] Trends)
@@ -61,5 +61,14 @@ public sealed record SavedMailLetter(ushort Item, ushort Species, string Author,
 public sealed record SavedCampaignMail(SavedMailLetter?[] Party, SavedMailLetter?[] Mailbox);
 
 public sealed record LocalClockReading(bool Configured, int MinutesOfDay);
-public sealed record OpeningCampaign(string RngContract, WorldScenePersistentState Scene, LocalClockReading Clock,
+public sealed record OpeningCampaign(string RngContract, OpeningScene Scene, LocalClockReading Clock,
     SavedItem[] PcItems, uint?[] PartyOriginalTrainerIds);
+
+// Older campaigns recorded only named trees at initialization, without an absolute timestamp.
+public sealed record OpeningScene(bool FreshCampaign, MapPosition? DynamicWarp, string? Respawn,
+    Dictionary<string, string> SourceGraphics, InitialBerryTree[] BerryTrees, int? BerryTimeOriginMinutes,
+    string? SavedMusic, SourceMetatileChange[] SourceMetatiles)
+{
+    internal WorldScenePersistentState ToScene() => new(FreshCampaign, DynamicWarp, Respawn,
+        SourceGraphics, WorldState.IndexInitialBerryTrees(BerryTrees), BerryTimeOriginMinutes, SavedMusic, SourceMetatiles);
+}

@@ -17,7 +17,7 @@ public partial class OriginalCampaignSound005 : Node
     private string? _fieldMusic;
     private string? _activeMusic;
     private SourceSoundService? _soundOwner;
-    private SourceFanfareService067? _fanfareOwner;
+    private SourceFanfareService? _fanfareOwner;
     private int _seenRequests;
     private long _seenFanfare;
     private AudioStreamPlayer _se1 = null!;

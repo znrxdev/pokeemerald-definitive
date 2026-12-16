@@ -18,7 +18,7 @@ internal sealed partial class SourceSceneSpecials
     internal void BindItemBall(string execution, SourceObjectEvent selected, NativeObjectRegistry objects)
     {
         if (_itemBall is not null || selected.Map != world.CurrentMap ||
-            selected.ScriptSymbol != SourceItemBallLowering002.Entry ||
+            selected.ScriptSymbol != SourceItemBallLowering.Entry ||
             selected.GraphicsId != "OBJ_EVENT_GFX_ITEM_BALL" ||
             world.CurrentMap.StartsWith("MAP_BATTLE_PYRAMID",StringComparison.Ordinal) ||
             !state.Inventory.UsesSourcePockets)

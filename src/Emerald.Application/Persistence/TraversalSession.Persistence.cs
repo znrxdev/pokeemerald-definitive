@@ -33,7 +33,7 @@ public sealed partial class TraversalSession
                 return "A source fanfare task is still active.";
             if (_lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true)
                 return "A campaign entry callback or truck scene is unsettled.";
-            if (_objects.RetainedConnectedActors002.Count != 0)
+            if (_objects.RetainedConnectedActors.Count != 0)
                 return "A connected source scene still owns actors from its original map.";
             if (Events?.WallyTutorial?.IsActive == true)
                 return "Wally's temporary tutorial resources have not returned.";
@@ -154,9 +154,15 @@ public sealed partial class TraversalSession
             clockState: Events?.ClockState.Fork());
 
         candidate._world.RestorePersistentState(world);
+        WorldScenePersistentState? scene = null;
         if (saved.Campaign is { } campaign)
+        {
+            scene = campaign.Opening?.Scene?.ToScene() ?? campaign.Timeline?.Scene
+                ?? throw new InvalidDataException("Missing campaign scene.");
+            candidate._world.RestoreSceneState(scene);
             candidate.RestoreProgress(campaign, state);
-        candidate.RestoreMapEntry(state, saved.Campaign, advanceBerryTime);
+        }
+        candidate.RestoreMapEntry(state, scene, advanceBerryTime && saved.Campaign?.Timeline is not null);
 
         // Las habilidades se resuelven por personalidad una vez reconstruidos equipo y cajas.
         if (saved.AbilitySlots is { } slots)
@@ -291,25 +297,21 @@ public sealed partial class TraversalSession
     }
 
     private void RestoreMapEntry(
-        SavedDomain state, CampaignSaveData? progress, bool advanceBerryTime)
+        SavedDomain state, WorldScenePersistentState? scene, bool advanceBerryTime)
     {
         // EnterMap vuelve a crear los actores y reinicia datos del mapa. Reaplicamos el estado
         // guardado antes de calcular cuánto tiempo pasó fuera del juego.
         EnterMap(restoreStable: true);
         _objects.RestorePersistentState(state.Actors);
         _world.RestorePersistentState(state.World);
-        if (progress?.Opening is { } opening)
-            _world.RestoreSceneState(opening.Scene);
-        if (progress?.Timeline is { } campaignWithClock)
-        {
-            _world.RestoreSceneStateV2(campaignWithClock.Scene);
-            if (advanceBerryTime)
-                ProcessBerryTime();
-        }
+        if (scene is not null)
+            _world.RestoreSceneState(scene);
+        if (advanceBerryTime)
+            ProcessBerryTime();
 
         _to = _world.Position;
         _from = _to;
-        if (progress is null)
+        if (scene is null)
             _lifecycle = null;
         else
             _lifecycle?.RestoreSettledEntry();

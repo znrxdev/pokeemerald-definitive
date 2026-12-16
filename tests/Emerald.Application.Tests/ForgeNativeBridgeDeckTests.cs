@@ -19,8 +19,8 @@ public sealed class ForgeNativeBridgeDeckTests
         var deck = native.Maps.Find(BridgeMapId)!.Cell(2, 1)!;
         Assert.Equal(TerrainRules.BridgeDeckBehavior, deck.Behavior);
         Assert.Equal((0, 3), ((int)deck.Collision, deck.Elevation));
-        Assert.False(SourceSurfRules002.IsSurfable(deck.Behavior));
-        Assert.False(SourceSurfRules002.HasWaterEncounters(deck.Behavior));
+        Assert.False(SourceSurfRules.IsSurfable(deck.Behavior));
+        Assert.False(SourceSurfRules.HasWaterEncounters(deck.Behavior));
 
         var game = new TraversalSession(native.Maps, BridgeMapId, 1, 1, Facing.Right);
         Step(game, Facing.Right);
@@ -67,9 +67,9 @@ public sealed class ForgeNativeBridgeDeckTests
         Assert.Equal(WorldMovementBlockReason.Elevation,
             TerrainRules.Check(water, deck, Facing.Down, 1));
         Assert.Equal(WorldMovementBlockReason.None,
-            SourceSurfRules002.Check(water, deck, Facing.Down, 1, WorldTravelMode002.Surfing));
+            SourceSurfRules.Check(water, deck, Facing.Down, 1, WorldTravelMode.Surfing));
         Assert.Equal(WorldMovementBlockReason.Terrain,
-            SourceSurfRules002.Check(water, deck with { Collision = 1 }, Facing.Down, 1, WorldTravelMode002.Surfing));
+            SourceSurfRules.Check(water, deck with { Collision = 1 }, Facing.Down, 1, WorldTravelMode.Surfing));
     }
 
     private static string Fixture => Path.Combine(AppContext.BaseDirectory, "ForgeCampaign");

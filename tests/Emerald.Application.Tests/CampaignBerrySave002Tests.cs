@@ -343,12 +343,12 @@ public sealed class CampaignBerrySave002Tests
     public void WorldPlotRestorationValidatesAllRowsBeforeReplacingTheSingleOwner()
     {
         var world=new WorldState("UNIMPORTED_TEST_MAP",0,0);
-        world.SetBerryPlot002(1,Planted); var snapshot=world.BerryPlots002.ToArray();
+        world.SetBerryPlot(1,Planted); var snapshot=world.BerryPlots.ToArray();
         var invalid=snapshot.ToArray(); invalid[127]=Planted with{Watered=16};
-        Assert.Throws<InvalidDataException>(()=>world.RestoreBerryPlots002(invalid));
-        Assert.Equal(snapshot,world.BerryPlots002);
-        var external=world.BerryPlots002.ToArray(); external[1]=BerryTreeState.Empty;
-        Assert.Equal(Planted,world.BerryPlot002(1));
+        Assert.Throws<InvalidDataException>(()=>world.RestoreBerryPlots(invalid));
+        Assert.Equal(snapshot,world.BerryPlots);
+        var external=world.BerryPlots.ToArray(); external[1]=BerryTreeState.Empty;
+        Assert.Equal(Planted,world.BerryPlot(1));
     }
 
     [Theory]

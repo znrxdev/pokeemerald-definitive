@@ -5,7 +5,7 @@ public sealed record NicknameRequest(string ExecutionId,int Slot,string Current)
 {
     public PokemonNicknameEditor Editor { get; init; } = new();
 }
-internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService067 fanfare,GameOptions options,NativeMovementScheduler? movement=null,EventDialogueService? dialogue=null,EventPokemonNicknameSession? pokemonNickname=null):ISourceSpecialService
+internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSession clock,WorldClock clockState,StarterRescueSession battle,ApplicationGameState state, SourceSoundService sounds, SourceFanfareService fanfare,GameOptions options,NativeMovementScheduler? movement=null,EventDialogueService? dialogue=null,EventPokemonNicknameSession? pokemonNickname=null):ISourceSpecialService
 {
     private readonly EventPokemonNicknameSession _pokemonNaming = pokemonNickname ?? new(state.Party);
     private NicknameRequest? _waldaNickname;
@@ -229,7 +229,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             if (stock is null)
             {
                 var operation = new EventOperation(EventOpCode.Special, special, Argument2: argument);
-                stock = SourceCampaignServiceLowering001.ReadPublishedPokemart(operation)
+                stock = SourceCampaignServiceLowering.ReadPublishedPokemart(operation)
                     .Select(ItemCatalog.ResolveRuntimeId).ToArray();
             }
             return Menus.Execute(execution, "Mart", stock);
@@ -317,13 +317,13 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         if(special=="TurnOffTVScreen")
         {
             var map=world.Maps.Find(world.CurrentMap)!;
-            foreach(var cell in map.Cells.Where(c=>world.EffectiveCell(map.Id,c.X,c.Y)!.Behavior==SourceSceneRules066.TelevisionBehavior))world.ApplySourceMetatile((ushort)cell.X,(ushort)cell.Y,SourceSceneRules066.TelevisionOffMetatile,true);
+            foreach(var cell in map.Cells.Where(c=>world.EffectiveCell(map.Id,c.X,c.Y)!.Behavior==SourceSceneRules.TelevisionBehavior))world.ApplySourceMetatile((ushort)cell.X,(ushort)cell.Y,SourceSceneRules.TelevisionOffMetatile,true);
             return true;
         }
         if(special is "GetRivalSonDaughterString" or "GetPlayerBigGuyGirlString")
         {
             string key=special=="GetRivalSonDaughterString"?(world.PlayerGender==0?"Daughter":"Son"):(world.PlayerGender==0?"BigGuy":"BigGirl");
-            world.SetTextVariable("STR_VAR_1",SourceSceneRules066.Text(key));return true;
+            world.SetTextVariable("STR_VAR_1",SourceSceneRules.Text(key));return true;
         }
         throw new NotSupportedException("Unimplemented source special: "+special);
     }

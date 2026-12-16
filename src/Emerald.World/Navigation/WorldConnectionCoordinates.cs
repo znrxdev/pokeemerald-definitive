@@ -5,6 +5,16 @@ namespace Emerald.World;
 public readonly record struct MapFramePoint(string Map, int X, int Y)
 {
     public static implicit operator MapFramePoint(MapPosition value) => new(value.Map, value.X, value.Y);
+    // El desplazamiento conserva el marco firmado. El consumidor decide si puede cruzar el borde.
+    internal MapFramePoint Offset(Facing direction, int distance = 1) => direction switch
+    {
+        Facing.Left => this with { X = X - distance },
+        Facing.Right => this with { X = X + distance },
+        Facing.Up => this with { Y = Y - distance },
+        Facing.Down => this with { Y = Y + distance },
+        _ => this
+    };
+
     [System.Text.Json.Serialization.JsonIgnore]
     public bool FitsPersistentCoordinates => X is >= 0 and <= ushort.MaxValue && Y is >= 0 and <= ushort.MaxValue;
     public MapPosition ToPersistentCoordinates() => FitsPersistentCoordinates ? new(Map, checked((ushort)X), checked((ushort)Y))

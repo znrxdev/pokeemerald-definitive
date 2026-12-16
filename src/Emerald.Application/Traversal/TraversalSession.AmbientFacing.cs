@@ -14,19 +14,19 @@ public sealed partial class TraversalSession
         foreach (var definition in map.Objects)
         {
             if (_objects.Find(definition.LocalId) is not { IsInvisible: false } actor ||
-                !(map.AuthoredPackageId is null ? SourceNpcFacing002.IsPair(actor.MovementType) :
-                    SourceNpcFacing002.HasFacingCallback(actor.MovementType)))
+                !(map.AuthoredPackageId is null ? SourceNpcFacing.IsPair(actor.MovementType) :
+                    SourceNpcFacing.HasFacingCallback(actor.MovementType)))
                 continue;
-            bool visible = SourceNpcFacing002.InView(actor.X, actor.Y, _world.Position.X, _world.Position.Y) ||
-                SourceNpcFacing002.InView(actor.Definition.X, actor.Definition.Y, _world.Position.X, _world.Position.Y);
+            bool visible = SourceNpcFacing.InView(actor.X, actor.Y, _world.Position.X, _world.Position.Y) ||
+                SourceNpcFacing.InView(actor.Definition.X, actor.Definition.Y, _world.Position.X, _world.Position.Y);
             if (!visible)
             {
                 if (_ambientFacingInView.Remove(definition.LocalId))
-                    actor.ResetFacingForRespawn002();
+                    actor.ResetFacingForRespawn();
                 continue;
             }
             _ambientFacingInView.Add(definition.LocalId);
-            if (actor.TickFacing002(ref GameState.Random, _world.Position, IsRunningStep, definition.NormalTrainerSightRange))
+            if (actor.TickFacing(ref GameState.Random, _world.Position, IsRunningStep, definition.NormalTrainerSightRange))
                 _signals.Add(new(_tick, _step, "AmbientFacingChanged", map.Id, actor.X, actor.Y,
                     $"{definition.LocalId}:{actor.Facing}:{actor.MovementType}"));
         }

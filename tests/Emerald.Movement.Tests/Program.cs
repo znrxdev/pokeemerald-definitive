@@ -38,10 +38,10 @@ Check("Authentic source event keeps three apply programs and LAST_MOVED waits",(
 Check("Embedded movement labels hash exact selected source",()=>compiled.Operations.Where(o=>o.Code==EventOpCode.ApplyMovement).All(o=>{var p=TimedMovementProgramCodec.Read(o.Argument2);return p.SourceSha256==Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root,"content/original",p.SourcePath))));}));
 Check("Linear and flow compiler preserve original asynchronous apply order",()=>NativeSourceControlFlowCompiler.Compile(Event,Path.Combine(root,"content/original"),true).Operations.Count(o=>o.Code==EventOpCode.ApplyMovement)==3);
 Check("Legacy movement cannot bypass timed-source preflight",()=>Reject(()=>Controlled(new EventOperation(EventOpCode.ApplyMovement,"UP",1,"PLAYER")).GetExecutable(Event)));
-Check("Missing movement label rejects",()=>Reject(()=>TimedMovementProgramCodec.Compile("TEST_ONLY_MISSING_LABEL",Path.Combine(root,"content/original"))));
+Check("Missing movement label rejects",()=>Reject(()=>NativeSourceMovementCompiler.CompileTimed("TEST_ONLY_MISSING_LABEL",Path.Combine(root,"content/original"))));
 Check("Unsupported macro rejects instead of no-op",()=>Reject(()=>TimedMovementProgramCodec.Read(JsonSerializer.Serialize(Program("TEST_ONLY_UNKNOWN")))));
 Check("Forged duration rejects",()=>Reject(()=>TimedMovementProgramCodec.Read(JsonSerializer.Serialize(Program("walk_right")with{Instructions=[new("walk_right",Facing.Right,true,SourceMovementKind.Directional,1)]}))));
-Check("Unimported Common movement remains explicit blocked source",()=>Reject(()=>TimedMovementProgramCodec.Compile("Common_Movement_ExclamationMark",Path.Combine(root,"content/original"))));
+Check("Unimported Common movement remains explicit blocked source",()=>Reject(()=>NativeSourceMovementCompiler.CompileTimed("Common_Movement_ExclamationMark",Path.Combine(root,"content/original"))));
 Check("Normal16 fast8 faster4 slow31 source durations",()=>new[]{"walk_up","walk_fast_up","walk_faster_up","walk_slow_up"}.Select(c=>NativeSourceMovementCompiler.DecodeTimed(c).DurationTicks).SequenceEqual(new[]{16,8,4,31}));
 Check("In-place and delay preserve durations",()=>new[]{"walk_in_place_normal_up","walk_in_place_fast_up","walk_in_place_faster_up","delay_8"}.Select(c=>NativeSourceMovementCompiler.DecodeTimed(c).DurationTicks).SequenceEqual(new[]{16,8,4,8}));
 Check("No coordinate trigger before completed player step",()=>{var s=Session();for(int i=0;i<15;i++)s.Tick(Facing.Left);return !s.Events!.IsActive&&s.Events.Signals.Count==0;});

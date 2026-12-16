@@ -134,7 +134,7 @@ public sealed class OldaleCampaignTests
                 }
                 string script = raw.RootElement.GetProperty("script").GetString()!;
                 Assert.Equal(script, actor.AuthoredScript);
-                Assert.Equal(SourceNpcFacing002.InitialFacing(original.MovementType), actor.AuthoredFacing);
+                Assert.Equal(SourceNpcFacing.InitialFacing(original.MovementType), actor.AuthoredFacing);
                 Assert.Equal(original, actor with { AuthoredFacing = null, AuthoredScript = null });
                 var active = adapted.Events.PrepareScript(script);
                 if (Project.Maps.Single(area => area.Id == map.Id).Events.Any(e => e.Id == script && e.Story is not null))

@@ -105,7 +105,7 @@ public static partial class LegacyWorkspace
                     inherited.Add(new(actor.LocalId, script, "Unavailable event: " + error.Message));
                     continue;
                 }
-                if (actor.BerryPlotId002 is not null || actor.NormalTrainerSightRange > 0 ||
+                if (actor.BerryPlotId is not null || actor.NormalTrainerSightRange > 0 ||
                     actor.GraphicsId is "OBJ_EVENT_GFX_ITEM_BALL" or "OBJ_EVENT_GFX_CUTTABLE_TREE")
                 {
                     inherited.Add(new(actor.LocalId, script, "Campaign-managed field or trainer interaction."));
@@ -150,7 +150,7 @@ public static partial class LegacyWorkspace
             "MOVEMENT_TYPE_LOOK_AROUND" => NativeActorMovementKind.LookAround,
             _ => throw new NotSupportedException($"Unmapped movement '{actor.MovementType}'.")
         };
-        var facing = SourceNpcFacing002.InitialFacing(actor.MovementType);
+        var facing = SourceNpcFacing.InitialFacing(actor.MovementType);
         return new(actor.LocalId, new(actor.X, actor.Y), ToNativeFacing(facing), null, script)
         {
             CampaignGraphics = actor.GraphicsId,

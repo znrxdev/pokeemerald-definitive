@@ -79,7 +79,7 @@ public sealed class CampaignServiceCompiler001Tests
     public void MissingAmbiguousOrUnresolvedListsFailBeforeServiceEmission(string stock)
     {
         string root = Fixture("Entry::\n pokemart StockBasic\n end\n" + stock);
-        Assert.ThrowsAny<Exception>(() => SourceCampaignServiceLowering001.Pokemart(root, "StockBasic"));
+        Assert.ThrowsAny<Exception>(() => SourceCampaignServiceLowering.Pokemart(root, "StockBasic"));
     }
 
     [Theory]
@@ -89,7 +89,7 @@ public sealed class CampaignServiceCompiler001Tests
     public void StockLabelCannotBeAPathOrAmbiguousArgument(string name)
     {
         string root = Fixture("Entry::\n end\n" + Stocks);
-        Assert.Throws<NotSupportedException>(() => SourceCampaignServiceLowering001.Pokemart(root, name));
+        Assert.Throws<NotSupportedException>(() => SourceCampaignServiceLowering.Pokemart(root, name));
     }
 
     [Fact]

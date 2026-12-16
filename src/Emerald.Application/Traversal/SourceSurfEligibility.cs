@@ -17,7 +17,7 @@ internal static class SourceSurfEligibility
         for(int slot=0;slot<PartyState.MaxPartySize;slot++)
         {
             if(party.Slots[slot] is not {} member) break;
-            if(member.Origin005?.IsEgg!=true && member.Moves.Any(m=>m.MoveId==SourceSurfRules002.Move))
+            if(member.Origin005?.IsEgg!=true && member.Moves.Any(m=>m.MoveId==SourceSurfRules.Move))
                 return slot;
         }
         return PartyState.MaxPartySize;
@@ -26,8 +26,8 @@ internal static class SourceSurfEligibility
     internal static SurfEligibility Inspect(WorldState world,PartyState party)
     {
         SurfEligibility Reject(string reason)=>new(PartyState.MaxPartySize,reason);
-        if(world.IsSurfing002) return Reject("AlreadySurfing");
-        if(!world.HasFlag(SourceSurfRules002.Badge)) return Reject("FieldMoveBadgeRequired");
+        if(world.IsSurfing) return Reject("AlreadySurfing");
+        if(!world.HasFlag(SourceSurfRules.Badge)) return Reject("FieldMoveBadgeRequired");
         int slot=FindMember(party);
         if(slot==PartyState.MaxPartySize) return Reject("NoPartyMemberKnowsSurf");
         int x=world.Position.X+(world.Facing==Facing.Left?-1:world.Facing==Facing.Right?1:0);
@@ -36,7 +36,7 @@ internal static class SourceSurfEligibility
         if(target is null || world.EffectiveCell(world.CurrentMap,world.Position.X,world.Position.Y) is not {} source ||
             world.EffectiveCell(target.Value.Map,target.Value.X,target.Value.Y) is not {} destination)
             return Reject("NoSurfableDestination");
-        var collision=SourceSurfRules002.Check(source,destination,world.Facing,world.Elevation,WorldTravelMode002.EnteringSurf);
+        var collision=SourceSurfRules.Check(source,destination,world.Facing,world.Elevation,WorldTravelMode.EnteringSurf);
         if(collision!=WorldMovementBlockReason.None) return Reject("SurfTerrain:"+collision);
         if(world.DynamicObjects.Any(o=>o.Visible && o.Map==target.Value.Map && o.X==target.Value.X && o.Y==target.Value.Y) ||
             world.Maps.Find(target.Value.Map)!.Objects.Any(o=>o.X==target.Value.X && o.Y==target.Value.Y &&

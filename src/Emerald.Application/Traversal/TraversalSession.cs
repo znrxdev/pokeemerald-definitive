@@ -156,7 +156,7 @@ public sealed partial class TraversalSession : IEventWarpService
         _checkpoints.Add(Snapshot);
     }
     private SourceObjectEvent[] ObjectDefinitions(WorldMap map) => map.Objects.Select(o => new SourceObjectEvent(map.Id, o.LocalId, o.GraphicsId, o.X, o.Y,
-        o.AuthoredFacing ?? SourceNpcFacing002.InitialFacing(o.MovementType,
+        o.AuthoredFacing ?? SourceNpcFacing.InitialFacing(o.MovementType,
             o.MovementType.EndsWith("_UP", StringComparison.Ordinal) ? Facing.Up : o.MovementType.EndsWith("_LEFT", StringComparison.Ordinal) ? Facing.Left : o.MovementType.EndsWith("_RIGHT", StringComparison.Ordinal) ? Facing.Right : Facing.Down),
         o.MovementType, ScriptFor(o), "", map.AuthoredPackageId is { } package
             ? $"forge://{package}/{map.Id}/actors/{o.LocalId}" : $"data/maps/{map.Name}/map.json",
@@ -175,8 +175,8 @@ public sealed partial class TraversalSession : IEventWarpService
         if (!preserveSourceMovement)
         {
             if (!restoreStable && _persistentContent?.SceneServicesEnabled == true)
-                _world.ClearTemporaryFieldEventData008();
-            _world.ResetTransientActorFlags008();
+                _world.ClearTemporaryFieldEventData();
+            _world.ResetTransientActorFlags();
         }
         ResetWildOnMapEntry();
         _ambientWalks.Clear();
@@ -187,7 +187,7 @@ public sealed partial class TraversalSession : IEventWarpService
         var map = Catalogue.Find(_world.CurrentMap)!;
         var definitions = ObjectDefinitions(map);
         if (preserveSourceMovement)
-            _objects.EnterConnectedMap002(map.Id, _world, definitions, Events!.ReferencedMovementActors);
+            _objects.EnterConnectedMap(map.Id, _world, definitions, Events!.ReferencedMovementActors);
         else
             _objects.EnterMap(map.Id, _world, definitions);
         if (!restoreStable && _world.IsFreshNewGame && map.Id == "MAP_LITTLEROOT_TOWN"

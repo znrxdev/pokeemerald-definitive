@@ -11,7 +11,7 @@ public sealed class SourceNpcFacing002Tests
     private const string Pair = "MOVEMENT_TYPE_FACE_DOWN_AND_RIGHT";
     private static readonly MapPosition Player = new("MAP_ROUTE102", 11, 8);
     private static NativeNpcState Actor(string type = Pair) => new(new("MAP_ROUTE102", "LOCALID_4", "OBJ_EVENT_GFX_LASS",
-        8, 7, SourceNpcFacing002.InitialFacing(type), type, "Route102_EventScript_Tiana", "", "source/map.json", "0"));
+        8, 7, SourceNpcFacing.InitialFacing(type), type, "Route102_EventScript_Tiana", "", "source/map.json", "0"));
     private static Sfc32Random Rng(uint a, uint b = 0, uint c = 0, uint counter = 0)
     {
         Sfc32Random random = default; random.Restore(new Sfc32State(a, b, c, counter, 1)); return random;
@@ -37,7 +37,7 @@ public sealed class SourceNpcFacing002Tests
             int dx=row.GetProperty("dx").GetInt32(),dy=row.GetProperty("dy").GetInt32();
             var expected=row.GetProperty("expected").EnumerateArray().Select(x=>Enum.Parse<Facing>(x.GetString()!)).ToArray();
             for(int i=0;i<columns.Length;i++)
-                Assert.True(expected[i]==SourceNpcFacing002.FollowDirection(columns[i],dx,dy),$"{columns[i]} dx={dx} dy={dy}: expected {expected[i]}");
+                Assert.True(expected[i]==SourceNpcFacing.FollowDirection(columns[i],dx,dy),$"{columns[i]} dx={dx} dy={dy}: expected {expected[i]}");
         }
     }
 
@@ -56,16 +56,16 @@ public sealed class SourceNpcFacing002Tests
         foreach (var row in rows)
         {
             string type = "MOVEMENT_TYPE_" + row.Type;
-            Assert.Equal(row.Initial, SourceNpcFacing002.InitialFacing(type));
-            Assert.Equal(row.Initial, SourceNpcFacing002.Direction(type, 0));
-            Assert.Equal(row.Other, SourceNpcFacing002.Direction(type, 65535));
+            Assert.Equal(row.Initial, SourceNpcFacing.InitialFacing(type));
+            Assert.Equal(row.Initial, SourceNpcFacing.Direction(type, 0));
+            Assert.Equal(row.Other, SourceNpcFacing.Direction(type, 65535));
             Assert.Equal(row.Medium ? new[] {32,64,96,128} : new[] {32,48,64,80},
-                Enumerable.Range(0,4).Select(i => SourceNpcFacing002.Delay(type, (ushort)i)));
+                Enumerable.Range(0,4).Select(i => SourceNpcFacing.Delay(type, (ushort)i)));
             var actor = Actor(); actor.SetMovementType(type);
             Assert.Equal(row.Initial, actor.Facing); Assert.Equal(row.Initial, actor.OriginalFacing);
         }
-        Assert.False(SourceNpcFacing002.IsPair("MOVEMENT_TYPE_LOOK_AROUND"));
-        Assert.Throws<ArgumentException>(() => SourceNpcFacing002.Delay("invalid", 0));
+        Assert.False(SourceNpcFacing.IsPair("MOVEMENT_TYPE_LOOK_AROUND"));
+        Assert.Throws<ArgumentException>(() => SourceNpcFacing.Delay("invalid", 0));
     }
 
     [Fact]
@@ -73,19 +73,19 @@ public sealed class SourceNpcFacing002Tests
     {
         var actor = Actor(); var random = Rng(3u << 16); // F01: first Random16=3 ->80
         var expected = random.Capture(); Assert.Equal(3, Reference16(ref expected));
-        Assert.False(actor.TickFacing002(ref random, Player, false, 3));
+        Assert.False(actor.TickFacing(ref random, Player, false, 3));
         Assert.Equal(expected, random.Capture()); Assert.Equal(Facing.Down, actor.Facing);
-        for (int i=0;i<79;i++) Assert.False(actor.TickFacing002(ref random, Player, false, 3));
+        for (int i=0;i<79;i++) Assert.False(actor.TickFacing(ref random, Player, false, 3));
         Assert.Equal(expected, random.Capture()); // F02: no early direction draw
         random = Rng(65532, 0, 14563, 4); // F03: next two16bit draws are literally1,2
         expected = random.Capture(); Assert.Equal(1, Reference16(ref expected)); Assert.Equal(2, Reference16(ref expected));
-        Assert.True(actor.TickFacing002(ref random, Player, false, 3));
+        Assert.True(actor.TickFacing(ref random, Player, false, 3));
         Assert.Equal(Facing.Right, actor.Facing); Assert.Equal(expected, random.Capture());
-        for (int i=0;i<63;i++) actor.TickFacing002(ref random, Player, false, 3);
+        for (int i=0;i<63;i++) actor.TickFacing(ref random, Player, false, 3);
         Assert.Equal(expected, random.Capture());
         random = Rng(65535, counter:1); // F04: direction1 repeatsRight; delay0=32
         expected = random.Capture(); Assert.Equal(1, Reference16(ref expected)); Assert.Equal(0, Reference16(ref expected));
-        Assert.False(actor.TickFacing002(ref random, Player, false, 3));
+        Assert.False(actor.TickFacing(ref random, Player, false, 3));
         Assert.Equal(expected, random.Capture()); Assert.Equal(Facing.Right, actor.Facing);
         Assert.Equal((8,7,0),(actor.X,actor.Y,actor.AcceptedMoves));
     }
@@ -100,10 +100,10 @@ public sealed class SourceNpcFacing002Tests
     public void DashFollowUsesDestinationSquareAndSuppressesOnlyDirectionDraw(int dx,int dy,bool dash,int range,Facing facing,int draws)
     {
         var actor=Actor();var random=Rng(3u<<16);
-        actor.TickFacing002(ref random, Player, false, 3);
+        actor.TickFacing(ref random, Player, false, 3);
         random=Rng(1u<<16);var expected=random.Capture();
         if(draws==1) _=Reference16(ref expected);
-        actor.TickFacing002(ref random,new("MAP_ROUTE102",(ushort)(8+dx),(ushort)(7+dy)),dash,range);
+        actor.TickFacing(ref random,new("MAP_ROUTE102",(ushort)(8+dx),(ushort)(7+dy)),dash,range);
         Assert.Equal(facing,actor.Facing);Assert.Equal(expected,random.Capture());
     }
 
@@ -111,26 +111,26 @@ public sealed class SourceNpcFacing002Tests
     public void HeldMovementPausesAndClearingItRestartsCallbackWithoutChangingCycle()
     {
         var actor=Actor();var random=Rng(3u<<16);
-        actor.TickFacing002(ref random,Player,false,3);
+        actor.TickFacing(ref random,Player,false,3);
         var before=random.Capture();actor.SetMovementLocked(true);
-        for(int i=0;i<100;i++)actor.TickFacing002(ref random,Player,true,3);
+        for(int i=0;i<100;i++)actor.TickFacing(ref random,Player,true,3);
         Assert.Equal(before,random.Capture());Assert.Equal(Facing.Down,actor.Facing);
         actor.SetFacing(Facing.Right);actor.SetMovementLocked(false);
         var expected=random.Capture();_=Reference16(ref expected);
-        actor.TickFacing002(ref random,Player,false,3);
+        actor.TickFacing(ref random,Player,false,3);
         Assert.Equal(expected,random.Capture());Assert.Equal(Facing.Right,actor.Facing);
-        actor.ResetFacingForRespawn002();Assert.Equal(Facing.Down,actor.Facing);
+        actor.ResetFacingForRespawn();Assert.Equal(Facing.Down,actor.Facing);
         expected=random.Capture();_=Reference16(ref expected);
-        actor.TickFacing002(ref random,Player,false,3);Assert.Equal(expected,random.Capture());
+        actor.TickFacing(ref random,Player,false,3);Assert.Equal(expected,random.Capture());
     }
 
     [Fact]
     public void NativeResidencyEdgesAreInclusiveAndIndependentOfRenderViewport()
     {
-        Assert.True(SourceNpcFacing002.InView(11,13,20,20));
-        Assert.True(SourceNpcFacing002.InView(30,29,20,20));
+        Assert.True(SourceNpcFacing.InView(11,13,20,20));
+        Assert.True(SourceNpcFacing.InView(30,29,20,20));
         foreach(var (x,y) in new[]{(10,20),(31,20),(20,12),(20,30)})
-            Assert.False(SourceNpcFacing002.InView(x,y,20,20));
+            Assert.False(SourceNpcFacing.InView(x,y,20,20));
     }
 
     private static TraversalSession Campaign(ushort x=11,ushort y=8,bool trainers=false)

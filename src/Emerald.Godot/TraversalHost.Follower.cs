@@ -64,7 +64,7 @@ public partial class TraversalHost
         if (pose.Jumping)
             hop = SourceMovementRules.FarJumpOffsetY(Math.Max(1, (int)(progress * TraversalSession.LedgeJumpTicks)));
         else if (_session.FollowerReactionElapsed is > 0 and var elapsed)
-            hop = SourceMovementRules.InPlaceJumpOffsetY008(elapsed);
+            hop = SourceMovementRules.InPlaceJumpOffsetY(elapsed);
         // Offset the art while leaving the ground contact point in the shared Y-sort layer.
         _followerSprite.Offset = new(actor.Width / 2f - art.AnchorXForFrame(frame), actor.Height / 2f - art.AnchorY + hop);
         _followerSprite.Show();

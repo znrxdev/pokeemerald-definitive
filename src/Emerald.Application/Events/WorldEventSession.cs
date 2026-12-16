@@ -20,7 +20,6 @@ public sealed partial class WorldEventSession
     private readonly WorldState _world;
     private readonly NativeObjectRegistry _objects;
     private readonly EventContentCatalog _content;
-    private readonly NativeSourceMapTriggerRouter _triggers = new();
     private readonly RecordingEventHostService _host = new();
     private readonly EventDialogueService _dialogue;
     private readonly NativeEventServices _services;
@@ -56,7 +55,7 @@ public sealed partial class WorldEventSession
 
     public SourceDoorService? Doors { get; }
     public SourceSoundService? Sounds { get; }
-    public SourceFanfareService067? Fanfare { get; }
+    public SourceFanfareService? Fanfare { get; }
     public WorldClock ClockState { get; }
     public WallClockSession Clock { get; }
     public StarterRescueSession? StarterBattle { get; }
@@ -74,8 +73,8 @@ public sealed partial class WorldEventSession
     public IReadOnlyList<TimedMovementPose> MovementPoses => _movement.Poses;
     public CinematicCameraPoint? CameraPoint(float interpolation = 0) =>
         IsActive ? _camera.Sample(Math.Clamp(interpolation, 0, 1)) : null;
-    internal IReadOnlyList<string> ReferencedMovementActors => _executor?.Context.MovementActors002 ?? [];
-    public IReadOnlyCollection<string> RetainedConnectedActors => _objects.RetainedConnectedActors002;
+    internal IReadOnlyList<string> ReferencedMovementActors => _executor?.Context.MovementActors ?? [];
+    public IReadOnlyCollection<string> RetainedConnectedActors => _objects.RetainedConnectedActors;
     public IReadOnlyList<ScheduledMovementSignal> MovementSignals => _movement.Signals;
 
     public WorldEventSession(WorldState world, NativeObjectRegistry objects, EventContentCatalog content,
@@ -91,8 +90,8 @@ public sealed partial class WorldEventSession
         _dialogue = new(content, world, options);
         _movement = new(world, objects);
         _camera = new(world, objects, _movement);
-        _movement.SourceExitInputLocked002 = () => _host.InputLocked;
-        _movement.ConnectedMapOwner002 = warps;
+        _movement.SourceExitInputLocked = () => _host.InputLocked;
+        _movement.ConnectedMapOwner = warps;
 
         if (state is not null && (trainers is not null || content.HasAuthoredTrainers))
             TrainerBattles = new(state, world, _dialogue,
@@ -202,7 +201,7 @@ public sealed partial class WorldEventSession
             _movement.AdvanceClock(executor.ExecutionId, tick);
             // Movement can emit emotes in this tick after the first pass over effects.
             _effects.Tick(tick, _movement.Signals);
-            if (Doors?.OwnedBy102(executor.ExecutionId) == true)
+            if (Doors?.OwnedBy(executor.ExecutionId) == true)
                 Doors.AdvanceClock(executor.ExecutionId, tick);
 
             if (WaitsForClock(executor.Context.Phase))
@@ -246,7 +245,7 @@ public sealed partial class WorldEventSession
         _lastEntry = stepId;
         if (IsActive)
             return;
-        if (_triggers.Resolve(_world) is not { } match)
+        if (NativeSourceMapTriggerRouter.Resolve(_world) is not { } match)
             return;
         _signals.Add(new(_tick, "CoordinateCandidate", match.Script, "",
             $"{match.Map}({match.X},{match.Y}) {match.Variable}={match.ExpectedValue}"));
@@ -298,8 +297,8 @@ public sealed partial class WorldEventSession
         try
         {
             var program = _content.GetExecutable(id, _world);
-            if (program.Label == SourceQuestionnaireLowering002.Entry &&
-                program.SourcePath == SourceQuestionnaireLowering002.PathInSource)
+            if (program.Label == SourceQuestionnaireLowering.Entry &&
+                program.SourcePath == SourceQuestionnaireLowering.PathInSource)
             {
                 var specials = _specials ?? throw new InvalidOperationException("Questionnaire services unavailable.");
                 specials.BindQuestionnaire(_objects);
@@ -336,7 +335,7 @@ public sealed partial class WorldEventSession
     private void BindEventContext(EventScriptExecutor executor, UnifiedSourceProgram program,
         SourceObjectEvent? selected, string? healer)
     {
-        if (program.Label == SourceItemBallLowering002.Entry && program.SourcePath == SourceItemBallLowering002.PathInSource)
+        if (program.Label == SourceItemBallLowering.Entry && program.SourcePath == SourceItemBallLowering.PathInSource)
         {
             var specials = _specials ?? throw new InvalidOperationException("Source item-ball service unavailable.");
             var itemBall = selected ?? throw new InvalidOperationException("No selected source item ball.");
@@ -356,7 +355,7 @@ public sealed partial class WorldEventSession
         // entrada durante todo el evento aunque después se mueva al jugador.
         if ((selected is not null || program.Backend == "forge-native-v1") && program.Operations.Any(op =>
             (op.Code == EventOpCode.CopyVar && op.Target == "VAR_FACING") || op.Argument == "VAR_FACING"))
-            _world.SetVar("VAR_FACING", SourceSceneRules066.FacingValue(_world.Facing));
+            _world.SetVar("VAR_FACING", SourceSceneRules.FacingValue(_world.Facing));
 
         foreach (var pair in _world.Vars)
             context.Vars[pair.Key] = pair.Value;

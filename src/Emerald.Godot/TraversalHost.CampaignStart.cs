@@ -219,7 +219,7 @@ public partial class TraversalHost
                 continue;
             var map = _session.Catalogue.Find(actor.Map)!;
             var definition = map.Objects.Single(o => o.LocalId == actor.LocalId);
-            if (definition.BerryPlotId002.HasValue)
+            if (definition.BerryPlotId.HasValue)
                 continue;
             string symbol = _session.ResolveSourceGraphics(definition.GraphicsId);
             var asset = FindCampaignActor(symbol);

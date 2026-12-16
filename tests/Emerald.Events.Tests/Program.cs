@@ -59,8 +59,8 @@ Check("EVT-010 original fixture resolve consume resolve subset",()=>
     var map=maps.Maps.Single(m=>m.Name==initial.GetProperty("map").GetString());
     var w=new WorldState(map.Id,(ushort)pos[0],(ushort)pos[1],maps:maps);
     foreach(var pair in initial.GetProperty("variables").EnumerateObject())w.SetVar(pair.Name,pair.Value.GetInt32());
-    var router=new NativeSourceMapTriggerRouter();var match=router.Resolve(w);
-    return match.HasValue&&router.TryConsume(match.Value,w)&&router.Resolve(w) is null&&w.ConsumedSourceTriggers.Contains(item.GetProperty("expected_world_state").GetProperty("consumedKey").GetString()!);
+    var match=NativeSourceMapTriggerRouter.Resolve(w);
+    return match.HasValue&&NativeSourceMapTriggerRouter.TryConsume(match.Value,w)&&NativeSourceMapTriggerRouter.Resolve(w) is null&&w.ConsumedSourceTriggers.Contains(item.GetProperty("expected_world_state").GetProperty("consumedKey").GetString()!);
 });
 var oracleResults=oracles.RootElement.GetProperty("cases").EnumerateArray().Select(e=>new{case_id=e.GetProperty("case_id").GetString(),status=e.GetProperty("case_id").GetString() is "EVT-005" or "EVT-010"?"PARTIAL":"NOT_TESTED",detail=e.GetProperty("case_id").GetString() switch{"EVT-005"=>"Coordinate+condition+completion boundary tested; source trigger is NeedPokemonTriggerLeft, full continuation unsupported.","EVT-010"=>"Resolve/consume/no-second-match UNIT_TESTED from original fixture. NativeSaveCodec save/load NOT_TESTED; Application does not permanently consume ordinary NPC/coordinate entry.",_=>"Full story, battle, gifts, map callbacks or reload continuation outside 052; not credited as PASS."}}).ToArray();
 File.WriteAllText(Path.Combine(output,"oracles046.json"),JsonSerializer.Serialize(oracleResults,options));

@@ -106,7 +106,7 @@ public sealed class WestWorldExtensionTests
         var operation = Assert.Single(program.Operations, op => op.Code == EventOpCode.Special);
         var stock = SourceShopCatalog.Select(SupplyCoop, _ => false);
         Assert.Equal("Pokemart:" + stock.Label, operation.Argument);
-        Assert.Equal(stock.Items, SourceCampaignServiceLowering001.ReadPublishedPokemart(operation));
+        Assert.Equal(stock.Items, SourceCampaignServiceLowering.ReadPublishedPokemart(operation));
         Assert.Equal(10, SourceShopCatalog.RegionSection(SupplyCoop));
     }
 

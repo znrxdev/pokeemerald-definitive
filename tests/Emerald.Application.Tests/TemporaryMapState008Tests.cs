@@ -17,7 +17,7 @@ public sealed class TemporaryMapState008Tests
         world.SetFlag("FLAG_NURSE_UNION_ROOM_REMINDER");world.SetFlag("FLAG_TEMP_HIDE_FOLLOWER");
         world.SetVar("VAR_0x8000",28);world.SetVar("VAR_OBJ_GFX_ID_0",17);world.SetVar("VAR_TEMP_10",9);
         world.TryCommitItem("story:oldale-potion");world.TryCommitReward("trainer:example");
-        world.ClearTemporaryFieldEventData008();
+        world.ClearTemporaryFieldEventData();
         Assert.Equal(new[]{"FLAG_RECEIVED_POTION_OLDALE","FLAG_TEMP_20","FLAG_TEMP_UNREVIEWED"},world.Flags.Order());
         Assert.Equal(3,world.Vars.Count);Assert.Equal(28,world.GetVar("VAR_0x8000"));
         Assert.Equal(17,world.GetVar("VAR_OBJ_GFX_ID_0"));Assert.Equal(9,world.GetVar("VAR_TEMP_10"));

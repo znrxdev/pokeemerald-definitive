@@ -19,7 +19,7 @@ public sealed partial class TraversalSession
             if (_warpResources is null || !_warpResources(target).Ready)
                 throw new NotSupportedException("Connected source map resources unavailable.");
             _lifecycle?.ValidateEntry(target.Id);
-            _objects.ValidateConnectedEntry002(target.Id, ObjectDefinitions(target), events.ReferencedMovementActors);
+            _objects.ValidateConnectedEntry(target.Id, ObjectDefinitions(target), events.ReferencedMovementActors);
         }
         _world.CommitConnectedScriptStep(destinationInSourceFrame);
         if (!entering)

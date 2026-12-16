@@ -12,7 +12,7 @@ public static class CampaignBattleTerrainRules
     /// Source BattleSetup_GetEnvironmentId checks the destination metatile.</summary>
     public static CampaignBattleTerrain ForSurfTile(int behavior)
     {
-        if (!SourceSurfRules002.IsOrdinaryWater(behavior))
+        if (!SourceSurfRules.IsOrdinaryWater(behavior))
             throw new NotSupportedException("Battle terrain requires a reviewed ordinary Surf destination.");
         // MetatileBehavior_IsDeepOrOceanWater: interior deep, deep, ocean.
         return behavior is 17 or 18 or 21 ? CampaignBattleTerrain.Water : CampaignBattleTerrain.Pond;

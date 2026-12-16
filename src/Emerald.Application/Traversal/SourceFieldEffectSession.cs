@@ -44,7 +44,7 @@ internal sealed class SourceFieldEffectSession(WorldState world, NativeObjectReg
         for (int i = _poses.Count - 1; i >= 0; i--)
         {
             var (pose, owner) = _poses[i];
-            if (_tick - pose.StartTick >= SourceSceneRules066.ExclamationTicks || !IsVisible(_poses[i]))
+            if (_tick - pose.StartTick >= SourceSceneRules.ExclamationTicks || !IsVisible(_poses[i]))
             {
                 _poses.RemoveAt(i);
                 continue;
@@ -58,7 +58,7 @@ internal sealed class SourceFieldEffectSession(WorldState world, NativeObjectReg
     private bool Start(string execution, string map, string actor)
     {
         var pose = new SourceEmotePose(execution, map, actor, _tick, 0, Offset(0));
-        var owner = actor == "PLAYER" ? null : objects.FindScoped002(map, actor);
+        var owner = actor == "PLAYER" ? null : objects.FindScoped(map, actor);
         if (!IsVisible((pose, owner))) return false;
         // Una reacción repetida reinicia el mismo globo.
         _poses.RemoveAll(p => p.Pose.Map == map && p.Pose.ObjectId == actor);
@@ -71,12 +71,12 @@ internal sealed class SourceFieldEffectSession(WorldState world, NativeObjectReg
         var (pose, owner) = entry;
         if (pose.Map != world.CurrentMap) return false;
         if (pose.ObjectId == "PLAYER") return !world.IsPlayerHidden;
-        return owner is { IsInvisible: false } && objects.FindScoped002(pose.Map, pose.ObjectId) == owner;
+        return owner is { IsInvisible: false } && objects.FindScoped(pose.Map, pose.ObjectId) == owner;
     }
 
     private static int Offset(int age)
     {
-        int offset = 0, velocity = SourceSceneRules066.InitialVelocity;
+        int offset = 0, velocity = SourceSceneRules.InitialVelocity;
         for (int n = 0; n <= age && (n == 0 || offset != 0); n++)
         {
             offset += velocity;

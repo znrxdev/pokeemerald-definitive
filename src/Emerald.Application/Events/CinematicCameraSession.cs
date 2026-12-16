@@ -40,7 +40,7 @@ internal sealed class CinematicCameraSession(
     public void Focus(string execution, string actor, int durationTicks, bool follow)
     {
         var map = world.CurrentMap;
-        var target = new ActorTarget(actor, actor == "PLAYER" ? null : objects.FindScoped002(map, actor));
+        var target = new ActorTarget(actor, actor == "PLAYER" ? null : objects.FindScoped(map, actor));
         if (!IsVisible(map, target))
             throw new InvalidOperationException($"Camera actor '{actor}' is unavailable on '{map}'.");
         Start(execution, ActorPoint(map, target, execution, 0), durationTicks, target, follow);
@@ -85,7 +85,7 @@ internal sealed class CinematicCameraSession(
     private bool IsVisible(string map, ActorTarget target) => target.Id == "PLAYER"
         ? !world.IsPlayerHidden
         : target.Instance is { IsInvisible: false } actor &&
-            ReferenceEquals(actor, objects.FindScoped002(map, target.Id));
+            ReferenceEquals(actor, objects.FindScoped(map, target.Id));
 
     private CinematicCameraPoint ActorPoint(string map, ActorTarget actor, string execution, float fraction)
     {

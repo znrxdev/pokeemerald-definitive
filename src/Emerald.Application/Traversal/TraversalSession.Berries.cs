@@ -16,13 +16,13 @@ public sealed partial class TraversalSession
     private readonly Dictionary<int,BerryPlotAnimation> _berryAnimations=[];
     public IReadOnlyList<BerryPlotView> ActiveBerryPlots()
     {
-        var plots=_world.Maps.Find(_world.CurrentMap)!.Objects.Where(o=>o.BerryPlotId002.HasValue);
+        var plots=_world.Maps.Find(_world.CurrentMap)!.Objects.Where(o=>o.BerryPlotId.HasValue);
         var views=new List<BerryPlotView>();
         foreach(var plot in plots)
         {
             if(_objects.Find(plot.LocalId) is not {IsInvisible:false} actor) continue;
-            int id=plot.BerryPlotId002!.Value;
-            var view=new BerryPlotView(_world.CurrentMap,plot.LocalId,id,actor.X,actor.Y,_world.BerryPlot002(id));
+            int id=plot.BerryPlotId!.Value;
+            var view=new BerryPlotView(_world.CurrentMap,plot.LocalId,id,actor.X,actor.Y,_world.BerryPlot(id));
             if(_berryVisualMap==view.Map && _berryAnimations.TryGetValue(id,out var animation))
                 view=view with{Visual=animation.Snapshot};
             views.Add(view);
@@ -56,7 +56,7 @@ public sealed partial class TraversalSession
         _berryCameraFocus=_world.Position;
         foreach(var plot in ActiveBerryPlots())
             if(plot.Tree.StopGrowth && Math.Abs(plot.X-_world.Position.X)<=7 && Math.Abs(plot.Y-_world.Position.Y)<=4)
-                _world.SetBerryPlot002(plot.PlotId,BerryGrowthRules.Seen(plot.Tree));
+                _world.SetBerryPlot(plot.PlotId,BerryGrowthRules.Seen(plot.Tree));
     }
     private int _berryFieldFrames;
     private bool _berryTimeDeferred;
@@ -143,9 +143,9 @@ public sealed partial class TraversalSession
             { _=Read16(variable);dailyVariables.Add(variable,0); }
             lottery=DailyCalendarRules.AdvanceLocal(random.Next16(),days);
         }
-        var next=elapsed>0?BerryGrowthRules.AdvanceAll(_world.BerryPlots002,elapsed,ref random):_world.BerryPlots002;
+        var next=elapsed>0?BerryGrowthRules.AdvanceAll(_world.BerryPlots,elapsed,ref random):_world.BerryPlots;
         // All potentially failing calculation/validation precedes the commit.
-        _world.RestoreBerryPlots002(next);
+        _world.RestoreBerryPlots(next);
         if(days>0)
         {
             foreach(var pair in dailyVariables!)_world.SetVar(pair.Key,pair.Value);

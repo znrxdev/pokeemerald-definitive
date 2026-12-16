@@ -54,13 +54,13 @@ public sealed partial class TraversalSession
         int index = 0;
         foreach (var actor in _objects.ActiveObjects)
         {
-            bool sequence = authored && SourceNpcFacing002.IsWalkSequence(actor.MovementType);
+            bool sequence = authored && SourceNpcFacing.IsWalkSequence(actor.MovementType);
             bool legacyLookAround = !authored && actor.MovementType == "MOVEMENT_TYPE_LOOK_AROUND";
             if (actor.IsInvisible || actor.MovementLocked || actor.Definition.Map != _world.CurrentMap ||
-                (!SourceNpcFacing002.IsWander(actor.MovementType) && !sequence && !legacyLookAround))
+                (!SourceNpcFacing.IsWander(actor.MovementType) && !sequence && !legacyLookAround))
                 continue;
-            if (!SourceNpcFacing002.InView(actor.X, actor.Y, _world.Position.X, _world.Position.Y) &&
-                !SourceNpcFacing002.InView(actor.Definition.X, actor.Definition.Y, _world.Position.X, _world.Position.Y))
+            if (!SourceNpcFacing.InView(actor.X, actor.Y, _world.Position.X, _world.Position.Y) &&
+                !SourceNpcFacing.InView(actor.Definition.X, actor.Definition.Y, _world.Position.X, _world.Position.Y))
                 continue;
             string id = actor.Definition.LocalId;
             int offset = index++ * 16;
@@ -70,7 +70,7 @@ public sealed partial class TraversalSession
             if (drawsDirection && prior?.NextStep is null)
             {
                 if (!IsAmbientActorWalking(id))
-                    _ambientWalks[id] = new(from, from, _tick, now + SourceNpcFacing002.MediumDelay(GameState.Random.Next16()));
+                    _ambientWalks[id] = new(from, from, _tick, now + SourceNpcFacing.MediumDelay(GameState.Random.Next16()));
                 continue;
             }
             long next = prior?.NextStep ?? (sequence ? now : _ambientEntry + 64 + offset);
@@ -84,7 +84,7 @@ public sealed partial class TraversalSession
             if (sequence)
                 nextStep = now + WalkTicks + 1;
             else if (drawsDirection)
-                nextStep = moved ? null : now + SourceNpcFacing002.MediumDelay(GameState.Random.Next16());
+                nextStep = moved ? null : now + SourceNpcFacing.MediumDelay(GameState.Random.Next16());
             else
                 nextStep = now + 32 * (1 + ((actor.AcceptedMoves + offset / 16) % 4)) + (moved ? WalkTicks : 0);
             _ambientWalks[id] = new(from, actor.Position, _tick, nextStep);

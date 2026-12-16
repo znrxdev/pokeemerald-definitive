@@ -9,7 +9,7 @@ public sealed class SourceBitmapFont066
     private int[]? _arrowWidths008;
     private Glyph GlyphFor(char c)
     {
-        if(Emerald.World.SourceTextGlyphs008.Index(c) is >=0 and var index)
+        if(Emerald.World.SourceTextGlyphs.Index(c) is >=0 and var index)
         {
             if(_arrowWidths008 is null)
             {

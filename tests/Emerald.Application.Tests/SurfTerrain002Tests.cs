@@ -26,22 +26,22 @@ public sealed class SurfTerrain002Tests
         var world=new WorldState(map.Id,x,y,direction,new WorldMapCatalogue([map]));
         var origin=world.Position;
         Assert.Equal(3,world.Elevation);
-        Assert.False(world.IsSurfing002);
+        Assert.False(world.IsSurfing);
         Assert.Equal(WorldMovementResult.BlockedByBoundary,world.Move(direction));
         Assert.Equal(origin,world.Position);
         Assert.Equal(WorldMovementBlockReason.Elevation,world.LastMovementBlockReason);
-        Assert.Equal(WorldMovementResult.Moved,world.Move(direction,WorldTravelMode002.EnteringSurf));
+        Assert.Equal(WorldMovementResult.Moved,world.Move(direction,WorldTravelMode.EnteringSurf));
         Assert.Equal(new MapPosition(map.Id,waterX,waterY),world.Position);
-        Assert.True(world.IsSurfing002);
+        Assert.True(world.IsSurfing);
         Assert.Equal(1,world.Elevation);
         var checkpoint=world.CapturePersistentState();
         var copy=new WorldState(map.Id,x,y,direction,new WorldMapCatalogue([map]));
         copy.RestorePersistentState(checkpoint);
-        Assert.True(copy.IsSurfing002);
+        Assert.True(copy.IsSurfing);
         Assert.Equal(world.Position,copy.Position);
-        Assert.Equal(WorldMovementResult.Moved,copy.Move(TerrainRules.Opposite(direction),WorldTravelMode002.Surfing));
+        Assert.Equal(WorldMovementResult.Moved,copy.Move(TerrainRules.Opposite(direction),WorldTravelMode.Surfing));
         Assert.Equal(origin,copy.Position);
-        Assert.False(copy.IsSurfing002);
+        Assert.False(copy.IsSurfing);
         Assert.Equal(3,copy.Elevation);
     }
 
@@ -53,15 +53,15 @@ public sealed class SurfTerrain002Tests
     {
         var land=Cell(0,elevation:3);
         var water=Cell(0x10);
-        Assert.Equal(WorldMovementBlockReason.Terrain,SourceSurfRules002.Check(land,water with{Collision=1},Facing.Right,3,WorldTravelMode002.EnteringSurf));
-        Assert.Equal(WorldMovementBlockReason.UnsupportedMetadata,SourceSurfRules002.Check(land,water with{Elevation=16},Facing.Right,3,WorldTravelMode002.EnteringSurf));
-        Assert.Equal(WorldMovementBlockReason.Directional,SourceSurfRules002.Check(Cell(0x30,elevation:3),water,Facing.Right,3,WorldTravelMode002.EnteringSurf));
-        Assert.Equal(WorldMovementBlockReason.UnsupportedMode,SourceSurfRules002.Check(land,Cell(0x50),Facing.Right,3,WorldTravelMode002.EnteringSurf));
-        Assert.Equal(WorldMovementBlockReason.Elevation,SourceSurfRules002.Check(water,Cell(0,elevation:5),Facing.Left,1,WorldTravelMode002.Surfing));
-        Assert.Equal(WorldMovementBlockReason.None,SourceSurfRules002.Check(water,Cell(0x15),Facing.Right,1,WorldTravelMode002.Surfing));
-        Assert.Equal(WorldMovementBlockReason.UnsupportedMode,SourceSurfRules002.Check(land,land,Facing.Right,3,WorldTravelMode002.EnteringSurf));
+        Assert.Equal(WorldMovementBlockReason.Terrain,SourceSurfRules.Check(land,water with{Collision=1},Facing.Right,3,WorldTravelMode.EnteringSurf));
+        Assert.Equal(WorldMovementBlockReason.UnsupportedMetadata,SourceSurfRules.Check(land,water with{Elevation=16},Facing.Right,3,WorldTravelMode.EnteringSurf));
+        Assert.Equal(WorldMovementBlockReason.Directional,SourceSurfRules.Check(Cell(0x30,elevation:3),water,Facing.Right,3,WorldTravelMode.EnteringSurf));
+        Assert.Equal(WorldMovementBlockReason.UnsupportedMode,SourceSurfRules.Check(land,Cell(0x50),Facing.Right,3,WorldTravelMode.EnteringSurf));
+        Assert.Equal(WorldMovementBlockReason.Elevation,SourceSurfRules.Check(water,Cell(0,elevation:5),Facing.Left,1,WorldTravelMode.Surfing));
+        Assert.Equal(WorldMovementBlockReason.None,SourceSurfRules.Check(water,Cell(0x15),Facing.Right,1,WorldTravelMode.Surfing));
+        Assert.Equal(WorldMovementBlockReason.UnsupportedMode,SourceSurfRules.Check(land,land,Facing.Right,3,WorldTravelMode.EnteringSurf));
         Assert.Equal((57,"FLAG_BADGE05_GET",8,32),
-            ((int)SourceSurfRules002.Move,SourceSurfRules002.Badge,SourceSurfRules002.StepTicks,SourceSurfRules002.JumpTicks));
+            ((int)SourceSurfRules.Move,SourceSurfRules.Badge,SourceSurfRules.StepTicks,SourceSurfRules.JumpTicks));
     }
 
     [Fact]
@@ -71,10 +71,10 @@ public sealed class SurfTerrain002Tests
         var world=new WorldState(map.Id,21,8,Facing.Right,new WorldMapCatalogue([map]));
         var before=world.Position;
         world.SetDynamicObjectPosition("independent-water-occupant",map.Id,22,8);
-        Assert.Equal(WorldMovementResult.BlockedByBoundary,world.Move(Facing.Right,WorldTravelMode002.EnteringSurf));
+        Assert.Equal(WorldMovementResult.BlockedByBoundary,world.Move(Facing.Right,WorldTravelMode.EnteringSurf));
         Assert.Equal(WorldMovementBlockReason.Object,world.LastMovementBlockReason);
         Assert.Equal(before,world.Position);
-        Assert.False(world.IsSurfing002);
+        Assert.False(world.IsSurfing);
     }
 
     private static PartyPokemon Surfer(bool fainted=false)

@@ -67,10 +67,10 @@ public sealed class SourceTrainerContinuationTests
         finally { directory.Delete(recursive: true); }
     }
 
-    private sealed class BattleService(NativeTrainerBattleProgress progress) : INativeTrainerBattleService098
+    private sealed class BattleService(NativeTrainerBattleProgress progress) : INativeTrainerBattleService
     {
         public NativeTrainerBattleProgress Progress { get; set; } = progress;
-        public NativeTrainerBattleProgress Update(NativeTrainerBattleRequest098 request) => Progress;
+        public NativeTrainerBattleProgress Update(NativeTrainerBattleRequest request) => Progress;
         public void Cancel(string executionId) => throw new InvalidOperationException("Unexpected battle cancellation.");
     }
 }

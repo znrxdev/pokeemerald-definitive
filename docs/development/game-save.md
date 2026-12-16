@@ -100,6 +100,6 @@ En Oldale se comprobó la curación, la compra de dos pociones, la venta de una,
 
 ### Verificación tras consolidar los lectores
 
-Se repitieron las suites completas en Debug y Release con los mismos resultados y sin modificar las 21 muestras históricas. Se inspeccionaron las DLL del juego, Studio y CLI para comprobar la presencia de GameSaveMigration y la retirada de los tipos versionados de partida. Las referencias a WorldScenePersistentStateV2, a los métodos de escena de World y a TrainerCampaignConfiguration.SemanticV1 pertenecen a los contratos de esos sistemas.
+Se repitieron las suites completas en Debug y Release con los mismos resultados y sin modificar las 21 muestras históricas. Se inspeccionaron las DLL del juego, Studio y CLI para comprobar la presencia de GameSaveMigration y la retirada de los tipos versionados de partida. La [consolidación de World](world-audit.md) mantiene una única escena indexada. OpeningScene convierte los árboles por nombre al restaurar el estado de apertura sin cambiar los campos de V18.
 
 Con la exportación de Windows se repitieron en escritorios privados el rescate desde V14, la entrega de la Pokédex desde V15 y la recarga de ambas ranuras en V18. Cada reemplazo dejó su respaldo en el formato de origen. El escenario de evolución volvió a abrirse con el movimiento aprendido y el seguidor seleccionado. Studio guardó y reabrió el evento del laboratorio y la CLI recompiló la campaña.

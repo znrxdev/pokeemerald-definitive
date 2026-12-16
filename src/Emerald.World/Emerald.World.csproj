@@ -1,1 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><EmbeddedResource Include="../../data/generated/movement-rules-065.json" LogicalName="Emerald.World.Data.movement-rules-065.json" /><EmbeddedResource Include="../../data/generated/scene-rules-066.json" LogicalName="Emerald.World.Data.scene-rules-066.json" /></ItemGroup><ItemGroup><EmbeddedResource Include="../../data/generated/surf-rules-002.json" LogicalName="Emerald.World.Data.surf-rules-002.json" /></ItemGroup><ItemGroup><ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" /><ProjectReference Include="../Emerald.Content/Emerald.Content.csproj" /></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Emerald.Core/Emerald.Core.csproj" />
+    <ProjectReference Include="../Emerald.Content/Emerald.Content.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/generated/movement-rules.json" Link="Data\movement-rules.json" LogicalName="Emerald.World.Data.movement-rules.json" />
+    <EmbeddedResource Include="../../data/generated/scene-rules.json" Link="Data\scene-rules.json" LogicalName="Emerald.World.Data.scene-rules.json" />
+    <EmbeddedResource Include="../../data/generated/surf-rules.json" Link="Data\surf-rules.json" LogicalName="Emerald.World.Data.surf-rules.json" />
+  </ItemGroup>
+</Project>

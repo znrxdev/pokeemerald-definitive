@@ -90,7 +90,7 @@ public sealed class LandWildEncounter
                 or ItemId.OrangeMail))
             return Result(WildStepStatus.Unsupported,"Encounter modifier requires a source-reviewed handler");
         if(_steps<Data.ImmunitySteps){_steps++;_previousBehavior=behavior;return Result(WildStepStatus.Immunity,"Source post-battle encounter immunity");}
-        bool eligible = surfing ? SourceSurfRules002.HasWaterEncounters(behavior) :
+        bool eligible = surfing ? SourceSurfRules.HasWaterEncounters(behavior) :
             authored is not null ? behavior == 2 : Data.LandBehaviors.Contains(behavior);
         if ((profile is null && authored is null) || !eligible)
         {

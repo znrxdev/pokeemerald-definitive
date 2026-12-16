@@ -11,7 +11,7 @@ public sealed record MoveRelearnerView(string State,IReadOnlyList<SummaryMoveVie
 /// <summary>Transient source UI. Party, PP, learning resolution, sound and fanfare remain shared owners.</summary>
 public sealed partial class CampaignMenuSession
 {
-    internal SourceFanfareService067? SourceFanfare { get; init; }
+    internal SourceFanfareService? SourceFanfare { get; init; }
     internal SourceSoundService? SourceSounds { get; init; }
     internal GameOptions SourceOptions { get; set; } = new();
     private readonly SourceTextPlayback _relearnText=new();
