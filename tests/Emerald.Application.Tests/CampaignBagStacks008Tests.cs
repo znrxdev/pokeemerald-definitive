@@ -29,10 +29,10 @@ public sealed class CampaignBagStacks008Tests
         var directory = Path.Combine(Path.GetTempPath(),"Consolidation008",Guid.NewGuid().ToString("N"));
         var store = new GameSaveStore(directory);
         Directory.CreateDirectory(directory);
-        File.WriteAllBytes(Path.Combine(directory,"stacks.json"),LegacyFixtureWriter.EncodeV5(session));
+        File.WriteAllBytes(Path.Combine(directory,"stacks.json"),HistoricalSaveFixtures.EncodeStacks(session));
         var bytes = File.ReadAllBytes(Path.Combine(directory,"stacks.json"));
-        var decoded = LegacySaveReader.Decode(bytes);
-        Assert.Equal(5,decoded.SchemaVersion);
+        var decoded = GameSaveSerializer.Decode(bytes, out int decodedVersion);
+        Assert.Equal(5,decodedVersion);
         Assert.Equal(bag.StackSnapshot(),decoded.BagStacks);
         var load = store.Load("stacks.json",session);
         Assert.True(load.Success,load.Reason);
@@ -40,7 +40,7 @@ public sealed class CampaignBagStacks008Tests
         Assert.Equal(otid,load.Candidate.GameState.PlayerIdentity);
         Assert.Equal(history,JsonSerializer.Serialize(load.Candidate.GameState.CampaignServices!.Acquisition!.Capture()));
         Assert.Equal(bag.StackSnapshot(),load.Candidate.GameState.Inventory.StackSnapshot());
-        Assert.Equal(bytes,LegacyFixtureWriter.EncodeV5(load.Candidate));
+        Assert.Equal(bytes,HistoricalSaveFixtures.EncodeStacks(load.Candidate));
     }
 
     [Theory]
@@ -86,7 +86,7 @@ public sealed class CampaignBagStacks008Tests
     {
         var session = Session();
         session.GameState.Inventory.TryAdd(ItemId.PremierBall,1000);
-        var node = JsonNode.Parse(LegacyFixtureWriter.EncodeV5(session))!;
+        var node = JsonNode.Parse(HistoricalSaveFixtures.EncodeStacks(session))!;
         node["state"]!["bagStacks"]![1]!["quantity"] = 2;
         byte[] state = JsonSerializer.SerializeToUtf8Bytes(node["state"],GameSaveJson.Options);
         node["integritySha256"] = Convert.ToHexString(SHA256.HashData(state));
@@ -124,9 +124,9 @@ public sealed class CampaignBagStacks008Tests
     {
         var session=Session();
         session.GameState.CampaignServices!.Acquisition=null;
-        var old=LegacyFixtureWriter.EncodeV3(session,session.CaptureGameSave());
-        var legacy=LegacySaveReader.Decode(old);
-        Assert.Equal(3,legacy.SchemaVersion);
+        var old=HistoricalSaveFixtures.EncodeServices(session,session.CaptureGameSave());
+        var legacy=GameSaveSerializer.Decode(old, out int legacyVersion);
+        Assert.Equal(3,legacyVersion);
         session=session.CreateGameSaveCandidate(legacy);
         Assert.Null(session.GameState.PokedexPreferences);
         session.GameState.Inventory.TryAdd(ItemId.Potion,1000);

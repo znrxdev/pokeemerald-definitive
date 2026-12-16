@@ -331,7 +331,7 @@ public sealed class EasyChatProfile002Tests
         var before = GameSaveSerializer.Encode(current);
         var sender = AtProfile(used: true);
         sender.GameState.CampaignServices!.EasyChatProfile = new(533, 4128, 526, 2611);
-        var root = JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(sender))!;
+        var root = JsonNode.Parse(HistoricalSaveFixtures.EncodeHistorical(sender))!;
         var state = root["state"]!;
         var words = state["profile"]!;
         switch (mutation)

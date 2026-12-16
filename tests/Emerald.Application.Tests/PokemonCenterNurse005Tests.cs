@@ -331,7 +331,7 @@ public sealed class PokemonCenterNurse005Tests
         // Controlled setup represents the previous source center visit. The
         // encounter, loss, warp, healing and disk reload use product services.
         var scene = new WorldScenePersistentState(true, null, heal, [], [], null, null, []);
-        var campaign = new CampaignStateV1(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
+        var campaign = new OpeningCampaign(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
             [1234, null, null, null, null, null]);
         var session = bootstrap.CreateGameSaveCandidate(bootstrap.CaptureGameSave(), new(1234), campaign);
         for (int i = 0; i < 100 && session.WildMenu is null; i++)

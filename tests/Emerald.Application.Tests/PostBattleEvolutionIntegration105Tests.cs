@@ -38,7 +38,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
             clockState: new WorldClock(() => 10_000));
         var scene = new WorldScenePersistentState(true, null,
             "HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F", [], [], null, null, []);
-        var campaign = new CampaignStateV1(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
+        var campaign = new OpeningCampaign(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
             new uint?[PartyState.MaxPartySize]);
         var session = bootstrap.CreateGameSaveCandidate(bootstrap.CaptureGameSave(), new(1234), campaign);
         session.Party.Add(active ?? Wurmple(0x00050000));
@@ -673,7 +673,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
             eventContent: content, warpResources: _ => WarpResourceStatus.Available,
             gameState: start.CreateState(), options: new(TextSpeed.Instant));
         var scene = new WorldScenePersistentState(true, null, "HEAL_LOCATION_OLDALE_TOWN", [], [], null, null, []);
-        var campaign = new CampaignStateV1(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
+        var campaign = new OpeningCampaign(NewGameSessionFactory.RngContract, scene, new(true, 720), [],
             new uint?[PartyState.MaxPartySize]);
         var session = bootstrap.CreateGameSaveCandidate(bootstrap.CaptureGameSave() with { Money = 3000 }, new(1234), campaign);
         // A prepared near-level member may take one knockout before the opposing team wins.

@@ -104,7 +104,7 @@ internal static class SavedAbilitySlots
         IReadOnlyDictionary<uint, PersistentPokemon> members)
     {
         if (rows is null || rows.Count == 0 || rows.Count > members.Count)
-            throw new InvalidDataException("V15 requires explicit ability-slot records for existing Pokémon.");
+            throw new InvalidDataException("Explicit ability-slot records require existing Pokémon.");
         var slots = new Dictionary<uint, byte>();
         foreach (var row in rows)
             if (row is null || !slots.TryAdd(row.Personality, row.Slot) ||

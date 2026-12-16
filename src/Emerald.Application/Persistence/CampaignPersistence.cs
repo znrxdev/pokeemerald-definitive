@@ -21,12 +21,18 @@ public sealed partial class TraversalSession
     {
         GameSaveValidation.ValidateCampaign(saved, domain);
         _world.RestoreSceneStateV2(saved.Scene);
-        GameState.PcItems.RestoreInPlace(saved.PcItems.Select(i => new InventoryStack((ItemId)i.Id, i.Count)));
-        (Events?.ClockState ?? throw new InvalidDataException("Campaign clock service missing.")).Restore(saved.Clock, lastBerryUpdateSeconds);
+        var clock = Events?.ClockState ?? throw new InvalidDataException("Campaign clock service missing.");
+        clock.Restore(saved.Clock, lastBerryUpdateSeconds);
+        RestoreCampaignItemsAndTrainers(saved.PcItems, saved.PartyOriginalTrainerIds);
+    }
+
+    private void RestoreCampaignItemsAndTrainers(SavedItem[] items, uint?[] trainerIds)
+    {
+        GameState.PcItems.RestoreInPlace(items.Select(item => new InventoryStack((ItemId)item.Id, item.Count)));
         for (int i = 0; i < PartyState.MaxPartySize; i++)
         {
             if (Party.Slots[i] is not null)
-                Party.UpdateSlot(i, member => member with { OriginalTrainerId = saved.PartyOriginalTrainerIds[i] });
+                Party.UpdateSlot(i, member => member with { OriginalTrainerId = trainerIds[i] });
         }
     }
 
@@ -79,5 +85,27 @@ public sealed partial class TraversalSession
             Party.UpdateSlot(i, member => member with { Origin005 = origin });
         }
         GameState.CampaignServices = services;
+    }
+
+    // Proyección de hora local para comparar escenas anteriores al reloj absoluto.
+    public OpeningCampaign? CaptureCampaignState()
+    {
+        if (!IsCampaign)
+            return null;
+        if (SaveBlockedReason is { } reason)
+            throw new InvalidOperationException(reason);
+        var clock = Events?.ClockState ?? throw new InvalidOperationException("Campaign clock service missing.");
+        return new(NewGameSessionFactory.RngContract, _world.CaptureSceneState(), new(clock.Configured, clock.MinutesOfDay),
+            GameState.PcItems.Snapshot().Select(item => new SavedItem((ushort)item.Item, item.Quantity)).ToArray(),
+            Party.Slots.Select(member => member?.OriginalTrainerId).ToArray());
+    }
+
+    private void RestoreCampaignState(OpeningCampaign campaign, SavedDomain domain)
+    {
+        GameSaveMigration.ValidateOpening(campaign, domain);
+        _world.RestoreSceneState(campaign.Scene);
+        var clock = Events?.ClockState ?? throw new InvalidDataException("Campaign scene capabilities absent.");
+        clock.Restore(campaign.Clock);
+        RestoreCampaignItemsAndTrainers(campaign.PcItems, campaign.PartyOriginalTrainerIds);
     }
 }

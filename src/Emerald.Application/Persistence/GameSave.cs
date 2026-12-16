@@ -22,5 +22,5 @@ public sealed record CampaignSaveData(CampaignTimeline? Timeline, CampaignServic
     // Antes del reloj absoluto solo se conocían los minutos del día. World aplica esa
     // conversión al restaurar la escena con el reloj local de la sesión candidata.
     [JsonIgnore]
-    internal CampaignStateV1? Opening { get; init; }
+    internal OpeningCampaign? Opening { get; init; }
 }

@@ -101,7 +101,7 @@ public sealed class Questionnaire002Tests
         Assert.Null(s.GameState.CampaignServices.Questionnaire);
         Assert.Equal(20,s.WorldSnapshot.Vars["VAR_0x8004"]);
         Assert.Equal(rng,s.GameState.RandomState);
-        Assert.NotEqual(12,LegacySaveReader.Decode(LegacyFixtureWriter.EncodeHistorical(s)).SchemaVersion);
+        Assert.NotEqual(12,HistoricalSaveFixtures.Schema(HistoricalSaveFixtures.EncodeHistorical(s)));
     }
 
     [Theory]
@@ -150,9 +150,9 @@ public sealed class Questionnaire002Tests
         var after=s.CaptureGameSave();
         Assert.Equal(before.WorldRandom,after.WorldRandom);Assert.Equal(before.Party,after.Party);
         Assert.Equal(before.Money,after.Money);Assert.Equal(before.Inventory.Items,after.Inventory.Items);
-        var encoded=LegacyFixtureWriter.EncodeHistorical(s);var decoded=LegacySaveReader.Decode(encoded);
-        Assert.Equal(12,decoded.SchemaVersion);
-        Assert.Equal(Empty,decoded.Questionnaire!.Words());
+        var encoded=HistoricalSaveFixtures.EncodeHistorical(s);var decoded=GameSaveSerializer.Decode(encoded, out int decodedVersion);
+        Assert.Equal(12,decodedVersion);
+        Assert.Equal(Empty,decoded.Campaign!.Questionnaire!.Words());
         var store=new GameSaveStore(Path.Combine(Path.GetTempPath(),"Questionnaire002",Guid.NewGuid().ToString("N")));
         Assert.True(store.Save("answer.json",s).Success);
         var loaded=store.Load("answer.json",Session());
@@ -166,7 +166,7 @@ public sealed class Questionnaire002Tests
     public void V12RejectsInvalidFieldsNestedEnvelopeAndCorruptionEvenWithAnOuterRehash(int attack)
     {
         var s=Session(Password);
-        var node=JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(s))!.AsObject();
+        var node=JsonNode.Parse(HistoricalSaveFixtures.EncodeHistorical(s))!.AsObject();
         var state=node["state"]!.AsObject();
         switch(attack)
         {
@@ -177,7 +177,7 @@ public sealed class Questionnaire002Tests
             case 4:state["questionnaire"]!.AsObject().Remove("fourth");break;
         }
         node["integritySha256"]=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));
-        Assert.ThrowsAny<Exception>(()=>LegacySaveReader.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
+        Assert.ThrowsAny<Exception>(()=>GameSaveSerializer.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
         Assert.Equal(Password,s.GameState.CampaignServices!.Questionnaire!.Words());
     }
 

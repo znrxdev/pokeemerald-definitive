@@ -40,7 +40,7 @@ internal static class GameSaveSerializer
         GameSaveJson.Shape(root, "format schemaVersion compatibility state integritySha256");
         sourceVersion = root.GetProperty("schemaVersion").GetInt32();
         if (sourceVersion is >= 1 and <= 17)
-            return LegacySaveReader.Decode(bytes, root).ToState();
+            return GameSaveMigration.Read(root);
         if (sourceVersion != GameSave.CurrentSchema ||
             root.GetProperty("format").GetString() != GameSaveJson.Format ||
             root.GetProperty("compatibility").GetString() != GameSave.CurrentCompatibility)

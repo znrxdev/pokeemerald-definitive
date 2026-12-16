@@ -60,9 +60,9 @@ public sealed class RegisteredKeyItemSave002Tests
     public void LegacyV6AndV7RemainReadableAndDoNotInventRegistration()
     {
         var session=New();
-        foreach(var bytes in new[]{LegacyFixtureWriter.EncodeV6(session),LegacyFixtureWriter.EncodeV7(session)})
+        foreach(var bytes in new[]{HistoricalSaveFixtures.EncodeTimeline(session),HistoricalSaveFixtures.EncodePokedex(session)})
         {
-            var decoded=LegacySaveReader.Decode(bytes);Assert.Null(decoded.RegisteredKeyItem);
+            var decoded=GameSaveSerializer.Decode(bytes);Assert.Null(decoded.Campaign!.RegisteredKeyItem);
             var candidate=session.CreateGameSaveCandidate(decoded,advanceBerryTime:false);
             Assert.Null(candidate.GameState.RegisteredKeyItem);
             Assert.Null(GameSaveSerializer.Decode(GameSaveSerializer.Encode(candidate)).Campaign!.RegisteredKeyItem);
@@ -76,12 +76,12 @@ public sealed class RegisteredKeyItemSave002Tests
     {
         var session=mail?WrittenMail002Tests.WithCarrier(legacyRegistration:false):New();
         if(mail)WrittenMail002Tests.WriteLetter(session);
-        else session=session.CreateGameSaveCandidate(LegacySaveReader.Decode(LegacyFixtureWriter.EncodeV6(session)),advanceBerryTime:false);
+        else session=session.CreateGameSaveCandidate(GameSaveSerializer.Decode(HistoricalSaveFixtures.EncodeTimeline(session)),advanceBerryTime:false);
         session.GameState.Inventory.TryAdd(ItemId.WailmerPail,1);session.GameState.ToggleRegisteredKeyItem(ItemId.WailmerPail);
-        var encoded=LegacyFixtureWriter.EncodeHistorical(session);
+        var encoded=HistoricalSaveFixtures.EncodeHistorical(session);
         using var document=JsonDocument.Parse(encoded);
         Assert.Equal(mail?9:6,document.RootElement.GetProperty("state").GetProperty("baseSave").GetProperty("schemaVersion").GetInt32());
-        var decoded=LegacySaveReader.Decode(encoded);
+        var decoded=GameSaveSerializer.Decode(encoded);
         var copy=New().CreateGameSaveCandidate(decoded,advanceBerryTime:false);
         Assert.Equal(ItemId.WailmerPail,copy.GameState.RegisteredKeyItem);
         Assert.Equal(JsonSerializer.Serialize(session.CaptureGameSave()),JsonSerializer.Serialize(copy.CaptureGameSave()));
@@ -114,7 +114,7 @@ public sealed class RegisteredKeyItemSave002Tests
     [InlineData("duplicate")]
     public void CorruptV10AndNestedCampaignFailAtomicallyEvenWhenResigned(string mutation)
     {
-        var session=New();var before=LegacyFixtureWriter.EncodeHistorical(session);
+        var session=New();var before=HistoricalSaveFixtures.EncodeHistorical(session);
         var root=JsonNode.Parse(before)!;var payload=root["state"]!;var inner=payload["baseSave"]!;
         switch(mutation)
         {
@@ -135,7 +135,7 @@ public sealed class RegisteredKeyItemSave002Tests
         File.WriteAllText(Path.Combine(directory,"bad.json"),json);
         var result=new GameSaveStore(directory).Load("bad.json",session);
         Assert.False(result.Success,result.Reason);Assert.Null(result.Candidate);
-        Assert.Equal(before,LegacyFixtureWriter.EncodeHistorical(session));
+        Assert.Equal(before,HistoricalSaveFixtures.EncodeHistorical(session));
     }
 
     private static string Digest(JsonNode state)=>Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));

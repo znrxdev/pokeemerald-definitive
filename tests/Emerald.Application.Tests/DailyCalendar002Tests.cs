@@ -133,7 +133,7 @@ public sealed class DailyCalendar002Tests
     public void InvalidV13NeverAdoptsPartialOwnersEvenWithAnOuterRehash(int mutation)
     {
         var s=New(()=>0);var before=s.GameState.RandomState;
-        var node=JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(s))!.AsObject();var state=node["state"]!.AsObject();
+        var node=JsonNode.Parse(HistoricalSaveFixtures.EncodeHistorical(s))!.AsObject();var state=node["state"]!.AsObject();
         switch(mutation)
         {
             case 0:state["daily"]!["weatherCycle"]=4;break;
@@ -144,7 +144,7 @@ public sealed class DailyCalendar002Tests
             case 5:state["baseSave"]!["integritySha256"]=new string('0',64);break;
         }
         node["integritySha256"]=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));
-        Assert.ThrowsAny<Exception>(()=>LegacySaveReader.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
+        Assert.ThrowsAny<Exception>(()=>GameSaveSerializer.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
         Assert.Equal(before,s.GameState.RandomState);Assert.NotNull(s.GameState.DailyState);
     }
 
@@ -153,11 +153,11 @@ public sealed class DailyCalendar002Tests
     {
         var s=New(()=>0);s.Events!.ClockState.Configure(23,59);
         s.GameState.CampaignServices!.Questionnaire=new(521,5131,4144,4138);
-        var raw=LegacyFixtureWriter.EncodeHistorical(s);using var document=JsonDocument.Parse(raw);
+        var raw=HistoricalSaveFixtures.EncodeHistorical(s);using var document=JsonDocument.Parse(raw);
         var questionnaire=document.RootElement.GetProperty("state").GetProperty("baseSave");
         Assert.Equal(12,questionnaire.GetProperty("schemaVersion").GetInt32());
         Assert.Equal(11,questionnaire.GetProperty("state").GetProperty("baseSave").GetProperty("schemaVersion").GetInt32());
-        var saved=LegacySaveReader.Decode(raw);var clone=s.CreateGameSaveCandidate(saved,advanceBerryTime:false);
+        var saved=GameSaveSerializer.Decode(raw);var clone=s.CreateGameSaveCandidate(saved,advanceBerryTime:false);
         Assert.Equal(new QuestionnaireAnswer(521,5131,4144,4138),clone.GameState.CampaignServices!.Questionnaire);
         Assert.Equal(86340,clone.Events!.ClockState.LastBerryUpdateSeconds);
         Assert.Equal(s.GameState.DailyState!.Trends,clone.GameState.DailyState!.Trends);

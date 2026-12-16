@@ -59,3 +59,7 @@ public sealed record SavedMailLetter(ushort Item, ushort Species, string Author,
 }
 
 public sealed record SavedCampaignMail(SavedMailLetter?[] Party, SavedMailLetter?[] Mailbox);
+
+public sealed record LocalClockReading(bool Configured, int MinutesOfDay);
+public sealed record OpeningCampaign(string RngContract, WorldScenePersistentState Scene, LocalClockReading Clock,
+    SavedItem[] PcItems, uint?[] PartyOriginalTrainerIds);

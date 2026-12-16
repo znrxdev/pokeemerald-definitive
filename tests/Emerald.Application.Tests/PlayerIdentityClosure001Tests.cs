@@ -88,7 +88,7 @@ public sealed class PlayerIdentityClosure001Tests
     [Fact]
     public void V1RemainsByteIdenticalAndLoadDoesNotInheritOrInventIdentityFromTheCurrentOwner()
     {
-        var old=Create(false);byte[] before=LegacyFixtureWriter.EncodeV1(old.CaptureGameSave());string dir=Fresh();var store=new GameSaveStore(dir);
+        var old=Create(false);byte[] before=HistoricalSaveFixtures.EncodeDomain(old.CaptureGameSave());string dir=Fresh();var store=new GameSaveStore(dir);
         File.WriteAllBytes(Path.Combine(dir, "old.json"), before);
         var result=store.Load("old.json",Create());Assert.True(result.Success,result.Reason);var loaded=result.Candidate!;
         Assert.Null(loaded.GameState.PlayerIdentity);Assert.Equal(PlayerIdentityOrigin.MissingInLegacyV1,loaded.GameState.IdentityOrigin);
@@ -109,7 +109,7 @@ public sealed class PlayerIdentityClosure001Tests
     public void InvalidV2NeverPartiallyReplacesAnExistingOwnerOrIdentity(string mode)
     {
         var s=Create();var before=s.GameState.RandomState;var identity=s.GameState.PlayerIdentity;
-        var root=JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(s))!.AsObject();var state=root["state"]!.AsObject();
+        var root=JsonNode.Parse(HistoricalSaveFixtures.EncodeHistorical(s))!.AsObject();var state=root["state"]!.AsObject();
         switch(mode)
         {
             case "compat":root["compatibility"]="canonical-domain-v1";break;
@@ -130,19 +130,19 @@ public sealed class PlayerIdentityClosure001Tests
     [Fact]
     public void V2VersionAndIdentityAreExplicitAndCoveredByTheChecksum()
     {
-        var s=Create();byte[] data=LegacyFixtureWriter.EncodeHistorical(s);using var doc=JsonDocument.Parse(data);var root=doc.RootElement;
+        var s=Create();byte[] data=HistoricalSaveFixtures.EncodeHistorical(s);using var doc=JsonDocument.Parse(data);var root=doc.RootElement;
         Assert.Equal(2,root.GetProperty("schemaVersion").GetInt32());Assert.Equal("canonical-domain-v2-player-identity-v1",root.GetProperty("compatibility").GetString());
         Assert.Equal(3863703230u,root.GetProperty("state").GetProperty("playerIdentity").GetProperty("originalTrainerId").GetUInt32());
-        Assert.Throws<InvalidDataException>(()=>GameSaveJson.Decode(data));
+        Assert.Throws<InvalidDataException>(()=>HistoricalSaveFixtures.ReadExpected(data, 1));
         var bad=Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(data).Replace("3863703230","3863703231"));
-        Assert.Throws<InvalidDataException>(()=>LegacySaveReader.Decode(bad));
+        Assert.Throws<InvalidDataException>(()=>GameSaveSerializer.Decode(bad));
     }
 
     [Fact]
     public void FailedCanonicalPublicationPreservesTheOriginalV1FileAndCurrentIdentity()
     {
         string dir=Fresh();var legacy=Create(false);
-        byte[] old = LegacyFixtureWriter.EncodeV1(legacy.CaptureGameSave());
+        byte[] old = HistoricalSaveFixtures.EncodeDomain(legacy.CaptureGameSave());
         File.WriteAllBytes(Path.Combine(dir, "slot.json"), old);
         var identified=Create();var identity=identified.GameState.PlayerIdentity;var random=identified.GameState.RandomState;
         var failed=new GameSaveStore(dir,phase=>{if(phase==SaveWritePhase.BeforePublish)throw new IOException("Controlled canonical publish interruption");});

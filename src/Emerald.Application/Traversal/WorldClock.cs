@@ -59,7 +59,7 @@ public sealed class WorldClock
         Configured=state.Configured; LastBerryUpdateMinute=state.LastBerryUpdateMinute;
         LastBerryUpdateSeconds=berryUpdateSeconds;
     }
-    public void Restore(CampaignClockStateV1 state)
+    public void Restore(LocalClockReading state)
     {
         if(state is null || state.MinutesOfDay is <0 or >=1440) throw new InvalidDataException("Invalid legacy campaign clock.");
         // Legacy snapshots never recorded offline time. Start a new anchor NOW.

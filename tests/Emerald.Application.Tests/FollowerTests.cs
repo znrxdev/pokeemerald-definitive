@@ -199,7 +199,7 @@ public sealed class FollowerTests
             var session = Create();
             var identity = session.Party.Active!.Personality;
             var store = new GameSaveStore(directory.FullName);
-            File.WriteAllBytes(Path.Combine(directory.FullName, "older.json"), LegacyFixtureWriter.EncodeHistorical(session));
+            File.WriteAllBytes(Path.Combine(directory.FullName, "older.json"), HistoricalSaveFixtures.EncodeHistorical(session));
             Assert.True(store.Save("without-follower.json", session).Success);
             var without = GameSaveSerializer.Decode(File.ReadAllBytes(Path.Combine(directory.FullName, "without-follower.json")));
             Assert.Null(without.FollowerPersonality);

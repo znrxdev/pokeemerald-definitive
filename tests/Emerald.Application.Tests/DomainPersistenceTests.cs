@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Emerald.Application.Tests;
 
-public sealed class GameSaveV1Tests
+public sealed class DomainPersistenceTests
 {
     [Fact]
     public void TransitionFloorPreservesSourcePreviousElevationAndExistingSaveFieldWithoutMigration()
@@ -22,7 +22,7 @@ public sealed class GameSaveV1Tests
         var maps=new WorldMapCatalogue([zero]);
         var retained=state with{World=state.World with{Elevation=3}};
         GameSaveValidation.Validate(retained,maps);
-        var decoded=GameSaveJson.Decode(LegacyFixtureWriter.EncodeV1(retained));
+        var decoded=HistoricalSaveFixtures.ReadExpected(HistoricalSaveFixtures.EncodeDomain(retained), 1).Domain;
         GameSaveValidation.Validate(decoded,maps);
         Assert.Equal((byte)3,decoded.World.Elevation);
         Assert.Equal(JsonSerializer.Serialize(retained),JsonSerializer.Serialize(decoded));
@@ -45,7 +45,7 @@ public sealed class GameSaveV1Tests
     private static string Corpus(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Corpus", name));
     private static string FreshDirectory()
     {
-        string root = Path.Combine(Environment.GetEnvironmentVariable("EMERALD_TEST_SAVE_ROOT") ?? Path.GetTempPath(), "GameSaveV1Tests", Guid.NewGuid().ToString("N"));
+        string root = Path.Combine(Environment.GetEnvironmentVariable("EMERALD_TEST_SAVE_ROOT") ?? Path.GetTempPath(), "DomainPersistenceTests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root); return root; // Retained test artifacts; no cleanup of existing files.
     }
     private static TraversalSession Create(bool lose = false, bool sourceBag = false)
@@ -70,14 +70,14 @@ public sealed class GameSaveV1Tests
     private static string Snapshot(TraversalSession s) => JsonSerializer.Serialize(s.CaptureGameSave());
     private static void WriteIndependentEnvelope(string path, JsonObject state)
     {
-        // Independent envelope writer, intentionally not LegacyFixtureWriter.EncodeV1.
+        // Independent envelope writer, intentionally not HistoricalSaveFixtures.EncodeDomain.
         string payload = state.ToJsonString();
         var root = new JsonObject { ["format"] = "EmeraldDefinitive.GameSave", ["schemaVersion"] = 1,
             ["compatibility"] = "canonical-domain-v1", ["state"] = state.DeepClone(),
             ["integritySha256"] = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload))) };
         File.WriteAllText(path, root.ToJsonString());
     }
-    private static JsonObject ValidState(TraversalSession s) => JsonNode.Parse(LegacyFixtureWriter.EncodeV1(s.CaptureGameSave()))!["state"]!.AsObject();
+    private static JsonObject ValidState(TraversalSession s) => JsonNode.Parse(HistoricalSaveFixtures.EncodeDomain(s.CaptureGameSave()))!["state"]!.AsObject();
 
     [Fact]
     public void FrontendSummaryReadsTheSelectedSlotWithoutAWorldSessionOrChangesOnDisk()
@@ -163,9 +163,9 @@ public sealed class GameSaveV1Tests
         {
             case "missing": break;
             case "corrupt": File.WriteAllText(path, "{\"format\":"); break;
-            case "version": File.WriteAllText(path, Encoding.UTF8.GetString(LegacyFixtureWriter.EncodeV1(s.CaptureGameSave())).Replace("\"schemaVersion\":1", "\"schemaVersion\":999")); break;
-            case "integrity": File.WriteAllText(path, Encoding.UTF8.GetString(LegacyFixtureWriter.EncodeV1(s.CaptureGameSave())).Replace("\"money\":0", "\"money\":7")); break;
-            case "duplicate": File.WriteAllText(path, Encoding.UTF8.GetString(LegacyFixtureWriter.EncodeV1(s.CaptureGameSave())).Replace("\"money\":0", "\"money\":0,\"money\":0")); break;
+            case "version": File.WriteAllText(path, Encoding.UTF8.GetString(HistoricalSaveFixtures.EncodeDomain(s.CaptureGameSave())).Replace("\"schemaVersion\":1", "\"schemaVersion\":999")); break;
+            case "integrity": File.WriteAllText(path, Encoding.UTF8.GetString(HistoricalSaveFixtures.EncodeDomain(s.CaptureGameSave())).Replace("\"money\":0", "\"money\":7")); break;
+            case "duplicate": File.WriteAllText(path, Encoding.UTF8.GetString(HistoricalSaveFixtures.EncodeDomain(s.CaptureGameSave())).Replace("\"money\":0", "\"money\":0,\"money\":0")); break;
             case "rng": state["worldRandom"]!.AsObject().Remove("counter"); WriteIndependentEnvelope(path, state); break;
             case "pokemon": state["party"]![0]!["hp"] = 65535; WriteIndependentEnvelope(path, state); break;
             case "inventory": state["inventory"]!["items"] = new JsonArray(new JsonObject { ["id"] = 65535, ["count"] = 1 }); WriteIndependentEnvelope(path, state); break;

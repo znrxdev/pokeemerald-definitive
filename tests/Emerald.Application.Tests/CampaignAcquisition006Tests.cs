@@ -21,14 +21,14 @@ public sealed class CampaignAcquisition006Tests
         Assert.False(a.Pokedex!.Obtained); Assert.Empty(a.Pokedex.Seen); Assert.Empty(a.Pokedex.Caught);
         Assert.Equal(0, a.GcnLinkFlags);
         var rng = s.GameState.RandomState;
-        var bytes = LegacyFixtureWriter.EncodeV4(s);
-        var decoded = LegacySaveReader.Decode(bytes);
-        Assert.Equal(4, decoded.SchemaVersion);
+        var bytes = HistoricalSaveFixtures.EncodeAcquisition(s);
+        var decoded = GameSaveSerializer.Decode(bytes, out int decodedVersion);
+        Assert.Equal(4, decodedVersion);
         var copy = s.CreateGameSaveCandidate(decoded);
         Assert.Equal(Json(a.Capture()), Json(copy.GameState.CampaignServices!.Acquisition!.Capture()));
         Assert.Equal(Json(s.CaptureGameSave()), Json(copy.CaptureGameSave()));
         Assert.Equal(rng, copy.GameState.RandomState);
-        Assert.Equal(bytes, LegacyFixtureWriter.EncodeV4(copy));
+        Assert.Equal(bytes, HistoricalSaveFixtures.EncodeAcquisition(copy));
     }
 
     [Theory]
@@ -40,7 +40,7 @@ public sealed class CampaignAcquisition006Tests
         var s = LegalNewGameTests.New(); LegalNewGameTests.SettleTruck(s);
         var before = Json(s.GameState.CampaignServices!.Acquisition!.Capture());
         var rng = s.GameState.RandomState;
-        var root = JsonNode.Parse(LegacyFixtureWriter.EncodeV4(s))!.AsObject();
+        var root = JsonNode.Parse(HistoricalSaveFixtures.EncodeAcquisition(s))!.AsObject();
         var acquisition = root["state"]!["acquisition"]!.AsObject();
         switch (mutation)
         {
@@ -56,7 +56,7 @@ public sealed class CampaignAcquisition006Tests
         }
         if (mutation != "integrity") root["integritySha256"] = Convert.ToHexString(SHA256.HashData(
             Encoding.UTF8.GetBytes(root["state"]!.ToJsonString(GameSaveJson.Options))));
-        Assert.ThrowsAny<Exception>(() => LegacySaveReader.Decode(Encoding.UTF8.GetBytes(root.ToJsonString(GameSaveJson.Options))));
+        Assert.ThrowsAny<Exception>(() => GameSaveSerializer.Decode(Encoding.UTF8.GetBytes(root.ToJsonString(GameSaveJson.Options))));
         Assert.Equal(before, Json(s.GameState.CampaignServices.Acquisition.Capture()));
         Assert.Equal(rng, s.GameState.RandomState);
     }
@@ -66,12 +66,12 @@ public sealed class CampaignAcquisition006Tests
     {
         var s = LegalNewGameTests.New(); LegalNewGameTests.SettleTruck(s);
         s.GameState.CampaignServices!.Acquisition = null;
-        byte[] bytes = LegacyFixtureWriter.EncodeV3(s,s.CaptureGameSave());
-        var d = LegacySaveReader.Decode(bytes);
-        Assert.Equal(3, d.SchemaVersion); Assert.Null(d.Acquisition);
+        byte[] bytes = HistoricalSaveFixtures.EncodeServices(s,s.CaptureGameSave());
+        var d = GameSaveSerializer.Decode(bytes, out int dVersion);
+        Assert.Equal(3, dVersion); Assert.Null(d.Campaign!.Acquisition);
         var copy = s.CreateGameSaveCandidate(d);
         Assert.Null(copy.GameState.CampaignServices!.Acquisition);
-        Assert.Equal(bytes, LegacyFixtureWriter.EncodeV3(copy,copy.CaptureGameSave()));
+        Assert.Equal(bytes, HistoricalSaveFixtures.EncodeServices(copy,copy.CaptureGameSave()));
     }
 
     [Fact]

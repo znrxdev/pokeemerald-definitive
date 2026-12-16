@@ -134,7 +134,7 @@ public sealed class CampaignTelevision002Tests
     public void InvalidV14CannotAdoptAnInventedOrPartiallyValidTvOwner(int mutation)
     {
         var s=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(s);
-        var node=JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(s))!.AsObject();var state=node["state"]!.AsObject();
+        var node=JsonNode.Parse(HistoricalSaveFixtures.EncodeHistorical(s))!.AsObject();var state=node["state"]!.AsObject();
         switch(mutation)
         {
             case 0:state["television"]!["contract"]="invented";break;
@@ -149,7 +149,7 @@ public sealed class CampaignTelevision002Tests
                 unchecked((ushort)s.GameState.PlayerIdentity!.OriginalTrainerId),"OTHER",2,NumberOne:new(5,20)),GameSaveJson.Options);break;
         }
         node["integritySha256"]=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));
-        Assert.ThrowsAny<Exception>(()=>LegacySaveReader.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
+        Assert.ThrowsAny<Exception>(()=>GameSaveSerializer.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
         Assert.All(s.GameState.Television!.Shows,Assert.Null);
     }
 }

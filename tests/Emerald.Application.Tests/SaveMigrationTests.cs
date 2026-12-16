@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Emerald.Application.Tests;
 
-public sealed class LegacyMigrationTests
+public sealed class SaveMigrationTests
 {
     // Huellas de las sesiones restauradas por 1d18f83ce. El escritor actual no genera estas partidas.
     [Theory]

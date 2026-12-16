@@ -56,7 +56,7 @@ public sealed class LegalNewGameTests
         Assert.NotNull(campaign.Acquisition);
         Assert.NotNull(campaign.PokedexPreferences);
         Assert.Equal((ItemId)0, campaign.RegisteredKeyItem);
-        Assert.Throws<InvalidDataException>(()=>GameSaveJson.Decode(bytes));
+        Assert.Throws<InvalidDataException>(()=>HistoricalSaveFixtures.ReadExpected(bytes, 1));
     }
     [Fact]public void DiskLoadRestoresSettledTruckExactDomainIdentityAndSceneState()
     {
@@ -160,7 +160,7 @@ public sealed class LegalNewGameTests
         s.GameState.DailyState=null;s.GameState.Television=null; // Explicit historical V7 codec fixture, not a migration.
         s.GameState.RestoreRegisteredKeyItem(null); // Explicit retained legacy V7 adversarial fixture.
         string dir=Path.Combine(Path.GetTempPath(),"NewGame001-bad",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(dir);Assert.True(store.Save("valid.json",s).Success);
-        var bytes = historical ? LegacyFixtureWriter.EncodeV7(s) : File.ReadAllBytes(Path.Combine(dir, "valid.json"));
+        var bytes = historical ? HistoricalSaveFixtures.EncodePokedex(s) : File.ReadAllBytes(Path.Combine(dir, "valid.json"));
         var root = System.Text.Json.Nodes.JsonNode.Parse(bytes)!.AsObject();
         var payload = root["state"]!.AsObject();
         var baseState = historical ? payload["campaign"]!.AsObject() : payload;

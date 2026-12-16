@@ -214,9 +214,9 @@ public sealed class CampaignBerrySave002Tests
         original.Events!.ClockState.Configure(0,0);
         var session=WithPlot(original,Planted);
         host+=17;
-        var legacy=LegacySaveReader.Decode(LegacyFixtureWriter.EncodeV6(session));
+        var legacy=GameSaveSerializer.Decode(HistoricalSaveFixtures.EncodeTimeline(session));
         var loaded=session.CreateGameSaveCandidate(legacy);
-        Assert.Null(legacy.LastBerryUpdateSeconds);
+        Assert.Null(legacy.Campaign!.LastBerryUpdateSeconds);
         Assert.Null(loaded.Events!.ClockState.LastBerryUpdateSeconds);
         Assert.Null(GameSaveSerializer.Decode(GameSaveSerializer.Encode(loaded)).Campaign!.LastBerryUpdateSeconds);
 
@@ -275,7 +275,7 @@ public sealed class CampaignBerrySave002Tests
         var original=New(()=>host);
         original.Events!.ClockState.Configure(0,0);
         var session=WithPlot(original,Planted);
-        byte[] before=LegacyFixtureWriter.EncodeHistorical(session);
+        byte[] before=HistoricalSaveFixtures.EncodeHistorical(session);
         var root=JsonNode.Parse(before)!;
         var payload=root["state"]!;
         var baseSave=payload["baseSave"]!;
@@ -295,15 +295,15 @@ public sealed class CampaignBerrySave002Tests
         var load=new GameSaveStore(directory).Load("bad.json",session);
         Assert.False(load.Success,load.Reason);
         Assert.Null(load.Candidate);
-        Assert.Equal(before,LegacyFixtureWriter.EncodeHistorical(session));
+        Assert.Equal(before,HistoricalSaveFixtures.EncodeHistorical(session));
     }
 
     [Fact]
     public void LegacySnapshotsStartTheirOfflineAnchorNowAndPreserveOnlyKnownInitialTrees()
     {
         long host=999999; var s=New(()=>host); s.Events!.ClockState.Configure(12,34);
-        var old=LegacyFixtureWriter.EncodeV2(s,s.CaptureGameSave()); var d=LegacySaveReader.Decode(old);
-        Assert.Equal(2,d.SchemaVersion); var rows=d.Campaign!.Scene.BerryTrees;
+        var old=HistoricalSaveFixtures.EncodeOpening(s,s.CaptureGameSave()); var d=GameSaveSerializer.Decode(old, out int dVersion);
+        Assert.Equal(2,dVersion); var rows=d.Campaign!.Opening!.Scene.BerryTrees;
         host+=50000000; var loaded=s.CreateGameSaveCandidate(d);
         Assert.Null(loaded.GameState.CampaignServices);
         Assert.Equal(rows.Length,loaded.BerryPlots.Count(p=>p.Berry!=0));
@@ -360,7 +360,7 @@ public sealed class CampaignBerrySave002Tests
     public void CorruptV6CannotReplaceAValidSessionEvenWithRecomputedIntegrity(string mutation)
     {
         long host=0; var s=New(()=>host); s.GameState.Inventory.TryAdd(ItemId.Potion,2);
-        var before=LegacyFixtureWriter.EncodeV6(s); var root=JsonNode.Parse(before)!;
+        var before=HistoricalSaveFixtures.EncodeTimeline(s); var root=JsonNode.Parse(before)!;
         var state=root["state"]!; var campaign=state["campaign"]!;
         switch(mutation)
         {
@@ -385,6 +385,6 @@ public sealed class CampaignBerrySave002Tests
         File.WriteAllText(Path.Combine(dir,"invalid.json"),json);
         var result=new GameSaveStore(dir).Load("invalid.json",s);
         Assert.False(result.Success,result.Reason); Assert.Null(result.Candidate);
-        Assert.Equal(before,LegacyFixtureWriter.EncodeV6(s));
+        Assert.Equal(before,HistoricalSaveFixtures.EncodeTimeline(s));
     }
 }

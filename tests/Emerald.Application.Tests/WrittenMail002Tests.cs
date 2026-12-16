@@ -234,15 +234,15 @@ public sealed class WrittenMail002Tests
     public void V9RestoresTheWrittenWordsAndAuthorInTheCorrectOwner(bool mailbox)
     {
         var session = WithCarrier();
-        Assert.Equal(7, LegacySaveReader.Decode(LegacyFixtureWriter.EncodeHistorical(session)).SchemaVersion);
+        Assert.Equal(7, HistoricalSaveFixtures.Schema(HistoricalSaveFixtures.EncodeHistorical(session)));
         WriteLetter(session);
         if (mailbox) Assert.True(new CampaignItemServices(session.GameState).TakeHeldMail(0, toMailbox: true).Accepted);
         var domain = session.CaptureGameSave();
-        var encoded = LegacyFixtureWriter.EncodeHistorical(session);
-        var data = LegacySaveReader.Decode(encoded);
-        Assert.Equal(9, data.SchemaVersion);
-        Assert.Equal(session.GameState.PokedexPreferences, data.PokedexPreferences);
-        Assert.Null(data.EasyChatProfile);
+        var encoded = HistoricalSaveFixtures.EncodeHistorical(session);
+        var data = GameSaveSerializer.Decode(encoded, out int dataVersion);
+        Assert.Equal(9, dataVersion);
+        Assert.Equal(session.GameState.PokedexPreferences, data.Campaign!.PokedexPreferences);
+        Assert.Null(data.Campaign!.EasyChatProfile);
         var upgraded = WithCarrier().CreateGameSaveCandidate(data, advanceBerryTime: false);
         var current = GameSaveSerializer.Decode(GameSaveSerializer.Encode(upgraded));
         var candidate = WithCarrier().CreateGameSaveCandidate(current, advanceBerryTime: false);
@@ -353,7 +353,7 @@ public sealed class WrittenMail002Tests
     {
         var session = WithCarrier();
         WriteLetter(session);
-        var root = JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(session))!;
+        var root = JsonNode.Parse(HistoricalSaveFixtures.EncodeHistorical(session))!;
         var payload = root["state"]!;
         switch (mutation)
         {
@@ -364,6 +364,6 @@ public sealed class WrittenMail002Tests
         }
         root["integritySha256"] = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload, GameSaveJson.Options)));
         Assert.Throws<InvalidDataException>(() =>
-            LegacySaveReader.Decode(JsonSerializer.SerializeToUtf8Bytes(root, GameSaveJson.Options)));
+            GameSaveSerializer.Decode(JsonSerializer.SerializeToUtf8Bytes(root, GameSaveJson.Options)));
     }
 }

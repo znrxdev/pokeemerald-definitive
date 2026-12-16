@@ -2,9 +2,9 @@
 
 Base de comparación [8f07b659d](https://github.com/znrxdev/pokeemerald-definitive/tree/8f07b659d/src/Emerald.Application). Para depurar, abre [la solución](../../PokemonEmeraldDefinitive.slnx) y sigue las carpetas del [proyecto](../../src/Emerald.Application). Se mantiene el espacio de nombres Emerald.Application. Los cambios de nombres de la API C# exigen recompilar los consumidores. El formato de partida conserva sus versiones.
 
-## Inventario reproducible
+## Inventario reproducible de la auditoría inicial
 
-Se contó el árbol versionado, sin bin ni obj. Las 215 entradas iniciales de primer nivel eran 213 archivos C#, el proyecto y Playtests. El recuento de Roslyn incluye tipos de primer nivel por nombre con sus parciales reunidos. Para métodos se cuentan declaraciones explícitamente públicas, incluidos los tipos internos, sin constructores ni accesores generados.
+Las cifras de esta sección preceden a la [consolidación de persistencia](game-save.md). Se contó el árbol versionado, sin bin ni obj. Las 215 entradas iniciales de primer nivel eran 213 archivos C#, el proyecto y Playtests. El recuento de Roslyn incluye tipos de primer nivel por nombre con sus parciales reunidos. Para métodos se cuentan declaraciones explícitamente públicas, incluidos los tipos internos, sin constructores ni accesores generados.
 
 | Medida | Base | Actual |
 | --- | ---: | ---: |
@@ -65,7 +65,7 @@ Se eliminó del punto de recuperación del combate la copia de cantidades por ID
 
 1. `SaveBlockedReason` impide guardar o cargar durante movimiento, cambio de mapa, evento, combate, evolución y devolución pendiente de la entrada. La captura de dominio recoge el mundo, sus actores y el estado de juego. `GameSaveValidation` comprueba su coherencia con el catálogo.
 2. Desde la [consolidación de GameSave](game-save.md), todas las partidas se escriben en V18. Una muestra del reloj coordina crecimiento, parcelas y RNG. La captura reúne los datos de equipo y PC por personalidad.
-3. GameSaveSerializer publica un solo estado con SHA-256. Los lectores de Persistence/Legacy conservan la forma y las huellas de las versiones anteriores. La tabla siguiente corresponde a esos formatos de entrada.
+3. GameSaveSerializer publica un solo estado con SHA-256. [GameSaveMigration](../../src/Emerald.Application/Persistence/GameSaveMigration.cs) reconoce los contratos anteriores y verifica sus huellas en el mismo documento. La tabla siguiente corresponde a esos formatos de entrada.
 4. `GameSaveStore` bloquea la ranura y comprueba la revisión confirmada cuando se proporciona. Escribe y vacía un temporal local, vuelve a leer los bytes y construye una candidata sin adelantar las bayas antes de publicar. En Windows el reemplazo se limita a NTFS local.
 5. La lectura limita tamaño y profundidad, rechaza claves duplicadas, formas incompatibles y errores de integridad. La conversión reconstruye una candidata independiente. Solo la carga satisfactoria la ofrece al host. Un fallo deja intacta la sesión que pidió la carga.
 

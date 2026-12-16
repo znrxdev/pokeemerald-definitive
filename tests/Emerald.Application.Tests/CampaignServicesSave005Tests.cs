@@ -76,7 +76,7 @@ public sealed class CampaignServicesSave005Tests
         var dir = Path.Combine(Path.GetTempPath(), "CampaignServices005", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         File.WriteAllBytes(Path.Combine(dir, "legacy.json"),
-            LegacyFixtureWriter.EncodeV2(session, session.CaptureGameSave()));
+            HistoricalSaveFixtures.EncodeOpening(session, session.CaptureGameSave()));
         var store = new GameSaveStore(dir);
         var result = store.Load("legacy.json", session);
         Assert.True(result.Success, result.Reason);

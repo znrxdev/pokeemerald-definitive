@@ -1,9 +1,10 @@
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Emerald.Application;
 
-internal static partial class GameSaveJson
+internal static class GameSaveJson
 {
     internal const string Format = "EmeraldDefinitive.GameSave";
     internal const int MaximumBytes = 2 * 1024 * 1024;
@@ -13,6 +14,10 @@ internal static partial class GameSaveJson
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         MaxDepth = 40
     };
+
+    // Hash the typed payload with its original schema, never the outer envelope or the migrated state.
+    internal static string Digest<T>(T state) =>
+        Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state, Options)));
 
     internal static void Shape(JsonElement node, string names)
     {
