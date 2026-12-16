@@ -76,7 +76,7 @@ public sealed class CampaignServicesSave005Tests
         var dir = Path.Combine(Path.GetTempPath(), "CampaignServices005", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(dir);
         File.WriteAllBytes(Path.Combine(dir, "legacy.json"),
-            CampaignSaveCodec.Encode(session, session.CaptureGameSave()));
+            LegacyFixtureWriter.EncodeV2(session, session.CaptureGameSave()));
         var store = new GameSaveStore(dir);
         var result = store.Load("legacy.json", session);
         Assert.True(result.Success, result.Reason);
@@ -87,7 +87,9 @@ public sealed class CampaignServicesSave005Tests
         Assert.Equal(session.GameState.RandomState, legacy.GameState.RandomState);
         var save = store.Save("roundtrip.json", legacy);
         Assert.True(save.Success, save.Reason);
-        var resaved=GameSaveIdentityCodec.Decode(File.ReadAllBytes(Path.Combine(dir,"roundtrip.json")));
-        Assert.Equal(6,resaved.SchemaVersion);Assert.Null(resaved.Services);Assert.Null(resaved.Acquisition);
+        var resaved=GameSaveSerializer.Decode(File.ReadAllBytes(Path.Combine(dir,"roundtrip.json")));
+        Assert.NotNull(resaved.Campaign);
+        Assert.Null(resaved.Campaign.Services);
+        Assert.Null(resaved.Campaign.Acquisition);
     }
 }

@@ -1,6 +1,6 @@
 namespace Emerald.Application;
 
-public sealed record CampaignClockStateV2(bool Configured,long AbsoluteSeconds,long HostUtcSeconds,long? LastBerryUpdateMinute);
+public sealed record CampaignClockSnapshot(bool Configured,long AbsoluteSeconds,long HostUtcSeconds,long? LastBerryUpdateMinute);
 
 /// <summary>One configurable game clock, anchored to injectable host UTC seconds.
 /// Absolute coordinates preserve elapsed days and sub-minute remainders across
@@ -28,29 +28,29 @@ public sealed class WorldClock
     {
         get { long minute=Minute(Capture().AbsoluteSeconds); return (int)((minute%1440+1440)%1440); }
     }
-    public CampaignClockStateV2 Capture()
+    public CampaignClockSnapshot Capture()
     {
         long host=HostNow();
-        var state=new CampaignClockStateV2(Configured,checked(_absolute+host-_origin),host,LastBerryUpdateMinute);
+        var state=new CampaignClockSnapshot(Configured,checked(_absolute+host-_origin),host,LastBerryUpdateMinute);
         Validate(state); return state;
     }
-    public static void Validate(CampaignClockStateV2 state)
+    public static void Validate(CampaignClockSnapshot state)
     {
         if(state is null || state.AbsoluteSeconds is < -Limit or >Limit || state.HostUtcSeconds is <0 or >253402300799 ||
             state.LastBerryUpdateMinute is < MinBerryMinute or >Limit/60 || state.Configured!=state.LastBerryUpdateMinute.HasValue)
             throw new InvalidDataException("Invalid absolute campaign clock/cursor.");
         // A cursor ahead of the current coordinate is legal after clock rollback.
     }
-    internal static void ValidateBerryCursor(CampaignClockStateV2 state, long seconds)
+    internal static void ValidateBerryCursor(CampaignClockSnapshot state, long seconds)
     {
         if (seconds is < -Limit or > Limit || !state.Configured ||
             state.LastBerryUpdateMinute != Minute(seconds))
             throw new InvalidDataException("Exact berry cursor differs from the campaign clock.");
     }
 
-    public void Restore(CampaignClockStateV2 state) => Restore(state, null);
+    public void Restore(CampaignClockSnapshot state) => Restore(state, null);
 
-    internal void Restore(CampaignClockStateV2 state, long? berryUpdateSeconds)
+    internal void Restore(CampaignClockSnapshot state, long? berryUpdateSeconds)
     {
         Validate(state);
         if (berryUpdateSeconds is { } seconds) ValidateBerryCursor(state, seconds);

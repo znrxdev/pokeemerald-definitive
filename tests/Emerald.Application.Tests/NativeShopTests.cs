@@ -125,7 +125,7 @@ public sealed class NativeShopTests
         var scenario = DeveloperScenario.All.Single(entry => entry.Id == DeveloperScenarioId.General);
         before.PrepareDeveloperScenario(scenario with { Spawn = position }, _ => false);
         LegalNewGameTests.SettleTruck(after);
-        var save = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(before));
+        var save = GameSaveSerializer.Decode(GameSaveSerializer.Encode(before));
         var loaded = after.CreateGameSaveCandidate(save);
         Assert.Equal(position, loaded.WorldSnapshot.Position);
         var stock = loaded.Catalogue.Find(Oldale)!.StockForStage(null)!;
@@ -137,7 +137,7 @@ public sealed class NativeShopTests
         uint money = state.Wallet.Money;
         Assert.True(transactions.Buy(stock, ItemId.Repel, 2).Accepted);
         Assert.True(transactions.Sell(ItemId.Repel, 1).Accepted);
-        var restored = after.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(loaded)));
+        var restored = after.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(loaded)));
         Assert.Equal(position, restored.WorldSnapshot.Position);
         Assert.Equal(count + 1, restored.GameState.Inventory.Count(ItemId.Repel));
         Assert.Equal(money - 700, restored.GameState.Wallet.Money);

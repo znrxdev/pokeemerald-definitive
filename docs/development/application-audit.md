@@ -64,8 +64,8 @@ Se eliminó del punto de recuperación del combate la copia de cantidades por ID
 ## Persistencia y compatibilidad
 
 1. `SaveBlockedReason` impide guardar o cargar durante movimiento, cambio de mapa, evento, combate, evolución y devolución pendiente de la entrada. La captura de dominio recoge el mundo, sus actores y el estado de juego. `GameSaveValidation` comprueba su coherencia con el catálogo.
-2. La codificación elige la base según los datos disponibles y añade las extensiones opcionales en orden de esquema. Captura la base antes de consultar la marca temporal de las bayas. Así el crecimiento y la marca corresponden a la misma actualización. Equipo y PC se enumeran juntos una vez para V15 y V16. Se valida cada miembro y se exige una personalidad única entre ambos.
-3. `GameSaveJson.Digest` calcula SHA-256 sobre la representación tipada de cada estado con las opciones originales de JSON. El cambio concentra el cálculo que repetían los códecs. La versión, la cadena de compatibilidad y los nombres de propiedades persistentes siguen definiendo cómo leer cada archivo.
+2. Desde la [consolidación de GameSave](game-save.md), todas las partidas se escriben en V18. Una muestra del reloj coordina crecimiento, parcelas y RNG. La captura reúne los datos de equipo y PC por personalidad.
+3. GameSaveSerializer publica un solo estado con SHA-256. Los lectores de Persistence/Legacy conservan la forma y las huellas de las versiones anteriores. La tabla siguiente corresponde a esos formatos de entrada.
 4. `GameSaveStore` bloquea la ranura y comprueba la revisión confirmada cuando se proporciona. Escribe y vacía un temporal local, vuelve a leer los bytes y construye una candidata sin adelantar las bayas antes de publicar. En Windows el reemplazo se limita a NTFS local.
 5. La lectura limita tamaño y profundidad, rechaza claves duplicadas, formas incompatibles y errores de integridad. La conversión reconstruye una candidata independiente. Solo la carga satisfactoria la ofrece al host. Un fallo deja intacta la sesión que pidió la carga.
 

@@ -43,16 +43,19 @@ public sealed class LegalNewGameTests
         Assert.Throws<ArgumentException>(()=>NewGameSessionFactory.Create(c.Maps,c.Events,new("TOOLONGNAME",0),c.Reset,c.Scripts,c.Doors,_=>new(true,"test"),testEntropySeed:2));
         Assert.Equal(random,s.GameState.RandomState);Assert.Empty(s.Party.Slots.OfType<PartyPokemon>());
     }
-    [Fact]public void EmptyNewGameSaveUsesExplicitV13WithDailyRegistrationPreferencesAndAcquisition()
+    [Fact]public void EmptyNewGameSaveUsesCanonicalStateWithDailyRegistrationPreferencesAndAcquisition()
     {
         var s=New();SettleTruck(s);string path=Path.Combine(Path.GetTempPath(),"NewGame001",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(path);
         Assert.True(store.Save("campaign.json",s).Success);var bytes=File.ReadAllBytes(Path.Combine(path,"campaign.json"));using var json=JsonDocument.Parse(bytes);
-        Assert.Equal(14,json.RootElement.GetProperty("schemaVersion").GetInt32());Assert.Equal(CampaignTelevisionCodec.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
-        var daily=json.RootElement.GetProperty("state").GetProperty("baseSave");Assert.Equal(13,daily.GetProperty("schemaVersion").GetInt32());
-        var registration=daily.GetProperty("state").GetProperty("baseSave");
-        Assert.Equal(10,registration.GetProperty("schemaVersion").GetInt32());
-        Assert.Equal(7,registration.GetProperty("state").GetProperty("baseSave").GetProperty("schemaVersion").GetInt32());
-        Assert.Equal((ItemId)0,GameSaveIdentityCodec.Decode(bytes).RegisteredKeyItem);
+        Assert.Equal(GameSave.CurrentSchema, json.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(GameSave.CurrentCompatibility, json.RootElement.GetProperty("compatibility").GetString());
+        Assert.DoesNotContain("\"baseSave\"", json.RootElement.GetRawText());
+        var campaign = GameSaveSerializer.Decode(bytes).Campaign!;
+        Assert.NotNull(campaign.Television);
+        Assert.NotNull(campaign.DailyState);
+        Assert.NotNull(campaign.Acquisition);
+        Assert.NotNull(campaign.PokedexPreferences);
+        Assert.Equal((ItemId)0, campaign.RegisteredKeyItem);
         Assert.Throws<InvalidDataException>(()=>GameSaveJson.Decode(bytes));
     }
     [Fact]public void DiskLoadRestoresSettledTruckExactDomainIdentityAndSceneState()
@@ -147,11 +150,21 @@ public sealed class LegalNewGameTests
     [Theory][InlineData("rng")][InlineData("clock")][InlineData("empty-owner")][InlineData("scene")][InlineData("short-party")]
     public void ForgedCampaignExtensionsFailAtomicallyEvenWithRecomputedIntegrity(string mutation)
     {
+        CheckForgedCampaign(mutation, historical: true);
+        CheckForgedCampaign(mutation, historical: false);
+    }
+
+    private static void CheckForgedCampaign(string mutation, bool historical)
+    {
         var s=New();SettleTruck(s);var original=s.GameState.RandomState;var identity=s.GameState.PlayerIdentity;
         s.GameState.DailyState=null;s.GameState.Television=null; // Explicit historical V7 codec fixture, not a migration.
         s.GameState.RestoreRegisteredKeyItem(null); // Explicit retained legacy V7 adversarial fixture.
         string dir=Path.Combine(Path.GetTempPath(),"NewGame001-bad",Guid.NewGuid().ToString("N"));var store=new GameSaveStore(dir);Assert.True(store.Save("valid.json",s).Success);
-        var root=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(Path.Combine(dir,"valid.json")))!.AsObject();var payload=root["state"]!.AsObject();var baseState=payload["campaign"]!.AsObject();var campaign=baseState["campaign"]!.AsObject();
+        var bytes = historical ? LegacyFixtureWriter.EncodeV7(s) : File.ReadAllBytes(Path.Combine(dir, "valid.json"));
+        var root = System.Text.Json.Nodes.JsonNode.Parse(bytes)!.AsObject();
+        var payload = root["state"]!.AsObject();
+        var baseState = historical ? payload["campaign"]!.AsObject() : payload;
+        var campaign = historical ? baseState["campaign"]! : payload["campaign"]!["timeline"]!;
         switch(mutation)
         {
             case "rng":campaign["rngContract"]="unknown-version";break;

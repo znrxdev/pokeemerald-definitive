@@ -93,4 +93,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Emerald.MapImport/Emerald.MapImport.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <None Update="Fixtures/GameSave/*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

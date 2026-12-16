@@ -194,9 +194,9 @@ public sealed class SourceNpcFacing002Tests
     {
         var s=Campaign();for(int i=0;i<400&&s.Actors.Single(a=>a.LocalId=="LOCALID_4").Facing!=Facing.Right;i++)s.Tick(null);
         Assert.Equal(Facing.Right,s.Actors.Single(a=>a.LocalId=="LOCALID_4").Facing);
-        var before=s.GameState.RandomState;var encoded=GameSaveIdentityCodec.Encode(s);
+        var before=s.GameState.RandomState;var encoded=GameSaveSerializer.Encode(s);
         Assert.Equal(before,s.GameState.RandomState);
-        var copy=s.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(encoded),advanceBerryTime:false);
+        var copy=s.CreateGameSaveCandidate(GameSaveSerializer.Decode(encoded),advanceBerryTime:false);
         Assert.Equal(before,copy.GameState.RandomState);Assert.Equal(Facing.Right,copy.Actors.Single(a=>a.LocalId=="LOCALID_4").Facing);
         var actor=copy.CaptureGameSave().Actors.Active.Single(a=>a.Key.EndsWith(":LOCALID_4",StringComparison.Ordinal));
         Assert.Equal((0,0),(actor.Cycle,actor.AcceptedMoves));

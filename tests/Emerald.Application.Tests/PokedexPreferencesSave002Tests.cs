@@ -20,7 +20,7 @@ public sealed class PokedexPreferencesSave002Tests
     [Fact]
     public void V6WriterRetainsHistoricalBytes()
     {
-        var bytes=CampaignBerrySaveCodec.Encode(New());
+        var bytes=LegacyFixtureWriter.EncodeV6(New());
         Assert.Equal("0923E873AC79722F8D76AE3C1BBF324D924B369538762A03C4159EE0C30F7494",Convert.ToHexString(SHA256.HashData(bytes)));
     }
 
@@ -35,7 +35,7 @@ public sealed class PokedexPreferencesSave002Tests
         return s.CreateGameSaveCandidate(domain,s.GameState.PlayerIdentity,
             services:s.CaptureCampaignServices(),acquisition:history,
             stacks:s.GameState.Inventory.StackSnapshot().ToArray(),
-            campaignBerries:s.CaptureCampaignStateV2(),advanceBerryTime:false);
+            campaignBerries:s.CaptureCampaignTimeline(),advanceBerryTime:false);
     }
     private static void Press(CampaignMenuSession menu,CampaignMenuCommand command)
     {
@@ -69,14 +69,14 @@ public sealed class PokedexPreferencesSave002Tests
     {
         var s=New();
         Assert.Equal(new PokedexSettings(),s.GameState.PokedexPreferences);
-        var fresh=GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(s));
+        var fresh=LegacySaveReader.Decode(LegacyFixtureWriter.EncodeHistorical(s));
         Assert.Equal(10,fresh.SchemaVersion);Assert.Equal(new PokedexSettings(),fresh.PokedexPreferences);
         Assert.Equal((ItemId)0,fresh.RegisteredKeyItem);
-        var legacy=GameSaveIdentityCodec.Decode(CampaignBerrySaveCodec.Encode(s));
+        var legacy=LegacySaveReader.Decode(LegacyFixtureWriter.EncodeV6(s));
         Assert.Equal(6,legacy.SchemaVersion);Assert.Null(legacy.PokedexPreferences);
         var copy=s.CreateGameSaveCandidate(legacy,advanceBerryTime:false);
         Assert.Null(copy.GameState.PokedexPreferences);
-        Assert.Equal(6,GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(copy)).SchemaVersion);
+        Assert.Null(GameSaveSerializer.Decode(GameSaveSerializer.Encode(copy)).Campaign!.PokedexPreferences);
         Assert.Equal(s.GameState.PlayerIdentity,copy.GameState.PlayerIdentity);
         Assert.Equal(s.GameState.RandomState,copy.GameState.RandomState);
     }
@@ -88,11 +88,11 @@ public sealed class PokedexPreferencesSave002Tests
     {
         var s=WithDex();Assert.Null(s.GameState.PokedexPreferences);
         var before=JsonSerializer.Serialize(s.CaptureGameSave());
-        var plots=JsonSerializer.Serialize(s.CaptureCampaignStateV2());
+        var plots=JsonSerializer.Serialize(s.CaptureCampaignTimeline());
         var history=JsonSerializer.Serialize(s.GameState.CampaignServices!.Acquisition!.Capture());
         SetOrderAndClose(s,order);
         Assert.Equal(before,JsonSerializer.Serialize(s.CaptureGameSave()));
-        Assert.Equal(plots,JsonSerializer.Serialize(s.CaptureCampaignStateV2()));
+        Assert.Equal(plots,JsonSerializer.Serialize(s.CaptureCampaignTimeline()));
         Assert.Equal(history,JsonSerializer.Serialize(s.GameState.CampaignServices.Acquisition.Capture()));
         string dir=Path.Combine(Path.GetTempPath(),"DexPreferencesV7",Guid.NewGuid().ToString("N"));
         var store=new GameSaveStore(dir);Assert.True(store.Save("dex.json",s).Success);
@@ -153,7 +153,7 @@ public sealed class PokedexPreferencesSave002Tests
     public void InvalidV7FailsClosedWithoutChangingCurrentOwnersEvenWhenResigned(string mutation)
     {
         var s=New();s.GameState.RestoreRegisteredKeyItem(null); // Explicit V7 fixture, no inferred registration.
-        var before=GameSaveIdentityCodec.Encode(s);
+        var before=LegacyFixtureWriter.EncodeHistorical(s);
         var root=JsonNode.Parse(before)!;var payload=root["state"]!;
         var preferences=payload["pokedexPreferences"]!;var campaign=payload["campaign"]!;
         switch(mutation)
@@ -183,7 +183,7 @@ public sealed class PokedexPreferencesSave002Tests
         Directory.CreateDirectory(dir);File.WriteAllText(Path.Combine(dir,"invalid.json"),json);
         var loaded=new GameSaveStore(dir).Load("invalid.json",s);
         Assert.False(loaded.Success,loaded.Reason);Assert.Null(loaded.Candidate);
-        Assert.Equal(before,GameSaveIdentityCodec.Encode(s));
+        Assert.Equal(before,LegacyFixtureWriter.EncodeHistorical(s));
     }
     [Fact]
     public void InvalidPreferencesCannotPartiallyReplaceTheApplicationOwner()

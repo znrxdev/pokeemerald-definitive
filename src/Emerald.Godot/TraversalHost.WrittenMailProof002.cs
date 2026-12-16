@@ -275,8 +275,8 @@ public partial class TraversalHost
             read != (saveHash == _writtenMailStartHash002))
             throw new InvalidOperationException("The mail workflow duplicated paper, changed RNG or changed the wrong save.");
         using var save = JsonDocument.Parse(System.IO.File.ReadAllBytes(SaveFile));
-        if (save.RootElement.GetProperty("schemaVersion").GetInt32() != 9)
-            throw new InvalidOperationException("Expected a written-mail V9 save.");
+        if (CanonicalProofState(save).GetProperty("campaign").GetProperty("writtenMail").ValueKind != JsonValueKind.Object)
+            throw new InvalidOperationException("Missing writtenMail in the campaign save.");
         using var output = System.IO.File.Open(Path.Combine(_evidence!, "written-mail-result002.json"), FileMode.CreateNew);
         JsonSerializer.Serialize(output, new
         {

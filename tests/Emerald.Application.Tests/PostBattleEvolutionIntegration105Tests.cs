@@ -110,7 +110,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Single(session.Signals, signal => signal.Kind == "WildBattleReturned");
         session.Tick(null);
         Assert.Null(session.SaveBlockedReason);
-        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)),
+        var restored = session.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(session)),
             advanceBerryTime: false);
         Assert.Equal(JsonSerializer.Serialize(member), JsonSerializer.Serialize(restored.Party.Slots[0]));
         Assert.Equal(random.Capture(), restored.GameState.RandomState);
@@ -191,7 +191,7 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal(random.Capture(), session.GameState.RandomState);
 
         session.Tick(null);
-        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)),
+        var loaded = session.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(session)),
             advanceBerryTime: false);
         Assert.Equal(JsonSerializer.Serialize(member), JsonSerializer.Serialize(loaded.Party.Active));
         Assert.Equal(random.Capture(), loaded.GameState.RandomState);
@@ -260,9 +260,9 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Contains("EvolutionAdults107", SourceEvolutionResources.CryResource((SpeciesId)evolved, "Faint"));
 
         session.Tick(null);
-        var saved = GameSaveIdentityCodec.Encode(session);
-        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(saved), advanceBerryTime: false);
-        Assert.Equal(saved, GameSaveIdentityCodec.Encode(loaded));
+        var saved = GameSaveSerializer.Encode(session);
+        var loaded = session.CreateGameSaveCandidate(GameSaveSerializer.Decode(saved), advanceBerryTime: false);
+        Assert.Equal(saved, GameSaveSerializer.Encode(loaded));
         Assert.Equal(session.GameState.RandomState, loaded.GameState.RandomState);
         Assert.Equal(member.Personality, loaded.Party.Active!.Personality);
         for (int tick = 0; tick < 4000 && loaded.WildMenu is null; tick++)
@@ -334,11 +334,12 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Contains(current.Moves, m => m.MoveId == (int)move);
 
         session.Tick(null);
-        var saved = GameSaveIdentityCodec.Encode(session);
+        var saved = GameSaveSerializer.Encode(session);
         using var data = JsonDocument.Parse(saved);
-        Assert.Equal(16, data.RootElement.GetProperty("schemaVersion").GetInt32());
-        var loaded = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(saved), advanceBerryTime: false);
-        Assert.Equal(saved, GameSaveIdentityCodec.Encode(loaded));
+        Assert.Equal(GameSave.CurrentSchema, data.RootElement.GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(JsonValueKind.Array, data.RootElement.GetProperty("state").GetProperty("abilityKnowledge").ValueKind);
+        var loaded = session.CreateGameSaveCandidate(GameSaveSerializer.Decode(saved), advanceBerryTime: false);
+        Assert.Equal(saved, GameSaveSerializer.Encode(loaded));
         Assert.Equal(session.GameState.RandomState, loaded.GameState.RandomState);
         Assert.Equal(member.Personality, loaded.Party.Active!.Personality);
     }
@@ -385,9 +386,9 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.Equal(rng.Capture(), session.GameState.RandomState);
 
         session.Tick(null);
-        byte[] bytes = GameSaveIdentityCodec.Encode(session);
-        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(bytes), advanceBerryTime: false);
-        Assert.Equal(bytes, GameSaveIdentityCodec.Encode(restored));
+        byte[] bytes = GameSaveSerializer.Encode(session);
+        var restored = session.CreateGameSaveCandidate(GameSaveSerializer.Decode(bytes), advanceBerryTime: false);
+        Assert.Equal(bytes, GameSaveSerializer.Encode(restored));
         Assert.Equal(current.Personality, restored.FollowerPersonality);
         Assert.Equal(cancel ? "before" : "after", followerArt.Find(restored.Party.Active!)!.Actor.GraphicsId);
         for (int tick = 0; tick < 4000 && restored.WildMenu is null; tick++)
@@ -646,8 +647,8 @@ public sealed class PostBattleEvolutionIntegration105Tests
         Assert.DoesNotContain("FLAG_NATIVE_BIT_1895", session.WorldSnapshot.Flags);
         Assert.Single(session.Signals, signal => signal.Kind == "WhiteoutPrepared");
         Assert.Single(session.Signals, signal => signal.Kind == "WhiteoutControlReleased");
-        var save = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
-        Assert.Equal(16, save.SchemaVersion);
+        var save = GameSaveSerializer.Decode(GameSaveSerializer.Encode(session));
+        Assert.NotNull(save.AbilityKnowledge);
         var restored = session.CreateGameSaveCandidate(save, advanceBerryTime: false);
         Assert.Equal((byte)3, restored.Party.Slots[0]!.AbilitySlotMask107);
         Assert.Equal(session.GameState.RandomState, restored.GameState.RandomState);

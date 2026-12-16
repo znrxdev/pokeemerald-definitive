@@ -6,13 +6,13 @@ using Godot;
 
 public partial class TraversalHost
 {
-    private CampaignClockStateV2? _pokedexFieldClockStart002;
+    private CampaignClockSnapshot? _pokedexFieldClockStart002;
 
     private void DrivePokedexFieldOnly002(CampaignMenuSession menu)
     {
         string Domain()
         {
-            var campaign = _session.CaptureCampaignStateV2();
+            var campaign = _session.CaptureCampaignTimeline();
             // RTC keeps advancing while the modal owns field input. Compare its
             // unchanged UTC offset and berry cursor, then verify the elapsed delta.
             return JsonSerializer.Serialize(new

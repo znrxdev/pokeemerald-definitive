@@ -186,7 +186,7 @@ public sealed class ForgeNativeAmbientMovementTests
     {
         var actor = Actor("walker", 6, 5);
         var previous = Start(CreateProject(actor));
-        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(previous));
+        var saved = GameSaveSerializer.Decode(GameSaveSerializer.Encode(previous));
         var updated = Start(CreateProject(actor with
         {
             Movement = new(NativeActorMovementKind.WalkSequenceDownRightUpLeft, 1, 1)

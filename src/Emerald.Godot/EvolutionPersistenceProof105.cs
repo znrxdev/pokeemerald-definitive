@@ -57,7 +57,7 @@ public partial class EvolutionPersistenceProof105 : Node
                 state = session.GameState;
             }
             using var saved = JsonDocument.Parse(System.IO.File.ReadAllBytes(path), new() { MaxDepth = 40 });
-            if (saved.RootElement.GetProperty("schemaVersion").GetInt32() != 15 ||
+            if (TraversalHost.CanonicalProofState(saved).GetProperty("abilitySlots").GetArrayLength() != 2 ||
                 state.Party.Count != 2 || (ushort)state.Party.Slots[0]!.Pokemon.Species != 266 ||
                 (ushort)state.Party.Slots[1]!.Pokemon.Species != 268 ||
                 state.Party.Slots.OfType<PartyPokemon>().Any(member => member.AbilitySlot105 != 0 ||

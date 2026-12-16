@@ -74,7 +74,7 @@ public sealed class OldaleCampaignTests
     {
         var active = Adapt(Project);
         var before = EnterTown(new(active.Maps, Events), PlayerAvatar.Brendan, []);
-        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(before));
+        var saved = GameSaveSerializer.Decode(GameSaveSerializer.Encode(before));
         var map = Project.Maps.Single(m => m.Id == Town);
         const string marker = "FLAG_TEST_MAP_REENTERED";
         var revised = map with { OnTransition = map.OnTransition! with { VisitedFlag = marker } };

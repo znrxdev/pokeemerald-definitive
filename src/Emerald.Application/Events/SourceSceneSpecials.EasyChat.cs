@@ -43,7 +43,7 @@ internal sealed partial class SourceSceneSpecials
                     var initial = questionnaire
                         ? services.Questionnaire?.Words() ?? Enumerable.Repeat(EasyChatCatalog.EmptyWord,4).ToArray()
                         : services.EasyChatProfile?.Words() ??
-                        (world.HasFlag(CampaignEasyChatSaveCodec.ProfileFlag)
+                        (world.HasFlag(EasyChatProfile.ProfileFlag)
                             ? Enumerable.Repeat(EasyChatCatalog.EmptyWord, 4).ToArray()
                             : EasyChatCatalog.Original.DefaultProfile.ToArray());
                     _easyChatEditor = new(owner, questionnaire ? EasyChatPurpose.Questionnaire : EasyChatPurpose.Profile,
@@ -67,7 +67,7 @@ internal sealed partial class SourceSceneSpecials
                 else if (_easyChatEditor.Result == 1)
                 {
                     var profile = EasyChatProfile.FromPhrase(_easyChatEditor.ConfirmedPhrase);
-                    world.SetFlag(CampaignEasyChatSaveCodec.ProfileFlag);
+                    world.SetFlag(EasyChatProfile.ProfileFlag);
                     services.EasyChatProfile = profile;
                 }
                 _completedMenu = (owner, special, _easyChatEditor.Result!.Value);

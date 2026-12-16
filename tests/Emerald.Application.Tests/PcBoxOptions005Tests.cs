@@ -7,7 +7,7 @@ namespace Emerald.Application.Tests;
 public sealed class PcBoxOptions005Tests
 {
     [Fact]
-    public void BoxOptionsCommitOnlyTheirChosenChangesAndPersistV3()
+    public void BoxOptionsCommitOnlyTheirChosenChangesAndPersistInStorage()
     {
         var session = LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(session);

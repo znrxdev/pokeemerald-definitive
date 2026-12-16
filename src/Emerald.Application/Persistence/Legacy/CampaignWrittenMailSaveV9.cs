@@ -3,14 +3,6 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-internal sealed record SavedMailLetter(ushort Item, ushort Species, string Author, uint AuthorTrainerId, ushort[] Words)
-{
-    internal WrittenMail ToLetter() => new((ItemId)Item, Species, Author, AuthorTrainerId, Words);
-    internal static SavedMailLetter? FromLetter(WrittenMail? letter) => letter is null
-        ? null : new((ushort)letter.Item, letter.Species, letter.Author, letter.AuthorTrainerId, letter.Words.ToArray());
-}
-
-internal sealed record SavedCampaignMail(SavedMailLetter?[] Party, SavedMailLetter?[] Mailbox);
 internal sealed record GameSaveStateV9Mail(GameSaveStateV6Berries Campaign, PokedexSettings? PokedexPreferences,
     EasyChatProfile? Profile, SavedCampaignMail Mail);
 internal sealed record GameSaveV9Mail(string Format, int SchemaVersion, string Compatibility,
@@ -20,25 +12,7 @@ internal static class CampaignWrittenMailCodec
 {
     internal const string Compatibility = "canonical-domain-v9-written-mail-v1";
 
-    internal static bool HasLetters(TraversalSession session) =>
-        session.Party.Slots.Any(member => member?.HeldMail002 is not null) ||
-        session.GameState.CampaignServices?.Mailbox.Any(letter => letter is not null) == true;
-
-    internal static byte[] Encode(TraversalSession session)
-    {
-        var owner = session.GameState.CampaignServices
-            ?? throw new InvalidDataException("Written mail requires a campaign services owner.");
-        var mail = new SavedCampaignMail(
-            session.Party.Slots.Select(member => SavedMailLetter.FromLetter(member?.HeldMail002)).ToArray(),
-            owner.Mailbox.Select(SavedMailLetter.FromLetter).ToArray());
-        var payload = new GameSaveStateV9Mail(CampaignBerrySaveCodec.Capture(session),
-            session.GameState.PokedexPreferences, owner.EasyChatProfile, mail);
-        Validate(payload);
-        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV9Mail(GameSaveJson.Format, 9, Compatibility,
-            payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
-    }
-
-    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
+    internal static LegacySaveParts Decode(byte[] bytes, JsonElement root)
     {
         var state = root.GetProperty("state");
         GameSaveJson.Shape(state, "campaign pokedexPreferences profile mail");
@@ -83,7 +57,7 @@ internal static class CampaignWrittenMailCodec
         if (payload.Profile is { } profile)
         {
             profile.Validate();
-            if (!payload.Campaign.Domain.World.Flags.Contains(CampaignEasyChatSaveCodec.ProfileFlag, StringComparer.Ordinal))
+            if (!payload.Campaign.Domain.World.Flags.Contains(EasyChatProfile.ProfileFlag, StringComparer.Ordinal))
                 throw new InvalidDataException("A confirmed profile requires its source flag.");
         }
         if (payload.PokedexPreferences is { } preferences)

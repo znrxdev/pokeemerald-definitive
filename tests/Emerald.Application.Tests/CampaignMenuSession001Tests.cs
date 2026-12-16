@@ -258,13 +258,13 @@ public sealed class CampaignMenuSession001Tests
         var loaded=store.Load("pc.json",s);Assert.True(loaded.Success,loaded.Reason);Assert.Empty(loaded.Candidate!.GameState.PcItems.Snapshot());Assert.Equal(1,loaded.Candidate.GameState.Inventory.Count(ItemId.Potion));
         Assert.Equal(r,loaded.Candidate.GameState.RandomState);Assert.Equal(id,loaded.Candidate.GameState.PlayerIdentity);
         using var json=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(folder,"pc.json")));
-        Assert.Equal(CampaignTelevisionCodec.Compatibility,json.RootElement.GetProperty("compatibility").GetString());
-        var daily=json.RootElement.GetProperty("state").GetProperty("baseSave");
-        Assert.Equal(CampaignDailyCodec.Compatibility,daily.GetProperty("compatibility").GetString());
-        var registered=daily.GetProperty("state").GetProperty("baseSave");
-        Assert.Equal(CampaignRegisteredItemCodec.Compatibility,registered.GetProperty("compatibility").GetString());
-        Assert.Equal((ushort)0,registered.GetProperty("state").GetProperty("registeredItem").GetUInt16());
-        Assert.Equal(CampaignPokedexSaveCodec.Compatibility,registered.GetProperty("state").GetProperty("baseSave").GetProperty("compatibility").GetString());
+        Assert.Equal(GameSave.CurrentCompatibility, json.RootElement.GetProperty("compatibility").GetString());
+        Assert.Equal(GameSave.CurrentSchema, json.RootElement.GetProperty("schemaVersion").GetInt32());
+        var campaign = json.RootElement.GetProperty("state").GetProperty("campaign");
+        Assert.Equal(JsonValueKind.Object, campaign.GetProperty("television").ValueKind);
+        Assert.Equal(JsonValueKind.Object, campaign.GetProperty("dailyState").ValueKind);
+        Assert.Equal((ushort)0, campaign.GetProperty("registeredKeyItem").GetUInt16());
+        Assert.Equal(JsonValueKind.Object, campaign.GetProperty("pokedexPreferences").ValueKind);
     }
     [Fact]
     public void PartyGiveReplaceMoveTakeAndSwitchUseOnePartyAndBag()

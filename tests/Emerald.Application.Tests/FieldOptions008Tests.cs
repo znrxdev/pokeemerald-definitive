@@ -34,7 +34,7 @@ public sealed class FieldOptions008Tests
     public void ConfigurationUsesExistingPersistenceAndDoesNotEnterTheCampaignSaveFormat()
     {
         var s=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(s);
-        var before=GameSaveIdentityCodec.Encode(s);
+        var before=GameSaveSerializer.Encode(s);
         var directory=Path.Combine(Path.GetTempPath(),"FieldOptions008",Guid.NewGuid().ToString("N"));
         var store=new FrontendPreferencesStore(directory);
         var options=new GameOptions(TextSpeed.Fast,7,false,false,false,ButtonMode.LEqualsA);
@@ -42,7 +42,7 @@ public sealed class FieldOptions008Tests
         store.Save(new(1,options,bindings));s.ApplyFieldOptions(options);
         var loaded=new FrontendPreferencesStore(directory).Load();
         Assert.Equal(options,loaded.EffectiveOptions);Assert.Equal(bindings,loaded.EffectiveBindings);
-        Assert.Equal(before,GameSaveIdentityCodec.Encode(s));
+        Assert.Equal(before,GameSaveSerializer.Encode(s));
         Assert.Throws<InvalidDataException>(()=>s.ApplyFieldOptions(options with{WindowFrame=20}));
         Assert.Equal(options,s.EffectiveOptions);
     }

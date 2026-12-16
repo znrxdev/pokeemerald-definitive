@@ -64,7 +64,7 @@ public sealed class DeveloperScenarioTests
         foreach (var item in first.GameState.Inventory.Snapshot().Keys)
             Assert.False(string.IsNullOrWhiteSpace(CampaignItemServices.Describe(item).Name));
 
-        var persisted = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(first));
+        var persisted = GameSaveSerializer.Decode(GameSaveSerializer.Encode(first));
         var loaded = second.CreateGameSaveCandidate(persisted, advanceBerryTime: false);
         Assert.Equal(first.WorldSnapshot.Position, loaded.WorldSnapshot.Position);
         Assert.Equal(first.GameState.Wallet.Money, loaded.GameState.Wallet.Money);

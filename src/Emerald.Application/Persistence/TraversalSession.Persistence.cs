@@ -59,18 +59,21 @@ public sealed partial class TraversalSession
         }
     }
 
-    public GameSaveStateV1 CaptureGameSave()
+    public bool IsCampaign => _world.IsFreshNewGame;
+
+    public SavedDomain CaptureGameSave() => CaptureDomain(GameState.Inventory.CaptureCheckpoint());
+
+    private SavedDomain CaptureDomain(InventoryCheckpoint bag)
     {
         if (SaveBlockedReason is { } reason)
             throw new InvalidOperationException(reason);
 
-        var bag = GameState.Inventory.CaptureCheckpoint();
         var rng = GameState.RandomState;
-        var state = new GameSaveStateV1(
+        var state = new SavedDomain(
             Party.Slots.Select(ToSaved).ToArray(),
             Party.ActiveSlot,
             new(bag.DistinctItemCapacity, bag.SourcePocketProfile133,
-                bag.Items.OrderBy(pair => pair.Key).Select(pair => new SavedItemV1((ushort)pair.Key, pair.Value)).ToArray()),
+                bag.Items.Select(pair => new SavedItem((ushort)pair.Key, pair.Value)).ToArray()),
             GameState.Wallet.Money,
             new(rng.A, rng.B, rng.C, rng.Counter, rng.Stream),
             _world.CapturePersistentState(),
@@ -80,106 +83,70 @@ public sealed partial class TraversalSession
         return state;
     }
 
-    public TraversalSession CreateGameSaveCandidate(GameSaveStateV1 state)
-        => CreateGameSaveCandidate(state, identity: null);
-
-    // Al guardar, GameSaveStore descarta el candidato tras comprobar el archivo temporal.
-    // Al cargar, el host sustituye la sesión activa solo si se restauraron todos los datos.
-    internal TraversalSession CreateGameSaveCandidate(DecodedGameSave saved, bool advanceBerryTime = true)
+    internal GameSaveState CaptureSaveState()
     {
-        var candidate = CreateGameSaveCandidate(
-            state: saved.Domain,
-            identity: saved.PlayerIdentity,
-            campaign: saved.Campaign,
-            services: saved.Services,
-            acquisition: saved.Acquisition,
-            stacks: saved.BagStacks,
-            campaignBerries: saved.CampaignBerries,
-            advanceBerryTime: advanceBerryTime,
-            pokedexPreferences: saved.PokedexPreferences,
-            easyChatProfile: saved.EasyChatProfile,
-            writtenMail: saved.WrittenMail,
-            registeredKeyItem: saved.RegisteredKeyItem,
-            lastBerryUpdateSeconds: saved.LastBerryUpdateSeconds,
-            questionnaire: saved.Questionnaire,
-            dailyState: saved.DailyState,
-            television: saved.Television);
+        if (SaveBlockedReason is { } reason)
+            throw new InvalidOperationException(reason);
 
-        if (saved.AbilitySlots is { } slots)
-            CampaignEvolutionCodec.Restore(candidate, slots);
-        if (saved.AbilityKnowledge is { } knowledge)
-            CampaignAbilityKnowledgeCodec.Restore(candidate, knowledge);
-        if (saved.FollowerPersonality is { } follower)
-            candidate.SetFollower(follower);
-        return candidate;
+        var owner = GameState;
+        var services = owner.CampaignServices;
+        CampaignSaveData? campaign = null;
+        if (IsCampaign)
+        {
+            var clock = Events?.ClockState ?? throw new InvalidDataException("Missing campaign clock.");
+            // El crecimiento puede consumir RNG. Una sola muestra fija parcelas, reloj y dominio.
+            var sample = clock.Capture();
+            ProcessBerryTime(sample);
+            var timeline = CaptureCampaignTimeline(sample with { LastBerryUpdateMinute = clock.LastBerryUpdateMinute });
+            SavedCampaignMail? mail = null;
+            if (Party.Slots.Any(m => m?.HeldMail002 is not null) ||
+                services?.Mailbox.Any(letter => letter is not null) == true)
+            {
+                if (services is null)
+                    throw new InvalidDataException("Mail requires campaign services.");
+                mail = new(Party.Slots.Select(m => SavedMailLetter.FromLetter(m?.HeldMail002)).ToArray(),
+                    services.Mailbox.Select(SavedMailLetter.FromLetter).ToArray());
+            }
+            campaign = new(timeline,
+                services is null ? null : CaptureCampaignServices() with { Walda = services.Walda },
+                services?.Acquisition?.Capture(), owner.PokedexPreferences, services?.EasyChatProfile, mail,
+                owner.RegisteredKeyItem, clock.LastBerryUpdateSeconds, services?.Questionnaire,
+                owner.DailyState is { } daily ? SavedDailyState.Capture(daily) : null,
+                owner.Television is { } tv ? new(TelevisionState.Contract, tv.Shows.ToArray()) : null);
+        }
+        else if (services is not null || owner.DailyState is not null || owner.Television is not null ||
+                 owner.RegisteredKeyItem is not null || owner.PokedexPreferences is not null ||
+                 Party.Slots.Any(m => m?.HeldMail002 is not null))
+            throw new InvalidDataException("Campaign data requires an active campaign.");
+
+        // Solo una mochila con pilas físicas conocidas debe restaurarse como tal.
+        var bag = owner.Inventory.CaptureCheckpoint();
+        var domain = CaptureDomain(bag);
+        var owned = owner.CaptureOwnedMembers();
+        var slots = SavedAbilitySlots.Capture(owned);
+        var masks = SavedAbilityMasks.Capture(owned);
+        return new(domain, owner.PlayerIdentity,
+            bag.SourceStacks008, campaign,
+            slots.Length == 0 ? null : slots, masks.Length == 0 ? null : masks, FollowerPersonality);
     }
 
-    internal TraversalSession CreateGameSaveCandidate(
-        GameSaveStateV1 state,
-        PlayerTrainerIdentity? identity,
-        CampaignStateV1? campaign = null,
-        CampaignServicesState? services = null,
-        CampaignAcquisitionCheckpoint? acquisition = null,
-        InventoryStack[]? stacks = null,
-        CampaignStateV2? campaignBerries = null,
-        bool advanceBerryTime = true,
-        PokedexSettings? pokedexPreferences = null,
-        EasyChatProfile? easyChatProfile = null,
-        SavedCampaignMail? writtenMail = null,
-        ItemId? registeredKeyItem = null,
-        long? lastBerryUpdateSeconds = null,
-        QuestionnaireAnswer? questionnaire = null,
-        CampaignDailyState? dailyState = null,
-        TelevisionState? television = null)
+    internal TraversalSession CreateGameSaveCandidate(GameSaveState saved, bool advanceBerryTime = true)
     {
         if (SaveBlockedReason is { } reason)
             throw new InvalidOperationException("Load unavailable: " + reason);
 
-        GameSaveValidation.Validate(state, Catalogue, stacks);
-        bool isCampaign = campaign is not null || campaignBerries is not null;
-        if (campaign is not null && campaignBerries is not null)
-            throw new InvalidDataException("Ambiguous campaign save versions.");
-        if (lastBerryUpdateSeconds is not null && campaignBerries is null)
-            throw new InvalidDataException("Exact berry time requires a campaign clock.");
-        if (isCampaign && identity is null)
-            throw new InvalidDataException("Campaign identity absent.");
-
-        var party = PartyState.FromPersistentState(state.Party.Select(FromSaved).ToArray(), state.ActiveSlot);
-        var bag = RestoreInventory(state.Inventory, stacks, services, isCampaign);
-        var rng = state.WorldRandom;
-        var gameState = new ApplicationGameState(
-            party, new(rng.A, rng.B, rng.C, rng.Counter, rng.Stream), new(state.Money), bag);
-        gameState.RestorePlayerIdentity(identity);
-
-        if (dailyState is not null && campaignBerries is null)
-            throw new InvalidDataException("Daily state requires the explicit campaign clock.");
-        gameState.DailyState = dailyState;
+        var state = saved.Domain;
+        GameSaveValidation.Validate(state, Catalogue, saved.BagStacks);
+        if (saved.FollowerPersonality is { } id && !state.Party.Any(member => member?.Personality == id))
+            throw new InvalidDataException("The saved follower is absent from the party.");
 
         var world = state.World;
-        if (television is not null && (dailyState is null ||
-            world.Flags.Contains("FLAG_SYS_GAME_CLEAR") ||
-            !world.Variables.TryGetValue(TelevisionSteps, out int steps) ||
-            steps is < 0 or > 0xFFFFFF))
-            throw new InvalidDataException("TV records require explicit opening daily/step owners.");
-        gameState.Television = television;
-
-        if (registeredKeyItem is not null && campaignBerries is null)
-            throw new InvalidDataException("Registered Key Items require the V10 campaign contract.");
-        gameState.RestoreRegisteredKeyItem(registeredKeyItem);
-
-        if (pokedexPreferences is not null)
-        {
-            if (campaignBerries is null || acquisition?.Pokedex is null)
-                throw new InvalidDataException("Pokédex preferences require the explicit V7 campaign owner.");
-            gameState.RememberPokedexPreferences(pokedexPreferences);
-        }
-
         var candidate = new TraversalSession(
             Catalogue, world.Map, world.X, world.Y, world.Facing,
             eventContent: _persistentContent,
             warpResources: _warpResources,
-            gameState: gameState,
-            trainers: isCampaign ? TrainerCampaignConfiguration.SemanticV1() : _persistentTrainers,
+            gameState: RestoreGameState(saved),
+            trainers: saved.Campaign is null ? _persistentTrainers : TrainerCampaignConfiguration.SemanticV1(),
             mapScripts: _mapScripts,
             doors: _doors,
             options: _options,
@@ -187,55 +154,109 @@ public sealed partial class TraversalSession
             clockState: Events?.ClockState.Fork());
 
         candidate._world.RestorePersistentState(world);
-        if (campaign is not null)
-            candidate.RestoreCampaignState(campaign, state);
-        if (campaignBerries is not null)
-            candidate.RestoreCampaignStateV2(campaignBerries, state, lastBerryUpdateSeconds);
-        if (services is not null)
-            candidate.RestoreCampaignServices(services);
+        if (saved.Campaign is { } campaign)
+            candidate.RestoreProgress(campaign, state);
+        candidate.RestoreMapEntry(state, saved.Campaign, advanceBerryTime);
 
-        if (questionnaire is not null)
-        {
-            questionnaire.Validate();
-            if (campaignBerries is null || gameState.CampaignServices is not { } questionnaireOwner)
-                throw new InvalidDataException("A questionnaire requires the explicit campaign owner.");
-            questionnaireOwner.Questionnaire = questionnaire;
-        }
-
-        if (writtenMail is not null)
-            candidate.RestoreWrittenMail(writtenMail, hasCampaignClock: campaignBerries is not null);
-
-        if (easyChatProfile is not null)
-        {
-            easyChatProfile.Validate();
-            if (campaignBerries is null || gameState.CampaignServices is not { } profileOwner ||
-                !world.Flags.Contains(CampaignEasyChatSaveCodec.ProfileFlag, StringComparer.Ordinal))
-                throw new InvalidDataException("Easy Chat profile requires its V8 campaign owner and flag.");
-            profileOwner.EasyChatProfile = easyChatProfile;
-        }
-
-        if (acquisition is not null)
-        {
-            if (gameState.CampaignServices is not { } owner)
-                throw new InvalidDataException("Acquisition requires campaign services.");
-            owner.Acquisition = CampaignAcquisitionState.FromCheckpoint(acquisition,
-                world.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
-        }
-
-        candidate.RestoreMapEntry(state, campaign, campaignBerries, advanceBerryTime);
+        // Las habilidades se resuelven por personalidad una vez reconstruidos equipo y cajas.
+        if (saved.AbilitySlots is { } slots)
+            SavedAbilitySlots.Restore(candidate, slots);
+        if (saved.AbilityKnowledge is { } knowledge)
+            SavedAbilityMasks.Restore(candidate, knowledge);
+        if (saved.FollowerPersonality is { } follower)
+            candidate.SetFollower(follower);
         return candidate;
     }
 
+    private static ApplicationGameState RestoreGameState(GameSaveState saved)
+    {
+        var state = saved.Domain;
+        var party = PartyState.FromPersistentState(state.Party.Select(FromSaved).ToArray(), state.ActiveSlot);
+        var bag = RestoreInventory(state.Inventory, saved.BagStacks, saved.Campaign?.Services);
+        var rng = state.WorldRandom;
+        var game = new ApplicationGameState(party, new(rng.A, rng.B, rng.C, rng.Counter, rng.Stream), new(state.Money), bag);
+        game.RestorePlayerIdentity(saved.PlayerIdentity);
+        if (saved.Campaign is not { } campaign)
+            return game;
+
+        if (saved.PlayerIdentity is null || (campaign.Opening is null) == (campaign.Timeline is null))
+            throw new InvalidDataException("Campaign data requires an identity and one scene.");
+        if (campaign.Services is { } services)
+            GameSaveValidation.ValidateWalda(services, saved.PlayerIdentity);
+        if (campaign.Timeline is null && (campaign.LastBerryUpdateSeconds is not null ||
+            campaign.DailyState is not null || campaign.RegisteredKeyItem is not null ||
+            campaign.PokedexPreferences is not null || campaign.Questionnaire is not null ||
+            campaign.WrittenMail is not null || campaign.EasyChatProfile is not null))
+            throw new InvalidDataException("Campaign extensions require the absolute clock.");
+
+        game.DailyState = campaign.DailyState?.Restore();
+        if (campaign.Television is { } tv)
+        {
+            if (tv.Contract != TelevisionState.Contract || tv.Shows is null || game.DailyState is null ||
+                state.World.Flags.Contains("FLAG_SYS_GAME_CLEAR") ||
+                !state.World.Variables.TryGetValue(TelevisionSteps, out int steps) || steps is < 0 or > 0xFFFFFF)
+                throw new InvalidDataException("TV records require explicit opening daily/step owners.");
+            game.Television = TelevisionState.Restore(tv.Shows);
+        }
+
+        game.RestoreRegisteredKeyItem(campaign.RegisteredKeyItem);
+        if (campaign.PokedexPreferences is { } preferences)
+        {
+            if (campaign.Acquisition?.Pokedex is null)
+                throw new InvalidDataException("Pokédex preferences require known discovery history.");
+            game.RememberPokedexPreferences(preferences);
+        }
+        return game;
+    }
+
+    private void RestoreProgress(CampaignSaveData progress, SavedDomain domain)
+    {
+        if (progress.Opening is { } opening)
+            RestoreCampaignState(opening, domain);
+        else
+            RestoreCampaignTimeline(progress.Timeline!, domain, progress.LastBerryUpdateSeconds);
+
+        if (progress.Services is null)
+        {
+            if (progress.Acquisition is not null || progress.Questionnaire is not null ||
+                progress.EasyChatProfile is not null || progress.WrittenMail is not null)
+                throw new InvalidDataException("Campaign services are missing.");
+            return;
+        }
+
+        RestoreCampaignServices(progress.Services);
+        var services = GameState.CampaignServices!;
+        if (progress.Questionnaire is { } questionnaire)
+        {
+            questionnaire.Validate();
+            services.Questionnaire = questionnaire;
+        }
+        if (progress.WrittenMail is { } mail)
+            RestoreWrittenMail(mail);
+        if (progress.EasyChatProfile is { } profile)
+        {
+            profile.Validate();
+            if (!domain.World.Flags.Contains(EasyChatProfile.ProfileFlag, StringComparer.Ordinal))
+                throw new InvalidDataException("Easy Chat profile requires its campaign flag.");
+            services.EasyChatProfile = profile;
+        }
+        if (progress.Acquisition is { } history)
+            services.Acquisition = CampaignAcquisitionState.FromCheckpoint(history,
+                domain.World.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
+    }
+
     private static InventoryState RestoreInventory(
-        SavedInventoryV1 inventory, InventoryStack[]? stacks, CampaignServicesState? services, bool isCampaign)
+        SavedInventory inventory, InventoryStack[]? stacks, CampaignServicesState? services)
     {
         // El archivo enumera los objetos por ID. La campaña conserva por separado su orden en la mochila.
         var items = inventory.Items.ToDictionary(item => (ItemId)item.Id, item => item.Count);
         if (services is not null)
         {
-            if (!isCampaign || services.BagOrder is not { } order || order.Length != items.Count ||
+            if (services.BagOrder is not { } order || order.Length != items.Count ||
                 !items.Keys.Select(id => (ushort)id).ToHashSet().SetEquals(order))
                 throw new InvalidDataException("Campaign bag order must contain each saved item exactly once.");
+            if (stacks is not null && !stacks.Select(stack => (ushort)stack.Item).Distinct().SequenceEqual(order))
+                throw new InvalidDataException("Physical BAG order differs from campaign services.");
             items = order.ToDictionary(id => (ItemId)id, id => items[(ItemId)id]);
         }
 
@@ -246,17 +267,23 @@ public sealed partial class TraversalSession
         });
     }
 
-    private void RestoreWrittenMail(SavedCampaignMail mail, bool hasCampaignClock)
+    private void RestoreWrittenMail(SavedCampaignMail mail)
     {
-        if (!hasCampaignClock || GameState.CampaignServices is not { } services ||
-            mail.Party.Length != PartyState.MaxPartySize ||
-            mail.Mailbox.Length != CampaignServicesStateOwner.MailboxCapacity)
-            throw new InvalidDataException("Written mail requires its V9 campaign slots.");
+        if (GameState.CampaignServices is not { } services ||
+            mail.Party is not { Length: PartyState.MaxPartySize } ||
+            mail.Mailbox is not { Length: CampaignServicesStateOwner.MailboxCapacity } ||
+            mail.Party.Concat(mail.Mailbox).All(letter => letter is null))
+            throw new InvalidDataException("Written mail requires campaign slots.");
 
         for (int slot = 0; slot < PartyState.MaxPartySize; slot++)
         {
             if (mail.Party[slot] is { } saved)
-                Party.UpdateSlot(slot, member => member with { HeldMail002 = saved.ToLetter() });
+            {
+                var letter = saved.ToLetter();
+                if (Party.Slots[slot]?.HeldItem != letter.Item || Party.Slots[slot]?.Origin005?.IsEgg == true)
+                    throw new InvalidDataException("Letter and party slot do not match.");
+                Party.UpdateSlot(slot, member => member with { HeldMail002 = letter });
+            }
         }
 
         for (int slot = 0; slot < services.Mailbox.Length; slot++)
@@ -264,16 +291,16 @@ public sealed partial class TraversalSession
     }
 
     private void RestoreMapEntry(
-        GameSaveStateV1 state, CampaignStateV1? campaign, CampaignStateV2? campaignWithClock, bool advanceBerryTime)
+        SavedDomain state, CampaignSaveData? progress, bool advanceBerryTime)
     {
         // EnterMap vuelve a crear los actores y reinicia datos del mapa. Reaplicamos el estado
         // guardado antes de calcular cuánto tiempo pasó fuera del juego.
         EnterMap(restoreStable: true);
         _objects.RestorePersistentState(state.Actors);
         _world.RestorePersistentState(state.World);
-        if (campaign is not null)
-            _world.RestoreSceneState(campaign.Scene);
-        if (campaignWithClock is not null)
+        if (progress?.Opening is { } opening)
+            _world.RestoreSceneState(opening.Scene);
+        if (progress?.Timeline is { } campaignWithClock)
         {
             _world.RestoreSceneStateV2(campaignWithClock.Scene);
             if (advanceBerryTime)
@@ -282,13 +309,13 @@ public sealed partial class TraversalSession
 
         _to = _world.Position;
         _from = _to;
-        if (campaign is null && campaignWithClock is null)
+        if (progress is null)
             _lifecycle = null;
         else
             _lifecycle?.RestoreSettledEntry();
     }
 
-    private static SavedPokemonV1? ToSaved(PartyPokemon? member)
+    private static SavedPokemon? ToSaved(PartyPokemon? member)
     {
         if (member is null)
             return null;
@@ -298,12 +325,12 @@ public sealed partial class TraversalSession
         return new(member.Personality, (ushort)p.Species, p.Level, p.Experience, p.Nature,
             [iv.Hp, iv.Attack, iv.Defense, iv.Speed, iv.SpecialAttack, iv.SpecialDefense],
             [ev.Hp, ev.Attack, ev.Defense, ev.Speed, ev.SpecialAttack, ev.SpecialDefense], p.AbilityId, member.CurrentHp,
-            member.Moves.Select(m => new SavedMoveV1(m.MoveId, m.CurrentPp, m.MaxPp)).ToArray(),
+            member.Moves.Select(m => new SavedMove(m.MoveId, m.CurrentPp, m.MaxPp)).ToArray(),
             member.Status.Condition, member.Status.ToxicCounter, member.Status.SleepTurns, member.Nickname,
             member.HeldItem is { } item ? (ushort)item : null, member.Pokerus);
     }
 
-    internal static PartyPokemon? FromSaved(SavedPokemonV1? m)
+    internal static PartyPokemon? FromSaved(SavedPokemon? m)
     {
         if (m is null)
             return null;

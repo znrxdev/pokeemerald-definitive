@@ -39,7 +39,7 @@ El perfil ejecuta Godot con `--path` hacia `src/Emerald.Godot` y pasa `--save-di
 - [Ciclo de combate](combate.md)
 - [Editar Oldale, depurar un evento y exportar la campaña en el PCK](data-driven.md)
 - [Campaña nativa y Forge](forge.md)
-- [Guardado y restauración](guardado.md)
+- [Guardado y restauración](guardado.md) · [GameSave canónico y migración V1–V17](game-save.md)
 - [Convenciones y deuda técnica](mantenibilidad.md)
 
 ```powershell

@@ -3,28 +3,6 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-/// <summary>Four source-packed word IDs committed by the profile editor.</summary>
-public sealed record EasyChatProfile(ushort First, ushort Second, ushort Third, ushort Fourth)
-{
-    internal ushort[] Words() => [First, Second, Third, Fourth];
-
-    internal static EasyChatProfile FromPhrase(IReadOnlyList<ushort> words)
-    {
-        if (words.Count != 4) throw new InvalidDataException("Expected four Easy Chat profile slots.");
-        var profile = new EasyChatProfile(words[0], words[1], words[2], words[3]);
-        profile.Validate();
-        return profile;
-    }
-
-    internal void Validate()
-    {
-        var words = Words();
-        if (words.All(id => id == EasyChatCatalog.EmptyWord) ||
-            words.Any(id => id != EasyChatCatalog.EmptyWord && !EasyChatCatalog.Original.Words.ContainsKey(id)))
-            throw new InvalidDataException("Invalid confirmed Easy Chat profile.");
-    }
-}
-
 internal sealed record GameSaveStateV8EasyChat(GameSaveStateV6Berries Campaign,
     PokedexSettings? PokedexPreferences, EasyChatProfile Profile);
 internal sealed record GameSaveV8EasyChat(string Format, int SchemaVersion, string Compatibility,
@@ -33,20 +11,9 @@ internal sealed record GameSaveV8EasyChat(string Format, int SchemaVersion, stri
 internal static class CampaignEasyChatSaveCodec
 {
     internal const string Compatibility = "canonical-domain-v8-easy-chat-profile-v1";
-    internal const string ProfileFlag = "FLAG_SYS_CHAT_USED";
 
-    internal static byte[] Encode(TraversalSession session)
-    {
-        var profile = session.GameState.CampaignServices?.EasyChatProfile
-            ?? throw new InvalidDataException("V8 requires a confirmed Easy Chat profile.");
-        var payload = new GameSaveStateV8EasyChat(CampaignBerrySaveCodec.Capture(session),
-            session.GameState.PokedexPreferences, profile);
-        Validate(payload);
-        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV8EasyChat(GameSaveJson.Format, 8,
-            Compatibility, payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
-    }
 
-    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
+    internal static LegacySaveParts Decode(byte[] bytes, JsonElement root)
     {
         var state = root.GetProperty("state");
         GameSaveJson.Shape(state, "campaign pokedexPreferences profile");
@@ -74,7 +41,7 @@ internal static class CampaignEasyChatSaveCodec
             throw new InvalidDataException("Missing V8 campaign or profile owner.");
         CampaignBerrySaveCodec.Validate(payload.Campaign);
         payload.Profile.Validate();
-        if (!payload.Campaign.Domain.World.Flags.Contains(ProfileFlag, StringComparer.Ordinal))
+        if (!payload.Campaign.Domain.World.Flags.Contains(EasyChatProfile.ProfileFlag, StringComparer.Ordinal))
             throw new InvalidDataException("A confirmed profile requires its source flag.");
         if (payload.PokedexPreferences is not {} preferences) return;
         ApplicationGameState.ValidatePokedexPreferences(preferences);

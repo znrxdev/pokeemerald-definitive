@@ -36,7 +36,7 @@ public sealed class Questionnaire002Tests
             Flags=domain.World.Flags.Concat(dex ? ["FLAG_SYS_POKEDEX_GET"]:Array.Empty<string>()).Concat(unlocked ? [Gift]:Array.Empty<string>()).ToArray() } };
         return fresh.CreateGameSaveCandidate(domain,fresh.GameState.PlayerIdentity,services:fresh.CaptureCampaignServices(),
             acquisition:fresh.GameState.CampaignServices!.Acquisition!.Capture(),stacks:fresh.GameState.Inventory.StackSnapshot().ToArray(),
-            campaignBerries:fresh.CaptureCampaignStateV2(),advanceBerryTime:false,pokedexPreferences:fresh.GameState.PokedexPreferences,
+            campaignBerries:fresh.CaptureCampaignTimeline(),advanceBerryTime:false,pokedexPreferences:fresh.GameState.PokedexPreferences,
             questionnaire:answer is null ? null : QuestionnaireAnswer.FromPhrase(answer));
     }
 
@@ -101,7 +101,7 @@ public sealed class Questionnaire002Tests
         Assert.Null(s.GameState.CampaignServices.Questionnaire);
         Assert.Equal(20,s.WorldSnapshot.Vars["VAR_0x8004"]);
         Assert.Equal(rng,s.GameState.RandomState);
-        Assert.NotEqual(12,GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(s)).SchemaVersion);
+        Assert.NotEqual(12,LegacySaveReader.Decode(LegacyFixtureWriter.EncodeHistorical(s)).SchemaVersion);
     }
 
     [Theory]
@@ -150,7 +150,7 @@ public sealed class Questionnaire002Tests
         var after=s.CaptureGameSave();
         Assert.Equal(before.WorldRandom,after.WorldRandom);Assert.Equal(before.Party,after.Party);
         Assert.Equal(before.Money,after.Money);Assert.Equal(before.Inventory.Items,after.Inventory.Items);
-        var encoded=GameSaveIdentityCodec.Encode(s);var decoded=GameSaveIdentityCodec.Decode(encoded);
+        var encoded=LegacyFixtureWriter.EncodeHistorical(s);var decoded=LegacySaveReader.Decode(encoded);
         Assert.Equal(12,decoded.SchemaVersion);
         Assert.Equal(Empty,decoded.Questionnaire!.Words());
         var store=new GameSaveStore(Path.Combine(Path.GetTempPath(),"Questionnaire002",Guid.NewGuid().ToString("N")));
@@ -166,7 +166,7 @@ public sealed class Questionnaire002Tests
     public void V12RejectsInvalidFieldsNestedEnvelopeAndCorruptionEvenWithAnOuterRehash(int attack)
     {
         var s=Session(Password);
-        var node=JsonNode.Parse(GameSaveIdentityCodec.Encode(s))!.AsObject();
+        var node=JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(s))!.AsObject();
         var state=node["state"]!.AsObject();
         switch(attack)
         {
@@ -177,7 +177,7 @@ public sealed class Questionnaire002Tests
             case 4:state["questionnaire"]!.AsObject().Remove("fourth");break;
         }
         node["integritySha256"]=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));
-        Assert.ThrowsAny<Exception>(()=>GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
+        Assert.ThrowsAny<Exception>(()=>LegacySaveReader.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
         Assert.Equal(Password,s.GameState.CampaignServices!.Questionnaire!.Words());
     }
 

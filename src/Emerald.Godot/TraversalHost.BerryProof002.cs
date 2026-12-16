@@ -37,9 +37,12 @@ public partial class TraversalHost
         if(_route102ProofMode is "berry-save" or "berry-time" or "daily-time") TrainerProofKey(Key.F5);
         using var json=JsonDocument.Parse(System.IO.File.ReadAllBytes(SaveFile));
         int schema = json.RootElement.GetProperty("schemaVersion").GetInt32();
-        if (_route102ProofMode == "daily-time" ? schema is not (11 or 13 or 14) : _route102ProofMode == "berry-time" ? schema != 11 : schema is not (6 or 11))
+        var campaign = CanonicalProofState(json).GetProperty("campaign");
+        if (campaign.GetProperty("timeline").ValueKind != JsonValueKind.Object ||
+            (_route102ProofMode is "daily-time" or "berry-time" &&
+             campaign.GetProperty("lastBerryUpdateSeconds").ValueKind != JsonValueKind.Number))
             throw new InvalidDataException("Expected the explicit campaign berry save.");
-        var state=_session.CaptureCampaignStateV2();
+        var state=_session.CaptureCampaignTimeline();
         Directory.CreateDirectory(_evidence!);
         using(var file=System.IO.File.Open(Path.Combine(_evidence!,"berry-persistence.json"),FileMode.CreateNew))
             JsonSerializer.Serialize(file,new{Status="PASS_DIRECTED_COMPONENT_PERSISTENCE",Mode=_route102ProofMode,

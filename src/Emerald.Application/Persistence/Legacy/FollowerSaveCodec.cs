@@ -10,15 +10,7 @@ internal static class FollowerSaveCodec
     private sealed record Payload(JsonElement BaseSave, uint FollowerPersonality);
     private sealed record Envelope(string Format, int SchemaVersion, string Compatibility, Payload State, string IntegritySha256);
 
-    internal static byte[] Encode(byte[] baseSave, uint personality)
-    {
-        using var document = JsonDocument.Parse(baseSave, new() { MaxDepth = GameSaveJson.Options.MaxDepth });
-        var payload = new Payload(document.RootElement, personality);
-        return JsonSerializer.SerializeToUtf8Bytes(
-            new Envelope(GameSaveJson.Format, Version, Compatibility, payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
-    }
-
-    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
+    internal static LegacySaveParts Decode(byte[] bytes, JsonElement root)
     {
         if (root.GetProperty("format").GetString() != GameSaveJson.Format ||
             root.GetProperty("compatibility").GetString() != Compatibility)
@@ -33,7 +25,7 @@ internal static class FollowerSaveCodec
         var envelope = JsonSerializer.Deserialize<Envelope>(bytes, GameSaveJson.Options);
         if (envelope?.State is not { } payload || envelope.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("The follower save failed its integrity check.");
-        var decoded = GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave, GameSaveJson.Options));
+        var decoded = LegacySaveReader.Decode(JsonSerializer.SerializeToUtf8Bytes(payload.BaseSave, GameSaveJson.Options));
         if (!decoded.Domain.Party.Any(member => member?.Personality == payload.FollowerPersonality))
             throw new InvalidDataException("The saved follower is absent from the party.");
         return decoded with { SchemaVersion = Version, FollowerPersonality = payload.FollowerPersonality };

@@ -11,7 +11,7 @@ public sealed class SaveBlockingTests
     {
         const string wildReason = "A wild battle or its input return boundary is unsettled.";
         var session = DeveloperScenarioTests.Create(DeveloperScenarioId.Evolution);
-        var beforeBattle = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
+        var beforeBattle = GameSaveSerializer.Decode(GameSaveSerializer.Encode(session));
         var opponent = TraversalSession.DeveloperOpponents.Single(entry => entry.Species == SpeciesId.Zigzagoon);
         session.StartDeveloperEncounter(opponent);
         Assert.Equal(wildReason, session.SaveBlockedReason);

@@ -122,7 +122,7 @@ public sealed class CampaignSceneTests
     {
         var before = Session(13, 15, Facing.Up, historical: true);
         Assert.Contains("gText_ObtainedTheItem", Talk(before));
-        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(before));
+        var saved = GameSaveSerializer.Decode(GameSaveSerializer.Encode(before));
         var restored = Session(13, 15, Facing.Up).CreateGameSaveCandidate(saved, advanceBerryTime: false);
         Assert.Equal(new[] { Explanation }, Talk(restored));
         Assert.Equal(1, restored.GameState.Inventory.Count(ItemId.Potion));

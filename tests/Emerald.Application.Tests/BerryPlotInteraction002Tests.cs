@@ -29,7 +29,7 @@ public sealed class BerryPlotInteraction002Tests
         var before=original.CaptureGameSave();
         var location=shell.CaptureGameSave();
         var world=location.World with{PlayerName=before.World.PlayerName,PlayerGender=before.World.PlayerGender,Variables=before.World.Variables};
-        var campaign=original.CaptureCampaignStateV2();
+        var campaign=original.CaptureCampaignTimeline();
         if(plantingPlot is {} id) campaign.Scene.BerryPlots[id]=new(3,stage,180,0,0,0,false,100,0);
         return shell.CreateGameSaveCandidate(before with{World=world,Actors=location.Actors},original.GameState.PlayerIdentity,
             services:original.CaptureCampaignServices(),acquisition:original.GameState.CampaignServices!.Acquisition!.Capture(),

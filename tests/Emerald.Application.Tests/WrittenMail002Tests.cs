@@ -234,16 +234,18 @@ public sealed class WrittenMail002Tests
     public void V9RestoresTheWrittenWordsAndAuthorInTheCorrectOwner(bool mailbox)
     {
         var session = WithCarrier();
-        Assert.Equal(7, GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)).SchemaVersion);
+        Assert.Equal(7, LegacySaveReader.Decode(LegacyFixtureWriter.EncodeHistorical(session)).SchemaVersion);
         WriteLetter(session);
         if (mailbox) Assert.True(new CampaignItemServices(session.GameState).TakeHeldMail(0, toMailbox: true).Accepted);
         var domain = session.CaptureGameSave();
-        var encoded = GameSaveIdentityCodec.Encode(session);
-        var data = GameSaveIdentityCodec.Decode(encoded);
+        var encoded = LegacyFixtureWriter.EncodeHistorical(session);
+        var data = LegacySaveReader.Decode(encoded);
         Assert.Equal(9, data.SchemaVersion);
         Assert.Equal(session.GameState.PokedexPreferences, data.PokedexPreferences);
         Assert.Null(data.EasyChatProfile);
-        var candidate = WithCarrier().CreateGameSaveCandidate(data, advanceBerryTime: false);
+        var upgraded = WithCarrier().CreateGameSaveCandidate(data, advanceBerryTime: false);
+        var current = GameSaveSerializer.Decode(GameSaveSerializer.Encode(upgraded));
+        var candidate = WithCarrier().CreateGameSaveCandidate(current, advanceBerryTime: false);
         Assert.Equal(domain.WorldRandom, candidate.CaptureGameSave().WorldRandom);
         Assert.Equal(session.GameState.PlayerIdentity, candidate.GameState.PlayerIdentity);
         var letter = mailbox ? candidate.GameState.CampaignServices!.Mailbox[0] : candidate.Party.Slots[0]!.HeldMail002;
@@ -351,7 +353,7 @@ public sealed class WrittenMail002Tests
     {
         var session = WithCarrier();
         WriteLetter(session);
-        var root = JsonNode.Parse(GameSaveIdentityCodec.Encode(session))!;
+        var root = JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(session))!;
         var payload = root["state"]!;
         switch (mutation)
         {
@@ -362,6 +364,6 @@ public sealed class WrittenMail002Tests
         }
         root["integritySha256"] = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload, GameSaveJson.Options)));
         Assert.Throws<InvalidDataException>(() =>
-            GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(root, GameSaveJson.Options)));
+            LegacySaveReader.Decode(JsonSerializer.SerializeToUtf8Bytes(root, GameSaveJson.Options)));
     }
 }

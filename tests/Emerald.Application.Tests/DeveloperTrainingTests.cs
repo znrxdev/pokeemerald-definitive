@@ -196,7 +196,7 @@ public sealed class DeveloperTrainingTests
 
     private static void AssertPersisted(TraversalSession session, int slot)
     {
-        var save = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
+        var save = GameSaveSerializer.Decode(GameSaveSerializer.Encode(session));
         var loaded = session.CreateGameSaveCandidate(save, advanceBerryTime: false);
         Assert.Equal(JsonSerializer.Serialize(session.Party.Slots[slot]), JsonSerializer.Serialize(loaded.Party.Slots[slot]));
     }

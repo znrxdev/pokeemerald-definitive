@@ -71,7 +71,7 @@ public sealed class ForgeNativeTraversalTests
         Step(current, Facing.Up);
         Assert.Equal(new MapPosition("MAP_FORGE_FIXTURE", 4, 3), current.WorldSnapshot.Position);
 
-        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(current));
+        var saved = GameSaveSerializer.Decode(GameSaveSerializer.Encode(current));
         var loaded = current.CreateGameSaveCandidate(saved, advanceBerryTime: false);
         Assert.Equal(current.WorldSnapshot.Position, loaded.WorldSnapshot.Position);
         Assert.Contains(NativeWorldAdapter.FlagKey("met-guide"), loaded.WorldSnapshot.Flags);
@@ -123,7 +123,7 @@ public sealed class ForgeNativeTraversalTests
         game.Tick(null);
         Assert.Equal(1, game.WorldSnapshot.Vars[variable]);
 
-        var restored = game.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(game)));
+        var restored = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
         Assert.Equal(new MapPosition(map, 2, 2), restored.WorldSnapshot.Position);
         Assert.Equal(1, restored.WorldSnapshot.Vars[variable]);
         Step(restored, Facing.Left);

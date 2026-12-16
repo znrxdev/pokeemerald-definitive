@@ -67,9 +67,9 @@ public sealed class Route103Campaign001Tests
             new TrainerBattleMenu(session.Events!), 30000);
         Assert.Contains("FLAG_RECEIVED_POKEDEX_FROM_BIRCH", session.WorldSnapshot.Flags);
         Assert.Equal(1, session.WorldSnapshot.Vars["VAR_CABLE_CLUB_TUTORIAL_STATE"]);
-        var bytes = GameSaveIdentityCodec.Encode(session);
-        var copy = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(bytes));
-        Assert.Equal(bytes, GameSaveIdentityCodec.Encode(copy));
+        var bytes = GameSaveSerializer.Encode(session);
+        var copy = session.CreateGameSaveCandidate(GameSaveSerializer.Decode(bytes));
+        Assert.Equal(bytes, GameSaveSerializer.Encode(copy));
         for (int i = 0; i < 240; i++) copy.Tick(null);
         Assert.True(lab.Complete(copy));
         Assert.Equal(5, copy.GameState.Inventory.Count(ItemId.PokeBall));
@@ -93,7 +93,7 @@ public sealed class Route103Campaign001Tests
         {
             if (migrationTarget != null && s.Snapshot.Map == "MAP_ROUTE103" && s.SaveBlockedReason is null)
             {
-                var checkpoint = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(s));
+                var checkpoint = GameSaveSerializer.Decode(GameSaveSerializer.Encode(s));
                 var restored = migrationTarget.CreateGameSaveCandidate(checkpoint, advanceBerryTime: false);
                 Assert.Equal(s.WorldSnapshot.Position, restored.WorldSnapshot.Position);
                 Assert.Equal(s.GameState.RandomState, restored.GameState.RandomState);

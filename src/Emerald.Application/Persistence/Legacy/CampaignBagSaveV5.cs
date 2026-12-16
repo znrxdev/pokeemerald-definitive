@@ -3,7 +3,7 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-internal sealed record GameSaveStateV5Bag(GameSaveStateV1 Domain, PlayerTrainerIdentity PlayerIdentity,
+internal sealed record GameSaveStateV5Bag(SavedDomain Domain, PlayerTrainerIdentity PlayerIdentity,
     CampaignStateV1 Campaign, CampaignServicesState Services, CampaignAcquisitionCheckpoint? Acquisition,
     InventoryStack[] BagStacks);
 internal sealed record GameSaveV5Bag(string Format, int SchemaVersion, string Compatibility,
@@ -16,20 +16,7 @@ internal static class CampaignBagSaveCodec
 {
     internal const string Compatibility = "canonical-domain-v5-campaign-bag-stacks-v1";
 
-    internal static byte[] Encode(TraversalSession session)
-    {
-        if (!session.GameState.Inventory.UsesSourcePockets || session.GameState.CampaignServices is not {} owner)
-            throw new InvalidDataException("Physical BAG persistence requires campaign services and source pockets.");
-        var payload = new GameSaveStateV5Bag(session.CaptureGameSave(),
-            session.GameState.PlayerIdentity ?? throw new InvalidDataException("Campaign OTID unavailable."),
-            session.CaptureCampaignState() ?? throw new InvalidDataException("Campaign state unavailable."),
-            session.CaptureCampaignServices(), owner.Acquisition?.Capture(),
-            session.GameState.Inventory.StackSnapshot().ToArray());
-        return JsonSerializer.SerializeToUtf8Bytes(new GameSaveV5Bag(GameSaveJson.Format, 5, Compatibility,
-            payload, GameSaveJson.Digest(payload)), GameSaveJson.Options);
-    }
-
-    internal static DecodedGameSave Decode(byte[] bytes, JsonElement root)
+    internal static LegacySaveParts Decode(byte[] bytes, JsonElement root)
     {
         var state = root.GetProperty("state");
         GameSaveJson.Shape(state, "domain playerIdentity campaign services acquisition bagStacks");
@@ -51,7 +38,7 @@ internal static class CampaignBagSaveCodec
         if (value?.State is not { Domain: not null, PlayerIdentity: not null, Campaign: not null,
             Services: not null, BagStacks: not null } payload || value.IntegritySha256 != GameSaveJson.Digest(payload))
             throw new InvalidDataException("Missing or invalid physical BAG payload.");
-        CampaignServicesSaveCodec.ValidateWalda(payload.Services, payload.PlayerIdentity);
+        GameSaveValidation.ValidateWalda(payload.Services, payload.PlayerIdentity);
         if (!payload.BagStacks.Select(stack => (ushort)stack.Item).Distinct().SequenceEqual(payload.Services.BagOrder))
             throw new InvalidDataException("Physical BAG order differs from the campaign service order.");
         CampaignSaveCodec.Validate(payload.Campaign, payload.Domain);

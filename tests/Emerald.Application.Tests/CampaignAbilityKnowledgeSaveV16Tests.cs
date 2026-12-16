@@ -43,7 +43,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
     }
 
     private static byte[] Envelope(TraversalSession session) =>
-        CampaignAbilityKnowledgeCodec.Encode(CampaignBerrySaveCodec.Encode(session), session);
+        LegacyFixtureWriter.EncodeV16(LegacyFixtureWriter.EncodeV6(session), session);
 
     private static JsonObject Node(byte[] bytes) => JsonNode.Parse(bytes)!.AsObject();
 
@@ -63,7 +63,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
 
     private static void Rejected(byte[] bytes)
     {
-        var error = Record.Exception(() => GameSaveIdentityCodec.Decode(bytes));
+        var error = Record.Exception(() => LegacySaveReader.Decode(bytes));
         Assert.NotNull(error);
         Assert.True(error is InvalidDataException or JsonException or FormatException or OverflowException,
             "Expected a controlled save validation rejection, got " + error);
@@ -88,22 +88,22 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         if (version >= 11) session.Events!.ClockState.Configure(0, 0);
         switch (version)
         {
-            case 1: return GameSaveJson.Encode(session.CaptureGameSave());
-            case 2: return IndependentEnvelope(2, GameSaveIdentityCodec.V2Compatibility,
+            case 1: return LegacyFixtureWriter.EncodeV1(session.CaptureGameSave());
+            case 2: return IndependentEnvelope(2, LegacySaveReader.V2Compatibility,
                 new GameSaveStateV2Identity(session.CaptureGameSave(), session.GameState.PlayerIdentity!));
-            case 3: return CampaignServicesSaveCodec.Encode(session, session.CaptureGameSave());
-            case 4: return CampaignAcquisitionSaveCodec.Encode(session);
-            case 5: return CampaignBagSaveCodec.Encode(session);
-            case 6: return CampaignBerrySaveCodec.Encode(session);
-            case 7: return CampaignPokedexSaveCodec.Encode(session);
+            case 3: return LegacyFixtureWriter.EncodeV3(session, session.CaptureGameSave());
+            case 4: return LegacyFixtureWriter.EncodeV4(session);
+            case 5: return LegacyFixtureWriter.EncodeV5(session);
+            case 6: return LegacyFixtureWriter.EncodeV6(session);
+            case 7: return LegacyFixtureWriter.EncodeV7(session);
             case 8:
-                var campaign = CampaignBerrySaveCodec.Capture(session);
+                var campaign = LegacyFixtureWriter.CaptureBerries(session);
                 campaign = campaign with
                 {
                     Domain = campaign.Domain with
                     {
                         World = campaign.Domain.World with
-                        { Flags = campaign.Domain.World.Flags.Append(CampaignEasyChatSaveCodec.ProfileFlag).Distinct().ToArray() }
+                        { Flags = campaign.Domain.World.Flags.Append(EasyChatProfile.ProfileFlag).Distinct().ToArray() }
                     }
                 };
                 return IndependentEnvelope(8, CampaignEasyChatSaveCodec.Compatibility,
@@ -111,15 +111,15 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
                         new(533, 65535, 65535, 65535)));
             case 9:
                 AddMailboxLetter(session);
-                return CampaignWrittenMailCodec.Encode(session);
-            case 10: return CampaignRegisteredItemCodec.Encode(session);
-            case 11: return CampaignBerryTimeCodec.Encode(BaseForVersion(10, session), 0);
-            case 12: return CampaignQuestionnaireCodec.Encode(BaseForVersion(11, session), new(533, 65535, 65535, 65535));
-            case 13: return CampaignDailyCodec.Encode(BaseForVersion(12, session), session.GameState.DailyState!);
-            case 14: return CampaignTelevisionCodec.Encode(BaseForVersion(13, session), session.GameState.Television!);
+                return LegacyFixtureWriter.EncodeV9(session);
+            case 10: return LegacyFixtureWriter.EncodeV10(session);
+            case 11: return LegacyFixtureWriter.EncodeV11(BaseForVersion(10, session), 0);
+            case 12: return LegacyFixtureWriter.EncodeV12(BaseForVersion(11, session), new(533, 65535, 65535, 65535));
+            case 13: return LegacyFixtureWriter.EncodeV13(BaseForVersion(12, session), session.GameState.DailyState!);
+            case 14: return LegacyFixtureWriter.EncodeV14(BaseForVersion(13, session), session.GameState.Television!);
             case 15:
                 session.Party.Add(Member(99, exact: 2));
-                return CampaignEvolutionCodec.Encode(BaseForVersion(14, session), session);
+                return LegacyFixtureWriter.EncodeV15(BaseForVersion(14, session), session);
             default: throw new ArgumentOutOfRangeException(nameof(version));
         }
     }
@@ -145,11 +145,11 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
             session.Party.Add(boxed);
         }
         byte[] baseSave = BaseForVersion(version, session);
-        var previous = GameSaveIdentityCodec.Decode(baseSave);
+        var previous = LegacySaveReader.Decode(baseSave);
         Assert.Equal(version, previous.SchemaVersion);
         var expected = new[] { new SavedAbilityKnowledge(10, 3), new SavedAbilityKnowledge(11, 4) };
-        byte[] bytes = CampaignAbilityKnowledgeCodec.Encode(baseSave, session);
-        var decoded = GameSaveIdentityCodec.Decode(bytes);
+        byte[] bytes = LegacyFixtureWriter.EncodeV16(baseSave, session);
+        var decoded = LegacySaveReader.Decode(bytes);
         Assert.Equal(16, decoded.SchemaVersion);
         Assert.Equal(expected, decoded.AbilityKnowledge);
         Assert.Equal(JsonSerializer.Serialize(previous with { SchemaVersion = 16, AbilityKnowledge = expected }),
@@ -167,13 +167,13 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         var session = New();
         session.Party.Add(Member(10, exact: 0));
         session.Party.Add(Member(12, level: 10)); // Unproven cocoon remains unknown.
-        var baseSave = CampaignRegisteredItemCodec.Encode(session);
-        baseSave = CampaignDailyCodec.Encode(baseSave, session.GameState.DailyState!);
-        baseSave = CampaignTelevisionCodec.Encode(baseSave, session.GameState.Television!);
-        byte[] expected = CampaignEvolutionCodec.Encode(baseSave, session);
-        Assert.Empty(CampaignAbilityKnowledgeCodec.Capture(session));
-        Assert.Equal(expected, GameSaveIdentityCodec.Encode(session));
-        var decoded = GameSaveIdentityCodec.Decode(expected);
+        var baseSave = LegacyFixtureWriter.EncodeV10(session);
+        baseSave = LegacyFixtureWriter.EncodeV13(baseSave, session.GameState.DailyState!);
+        baseSave = LegacyFixtureWriter.EncodeV14(baseSave, session.GameState.Television!);
+        byte[] expected = LegacyFixtureWriter.EncodeV15(baseSave, session);
+        Assert.Empty(SavedAbilityMasks.Capture(session));
+        Assert.Equal(expected, LegacyFixtureWriter.EncodeHistorical(session));
+        var decoded = LegacySaveReader.Decode(expected);
         Assert.Equal(15, decoded.SchemaVersion);
         Assert.Null(decoded.AbilityKnowledge);
         var restored = session.CreateGameSaveCandidate(decoded, advanceBerryTime: false);
@@ -182,8 +182,8 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         Assert.Null(restored.Party.Slots[1]!.AbilitySlot105);
         Assert.Null(restored.Party.Slots[1]!.AbilitySlotMask107);
         Assert.Null(EvolutionRules.PrepareByLevel(restored.Party.Slots[1]!, 9));
-        Assert.Equal(expected, GameSaveIdentityCodec.Encode(restored));
-        Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec.Encode(expected, restored));
+        Assert.Equal(expected, LegacyFixtureWriter.EncodeHistorical(restored));
+        Assert.Throws<InvalidDataException>(() => LegacyFixtureWriter.EncodeV16(expected, restored));
     }
 
     [Fact]
@@ -191,9 +191,9 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
     {
         var session = New();
         session.Party.Add(Member(10, mask: 3));
-        byte[] baseSave = CampaignSaveCodec.Encode(session, session.CaptureGameSave());
-        byte[] bytes = CampaignAbilityKnowledgeCodec.Encode(baseSave, session);
-        var decoded = GameSaveIdentityCodec.Decode(bytes);
+        byte[] baseSave = LegacyFixtureWriter.EncodeV2(session, session.CaptureGameSave());
+        byte[] bytes = LegacyFixtureWriter.EncodeV16(baseSave, session);
+        var decoded = LegacySaveReader.Decode(bytes);
         Assert.Equal(16, decoded.SchemaVersion);
         Assert.NotNull(decoded.Campaign);
         Assert.Equal(new[] { new SavedAbilityKnowledge(10, 3) }, decoded.AbilityKnowledge);
@@ -204,7 +204,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
     {
         var session = Sample();
         session.Party.Add(Member(13, species: 265, ability: 0));
-        var decoded = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
+        var decoded = GameSaveSerializer.Decode(GameSaveSerializer.Encode(session));
         var restored = session.CreateGameSaveCandidate(decoded, advanceBerryTime: false);
         Assert.Equal((ushort)0, restored.Party.Slots[2]!.Pokemon.AbilityId);
         Assert.Null(restored.Party.Slots[2]!.AbilitySlot105);
@@ -227,9 +227,10 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         storage.PlaceFromPc(new(2, 11), cocoon);
         storage.SelectBox(2);
         var random = session.GameState.RandomState;
-        byte[] bytes = GameSaveIdentityCodec.Encode(session);
-        Assert.Equal(16, GameSaveIdentityCodec.Decode(bytes).SchemaVersion);
-        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(bytes), advanceBerryTime: false);
+        byte[] bytes = GameSaveSerializer.Encode(session);
+        using var document = JsonDocument.Parse(bytes);
+        Assert.Equal(GameSave.CurrentSchema, document.RootElement.GetProperty("schemaVersion").GetInt32());
+        var restored = session.CreateGameSaveCandidate(GameSaveSerializer.Decode(bytes), advanceBerryTime: false);
         var restoredStorage = restored.GameState.CampaignServices!.Storage;
         var boxed = restoredStorage.Get(new(2, 11))!;
         Assert.Equal(2, restoredStorage.CurrentBox);
@@ -255,15 +256,15 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
     {
         var session = Sample();
         session.Party.Add(Member(13, exact: 2));
-        byte[] baseSave = CampaignEvolutionCodec.Encode(CampaignBerrySaveCodec.Encode(session), session);
-        var previous = GameSaveIdentityCodec.Decode(baseSave);
+        byte[] baseSave = LegacyFixtureWriter.EncodeV15(LegacyFixtureWriter.EncodeV6(session), session);
+        var previous = LegacySaveReader.Decode(baseSave);
         var candidate = session.CreateGameSaveCandidate(previous, advanceBerryTime: false);
         var rows = new[] { new SavedAbilityKnowledge(10, 3), new SavedAbilityKnowledge(11, 4) };
         var party = candidate.Party;
         var storage = candidate.GameState.CampaignServices!.Storage;
         var random = candidate.GameState.RandomState;
         var exact = candidate.Party.Slots[2];
-        CampaignAbilityKnowledgeCodec.Restore(candidate, rows);
+        SavedAbilityMasks.Restore(candidate, rows);
         Assert.Same(party, candidate.Party);
         Assert.Same(storage, candidate.GameState.CampaignServices.Storage);
         Assert.Equal((byte)3, candidate.Party.Slots[0]!.AbilitySlotMask107);
@@ -274,7 +275,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         Assert.Equal((byte)2, candidate.Party.Slots[2]!.AbilitySlot105);
         Assert.Equal(random, candidate.GameState.RandomState);
         string before = JsonSerializer.Serialize(candidate.Party.Slots) + JsonSerializer.Serialize(storage.Snapshot());
-        CampaignAbilityKnowledgeCodec.Restore(candidate, rows);
+        SavedAbilityMasks.Restore(candidate, rows);
         Assert.Equal(before, JsonSerializer.Serialize(candidate.Party.Slots) + JsonSerializer.Serialize(storage.Snapshot()));
         Assert.Equal(random, candidate.GameState.RandomState);
     }
@@ -410,9 +411,9 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
     {
         var session = New();
         session.Party.Add(Member(10, mask: 1, exact: 0));
-        byte[] baseSave = CampaignEvolutionCodec.Encode(CampaignBerrySaveCodec.Encode(session), session);
-        byte[] bytes = CampaignAbilityKnowledgeCodec.Encode(baseSave, session);
-        var decoded = GameSaveIdentityCodec.Decode(bytes);
+        byte[] baseSave = LegacyFixtureWriter.EncodeV15(LegacyFixtureWriter.EncodeV6(session), session);
+        byte[] bytes = LegacyFixtureWriter.EncodeV16(baseSave, session);
+        var decoded = LegacySaveReader.Decode(bytes);
         Assert.Equal(new[] { new SavedAbilitySlot(10, 0) }, decoded.AbilitySlots);
         Rejected(Alter(bytes, root => root["state"]!["abilityKnowledge107"]![0]!["mask"] = 4));
         var restored = session.CreateGameSaveCandidate(decoded, advanceBerryTime: false);
@@ -424,12 +425,12 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
     public void StaleBaseAndDuplicateOwnedIdentitiesCannotAcquireKnowledge()
     {
         var session = Sample();
-        byte[] oldBase = CampaignBerrySaveCodec.Encode(session);
+        byte[] oldBase = LegacyFixtureWriter.EncodeV6(session);
         session.Party.SetSlot(0, Member(10, species: 269, ability: 19, mask: 3));
-        Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec.Encode(oldBase, session));
+        Assert.Throws<InvalidDataException>(() => LegacyFixtureWriter.EncodeV16(oldBase, session));
         session.Party.SetSlot(0, Member(10, mask: 3));
         session.GameState.CampaignServices!.Storage.PlaceFromPc(new(3, 3), Member(10));
-        Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec.Capture(session));
+        Assert.Throws<InvalidDataException>(() => SavedAbilityMasks.Capture(session));
     }
 
     [Fact]
@@ -437,23 +438,23 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
     {
         var session = New();
         session.Party.Add(Member(10, exact: 0, mask: 1));
-        byte[] oldBase = CampaignEvolutionCodec.Encode(CampaignBerrySaveCodec.Encode(session), session);
+        byte[] oldBase = LegacyFixtureWriter.EncodeV15(LegacyFixtureWriter.EncodeV6(session), session);
         session.Party.SetSlot(0, Member(10, exact: 2, mask: 4));
-        Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec.Encode(oldBase, session));
+        Assert.Throws<InvalidDataException>(() => LegacyFixtureWriter.EncodeV16(oldBase, session));
     }
 
     [Fact]
     public void InvalidLastPcRowLeavesEarlierPartyAndPcMembersAndOwnersUntouched()
     {
         var source = Sample();
-        var candidate = source.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(
-            CampaignBerrySaveCodec.Encode(source)), advanceBerryTime: false);
+        var candidate = source.CreateGameSaveCandidate(LegacySaveReader.Decode(
+            LegacyFixtureWriter.EncodeV6(source)), advanceBerryTime: false);
         var party = candidate.Party;
         var storage = candidate.GameState.CampaignServices!.Storage;
         var beforeParty = party.Slots[0];
         var beforeBox = storage.Get(new(2, 11));
         var random = candidate.GameState.RandomState;
-        Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec.Restore(candidate,
+        Assert.Throws<InvalidDataException>(() => SavedAbilityMasks.Restore(candidate,
             [new(10, 3), new(11, 8)]));
         Assert.Same(party, candidate.Party);
         Assert.Same(storage, candidate.GameState.CampaignServices.Storage);
@@ -461,9 +462,9 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         Assert.Same(beforeBox, storage.Get(new(2, 11)));
         Assert.Equal(2, storage.CurrentBox);
         Assert.Equal(random, candidate.GameState.RandomState);
-        Assert.Empty(CampaignAbilityKnowledgeCodec.Capture(candidate));
-        CampaignAbilityKnowledgeCodec.Restore(candidate, [new(10, 3), new(11, 4)]);
-        Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec.Restore(candidate,
+        Assert.Empty(SavedAbilityMasks.Capture(candidate));
+        SavedAbilityMasks.Restore(candidate, [new(10, 3), new(11, 4)]);
+        Assert.Throws<InvalidDataException>(() => SavedAbilityMasks.Restore(candidate,
             [new(10, 7), new(11, 4)]));
         Assert.Equal((byte)3, candidate.Party.Slots[0]!.AbilitySlotMask107);
         Assert.Equal((byte)4, storage.Get(new(2, 11))!.AbilitySlotMask107);
@@ -480,15 +481,15 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         for (int box = 0; box < PokemonStorageRules.BoxCount; box++)
             for (int position = 0; position < PokemonStorageRules.BoxSize; position++)
                 storage.PlaceFromPc(new(box, position), Member(personality++, mask: 4));
-        Assert.Equal(426, CampaignAbilityKnowledgeCodec.Capture(session).Count);
+        Assert.Equal(426, SavedAbilityMasks.Capture(session).Count);
         var random = session.GameState.RandomState;
         byte[] bytes = Envelope(session);
-        var decoded = GameSaveIdentityCodec.Decode(bytes);
+        var decoded = LegacySaveReader.Decode(bytes);
         var rows = Assert.IsType<SavedAbilityKnowledge[]>(decoded.AbilityKnowledge);
         Assert.Equal(426, rows.Length);
         Assert.Equal(Enumerable.Range(1, 426).Select(value => (uint)value), rows.Select(row => row.Personality));
         var restored = session.CreateGameSaveCandidate(decoded, advanceBerryTime: false);
-        Assert.Equal(426, CampaignAbilityKnowledgeCodec.Capture(restored).Count);
+        Assert.Equal(426, SavedAbilityMasks.Capture(restored).Count);
         Assert.Equal(random, restored.GameState.RandomState);
         Rejected(Alter(bytes, root => root["state"]!["abilityKnowledge107"]!.AsArray().Add(
             new JsonObject { ["personality"] = 9999, ["mask"] = 3 })));
@@ -499,7 +500,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
     {
         var session = Sample();
         AddMailboxLetter(session);
-        byte[] bytes = CampaignAbilityKnowledgeCodec.Encode(BaseForVersion(15, session), session);
+        byte[] bytes = LegacyFixtureWriter.EncodeV16(BaseForVersion(15, session), session);
         Assert.Equal(40, GameSaveJson.Options.MaxDepth);
         Assert.Equal(2 * 1024 * 1024, GameSaveJson.MaximumBytes);
         using var document = JsonDocument.Parse(bytes, new() { MaxDepth = 40 });
@@ -509,7 +510,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
             Assert.Equal(version, layer.GetProperty("schemaVersion").GetInt32());
             if (version != 9) layer = layer.GetProperty("state").GetProperty("baseSave");
         }
-        var decoded = GameSaveIdentityCodec.Decode(bytes);
+        var decoded = LegacySaveReader.Decode(bytes);
         Assert.NotNull(decoded.AbilitySlots);
         Assert.NotNull(decoded.WrittenMail);
         Assert.NotNull(decoded.Questionnaire);
@@ -521,7 +522,7 @@ public sealed class CampaignAbilityKnowledgeSaveV16Tests
         Array.Fill(oversized, (byte)' ');
         bytes.CopyTo(oversized, 0);
         Rejected(oversized);
-        Assert.Throws<InvalidDataException>(() => CampaignAbilityKnowledgeCodec.Encode(oversized, session));
+        Assert.Throws<InvalidDataException>(() => LegacyFixtureWriter.EncodeV16(oversized, session));
         var root = Node(bytes);
         JsonNode deep = JsonValue.Create(3)!;
         for (int i = 0; i < 41; i++) deep = new JsonArray(deep);

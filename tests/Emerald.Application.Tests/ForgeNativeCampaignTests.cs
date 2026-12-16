@@ -190,7 +190,7 @@ public sealed class ForgeNativeCampaignTests
         Assert.Equal(bagFull ? ushort.MaxValue : 1, game.GameState.Inventory.Count(ItemId.GreatBall));
         Assert.Equal(new MapPosition(map.Id, x, 3), game.WorldSnapshot.Position);
 
-        var restored = game.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(game)));
+        var restored = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
         Assert.Equal(1, restored.WorldSnapshot.Vars[NativeWorldAdapter.VariableKey("garden-stage")]);
         Assert.Contains(NativeWorldAdapter.FlagKey("trial-finished"), restored.WorldSnapshot.Flags);
         Assert.Equal("notice", Assert.Single(restored.Actors).LocalId);
@@ -381,7 +381,7 @@ public sealed class ForgeNativeCampaignTests
         Assert.Equal((byte)ItemId.MasterBall, caught.Origin005!.BallId);
         Assert.Contains(caught.Moves, move => (MoveId)move.MoveId == MoveId.Yawn);
         Wait(session, () => session.SaveBlockedReason is null);
-        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)));
+        var restored = session.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(session)));
         Assert.Equal(at, restored.WorldSnapshot.Position);
         Assert.Contains(restored.Party.Slots, member => member?.Personality == caught.Personality);
 

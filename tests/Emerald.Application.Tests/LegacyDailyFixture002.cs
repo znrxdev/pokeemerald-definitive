@@ -18,7 +18,7 @@ internal static class LegacyDailyFixture002
         domain=domain with{World=domain.World with{Variables=variables},WorldRandom=new(rng.A,rng.B,rng.C,rng.Counter,rng.Stream)};
         return session.CreateGameSaveCandidate(domain,session.GameState.PlayerIdentity,services:session.CaptureCampaignServices(),
             acquisition:session.GameState.CampaignServices!.Acquisition!.Capture(),stacks:session.GameState.Inventory.StackSnapshot().ToArray(),
-            campaignBerries:session.CaptureCampaignStateV2(),advanceBerryTime:false,
+            campaignBerries:session.CaptureCampaignTimeline(),advanceBerryTime:false,
             pokedexPreferences:session.GameState.PokedexPreferences,registeredKeyItem:session.GameState.RegisteredKeyItem);
     }
 }

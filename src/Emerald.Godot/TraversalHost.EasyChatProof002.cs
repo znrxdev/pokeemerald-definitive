@@ -218,8 +218,8 @@ public partial class TraversalHost
                 !_profileProofPhotos002.Contains("profile-field-phrase")))
             throw new InvalidOperationException("Profile save, source dialogue or unrelated owners diverged.");
         using var save = JsonDocument.Parse(System.IO.File.ReadAllBytes(SaveFile));
-        if (save.RootElement.GetProperty("schemaVersion").GetInt32() != 8)
-            throw new InvalidOperationException("Expected the explicit Easy Chat save version.");
+        if (CanonicalProofState(save).GetProperty("campaign").GetProperty("easyChatProfile").ValueKind != JsonValueKind.Object)
+            throw new InvalidOperationException("Missing easyChatProfile in the campaign save.");
         using var file = System.IO.File.Open(Path.Combine(_evidence!, "easy-chat-profile-result002.json"), FileMode.CreateNew);
         JsonSerializer.Serialize(file, new
         {

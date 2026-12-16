@@ -5,6 +5,8 @@ description: Diseña o refactoriza contratos C# entre dominio, sesiones y Godot.
 
 # Arquitectura y persistencia
 
+- Amplía [GameSave](../../../docs/development/game-save.md) por composición. Mantén una única ruta de escritura, sin encadenar documentos. Para cambiar el esquema conserva muestras independientes del lector histórico y prueba la migración en memoria, la publicación explícita y la segunda carga.
+
 - La [auditoría de Application](../../../docs/development/application-audit.md) identifica los propietarios de cada transición. Si cambias el flujo posterior al combate, comprueba que completar y cancelar liberan la entrada y la vista de resultado juntas. Al renombrar una propiedad serializada verifica la clave JSON y las huellas de las versiones anteriores.
 
 - Separa posición representada, navegación y ocupación. Un NPC colocado por un evento en terreno local bloqueado conserva su dueño de escena y recupera ocupación al llegar a suelo válido. Verifica el rechazo de destinos y la recuperación al completar o cancelar. El jugador y los NPC ambientales conservan las reglas ordinarias.

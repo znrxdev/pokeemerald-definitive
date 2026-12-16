@@ -24,10 +24,11 @@ public sealed class CampaignTelevision002Tests
         // Retained independent seed1 / R68 daily segment; TV clear uses no RNG.
         Assert.Equal(2116835178u,s.GameState.DailyState!.DailySeed);
         var random=s.GameState.RandomState;
-        var raw=GameSaveIdentityCodec.Encode(s);var saved=GameSaveIdentityCodec.Decode(raw);
-        Assert.Equal(14,saved.SchemaVersion);Assert.NotNull(saved.Television);
+        var raw=GameSaveSerializer.Encode(s);var saved=GameSaveSerializer.Decode(raw);
+        Assert.NotNull(saved.Campaign!.Television);
+        Assert.NotNull(saved.Campaign.DailyState);
         using var document=JsonDocument.Parse(raw);
-        Assert.Equal(13,document.RootElement.GetProperty("state").GetProperty("baseSave").GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(GameSave.CurrentSchema, document.RootElement.GetProperty("schemaVersion").GetInt32());
         var clone=s.CreateGameSaveCandidate(saved,advanceBerryTime:false);
         Assert.Equal(random,clone.GameState.RandomState);Assert.All(clone.GameState.Television!.Shows,Assert.Null);
         Assert.Equal(s.GameState.PlayerIdentity,clone.GameState.PlayerIdentity);
@@ -99,8 +100,9 @@ public sealed class CampaignTelevision002Tests
         s.GameState.Television=null;string before=JsonSerializer.Serialize(s.CaptureGameSave());host=60;
         Assert.False(s.ProcessBerryTime());Assert.Contains("TV",s.TimeUpdateBlockedReason);
         Assert.Equal(before,JsonSerializer.Serialize(s.CaptureGameSave()));
-        var decoded=GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(s));
-        Assert.Equal(13,decoded.SchemaVersion);Assert.Null(decoded.Television);
+        var decoded=GameSaveSerializer.Decode(GameSaveSerializer.Encode(s));
+        Assert.NotNull(decoded.Campaign!.DailyState);
+        Assert.Null(decoded.Campaign.Television);
         Assert.Equal(133,decoded.Domain.World.Variables["VAR_DAILY_PICKED_BERRIES"]);
     }
     [Theory]
@@ -132,7 +134,7 @@ public sealed class CampaignTelevision002Tests
     public void InvalidV14CannotAdoptAnInventedOrPartiallyValidTvOwner(int mutation)
     {
         var s=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(s);
-        var node=JsonNode.Parse(GameSaveIdentityCodec.Encode(s))!.AsObject();var state=node["state"]!.AsObject();
+        var node=JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(s))!.AsObject();var state=node["state"]!.AsObject();
         switch(mutation)
         {
             case 0:state["television"]!["contract"]="invented";break;
@@ -147,7 +149,7 @@ public sealed class CampaignTelevision002Tests
                 unchecked((ushort)s.GameState.PlayerIdentity!.OriginalTrainerId),"OTHER",2,NumberOne:new(5,20)),GameSaveJson.Options);break;
         }
         node["integritySha256"]=Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(state,GameSaveJson.Options)));
-        Assert.ThrowsAny<Exception>(()=>GameSaveIdentityCodec.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
+        Assert.ThrowsAny<Exception>(()=>LegacySaveReader.Decode(JsonSerializer.SerializeToUtf8Bytes(node,GameSaveJson.Options)));
         Assert.All(s.GameState.Television!.Shows,Assert.Null);
     }
 }

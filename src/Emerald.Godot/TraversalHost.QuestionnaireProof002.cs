@@ -152,7 +152,8 @@ public partial class TraversalHost
     {
         string hash=ProfileProofSaveHash002();
         using var save=JsonDocument.Parse(System.IO.File.ReadAllBytes(SaveFile));
-        if(save.RootElement.GetProperty("schemaVersion").GetInt32()!=12||read!=(hash==_questionnaireInput002)||
+        if(CanonicalProofState(save).GetProperty("campaign").GetProperty("questionnaire").ValueKind != JsonValueKind.Object ||
+            read!=(hash==_questionnaireInput002)||
             read&&!_questionnaireReadCancelled002||!read&&(!_questionnaireDialogues002.Contains("Questionnaire_Text_YouKnowThoseWordsGift")||
             !_questionnaireDialogues002.Contains("Questionnaire_Text_YouCanAccessMysteryGift")))
             throw new InvalidOperationException("Questionnaire save or source dialogue evidence is incomplete.");

@@ -35,7 +35,7 @@ public sealed class SoakEncounter002Tests
             { World=domain.World with { Flags=domain.World.Flags.Append("FLAG_SYS_POKEDEX_GET").ToArray() } },
             state.PlayerIdentity,services:world.CaptureCampaignServices(),
             acquisition:acquisition.Capture(),stacks:state.Inventory.StackSnapshot().ToArray(),
-            campaignBerries:world.CaptureCampaignStateV2(),advanceBerryTime:false);
+            campaignBerries:world.CaptureCampaignTimeline(),advanceBerryTime:false);
         state=world.GameState;
         var session=new EncounterBattleSession("soak-capture",state,wild,new(0,1),captureAllowed:true);
         var soaked=session.Submit(new(session.Id,session.Revision,EncounterActionKind.Move,Move:MoveId.Soak));

@@ -544,7 +544,7 @@ public partial class TraversalHost
                 TrainerProofKey(Key.Up);TrainerProofKey(Key.Z);break;
             case 12:
                 if(_sourceSave008==SourceSavePhase.Writing||_sourceSounds005?.CuesBusy005==true)return;
-                if(_sourceSave008!=SourceSavePhase.Success)throw new InvalidDataException("Original SAVE failed to publish V7.");
+                if(_sourceSave008!=SourceSavePhase.Success)throw new InvalidDataException("Original SAVE failed to commit.");
                 CapturePokedexProof002("preferences-write-saved",null);
                 TrainerProofKey(Key.Z);break;
             default:
@@ -564,10 +564,9 @@ public partial class TraversalHost
             if(PersistentFingerprint(_session)!=_pokedexProofDomain002)
                 throw new InvalidDataException("Preferences navigation changed the campaign domain or RNG.");
             using var document=JsonDocument.Parse(File.ReadAllBytes(SaveFile));
-            if(document.RootElement.GetProperty("schemaVersion").GetInt32()!=7||
-                document.RootElement.GetProperty("compatibility").GetString()!="canonical-domain-v7-pokedex-preferences-v1"||
+            if(CanonicalProofState(document).GetProperty("campaign").GetProperty("pokedexPreferences").ValueKind != JsonValueKind.Object ||
                 _session.GameState.PokedexPreferences is not {Mode:PokedexMode.Regional,Order:PokedexOrder.Alphabetical})
-                throw new InvalidDataException("Explicit V7 preferences did not survive the tested boundary.");
+                throw new InvalidDataException("Pokédex preferences did not survive the tested boundary.");
             using var output=File.Open(Path.Combine(_evidence!,"pokedex-preferences002-result.json"),FileMode.CreateNew);
             JsonSerializer.Serialize(output,new
             {

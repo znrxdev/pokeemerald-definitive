@@ -159,8 +159,8 @@ public partial class TraversalHost
                 throw new InvalidOperationException("The native Surf graphics or effect phases were not presented.");
             TrainerProofKey(Key.F5);
             using var document = JsonDocument.Parse(System.IO.File.ReadAllBytes(SaveFile));
-            if (document.RootElement.GetProperty("schemaVersion").GetInt32() != 6)
-                throw new InvalidDataException("Surf must persist through the existing V6 schema.");
+            if (CanonicalProofState(document).GetProperty("campaign").GetProperty("timeline").ValueKind != JsonValueKind.Object)
+                throw new InvalidDataException("Missing timeline in the campaign save.");
         }
         Directory.CreateDirectory(_evidence!);
         using (var file = System.IO.File.Open(Path.Combine(_evidence!, "surf.json"), FileMode.CreateNew))

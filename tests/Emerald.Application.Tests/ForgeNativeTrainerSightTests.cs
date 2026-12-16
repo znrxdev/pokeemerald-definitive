@@ -47,7 +47,7 @@ public sealed class ForgeNativeTrainerSightTests
         Assert.Contains(DefeatFlag, session.WorldSnapshot.Flags);
         Assert.Equal(1, events.Snapshot.ReleaseCount);
 
-        var restored = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)));
+        var restored = session.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(session)));
         Assert.Contains(DefeatFlag, restored.WorldSnapshot.Flags);
         Assert.Contains(restored.Actors, actor => actor is { LocalId: "lookout", X: 4, Y: 4 });
         var settled = restored.GameState.RandomState;
@@ -208,11 +208,15 @@ public sealed class ForgeNativeTrainerSightTests
         var trainer = project.Trainers![0];
         trainer.Party[0] = trainer.Party[0] with { Level = 22 };
         var session = Start(project);
-        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
-        var campaign = saved.CampaignBerries!;
+        var saved = GameSaveSerializer.Decode(GameSaveSerializer.Encode(session));
+        var campaign = saved.Campaign!;
+        var timeline = campaign.Timeline!;
         session = session.CreateGameSaveCandidate(saved with
         {
-            CampaignBerries = campaign with { Scene = campaign.Scene with { Respawn = "HEAL_LOCATION_OLDALE_TOWN" } }
+            Campaign = campaign with
+            {
+                Timeline = timeline with { Scene = timeline.Scene with { Respawn = "HEAL_LOCATION_OLDALE_TOWN" } }
+            }
         });
         for (int slot = 1; slot < PartyState.MaxPartySize; slot++) session.Party.SetSlot(slot, null);
         session.Party.UpdateSlot(0, member => member with

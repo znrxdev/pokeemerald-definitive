@@ -199,13 +199,16 @@ public sealed class FollowerTests
             var session = Create();
             var identity = session.Party.Active!.Personality;
             var store = new GameSaveStore(directory.FullName);
-            Assert.True(store.Save("older.json", session).Success);
+            File.WriteAllBytes(Path.Combine(directory.FullName, "older.json"), LegacyFixtureWriter.EncodeHistorical(session));
+            Assert.True(store.Save("without-follower.json", session).Success);
+            var without = GameSaveSerializer.Decode(File.ReadAllBytes(Path.Combine(directory.FullName, "without-follower.json")));
+            Assert.Null(without.FollowerPersonality);
             session.SetFollower(identity);
             session.Party.SwapSlots(0, 1);
             Walk(session, Facing.Right);
             var saved = store.Save("follower.json", session);
             Assert.True(saved.Success, saved.Reason);
-            Assert.Contains("V17", saved.Reason);
+            Assert.Contains($"V{GameSave.CurrentSchema}", saved.Reason);
             Assert.NotNull(store.ReadSummary("follower.json"));
 
             var load = store.Load("follower.json", session);

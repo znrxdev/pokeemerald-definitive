@@ -54,7 +54,7 @@ public sealed class SurfField002Tests
             original.GameState.PlayerIdentity, services: original.CaptureCampaignServices(),
             acquisition: original.GameState.CampaignServices!.Acquisition!.Capture(),
             stacks: original.GameState.Inventory.StackSnapshot().ToArray(),
-            campaignBerries: original.CaptureCampaignStateV2());
+            campaignBerries: original.CaptureCampaignTimeline());
     }
 
     private static void AnswerShore(TraversalSession session, bool accept)

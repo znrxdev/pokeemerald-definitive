@@ -97,7 +97,7 @@ public partial class TraversalHost
         return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(payload)));
     }
 
-    private static (CampaignStateV1 Campaign, CampaignClockStateV2 Clock) CapturePlaytestCampaign(
+    private static (CampaignStateV1 Campaign, CampaignClockSnapshot Clock) CapturePlaytestCampaign(
         TraversalSession session)
     {
         var clock = session.Events?.ClockState ?? throw new InvalidOperationException("Missing campaign clock.");

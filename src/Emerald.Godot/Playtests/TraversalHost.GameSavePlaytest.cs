@@ -7,6 +7,17 @@ using File = System.IO.File;
 
 public partial class TraversalHost
 {
+    internal static JsonElement CanonicalProofState(JsonDocument document)
+    {
+        var root = document.RootElement;
+        var state = root.GetProperty("state");
+        if (root.GetProperty("schemaVersion").GetInt32() != GameSave.CurrentSchema ||
+            root.GetProperty("compatibility").GetString() != GameSave.CurrentCompatibility ||
+            state.TryGetProperty("baseSave", out _))
+            throw new InvalidDataException("Expected a canonical save with a single envelope.");
+        return state;
+    }
+
     private string? _gameSaveProof;
     private string? _loadedStableState;
     private bool _saveReadInteracted;
@@ -125,7 +136,7 @@ public partial class TraversalHost
         }
     }
 
-    private bool MatchesRestoredTrainerSave(GameSaveStateV1 state)
+    private bool MatchesRestoredTrainerSave(SavedDomain state)
     {
         return PersistentFingerprint(_session) == _loadedStableState
             && state.Money == 64
@@ -141,7 +152,7 @@ public partial class TraversalHost
             && !_session.Events.IsActive;
     }
 
-    private void WriteGameSaveProof(string phase, GameSaveStateV1 state, GameSaveResult? saved)
+    private void WriteGameSaveProof(string phase, SavedDomain state, GameSaveResult? saved)
     {
         if (_evidence is null)
             throw new InvalidOperationException("A proof requires a fresh evidence directory.");

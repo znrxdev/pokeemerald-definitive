@@ -52,7 +52,7 @@ public sealed class NativeBadgeAwardsTests
         Confirm(game, "The trial is complete.");
         Wait(game, () => game.SaveBlockedReason is null);
 
-        var saved = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(game));
+        var saved = GameSaveSerializer.Decode(GameSaveSerializer.Encode(game));
         var restored = game.CreateGameSaveCandidate(saved);
         Assert.Single(restored.WorldSnapshot.Flags, flag => flag == canonicalFlag);
         Wait(restored, () => restored.WorldSnapshot.Position.Y == 5 && restored.Snapshot.Phase == "Idle", Facing.Down);

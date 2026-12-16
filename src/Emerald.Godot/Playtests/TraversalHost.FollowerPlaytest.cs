@@ -106,8 +106,7 @@ public partial class TraversalHost
         }
         await FollowerWait(() => _sourceSave008 == SourceSavePhase.Success, "save menu confirmation");
         using var save = JsonDocument.Parse(File.ReadAllBytes(SaveFile));
-        if (save.RootElement.GetProperty("schemaVersion").GetInt32() != 17 ||
-            save.RootElement.GetProperty("state").GetProperty("followerPersonality").GetUInt32() != expected)
+        if (CanonicalProofState(save).GetProperty("followerPersonality").GetUInt32() != expected)
             throw new InvalidOperationException("The menu did not save the selected identity.");
         await CaptureFollowerPlaytest("follower-saved");
     }

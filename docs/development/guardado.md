@@ -10,12 +10,12 @@ Puedes depurar [SaveBlockingTests](../../tests/Emerald.Application.Tests/SaveBlo
 
 ## Seguir una partida desde el archivo hasta el mapa
 
-1. Al guardar, `CaptureGameSave` reúne los datos estables. [GameSaveStore.Save](../../src/Emerald.Application/Persistence/GameSaveStore.cs) escribe un temporal, lo vuelve a leer y construye una sesión candidata con `advanceBerryTime: false`. Descarta esa sesión después de verificarla. Solo entonces publica el archivo en la ranura, normalmente `gamesave-v1.json`.
-2. Al elegir **Continue**, [BootHost.StartContinue](../../src/Emerald.Godot/BootHost.cs) envía la solicitud al host de campo. `GameSaveStore.Load` decodifica el archivo y llama a la misma sobrecarga de `CreateGameSaveCandidate`. Examina `saved.SchemaVersion` para conocer la versión del formato.
+1. Al guardar, `CaptureSaveState` reúne los datos estables. [GameSaveStore.Save](../../src/Emerald.Application/Persistence/GameSaveStore.cs) escribe un temporal, lo vuelve a leer y construye una sesión candidata con `advanceBerryTime: false`. Descarta esa sesión después de verificarla. Solo entonces publica el archivo en la ranura, normalmente `gamesave-v1.json`.
+2. Al elegir **Continue**, [BootHost.StartContinue](../../src/Emerald.Godot/BootHost.cs) envía la solicitud al host de campo. `GameSaveStore.Load` decodifica el archivo y llama a `CreateGameSaveCandidate` con el estado canónico. Examina `sourceVersion` en `GameSaveStore.Load` para conocer la versión del formato.
 3. Dentro del candidato, `RestoreInventory` recupera el orden de la mochila. `RestoreMapEntry` entra en el mapa, repone los actores y restaura la escena. Si la campaña incluye un reloj, la carga aplica en ese momento el tiempo transcurrido para las bayas.
 4. En [TraversalHost.ApplyGameSaveStartup](../../src/Emerald.Godot/TraversalHost.GameSave.cs), inspecciona `result.Reason` si falló la carga. Si tuvo éxito, compara `result.Candidate.WorldSnapshot.Position` con la posición guardada antes de que el host asigne `_session`. Con **F9**, `HandleGameSaveKey` llama a `ReloadCurrentGame`. Las dos rutas pasan por [BindActiveSession](../../src/Emerald.Godot/TraversalHost.SessionStart.cs) para actualizar la referencia del propietario y volver a enlazar el permiso de desarrollo.
 
-[Formato de la partida](../../src/Emerald.Application/Persistence/GameSaveV2Identity.cs) · [Reglas de validación](../../src/Emerald.Application/Persistence/GameSaveValidation.cs)
+[Formato canónico y migración](game-save.md) · [Contrato](../../src/Emerald.Application/Persistence/GameSave.cs) · [Reglas de validación](../../src/Emerald.Application/Persistence/GameSaveValidation.cs)
 
 ## Elegir el espacio de guardado
 

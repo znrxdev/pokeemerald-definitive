@@ -1,0 +1,39 @@
+using System.Text.Json;
+
+namespace Emerald.Application;
+
+internal sealed record GameSaveStateV7Pokedex(GameSaveStateV6Berries Campaign,PokedexSettings PokedexPreferences);
+internal sealed record GameSaveV7Pokedex(string Format,int SchemaVersion,string Compatibility,
+    GameSaveStateV7Pokedex State,string IntegritySha256);
+
+/// <summary>Explicit preferences envelope over the unchanged validated V6 campaign.
+/// Does not infer missing legacy settings, history or nationalMagic.</summary>
+internal static class CampaignPokedexSaveCodec
+{
+    internal const string Compatibility="canonical-domain-v7-pokedex-preferences-v1";
+    internal static LegacySaveParts Decode(byte[] bytes,JsonElement root)
+    {
+        var state=root.GetProperty("state");
+        GameSaveJson.Shape(state,"campaign pokedexPreferences");
+        CampaignBerrySaveCodec.ValidateShape(state.GetProperty("campaign"));
+        GameSaveJson.Shape(state.GetProperty("pokedexPreferences"),"mode order");
+        var value=JsonSerializer.Deserialize<GameSaveV7Pokedex>(bytes,GameSaveJson.Options);
+        if(value?.State is not {} payload || value.IntegritySha256!=GameSaveJson.Digest(payload))
+            throw new InvalidDataException("Missing or invalid V7 Pokédex preferences payload.");
+        Validate(payload);
+        var campaign=payload.Campaign;
+        return new(campaign.Domain,campaign.PlayerIdentity,7,Services:campaign.Services,Acquisition:campaign.Acquisition)
+        {
+            BagStacks=campaign.BagStacks,CampaignBerries=campaign.Campaign,
+            PokedexPreferences=payload.PokedexPreferences
+        };
+    }
+    private static void Validate(GameSaveStateV7Pokedex payload)
+    {
+        if(payload?.Campaign is not {} campaign)throw new InvalidDataException("Missing V7 campaign.");
+        CampaignBerrySaveCodec.Validate(campaign);
+        ApplicationGameState.ValidatePokedexPreferences(payload.PokedexPreferences);
+        if(campaign.Acquisition?.Pokedex is null)
+            throw new InvalidDataException("V7 preferences require a known source Pokédex history owner.");
+    }
+}

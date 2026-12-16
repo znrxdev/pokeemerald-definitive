@@ -161,7 +161,7 @@ public sealed class EasyChatProfile002Tests
         };
         return fresh.CreateGameSaveCandidate(domain, fresh.GameState.PlayerIdentity,
             services: fresh.CaptureCampaignServices(), acquisition: fresh.GameState.CampaignServices!.Acquisition!.Capture(),
-            stacks: fresh.GameState.Inventory.StackSnapshot().ToArray(), campaignBerries: fresh.CaptureCampaignStateV2(),
+            stacks: fresh.GameState.Inventory.StackSnapshot().ToArray(), campaignBerries: fresh.CaptureCampaignTimeline(),
             advanceBerryTime: false, pokedexPreferences: legacyPreferences ? null : fresh.GameState.PokedexPreferences);
     }
 
@@ -225,10 +225,10 @@ public sealed class EasyChatProfile002Tests
         End(session);
         Assert.DoesNotContain(Used, session.WorldSnapshot.Flags);
         Assert.Equal(before, session.GameState.RandomState);
-        var decoded = GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session));
-        Assert.Equal(6, decoded.SchemaVersion);
-        Assert.Null(decoded.EasyChatProfile);
-        Assert.Null(decoded.PokedexPreferences);
+        var decoded = GameSaveSerializer.Decode(GameSaveSerializer.Encode(session));
+        Assert.NotNull(decoded.Campaign);
+        Assert.Null(decoded.Campaign.EasyChatProfile);
+        Assert.Null(decoded.Campaign.PokedexPreferences);
     }
 
     [Theory]
@@ -243,7 +243,7 @@ public sealed class EasyChatProfile002Tests
         ReadyEditor(session);
         Assert.Equal(Default, session.Events!.EasyChatEditor!.Draft);
         Assert.NotNull(session.SaveBlockedReason);
-        Assert.Throws<InvalidOperationException>(() => GameSaveIdentityCodec.Encode(session));
+        Assert.Throws<InvalidOperationException>(() => GameSaveSerializer.Encode(session));
         Assert.False(session.Events.HandleEasyChat("stale-owner", Confirm, true));
         Input(session, Confirm);
         ReadyEditor(session);
@@ -278,10 +278,10 @@ public sealed class EasyChatProfile002Tests
         string directory = Path.Combine(Path.GetTempPath(), "EasyChatProfile002", Guid.NewGuid().ToString("N"));
         var store = new GameSaveStore(directory);
         Assert.True(store.Save("profile.json", session).Success);
-        var decoded = GameSaveIdentityCodec.Decode(File.ReadAllBytes(Path.Combine(directory, "profile.json")));
-        Assert.Equal(8, decoded.SchemaVersion);
-        Assert.Equal(profile, decoded.EasyChatProfile);
-        Assert.Equal(session.GameState.PokedexPreferences, decoded.PokedexPreferences);
+        var decoded = GameSaveSerializer.Decode(File.ReadAllBytes(Path.Combine(directory, "profile.json")));
+        Assert.NotNull(decoded.Campaign);
+        Assert.Equal(profile, decoded.Campaign.EasyChatProfile);
+        Assert.Equal(session.GameState.PokedexPreferences, decoded.Campaign.PokedexPreferences);
         var loaded = store.Load("profile.json", AtProfile());
         Assert.True(loaded.Success, loaded.Reason);
         var copy = loaded.Candidate!;
@@ -316,7 +316,7 @@ public sealed class EasyChatProfile002Tests
         Input(session, Confirm);
         End(session);
         Assert.Contains(Used, session.WorldSnapshot.Flags);
-        Assert.Null(GameSaveIdentityCodec.Decode(GameSaveIdentityCodec.Encode(session)).EasyChatProfile);
+        Assert.Null(GameSaveSerializer.Decode(GameSaveSerializer.Encode(session)).Campaign!.EasyChatProfile);
     }
 
     [Theory]
@@ -328,10 +328,10 @@ public sealed class EasyChatProfile002Tests
     public void SaveRejectsMalformedProfileBeforeReplacingTheCurrentOwners(string mutation)
     {
         var current = AtProfile();
-        var before = GameSaveIdentityCodec.Encode(current);
+        var before = GameSaveSerializer.Encode(current);
         var sender = AtProfile(used: true);
         sender.GameState.CampaignServices!.EasyChatProfile = new(533, 4128, 526, 2611);
-        var root = JsonNode.Parse(GameSaveIdentityCodec.Encode(sender))!;
+        var root = JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(sender))!;
         var state = root["state"]!;
         var words = state["profile"]!;
         switch (mutation)
@@ -352,6 +352,6 @@ public sealed class EasyChatProfile002Tests
         var loaded = new GameSaveStore(directory).Load("invalid.json", current);
         Assert.False(loaded.Success, loaded.Reason);
         Assert.Null(loaded.Candidate);
-        Assert.Equal(before, GameSaveIdentityCodec.Encode(current));
+        Assert.Equal(before, GameSaveSerializer.Encode(current));
     }
 }

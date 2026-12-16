@@ -95,6 +95,11 @@ public partial class TraversalHost
         if (restoredProgress && !_session.Party.Active!.Moves.Any(move => move.MoveId == (int)MoveId.Pursuit))
             throw new InvalidOperationException("The trained move did not survive loading the scenario.");
 
+        var follower = _session.Party.Slots.OfType<PartyPokemon>()
+            .Single(member => member.Pokemon.Species == SpeciesId.Zigzagoon);
+        if (restoredProgress && _session.FollowerPersonality != follower.Personality)
+            throw new InvalidOperationException("The restored scenario lost the selected follower.");
+
         if (_developerFieldProof != "write") return;
         VerifyDeveloperFieldPreferences();
         await VerifyDeveloperTeam();
@@ -116,9 +121,17 @@ public partial class TraversalHost
         TrainerProofKey(Key.Right);
         TrainerProofKey(Key.Z);
         await WaitDeveloperFrame(() => _session.SaveBlockedReason is null && !_battleVisual003.Busy, "return from battle", 1200);
+        var trained = _session.Party.Slots.OfType<PartyPokemon>().Single(member => member.Personality == follower.Personality);
+        OpenDeveloperTool(DeveloperText.Followers, DeveloperMemberLabel(trained));
+        if (_session.FollowerPersonality != trained.Personality)
+            throw new InvalidOperationException("The follower menu did not select the trained reserve.");
+        TrainerProofKey(Key.F10);
         OpenDeveloperTool(DeveloperText.Scenario, DeveloperText.SaveScenario);
         TrainerProofKey(Key.F10);
-        var loaded = _saveStore.Load(_saveSlot, _session).Candidate?.Party.Active;
+        var candidate = _saveStore.Load(_saveSlot, _session).Candidate;
+        if (candidate?.FollowerPersonality != trained.Personality)
+            throw new InvalidOperationException("The scenario save did not preserve the selected follower.");
+        var loaded = candidate?.Party.Active;
         if (loaded?.Pokemon.Species != SpeciesId.Grovyle || !loaded.Moves.Any(move => move.MoveId == (int)MoveId.Pursuit))
             throw new InvalidOperationException("The development save did not persist the evolution and learned move.");
     }

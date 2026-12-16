@@ -28,9 +28,9 @@ public sealed class CampaignEvolutionSaveV15Tests
     }
 
     private static byte[] Envelope(TraversalSession session) =>
-        CampaignEvolutionCodec.Encode(CampaignBerrySaveCodec.Encode(session), session);
+        LegacyFixtureWriter.EncodeV15(LegacyFixtureWriter.EncodeV6(session), session);
 
-    private static DecodedGameSave Decode(byte[] bytes)
+    private static LegacySaveParts Decode(byte[] bytes)
     {
         using var document = JsonDocument.Parse(bytes, new() { MaxDepth = 40 });
         return CampaignEvolutionCodec.Decode(bytes, document.RootElement);
@@ -55,15 +55,15 @@ public sealed class CampaignEvolutionSaveV15Tests
         var session = New();
         session.Party.Add(Member(100, SpeciesId.Wurmple, 19, null));
         session.GameState.CampaignServices!.Storage.Deposit(new(0, 3), Member(101, (SpeciesId)266, 61, null));
-        byte[] legacy = CampaignBerrySaveCodec.Encode(session);
-        var decoded = GameSaveIdentityCodec.Decode(legacy);
+        byte[] legacy = LegacyFixtureWriter.EncodeV6(session);
+        var decoded = LegacySaveReader.Decode(legacy);
         Assert.Null(decoded.AbilitySlots);
         var restored = session.CreateGameSaveCandidate(decoded, advanceBerryTime: false);
         Assert.Null(restored.Party.Slots[0]!.AbilitySlot105);
         Assert.Null(restored.GameState.CampaignServices!.Storage.Get(new(0, 3))!.AbilitySlot105);
-        Assert.Empty(CampaignEvolutionCodec.Capture(restored));
-        Assert.Equal(legacy, CampaignBerrySaveCodec.Encode(restored));
-        Assert.Throws<InvalidDataException>(() => CampaignEvolutionCodec.Encode(legacy, session));
+        Assert.Empty(SavedAbilitySlots.Capture(restored));
+        Assert.Equal(legacy, LegacyFixtureWriter.EncodeV6(restored));
+        Assert.Throws<InvalidDataException>(() => LegacyFixtureWriter.EncodeV15(legacy, session));
     }
 
     [Theory]
@@ -126,19 +126,19 @@ public sealed class CampaignEvolutionSaveV15Tests
         var decoded = Decode(bytes);
         Assert.Equal(15, decoded.SchemaVersion);
         Assert.Equal(new[] { new SavedAbilitySlot(11, 2), new SavedAbilitySlot(13, 0) }, decoded.AbilitySlots);
-        var candidate = session.CreateGameSaveCandidate(GameSaveIdentityCodec.Decode(
-            CampaignBerrySaveCodec.Encode(session)), advanceBerryTime: false);
+        var candidate = session.CreateGameSaveCandidate(LegacySaveReader.Decode(
+            LegacyFixtureWriter.EncodeV6(session)), advanceBerryTime: false);
         var party = candidate.Party;
         var storage = candidate.GameState.CampaignServices!.Storage;
         var random = candidate.GameState.RandomState;
-        CampaignEvolutionCodec.Restore(candidate, decoded.AbilitySlots!);
+        SavedAbilitySlots.Restore(candidate, decoded.AbilitySlots!);
         Assert.Same(party, candidate.Party);
         Assert.Same(storage, candidate.GameState.CampaignServices.Storage);
         Assert.Equal((byte)2, candidate.Party.Slots[0]!.AbilitySlot105);
         Assert.Null(candidate.Party.Slots[1]!.AbilitySlot105);
         Assert.Equal((byte)0, storage.Get(new(3, 9))!.AbilitySlot105);
         Assert.Equal(random, candidate.GameState.RandomState);
-        CampaignEvolutionCodec.Restore(candidate, decoded.AbilitySlots!);
+        SavedAbilitySlots.Restore(candidate, decoded.AbilitySlots!);
         Assert.Equal(random, candidate.GameState.RandomState);
     }
 
@@ -192,12 +192,12 @@ public sealed class CampaignEvolutionSaveV15Tests
     {
         var session = New();
         session.Party.Add(Member(10, SpeciesId.Wurmple, 19, 0));
-        var legacy = CampaignBerrySaveCodec.Encode(session);
+        var legacy = LegacyFixtureWriter.EncodeV6(session);
         session.Party.SetSlot(0, Member(10, (SpeciesId)269, 19, 0));
-        Assert.Throws<InvalidDataException>(() => CampaignEvolutionCodec.Encode(legacy, session));
+        Assert.Throws<InvalidDataException>(() => LegacyFixtureWriter.EncodeV15(legacy, session));
         session.Party.SetSlot(0, Member(10, SpeciesId.Wurmple, 19, 0));
         session.GameState.CampaignServices!.Storage.Deposit(new(0, 0), Member(10, SpeciesId.Wurmple, 19, null));
-        Assert.Throws<InvalidDataException>(() => CampaignEvolutionCodec.Capture(session));
+        Assert.Throws<InvalidDataException>(() => SavedAbilitySlots.Capture(session));
     }
 
     [Fact]
@@ -208,12 +208,12 @@ public sealed class CampaignEvolutionSaveV15Tests
         session.GameState.CampaignServices!.Storage.PlaceFromPc(new(0, 0), Member(11, (SpeciesId)268, 61, null));
         var beforeParty = session.Party.Slots[0];
         var beforeBox = session.GameState.CampaignServices.Storage.Get(new(0, 0));
-        Assert.Throws<InvalidDataException>(() => CampaignEvolutionCodec.Restore(session,
+        Assert.Throws<InvalidDataException>(() => SavedAbilitySlots.Restore(session,
             [new(10, 0), new(11, 3)]));
         Assert.Same(beforeParty, session.Party.Slots[0]);
         Assert.Same(beforeBox, session.GameState.CampaignServices.Storage.Get(new(0, 0)));
         session.Party.SetSlot(0, beforeParty! with { AbilitySlot105 = 2 });
-        Assert.Throws<InvalidDataException>(() => CampaignEvolutionCodec.Restore(session, [new(11, 0)]));
+        Assert.Throws<InvalidDataException>(() => SavedAbilitySlots.Restore(session, [new(11, 0)]));
         Assert.Equal((byte)2, session.Party.Slots[0]!.AbilitySlot105);
     }
 }

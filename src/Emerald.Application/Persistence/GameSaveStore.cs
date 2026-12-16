@@ -24,8 +24,7 @@ public sealed class GameSaveStore
         try
         {
             if (session.SaveBlockedReason is { } reason) return new(false, reason);
-            byte[] bytes = GameSaveIdentityCodec.Encode(session);
-            if (bytes.Length > GameSaveJson.MaximumBytes) return new(false, "Save exceeds the supported size limit.");
+            byte[] bytes = GameSaveSerializer.Encode(session);
             target = ResolveSlot(slot, createDirectory: true);
             // A process crash releases the OS handle; the empty lock file is harmless and retained.
             using var owned = new FileStream(target + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
@@ -36,16 +35,21 @@ public sealed class GameSaveStore
             { file.Write(bytes); file.Flush(flushToDisk: true); }
             _failureProbe?.Invoke(SaveWritePhase.AfterWrite);
             // Read-back validates the exact prepared bytes and all domain invariants before publication.
-            var prepared = GameSaveIdentityCodec.Decode(File.ReadAllBytes(temporary));
-            _ = session.CreateGameSaveCandidate(prepared,advanceBerryTime:false);
+            byte[] persisted = File.ReadAllBytes(temporary);
+            if (!persisted.AsSpan().SequenceEqual(bytes))
+                throw new InvalidDataException("Prepared save changed during writing.");
+            var prepared = GameSaveSerializer.Decode(persisted);
+            _ = session.CreateGameSaveCandidate(prepared, advanceBerryTime: false);
             _failureProbe?.Invoke(SaveWritePhase.BeforePublish);
+            if (reviewed is not null && ReviewSlotFile(target, session) != reviewed)
+                return new(false, "The save slot changed during preparation.", temporary);
             if (File.Exists(target))
             {
                 previous = target + ".previous-" + Guid.NewGuid().ToString("N");
                 File.Replace(temporary, target, previous, ignoreMetadataErrors: false);
             }
             else File.Move(temporary, target); // no overwrite: a concurrent collision fails closed
-            return new(true, $"GameSave V{prepared.SchemaVersion} committed.", PreviousFile: previous);
+            return new(true, $"GameSave V{GameSave.CurrentSchema} committed.", PreviousFile: previous);
         }
         catch (Exception ex) when (IsExpectedFailure(ex))
         {
@@ -64,7 +68,7 @@ public sealed class GameSaveStore
         {
             var file = ReadSlotFile(ResolveSlot(slot, createDirectory: false));
             if (file is null) return null;
-            var world = GameSaveIdentityCodec.Decode(file.Value.Data).Domain.World;
+            var world = GameSaveSerializer.Decode(file.Value.Data).Domain.World;
             return new(world.PlayerName, world.Map, file.Value.LastWriteUtc);
         }
         catch (Exception ex) when (IsExpectedFailure(ex))
@@ -97,7 +101,7 @@ public sealed class GameSaveStore
         string hash = Convert.ToHexString(SHA256.HashData(data));
         try
         {
-            var saved = GameSaveIdentityCodec.Decode(data);
+            var saved = GameSaveSerializer.Decode(data);
             bool same = session.GameState.PlayerIdentity is {} player && saved.PlayerIdentity == player &&
                 saved.Domain.World.PlayerName == session.PlayerName && saved.Domain.World.PlayerGender == session.PlayerGender;
             return new(hash, !same, saved.Domain.World.Map, saved.Domain.World.PlayerName, lastWriteUtc);
@@ -128,9 +132,9 @@ public sealed class GameSaveStore
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             if (file.Length > GameSaveJson.MaximumBytes) return new(false, "Save exceeds the supported size limit.");
             using var bytes = new MemoryStream(); file.CopyTo(bytes);
-            var state = GameSaveIdentityCodec.Decode(bytes.ToArray());
+            var state = GameSaveSerializer.Decode(bytes.ToArray(), out int sourceVersion);
             var candidate = current.CreateGameSaveCandidate(state);
-            return new(true, $"GameSave V{state.SchemaVersion} loaded into a validated candidate.", candidate);
+            return new(true, $"GameSave V{sourceVersion} loaded into a validated candidate.", candidate);
         }
         catch (Exception ex) when (IsExpectedFailure(ex))
         { return new(false, ex.GetType().Name + ": " + ex.Message); }

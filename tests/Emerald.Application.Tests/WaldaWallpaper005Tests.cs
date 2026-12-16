@@ -120,7 +120,7 @@ public sealed class WaldaWallpaper005Tests
         var services = session.GameState.CampaignServices!;
         services.Walda = Expected;
         var random = session.GameState.RandomState;
-        var root = JsonNode.Parse(GameSaveIdentityCodec.Encode(session))!.AsObject();
+        var root = JsonNode.Parse(LegacyFixtureWriter.EncodeHistorical(session))!.AsObject();
         var payload = root["state"]!;
         var walda = payload["services"]!["walda"]!;
         if (mutation == "missing") payload["services"]!.AsObject().Remove("walda");

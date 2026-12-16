@@ -60,7 +60,7 @@ public sealed class ShopBattleItems002Tests
     }
 
     [Fact]
-    public void TrainerBagUsesTheSourceMapSectionAndPersistsFriendshipThroughV14()
+    public void TrainerBagUsesTheSourceMapSectionAndPersistsFriendshipInCampaign()
     {
         string Corpus(string name)=>File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Corpus",name));
         var start=TrainerDevelopmentStart.Read(Corpus("win.json"));
@@ -98,9 +98,9 @@ public sealed class ShopBattleItems002Tests
         save.Party.Add(updated with { OriginalTrainerId=save.GameState.PlayerIdentity!.OriginalTrainerId });
         save.Party.SelectActive(0);
         var random=save.GameState.RandomState;
-        var encoded=GameSaveIdentityCodec.Encode(save);
-        var decoded=GameSaveIdentityCodec.Decode(encoded);
-        Assert.Equal(14,decoded.SchemaVersion);
+        var encoded=GameSaveSerializer.Encode(save);
+        var decoded=GameSaveSerializer.Decode(encoded);
+        Assert.NotNull(decoded.Campaign!.Television);
         var loaded=save.CreateGameSaveCandidate(decoded,advanceBerryTime:false);
         Assert.Equal(updated.Origin005,loaded.Party.Active!.Origin005);
         Assert.Equal(updated.Personality,loaded.Party.Active.Personality);
