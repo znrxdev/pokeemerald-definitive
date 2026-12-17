@@ -41,7 +41,7 @@ public partial class TraversalHost
 
     private void DriveFieldPlaytests(long nextTick)
     {
-        DriveWorldFixes001(nextTick);
+        DriveWorldFixes(nextTick);
         if (_finishing)
             return;
         DriveWildCampaignValidation(nextTick);
@@ -90,7 +90,7 @@ public partial class TraversalHost
     {
         InputEventKey Create(string direction, bool pressed)
         {
-            var code = ProductControls001.Physical(_productBindings, KeyFor(direction));
+            var code = ProductControls.Physical(_productBindings, KeyFor(direction));
             return new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = pressed };
         }
         using var released = _replayDirection is { } previous ? Create(previous, false) : null;

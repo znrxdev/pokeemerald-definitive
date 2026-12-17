@@ -81,10 +81,10 @@ public partial class TraversalHost
         if (pause.IsOpen || _productPause || _developerFieldMenu?.Visible == true)
             throw new InvalidOperationException("The PAUSE or Developer Tools modal retained ownership after starting singles.");
 
-        await WaitDeveloperFrame(() => _battleVisual003.Sample.Event?.Kind == BattleVisualKind.WildEntrance ||
-            (!_battleVisual003.Busy && _session.WildMenu?.Phase == "Actions"), "reach the battle entrance", 1200);
+        await WaitDeveloperFrame(() => _battleVisual.Sample.Event?.Kind == BattleVisualKind.WildEntrance ||
+            (!_battleVisual.Busy && _session.WildMenu?.Phase == "Actions"), "reach the battle entrance", 1200);
         TrainerProofKey(Key.Z);
-        await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Phase is "Actions" or "Moves",
+        await WaitDeveloperFrame(() => !_battleVisual.Busy && _session.WildMenu?.Phase is "Actions" or "Moves",
             "accept Z and reach the battle command menu", 1200);
         await CaptureDeveloperViewport($"developer-battle-{label}-actions");
         GD.Print($"DEVELOPER_BATTLE_STARTED {label} {started.ExecutionId}");
@@ -99,17 +99,17 @@ public partial class TraversalHost
         for (int frame = 0; frame < 4800; frame++)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (_battleVisual003.WaitingForConfirmation)
+            if (_battleVisual.WaitingForConfirmation)
             {
-                var message = _battleVisual003.Sample.Event!;
+                var message = _battleVisual.Sample.Event!;
                 if (resultConfirmations++ == 0)
                     await CaptureDeveloperViewport($"developer-battle-{label}-message");
                 TrainerProofKey(Key.Z);
-                if (_battleVisual003.Sample.Event?.Id == message.Id)
+                if (_battleVisual.Sample.Event?.Id == message.Id)
                     throw new InvalidOperationException($"Z was swallowed on the visible battle message {message.MessageTag}.");
                 continue;
             }
-            if (_battleVisual003.Busy) continue;
+            if (_battleVisual.Busy) continue;
             if (_session.CurrentEvolution is { } evolution)
             {
                 if (evolution.WaitingForConfirmation) TrainerProofKey(Key.Z);
@@ -184,12 +184,12 @@ public partial class TraversalHost
             else throw new InvalidOperationException($"Unexpected battle phase {battle.Phase}: {battle.Message}");
         }
         throw new InvalidOperationException($"Timed out during {label}. Battle={CurrentBattleSnapshot()?.Phase}, " +
-            $"visual={_battleVisual003.Sample.Event?.Kind}, save={_session.SaveBlockedReason}, pause={_productPause}.");
+            $"visual={_battleVisual.Sample.Event?.Kind}, save={_session.SaveBlockedReason}, pause={_productPause}.");
     }
 
     private async Task HoldResultConfirmation()
     {
-        var code = ProductControls001.Physical(_productBindings, Key.Z);
+        var code = ProductControls.Physical(_productBindings, Key.Z);
         using var down = new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true };
         using var repeat = new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true, Echo = true };
         using var up = new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = false };

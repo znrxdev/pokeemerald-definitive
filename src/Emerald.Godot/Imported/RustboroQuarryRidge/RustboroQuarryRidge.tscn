@@ -1,7 +1,7 @@
 [gd_scene format=4]
 
 [ext_resource type="TileSet" path="res://Imported/RustboroQuarryRidge/tileset.tres" id="r0"]
-[ext_resource type="Script" path="res://AmbientMapAnimation136.cs" id="r1"]
+[ext_resource type="Script" path="res://Presentation/World/AmbientMapAnimation.cs" id="r1"]
 
 [node name="RustboroQuarryRidge" type="Node2D"]
 texture_filter = 1

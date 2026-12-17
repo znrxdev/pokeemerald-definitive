@@ -81,7 +81,7 @@ public partial class TraversalHost
         }
         await CaptureForgeViewport($"{mode}-final");
         GD.Print($"FORGE_PLAYTEST PASS {mode}");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
 
         ActorSnapshot? FindActor(string id) => _session.Actors.FirstOrDefault(actor => actor.LocalId == id && !actor.IsInvisible);

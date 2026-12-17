@@ -49,7 +49,7 @@ public partial class DeveloperUnlockPlaytest : Node
             Directory.CreateDirectory(_evidence);
             _saveHash = PersonalSaveHash();
             var boot = await Scene<BootHost>();
-            var title = Find<FrontendCanvas001>(boot).First().Session;
+            var title = Find<FrontendCanvas>(boot).First().Session;
             for (int attempt = 0; title.Snapshot.Phase != FrontendPhase.MainMenu && attempt < 200; attempt++)
             {
                 await Press(Key.Enter);

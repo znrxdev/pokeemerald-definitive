@@ -47,7 +47,7 @@ public partial class TraversalHost
         else
             await SaveForgeCampaignProof(overwrite: true);
         GD.Print($"RUSTBORO_PASS {mode} map={_session.Snapshot.Map} respawn={_session.Respawn}");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 }

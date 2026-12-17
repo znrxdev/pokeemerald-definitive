@@ -63,7 +63,7 @@ public partial class TraversalHost
             rejected.ExecutionId != beforeRejected.ExecutionId || rejected.PlayerHp != beforeRejected.PlayerHp ||
             rejected.OpponentHp != beforeRejected.OpponentHp || rejected.RandomState != beforeRejected.RandomState ||
             !rejected.Moves.SequenceEqual(beforeRejected.Moves) || trainer.LastResolvedTurn != turn ||
-            _battleVisual003.Busy || campaign.Wallet.Money != beforeMoney)
+            _battleVisual.Busy || campaign.Wallet.Money != beforeMoney)
             throw new InvalidOperationException("A rejected move did not preserve the active turn and presentation owner.");
         await CaptureForgeViewport("drain-unsupported-move");
         TrainerProofKey(Key.Z);
@@ -82,14 +82,14 @@ public partial class TraversalHost
             throw new InvalidOperationException("The player could not move after Ivan's battle.");
         await CaptureForgeViewport("drain-field-restored");
         GD.Print("FORGE_PLAYTEST PASS drain-trainer");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
 
         bool FightReady()
         {
-            if (_battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
+            if (_battleVisual.WaitingForConfirmation) TrainerProofKey(Key.Z);
             return events.TrainerBattles?.Phase == TrainerCampaignPhase.Active &&
-                !_battleVisual003.Busy && _trainerMenu?.Snapshot?.Phase == "Actions";
+                !_battleVisual.Busy && _trainerMenu?.Snapshot?.Phase == "Actions";
         }
     }
 
@@ -125,8 +125,8 @@ public partial class TraversalHost
         uint exp = _session.Party.Active!.Pokemon.Experience;
         await WaitForge(() =>
         {
-            if (_battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
-            return !_battleVisual003.Busy && _session.WildMenu?.Phase == "Actions";
+            if (_battleVisual.WaitingForConfirmation) TrainerProofKey(Key.Z);
+            return !_battleVisual.Busy && _session.WildMenu?.Phase == "Actions";
         }, "enter the wild battle from grass", 1200);
         await PlayDeveloperBattleToField("woods-wild-drain", "Won", MoveId.MegaDrain);
         var drain = _session.LastWildResults.FirstOrDefault(result =>
@@ -139,7 +139,7 @@ public partial class TraversalHost
             throw new InvalidOperationException("The field did not accept movement after the wild battle.");
         await WaitForForgeTrack("MUS_PETALBURG_WOODS");
         GD.Print("FORGE_PLAYTEST PASS drain-wild");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 }

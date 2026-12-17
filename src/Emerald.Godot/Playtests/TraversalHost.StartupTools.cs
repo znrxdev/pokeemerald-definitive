@@ -17,34 +17,34 @@ public partial class TraversalHost
     {
         if (ToolArgument(args, "--build-world-presentation001=") is { } worldAssets)
         {
-            WorldPresentationAssets001.Build(worldAssets);
+            WorldPresentationAssets.Build(worldAssets);
         }
         else if (ToolArgument(args, "--build-battle-visual-assets003=") is { } visualAssets)
         {
-            BattleVisualAssets003.Build(visualAssets);
+            BattleVisualAssets.Build(visualAssets);
         }
         else if (args.Contains("--startup-art-proof"))
         {
-            var gallery = new HeroArtGallery001();
+            var gallery = new HeroArtGallery();
             AddChild(gallery);
             gallery.Run(RequireToolArgument(args, "--evidence-dir="));
             return true;
         }
         else if (ToolArgument(args, "--build-original-heroes004=") is { } originalHeroes)
         {
-            StartupAssets001.Build(originalHeroes, originalHeroesOnly: true);
+            StartupAssets.Build(originalHeroes, originalHeroesOnly: true);
         }
         else if (ToolArgument(args, "--build-startup-assets=") is { } startupAssets)
         {
-            StartupAssets001.Build(startupAssets);
+            StartupAssets.Build(startupAssets);
         }
         else if (args.Contains("--build-battle-cards001"))
         {
-            BattleArtAssets001.BuildOriginalCards(ToolArgument(args, "--card-output="));
+            BattleArtAssets.BuildOriginalCards(ToolArgument(args, "--card-output="));
         }
         else if (args.Contains("--build-battle-art001"))
         {
-            BattleArtAssets001.Build(RequireToolArgument(args, "--art-source="));
+            BattleArtAssets.Build(RequireToolArgument(args, "--art-source="));
         }
         else
             return false;
@@ -98,7 +98,7 @@ public partial class TraversalHost
     {
         if (args.Contains("--world-fixes-validation=depth"))
         {
-            RunActorDepthProof001();
+            RunActorDepthProof();
             return;
         }
         if (args.Contains("--battle-presentation-proof"))

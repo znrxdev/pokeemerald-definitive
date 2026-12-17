@@ -1,5 +1,17 @@
 <Project Sdk="Godot.NET.Sdk/4.7.2">
-  <PropertyGroup><EnableDynamicLoading>true</EnableDynamicLoading><AssemblyName>Emerald.Godot</AssemblyName><TargetFramework>net8.0</TargetFramework></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../Emerald.Application/Emerald.Application.csproj" /></ItemGroup>
-  <ItemGroup><ProjectReference Include="../Emerald.MapImport/Emerald.MapImport.csproj" /></ItemGroup>
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AssemblyName>Emerald.Godot</AssemblyName>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Emerald.Application/Emerald.Application.csproj" />
+    <ProjectReference Include="../Emerald.MapImport/Emerald.MapImport.csproj" />
+  </ItemGroup>
+
+  <!-- Keep res:// paths shared with the map tools. Godot exports the files. -->
+  <ItemGroup>
+    <None Include="WorldMaps.json;WorldExtensions.json;InteriorVisibility.json" Link="Data/%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

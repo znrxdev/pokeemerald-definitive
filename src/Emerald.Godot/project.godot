@@ -6,7 +6,7 @@ run/main_scene="res://BootHost.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
 [autoload]
-PerformanceOverlay102="*res://PerformanceOverlay102.cs"
+PerformanceOverlay="*res://Diagnostics/PerformanceOverlay.cs"
 
 [display]
 window/size/viewport_width=1240

@@ -24,7 +24,7 @@ public partial class TraversalHost
         bool sawCaptureResult = false;
         await WaitDeveloperFrame(() =>
         {
-            if (_battleVisual003.Busy) return false;
+            if (_battleVisual.Busy) return false;
             var view = _session.WildMenu?.Snapshot;
             if (view is null) return _session.SaveBlockedReason is null;
             if (view is { Phase: "Result", Outcome: "Captured" }) sawCaptureResult = true;
@@ -55,7 +55,7 @@ public partial class TraversalHost
         await BeginDeveloperBattleFromPause("forced-switch");
         await WaitDeveloperFrame(() =>
         {
-            if (_battleVisual003.Busy) return false;
+            if (_battleVisual.Busy) return false;
             if (_session.WildMenu?.Phase == "Forced") return true;
             if (_session.WildMenu?.Phase is "Actions" or "Moves") TrainerProofKey(Key.Z);
             return false;
@@ -64,11 +64,11 @@ public partial class TraversalHost
         TrainerProofKey(Key.Right);
         TrainerProofKey(Key.Z);
         TrainerProofKey(Key.Z);
-        await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.Party.ActiveSlot == 1 &&
+        await WaitDeveloperFrame(() => !_battleVisual.Busy && _session.Party.ActiveSlot == 1 &&
             _session.WildMenu?.Phase == "Actions", "send out the selected replacement", 1200);
         await WaitDeveloperFrame(() =>
         {
-            if (_battleVisual003.Busy) return false;
+            if (_battleVisual.Busy) return false;
             if (_session.WildMenu?.Phase is "Actions" or "Moves") TrainerProofKey(Key.Z);
             if (_session.Events?.CanConfirmDialogue == true) TrainerProofKey(Key.Z);
             return _session.Whiteout?.Phase == "Completed" && _session.SaveBlockedReason is null;
@@ -96,7 +96,7 @@ public partial class TraversalHost
             if (_session.WildMenu is null || _session.WildObservations.LastOrDefault()?.Map != "MAP_ROUTE101")
                 throw new InvalidOperationException("Grass steps did not begin an ordinary game encounter.");
             var origin = _session.Snapshot;
-            await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Phase == "Actions",
+            await WaitDeveloperFrame(() => !_battleVisual.Busy && _session.WildMenu?.Phase == "Actions",
                 "enter an encounter from grass", 1200);
             await PlayDeveloperBattleToField(index == 0 ? "ordinary-win" : "ordinary-escape", index == 0 ? "Won" : "Escaped",
                 index == 0 ? MoveId.QuickAttack : null);

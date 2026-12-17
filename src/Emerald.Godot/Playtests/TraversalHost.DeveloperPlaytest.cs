@@ -40,7 +40,7 @@ public partial class TraversalHost
             throw new InvalidOperationException("Expected the prepared Ralts and singles scenario.");
         OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle);
         TrainerProofKey(Key.Z);
-        await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Phase == "Actions", "select a move", 1500);
+        await WaitDeveloperFrame(() => !_battleVisual.Busy && _session.WildMenu?.Phase == "Actions", "select a move", 1500);
         TrainerProofKey(Key.Z);
         await CaptureDeveloperViewport("developer-battle-moves");
         TrainerProofKey(Key.Z);
@@ -57,14 +57,14 @@ public partial class TraversalHost
         TrainerProofKey(Key.F10);
         OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle,
             TraversalSession.DeveloperOpponents.Single(opponent => opponent.Species == SpeciesId.Nosepass).Name);
-        await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Phase == "Actions", "start the Night Shade battle", 1500);
+        await WaitDeveloperFrame(() => !_battleVisual.Busy && _session.WildMenu?.Phase == "Actions", "start the Night Shade battle", 1500);
         var before = _session.WildMenu!.Snapshot;
         TrainerProofKey(Key.Z);
         TrainerProofKey(Key.Z);
         if (LastResolvedBattleTurn() is not { Player: { Executed: true, Move: MoveId.NightShade } } turn ||
             before.OpponentHp - turn.OpponentHp != before.PlayerLevel)
             throw new InvalidOperationException("Night Shade did not apply damage equal to Duskull's level: " + _session.WildMenu.Diagnostic);
-        await WaitDeveloperFrame(() => _battleVisual003.Sample.Event is { Kind: BattleVisualKind.Hp, Actor: 1 },
+        await WaitDeveloperFrame(() => _battleVisual.Sample.Event is { Kind: BattleVisualKind.Hp, Actor: 1 },
             "render the fixed damage");
         await CaptureDeveloperViewport("battle-night-shade");
     }
@@ -114,13 +114,13 @@ public partial class TraversalHost
         await VerifyDeveloperMap();
         OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle);
         TrainerProofKey(Key.Z);
-        await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Snapshot.Phase == "Actions",
+        await WaitDeveloperFrame(() => !_battleVisual.Busy && _session.WildMenu?.Snapshot.Phase == "Actions",
             "open real battle", 1500);
         await CaptureDeveloperViewport("developer-battle");
         TrainerProofKey(Key.Down);
         TrainerProofKey(Key.Right);
         TrainerProofKey(Key.Z);
-        await WaitDeveloperFrame(() => _session.SaveBlockedReason is null && !_battleVisual003.Busy, "return from battle", 1200);
+        await WaitDeveloperFrame(() => _session.SaveBlockedReason is null && !_battleVisual.Busy, "return from battle", 1200);
         var trained = _session.Party.Slots.OfType<PartyPokemon>().Single(member => member.Personality == follower.Personality);
         OpenDeveloperTool(DeveloperText.Followers, DeveloperMemberLabel(trained));
         if (_session.FollowerPersonality != trained.Personality)
@@ -232,7 +232,7 @@ public partial class TraversalHost
         int remaining = menu.Snapshot.Entries.Count;
         while (remaining-- > 0 && menu.Snapshot.Entries[menu.Snapshot.Selection] != "OPTION") TrainerProofKey(Key.Down);
         TrainerProofKey(Key.Z);
-        if (_fieldOptions008 is null) throw new InvalidOperationException("The ordinary field options did not open.");
+        if (_fieldOptions is null) throw new InvalidOperationException("The ordinary field options did not open.");
         TrainerProofKey(Key.Right);
         TrainerProofKey(Key.X);
         TrainerProofKey(Key.X);
@@ -269,8 +269,8 @@ public partial class TraversalHost
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             if (ready()) return;
-            if (_battleVisual003.WaitingForConfirmation || _session.CurrentEvolution?.WaitingForConfirmation == true ||
-                (!_battleVisual003.Busy && _session.WildMenu?.Phase is "Message" or "Result"))
+            if (_battleVisual.WaitingForConfirmation || _session.CurrentEvolution?.WaitingForConfirmation == true ||
+                (!_battleVisual.Busy && _session.WildMenu?.Phase is "Message" or "Result"))
                 TrainerProofKey(Key.Z);
         }
         throw new InvalidOperationException("Development playtest timed out: " + stage);

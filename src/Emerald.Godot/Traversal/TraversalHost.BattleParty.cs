@@ -1,0 +1,13 @@
+using Emerald.Application;
+
+public partial class TraversalHost
+{
+    private void PlayBattlePartyCue(string owner,CampaignMenuView? before,CampaignMenuView? after)
+    {
+        if(before is null&&after is null)return;
+        bool changed=before?.Page!=after?.Page||before?.PartySelection!=after?.PartySelection||
+            before?.Selection!=after?.Selection||before?.Summary?.Page!=after?.Summary?.Page||
+            before?.Summary?.SelectedMove!=after?.Summary?.SelectedMove;
+        if(changed)_session.Events?.Sounds?.Play(owner,after?.Page=="PartyNotice"?"SE_FAILURE":"SE_SELECT");
+    }
+}

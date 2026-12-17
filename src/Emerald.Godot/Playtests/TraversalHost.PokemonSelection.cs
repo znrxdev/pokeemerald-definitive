@@ -18,7 +18,7 @@ public partial class TraversalHost
             Inject(nameof(Facing.Down));
             await WaitForge(() => session.PokemonSelection is not null, "open the authored Pokémon selection");
             Inject(null);
-            await WaitForge(() => _trainerOverlay?.StarterFrame008 is { Phase: "SelectingStarter", InputLocked: false },
+            await WaitForge(() => _trainerOverlay?.StarterFrame is { Phase: "SelectingStarter", InputLocked: false },
                 "reveal the existing Pokémon picker");
         }
 
@@ -30,7 +30,7 @@ public partial class TraversalHost
         TrainerProofKey(Key.Right);
         await WaitForge(() => session.PokemonSelection?.Candidate.Id == "pond", "highlight the second Pokémon candidate");
         TrainerProofKey(Key.Z);
-        await WaitForge(() => _trainerOverlay?.StarterFrame008 is { Phase: "ConfirmStarter", InputLocked: false },
+        await WaitForge(() => _trainerOverlay?.StarterFrame is { Phase: "ConfirmStarter", InputLocked: false },
             "show the selected Pokémon in the existing confirmation");
         await CaptureForgeViewport("pokemon-selection-confirm");
         TrainerProofKey(Key.Z);
@@ -50,7 +50,7 @@ public partial class TraversalHost
         await ForgeStep(Facing.Up);
         await CaptureForgeViewport("pokemon-selection-return");
         GD.Print("FORGE_POKEMON_SELECTION PASS");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 }

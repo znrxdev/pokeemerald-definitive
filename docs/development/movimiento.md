@@ -9,7 +9,7 @@ flowchart LR
     Snapshot --> View["_Process interpola en UpdateVisual"]
 ```
 
-En [TraversalHost.cs](../../src/Emerald.Godot/TraversalHost.cs), `_Input` registra y enruta el teclado. `HeldDirection` convierte las teclas mantenidas en un `Facing`. `_PhysicsProcess` entrega al motor un tick de 60 Hz cuando el contexto activo permite explorar. `_Process` usa la fracción entre ticks para dibujar el avatar, la cámara y las poses.
+En [TraversalHost.cs](../../src/Emerald.Godot/Traversal/TraversalHost.cs), `_Input` registra y enruta el teclado. `HeldDirection` convierte las teclas mantenidas en un `Facing`. `_PhysicsProcess` entrega al motor un tick de 60 Hz cuando el contexto activo permite explorar. `_Process` usa la fracción entre ticks para dibujar el avatar, la cámara y las poses.
 
 [TraversalSession.Movement.cs](../../src/Emerald.Application/Traversal/TraversalSession.Movement.cs) implementa `TryCommand`. Si primero hace falta girar, la orden puede devolver `true` aunque la casilla sea la misma. Un choque también consume una animación breve. Para saber si empezó un paso, observa `StepId`, `Phase` y `LastOutcome` en `Snapshot`. Caminar toma 16 ticks. Correr toma 8 con las zapatillas y un terreno apto.
 

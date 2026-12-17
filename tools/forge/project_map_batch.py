@@ -213,8 +213,8 @@ def update_authored_events(project, compilation):
 def build_godot_resources(project, godot, folders, scratch):
     """Run the existing builder without importing or editing the active Godot project."""
     builder = scratch / "godot"
-    for filename in ("project.godot", "BootHost.tscn", "BootHost.cs", "TraversalHost.tscn",
-                     "TraversalHost.cs", "PerformanceOverlay102.cs", "AmbientMapAnimation136.cs"):
+    for filename in ("project.godot", "BootHost.tscn", "Frontend/BootHost.cs", "TraversalHost.tscn",
+                     "Traversal/TraversalHost.cs", "Diagnostics/PerformanceOverlay.cs", "Presentation/World/AmbientMapAnimation.cs"):
         copy(safe_relative(project, GODOT / filename), builder / filename)
     assemblies = safe_relative(project, DEBUG_ASSEMBLIES)
     if not (assemblies / "Emerald.Godot.dll").is_file():

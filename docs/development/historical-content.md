@@ -1,6 +1,6 @@
 # Cómo se conserva el contenido histórico
 
-[La campaña](../../src/Emerald.Godot/Events/campaign.json) enumera solo los documentos que consume el arranque ordinario. [HistoricalCampaign.Load](../../src/Emerald.World/Campaign/HistoricalCampaign.cs) admite un lector de bytes. [TraversalHost](../../src/Emerald.Godot/TraversalHost.WorldLoading.cs) lee directamente desde `res://Events/`. Una herramienta puede pasar `name => File.ReadAllBytes(Path.Combine(eventsRoot, name))`.
+[La campaña](../../src/Emerald.Godot/Events/campaign.json) enumera solo los documentos que consume el arranque ordinario. [HistoricalCampaign.Load](../../src/Emerald.World/Campaign/HistoricalCampaign.cs) admite un lector de bytes. [TraversalHost](../../src/Emerald.Godot/Traversal/TraversalHost.WorldLoading.cs) lee directamente desde `res://Events/`. Una herramienta puede pasar `name => File.ReadAllBytes(Path.Combine(eventsRoot, name))`.
 
 ## Qué se conserva
 

@@ -48,7 +48,7 @@ public partial class TraversalHost
         await ForgeDialogue("We have battled before. I will keep training.", "route104-cindy-revisit");
         await SaveForgeCampaignProof();
         GD.Print("FORGE_PLAYTEST PASS route104-sight");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 }

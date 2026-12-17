@@ -53,7 +53,7 @@ public partial class TraversalHost
                 await CaptureForgeViewport("native-campaign-return");
             }
             GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
-            _sourceSounds005?.PrepareProcessShutdown005();
+            _sourceSounds?.PrepareProcessShutdown();
             GetTree().Quit();
         }
         catch (Exception error) { Fail(error); }

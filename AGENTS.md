@@ -27,6 +27,8 @@ Parte de la versión jugable existente y verifica los cambios desde la entrada n
 
 ## Trabajo y validación
 
+- Tras el [cierre de las seis auditorías](docs/development/godot-audit.md), aplica la Boy Scout Rule en el código que toques durante la producción de campaña. Reserva las auditorías independientes para problemas concretos. Content y Forge quedan fuera del programa de consolidación.
+
 - Comprueba el estado de Git antes de editar y conserva los cambios del propietario. Usa commits descriptivos por cambio coherente. Revisa el diff y ejecuta las comprobaciones pertinentes antes de publicar. Mantén las partidas, las credenciales, las rutas privadas y los artefactos regenerables fuera de Git.
 - Conserva la procedencia de los recursos existentes. Para la ejecución local usa los archivos del proyecto y las copias de desarrollo disponibles, según las condiciones de uso aplicables. Reserva los mecanismos de importación local para las dependencias que deban permanecer en el equipo. Antes de publicar, comprueba por separado qué recursos están autorizados para redistribución.
 - Prefiere datos nativos y servicios reutilizables para mapas y eventos nuevos. Usa los importadores históricos como adaptadores cuando aporten contenido útil. Comprueba la fidelidad del comportamiento jugable con el motor vigente. Conserva IDs, partidas y rutas de campaña al integrar contenido.

@@ -176,12 +176,12 @@ public partial class TraversalHost
         for (int frame = 0; frame < 4800; frame++)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (_battleVisual003.WaitingForConfirmation)
+            if (_battleVisual.WaitingForConfirmation)
             {
                 TrainerProofKey(Key.Z);
                 continue;
             }
-            if (_battleVisual003.Busy) continue;
+            if (_battleVisual.Busy) continue;
             if (events.TrainerBattles!.Phase == TrainerCampaignPhase.DefeatText)
             {
                 if (!playedMove) throw new InvalidOperationException("The trainer resolved without a selected move.");

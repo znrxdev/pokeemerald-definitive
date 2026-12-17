@@ -33,7 +33,7 @@ public partial class TraversalHost
         foreach (var direction in Enumerable.Reverse(crossing).Select(TerrainRules.Opposite)) await ForgeStep(direction);
         if (_session.WorldSnapshot.Position != south) throw new InvalidOperationException("The south bank is unreachable on return.");
         GD.Print($"FORGE_PLAYTEST PASS {mode}");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 
@@ -53,7 +53,7 @@ public partial class TraversalHost
         if (_session.WorldSnapshot.Position != (start with { X = 28 }))
             throw new InvalidOperationException("The ambient actor did not leave field control available.");
         GD.Print("FORGE_PLAYTEST PASS route104-ambient");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 }

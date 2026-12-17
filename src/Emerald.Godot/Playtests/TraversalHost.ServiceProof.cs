@@ -206,14 +206,14 @@ public partial class TraversalHost
                 await WaitForge(() => _session.SaveBlockedReason is null, "finish entering " + destination, 450);
                 return;
             }
-            if (_battleVisual003.Busy || _session.WildMenu is not null)
+            if (_battleVisual.Busy || _session.WildMenu is not null)
             {
                 Inject(null);
                 if (frame % 8 != 0)
                     continue;
-                if (_battleVisual003.WaitingForConfirmation)
+                if (_battleVisual.WaitingForConfirmation)
                     TrainerProofKey(Key.Z);
-                else if (!_battleVisual003.Busy && _session.WildMenu is { } wild)
+                else if (!_battleVisual.Busy && _session.WildMenu is { } wild)
                 {
                     var battle = wild.Snapshot;
                     TrainerProofKey(battle.Phase == "Actions" && battle.ActionSelection != 3

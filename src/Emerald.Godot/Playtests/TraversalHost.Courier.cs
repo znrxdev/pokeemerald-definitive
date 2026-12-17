@@ -61,7 +61,7 @@ public partial class TraversalHost
                     Keycode = (Key)char.ToUpperInvariant(letter), Unicode = letter, Pressed = true
                 });
             Input.FlushBufferedEvents();
-            NicknamePhysicalKey005(Key.Enter);
+            NicknamePhysicalKey(Key.Enter);
             await AcknowledgeForgeDialogue("Take good care of your new partner.", "courier-named");
             await SaveForgeCampaignProof();
         }
@@ -75,7 +75,7 @@ public partial class TraversalHost
         await ForgeStep(Facing.Left);
         await CaptureForgeViewport("courier-field");
         GD.Print($"FORGE_COURIER PASS reload={reload}");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 }

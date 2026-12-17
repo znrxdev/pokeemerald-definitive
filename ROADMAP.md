@@ -2,6 +2,12 @@
 
 La recuperación usa como base la versión existente de Pokémon Esmeralda Edición Definitiva y su entrada `BootHost.tscn`. Conserva el recorrido aceptado hasta Scott en Petalburg y las extensiones del Sendero del Estuario, Férrica, Survey Trail y Survey Camp. [Commit de referencia](https://github.com/znrxdev/pokeemerald-definitive/commit/4909f2599851fcdfd382c232ae1a6cc70e5e42cf) · [Continuidad](docs/continuity/2026-11-28/README.md)
 
+## Próximo hito · primera medalla
+
+Producir con Emerald Forge el recorrido completo desde New Game hasta la primera medalla, utilizando las capacidades actuales de combate. Verificar las transiciones y la continuidad de la partida desde la entrada normal. La integración definitiva de Ruta 104 sigue pendiente.
+
+La [auditoría de Godot](docs/development/godot-audit.md) cierra el programa de Core, Application, World, MapImport, Battle y Godot. Content y Forge quedan fuera del programa. Las mejoras de arquitectura se harán junto al trabajo ordinario según la Boy Scout Rule, salvo problemas específicos que requieran una intervención independiente.
+
 ## Forge Campaign Ready
 
 - **Interacción.** Forge edita elecciones, regalos Pokémon con recibo persistente, condiciones de equipo y apodos para esas entregas. El selector reutilizable admite candidatos y ramas propias. Los encuentros salvajes nativos devuelven su resultado al evento. La mochila de campaña compone selección, entrega y combate nativos. [Escenas y regalos](docs/development/cinematic-actors.md)

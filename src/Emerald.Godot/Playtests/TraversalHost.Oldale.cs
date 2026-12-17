@@ -41,7 +41,7 @@ public partial class TraversalHost
             if (events.IsActive) throw new InvalidOperationException("The next trigger repeated the scene.");
             await CaptureForgeViewport("rival-return");
             GD.Print("OLDALE_PASS oldale-rival");
-            _sourceSounds005?.PrepareProcessShutdown005();
+            _sourceSounds?.PrepareProcessShutdown();
             GetTree().Quit();
             return;
         }
@@ -50,7 +50,7 @@ public partial class TraversalHost
         {
             await ProveMartTour(mode == "oldale-tour-reload");
             GD.Print($"OLDALE_PASS {mode} map={_session.Snapshot.Map}");
-            _sourceSounds005?.PrepareProcessShutdown005();
+            _sourceSounds?.PrepareProcessShutdown();
             GetTree().Quit();
             return;
         }
@@ -99,7 +99,7 @@ public partial class TraversalHost
 
         _contentReview?.Report();
         GD.Print($"OLDALE_PASS {mode} map={_session.Snapshot.Map} source={(_forgeLaunch is null ? "campaign" : "Forge")}");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 

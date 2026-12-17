@@ -43,7 +43,7 @@ public partial class TraversalHost
             throw new InvalidOperationException("The field did not accept input after returning from the authored encounter.");
 
         GD.Print("FORGE_AUTHORED_WILD PASS");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 }

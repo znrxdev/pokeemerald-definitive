@@ -4,7 +4,7 @@ Abre [PokemonEmeraldDefinitive.slnx](../../PokemonEmeraldDefinitive.slnx) en Vis
 
 | Qué quieres entender | Proyecto |
 | --- | --- |
-| Controles, ventana, cámara y animación | `Emerald.Godot` |
+| Controles, ventana, cámara y animación | [Emerald.Godot, escenas y sesiones](godot-audit.md) |
 | Quién tiene el control durante un paso, una conversación o un combate | [Emerald.Application](application-audit.md) |
 | Si se puede ocupar una casilla y qué hace un evento | [Emerald.World](world-audit.md) |
 | En qué orden se ejecutan las acciones de combate y qué efecto tienen | [Emerald.Battle y determinismo](battle-audit.md) |

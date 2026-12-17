@@ -86,7 +86,7 @@ public partial class TraversalHost
             }, "finish the trainer greeting");
         }
         else OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle, TraversalSession.DeveloperOpponents[0].Name);
-        await WaitDeveloperFrame(() => !_battleVisual003.Busy && CurrentBattleSnapshot()?.Phase == "Actions", "start the Treecko battle", 1500);
+        await WaitDeveloperFrame(() => !_battleVisual.Busy && CurrentBattleSnapshot()?.Phase == "Actions", "start the Treecko battle", 1500);
         using (var battle = _viewport.GetTexture().GetImage())
             if (LooksLikeField(battle)) throw new InvalidOperationException("This battle needs a pixel reference distinct from the field.");
         int resultFrames = 0;
@@ -101,7 +101,7 @@ public partial class TraversalHost
                 bool resultOwnsField = trainer
                     ? _session.Events?.TrainerBattles?.Phase == TrainerCampaignPhase.Evolving : _session.WildOwnsInput;
                 if (!_session.BattleEvolutionOwnsInput || !resultOwnsField ||
-                    _trainerOverlay?.Visible != true || _evolutionOverlay105?.Visible != true ||
+                    _trainerOverlay?.Visible != true || _evolutionOverlay?.Visible != true ||
                     scene.Proposal.Before.Pokemon.Level != 16)
                     throw new InvalidOperationException("Evolution lost the originating battle or the level-16 proposal.");
                 evolutionFrames++;
@@ -130,7 +130,7 @@ public partial class TraversalHost
             else if (evolutionFrames > 0)
             {
                 if (_session.EvolutionOwnsInput || _session.WildOwnsInput || _trainerOverlay?.Visible == true ||
-                    _evolutionOverlay105?.Visible == true || _battleVisual003.Busy)
+                    _evolutionOverlay?.Visible == true || _battleVisual.Busy)
                     throw new InvalidOperationException("The battle or evolution reopened at the field continuation.");
                 break;
             }
@@ -141,11 +141,11 @@ public partial class TraversalHost
                     resultFrames++;
                     using var image = _viewport.GetTexture().GetImage();
                     if (_trainerOverlay?.Visible != true || LooksLikeField(image) ||
-                        _battleVisual003.Sample.Event?.Kind == BattleVisualKind.Return)
+                        _battleVisual.Sample.Event?.Kind == BattleVisualKind.Return)
                         throw new InvalidOperationException("The world appeared before battle evolution.");
                 }
                 var view = CurrentBattleSnapshot();
-                if (!_battleVisual003.Busy && view is { Phase: "Moves" } moves)
+                if (!_battleVisual.Busy && view is { Phase: "Moves" } moves)
                 {
                     if (moves.Moves[moves.MoveSelection].Id != MoveId.QuickAttack) TrainerProofKey(Key.Right);
                     TrainerProofKey(Key.Z);
@@ -153,8 +153,8 @@ public partial class TraversalHost
                         throw new InvalidOperationException("Treecko's Quick Attack did not execute: " +
                             (_session.WildMenu?.Diagnostic ?? view.Message));
                 }
-                else if (_battleVisual003.WaitingForConfirmation ||
-                    (!_battleVisual003.Busy && (view?.Phase is "Actions" or "Message" or "Result" ||
+                else if (_battleVisual.WaitingForConfirmation ||
+                    (!_battleVisual.Busy && (view?.Phase is "Actions" or "Message" or "Result" ||
                         trainer && _session.Events?.CanConfirmDialogue == true)))
                     TrainerProofKey(Key.Z);
             }
@@ -178,7 +178,7 @@ public partial class TraversalHost
         }, "leave the battle input boundary");
         OpenDeveloperTool(DeveloperText.Battle, DeveloperText.StartBattle,
             TraversalSession.DeveloperOpponents.Single(opponent => opponent.Species == SpeciesId.Grovyle).Name);
-        await WaitDeveloperFrame(() => !_battleVisual003.Busy && _session.WildMenu?.Snapshot is
+        await WaitDeveloperFrame(() => !_battleVisual.Busy && _session.WildMenu?.Snapshot is
             { Phase: "Actions", Player: SpeciesId.Grovyle, Opponent: SpeciesId.Grovyle }, "start a post-evolution battle", 1500);
         await CaptureDeveloperViewport("battle-after-evolution");
         var geometry = System.Text.Json.JsonSerializer.SerializeToElement(_trainerOverlay!.Geometry);

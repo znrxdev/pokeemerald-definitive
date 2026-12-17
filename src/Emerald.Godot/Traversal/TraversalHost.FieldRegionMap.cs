@@ -1,0 +1,33 @@
+using Emerald.World;
+using Godot;
+
+public partial class TraversalHost
+{
+    private FieldRegionMapOverlay? _regionMapOverlay;
+
+    private bool HandleFieldRegionMap(Key key,bool pressed)
+    {
+        var events=_session.Events;
+        if(events?.FieldRegionMap is null)return false;
+        Facing? direction=key switch{Key.Up=>Facing.Up,Key.Down=>Facing.Down,Key.Left=>Facing.Left,Key.Right=>Facing.Right,_=>null};
+        if(direction is {} facing)events.SetRegionMapHeld(facing,pressed);
+        else if(pressed&&key is Key.Z or Key.X)events.CloseFieldRegionMap();
+        _held.Clear();
+        return true;
+    }
+
+    private void UpdateFieldRegionMap()
+    {
+        var view=_session.Events?.FieldRegionMap;
+        if(view is not null)
+        {
+            _held.Clear();
+            if(_regionMapOverlay is null)
+            {
+                var layer=new CanvasLayer{Layer=97};_viewport.AddChild(layer);
+                _regionMapOverlay=new();layer.AddChild(_regionMapOverlay);
+            }
+        }
+        _regionMapOverlay?.Present(view,_productOptions?.WindowFrame??0);
+    }
+}

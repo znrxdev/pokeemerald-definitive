@@ -85,7 +85,7 @@ public partial class TraversalHost
                 previous = now;
             }
             var results = new List<object>();
-            var menuArt = new SourceMenuArt001();
+            var menuArt = new SourceMenuArt();
             foreach (var (name, snapshot) in cases)
             {
                 _trainerOverlay.Present(snapshot);
@@ -96,7 +96,7 @@ public partial class TraversalHost
                 var violations = geometry.EnumerateArray()
                     .Where(row => !ValidBattleGeometry(row, menuArt))
                     .ToArray();
-                if (snapshot == first && _trainerOverlay.MoveInfoKey013 is not null &&
+                if (snapshot == first && _trainerOverlay.MoveInfoKey is not null &&
                     !geometry.EnumerateArray().Any(row => row.GetProperty("kind").GetString() == "moveInfoHint"))
                     throw new InvalidOperationException("The move information key was not displayed.");
                 if (violations.Length > 0)
@@ -145,7 +145,7 @@ public partial class TraversalHost
         }
     }
 
-    private static bool ValidBattleGeometry(JsonElement row, SourceMenuArt001 menuArt)
+    private static bool ValidBattleGeometry(JsonElement row, SourceMenuArt menuArt)
     {
         int Number(string name) => row.GetProperty(name).GetInt32();
         bool Flag(string name) => row.GetProperty(name).GetBoolean();
@@ -168,7 +168,7 @@ public partial class TraversalHost
         };
     }
 
-    private static bool MoveInfoKeyFits(JsonElement row, SourceMenuArt001 menuArt)
+    private static bool MoveInfoKeyFits(JsonElement row, SourceMenuArt menuArt)
     {
         string? label = row.GetProperty("label").GetString();
         string? key = row.GetProperty("key").GetString();

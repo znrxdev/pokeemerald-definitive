@@ -17,7 +17,7 @@ public partial class TraversalHost
             _ => woods
         };
         string music = destination == woods ? "MUS_PETALBURG_WOODS" : "MUS_PETALBURG";
-        if (_forgeLaunch?.Package.Project.Id != "legacy-route104" || _sourceSounds005 is null)
+        if (_forgeLaunch?.Package.Project.Id != "legacy-route104" || _sourceSounds is null)
             throw new InvalidOperationException("Open the published Route 104 package with the campaign audio host.");
 
         if (mode == "route104-music-reload")
@@ -48,10 +48,10 @@ public partial class TraversalHost
             throw new InvalidOperationException("The exit did not return to Route 104.");
         await WaitForForgeTrack(outdoorMusic);
         GD.Print($"FORGE_PLAYTEST PASS {mode}");
-        _sourceSounds005.PrepareProcessShutdown005();
+        _sourceSounds.PrepareProcessShutdown();
         GetTree().Quit();
     }
 
     private Task WaitForForgeTrack(string id) =>
-        WaitForge(() => _sourceSounds005?.IsLoopingMusicPlaying005(id) == true, $"play and loop {id}");
+        WaitForge(() => _sourceSounds?.IsLoopingMusicPlaying(id) == true, $"play and loop {id}");
 }

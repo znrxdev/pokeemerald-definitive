@@ -29,9 +29,9 @@ public partial class TraversalHost
 
         var random = _session.GameState.RandomState;
         string party = JsonSerializer.Serialize(_session.Party.Snapshot());
-        var clip = _battleVisual003.Sample.Event!;
+        var clip = _battleVisual.Sample.Event!;
         TrainerProofKey(Key.Z);
-        if (_battleVisual003.Sample.Event?.Id == clip.Id)
+        if (_battleVisual.Sample.Event?.Id == clip.Id)
             throw new InvalidOperationException($"Battle message {clip.Id} ({clip.Kind}) did not receive confirmation.");
         if (random != _session.GameState.RandomState || party != JsonSerializer.Serialize(_session.Party.Snapshot()))
             throw new InvalidOperationException("A presentation acknowledgement mutated party or RNG.");
@@ -47,7 +47,7 @@ public partial class TraversalHost
 
     private void TrainerProofKey(Key code)
     {
-        code = ProductControls001.Physical(_productBindings, code);
+        code = ProductControls.Physical(_productBindings, code);
         // Godot's RefCounted input wrappers must outlive the flush, then release
         // deterministically; leaving the final key pair to GC can leak on quit.
         using var down = new InputEventKey { PhysicalKeycode = code, Keycode = code, Pressed = true };

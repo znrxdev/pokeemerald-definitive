@@ -1,0 +1,40 @@
+using Emerald.Application;
+using Godot;
+
+public partial class TraversalHost
+{
+    private CampaignMenuSession? _pcConfirmAfterMosaic;
+
+    private bool HandlePcPresentationInput(InputEventKey key, Key command)
+    {
+        if (_servicesOverlay?.PcScreenBusy == true || _pcConfirmAfterMosaic is not null)
+        {
+            _held.Clear();
+            return true;
+        }
+        if (key.Pressed && command == Key.Z &&
+            _servicesOverlay?.PcMosaicBusy == true &&
+            _session.Events?.Menus is { Page:"Storage" } menu &&
+            menu.Snapshot.Storage is { QuickAction:false,Actions.Count:0,BoxOptions:null,
+                ExitPrompt:null,Release:null,Notice:null,Group:null })
+        {
+            // Task_OnSelectedMon accepts A and waits for the sprite callback.
+            _pcConfirmAfterMosaic = menu;
+            _held.Clear();
+            return true;
+        }
+        return false;
+    }
+
+    private void CompletePcMosaicConfirmation()
+    {
+        if (_pcConfirmAfterMosaic is not { } waiting ||
+            _servicesOverlay?.PcMosaicBusy == true) return;
+        _pcConfirmAfterMosaic = null;
+        if (ReferenceEquals(_session.Events?.Menus,waiting) && waiting.Page == "Storage")
+        {
+            waiting.Handle(waiting.Snapshot.Revision,CampaignMenuCommand.Confirm);
+            UpdateServicesOverlay();
+        }
+    }
+}

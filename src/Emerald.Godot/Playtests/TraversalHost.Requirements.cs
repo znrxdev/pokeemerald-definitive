@@ -108,7 +108,7 @@ public partial class TraversalHost
             CheckReward();
         }
         GD.Print($"REQUIREMENTS PASS reload={reload}");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 }

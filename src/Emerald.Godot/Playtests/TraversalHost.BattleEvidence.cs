@@ -63,8 +63,8 @@ public partial class TraversalHost
         {
             Status = "PASS_PLAYBACK_BOUNDARIES",
             VisualTicks = _battlePlaybackTicks,
-            Completed = _battleVisual003.CompletedEvents,
-            Pending = _battleVisual003.PendingCount,
+            Completed = _battleVisual.CompletedEvents,
+            Pending = _battleVisual.PendingCount,
             PlaybackSpeed = _framesPerTick,
             CombatRngUnchangedDuringVisualTime = true,
             OverlayChildNodes = _trainerOverlay?.GetChildCount(),

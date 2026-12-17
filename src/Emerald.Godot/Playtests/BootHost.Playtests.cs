@@ -47,61 +47,61 @@ public partial class BootHost
     private Node? CreateDiagnosticNode(string[] args)
     {
         if (args.Any(arg => arg.StartsWith("--evolution-save105=", StringComparison.Ordinal)))
-            return new EvolutionPersistenceProof105();
+            return new EvolutionPersistenceProof();
         if (args.Contains("--evolution-gallery105"))
-            return new EvolutionGallery105();
+            return new EvolutionGallery();
         if (args.Contains("--ability-gallery106"))
-            return new AbilityGallery106();
+            return new AbilityGallery();
         if (args.Any(arg => arg.StartsWith("--ability-save106=", StringComparison.Ordinal)))
-            return new AbilityPersistenceProof106();
+            return new AbilityPersistenceProof();
 
         string OutputDirectory() => _evidence ?? throw new InvalidOperationException("Gallery output requires --evidence-dir=.");
 
 #if DEBUG
         if (args.Contains("--wild-entry-gallery002"))
-            return new WildEntranceGallery002 { Output = OutputDirectory(), Water002 = args.Contains("--wild-water002") };
+            return new WildEntranceGallery { Output = OutputDirectory(), Water = args.Contains("--wild-water002") };
         if (args.Contains("--send-out-gallery002"))
-            return new SendOutGallery002
+            return new SendOutGallery
             {
                 Output = OutputDirectory(),
-                WaterPlanes002 = args.Contains("--water-release002"),
-                LaterSendouts002 = args.Contains("--later-sendout002")
+                WaterPlanes = args.Contains("--water-release002"),
+                LaterSendouts = args.Contains("--later-sendout002")
             };
         if (args.Contains("--trainer-intro-gallery002"))
-            return new TrainerIntroductionGallery002 { Output = OutputDirectory() };
+            return new TrainerIntroductionGallery { Output = OutputDirectory() };
         if (args.Contains("--affine-sampling002"))
-            return new AffineSamplingGallery002
+            return new AffineSamplingGallery
             {
                 Output = OutputDirectory(),
-                CrossMatrices002 = args.Contains("--cross-matrices002")
+                CrossMatrices = args.Contains("--cross-matrices002")
             };
         if (args.Contains("--knockout-gallery002"))
-            return new KnockoutPresentationGallery002
+            return new KnockoutPresentationGallery
             {
                 Output = OutputDirectory(),
-                ExtendedBackFamilies002 = args.Contains("--back-families002"),
-                TranslationFamilies002 = args.Contains("--translation-families002"),
-                AffineFamilies002 = args.Contains("--affine-families002"),
-                RemainingBackFamilies002 = args.Contains("--remaining-back-families002"),
-                FrontSquishFamilies002 = args.Contains("--front-squish-families002"),
-                FrontTranslations002 = args.Contains("--front-translations002"),
-                FrontAffineFamilies002 = args.Contains("--front-affine-families002")
+                ExtendedBackFamilies = args.Contains("--back-families002"),
+                TranslationFamilies = args.Contains("--translation-families002"),
+                AffineFamilies = args.Contains("--affine-families002"),
+                RemainingBackFamilies = args.Contains("--remaining-back-families002"),
+                FrontSquishFamilies = args.Contains("--front-squish-families002"),
+                FrontTranslations = args.Contains("--front-translations002"),
+                FrontAffineFamilies = args.Contains("--front-affine-families002")
             };
         if (args.Contains("--faint-gallery002"))
-            return new FaintPresentationGallery002 { Output = OutputDirectory() };
+            return new FaintPresentationGallery { Output = OutputDirectory() };
         if (args.Contains("--shiny-gallery002"))
-            return new ShinyPresentationGallery002 { Output = OutputDirectory() };
+            return new ShinyPresentationGallery { Output = OutputDirectory() };
         if (args.Contains("--appearance-gallery002"))
-            return new PokemonAppearanceGallery002 { Output = OutputDirectory() };
+            return new PokemonAppearanceGallery { Output = OutputDirectory() };
 #endif
 
         if (args.Contains("--tackle-gallery104"))
-            return new TackleGallery104 { Size = Size };
+            return new TackleGallery { Size = Size };
         if (args.Contains("--battle-animation-gallery003"))
-            return new BattleAnimationGallery003
+            return new BattleAnimationGallery
             {
                 Output = OutputDirectory(),
-                WaterMechanics002 = args.Contains("--water-mechanics-gallery002"),
+                WaterMechanics = args.Contains("--water-mechanics-gallery002"),
                 Size = Size
             };
         return null;
@@ -161,7 +161,7 @@ public partial class BootHost
 
     private void ReplayInput()
     {
-        if (CaptureWorldFixFrontend001())
+        if (CaptureWorldFixFrontend())
             return;
 
         var phase = _session.Snapshot.Phase;

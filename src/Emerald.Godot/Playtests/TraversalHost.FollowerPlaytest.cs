@@ -99,12 +99,12 @@ public partial class TraversalHost
         TrainerProofKey(Key.Enter);
         SelectFollowerPlaytestMenu("Pause", "SAVE");
         TrainerProofKey(Key.Z);
-        if (_sourceSave008 == SourceSavePhase.Overwrite)
+        if (_sourceSave == SourceSavePhase.Overwrite)
         {
             TrainerProofKey(Key.Up);
             TrainerProofKey(Key.Z);
         }
-        await FollowerWait(() => _sourceSave008 == SourceSavePhase.Success, "save menu confirmation");
+        await FollowerWait(() => _sourceSave == SourceSavePhase.Success, "save menu confirmation");
         using var save = JsonDocument.Parse(File.ReadAllBytes(SaveFile));
         if (CanonicalProofState(save).GetProperty("followerPersonality").GetUInt32() != expected)
             throw new InvalidOperationException("The menu did not save the selected identity.");
@@ -178,7 +178,7 @@ public partial class TraversalHost
             await RenderFollowerStep(i % 2 == 0 ? Facing.Down : Facing.Up, running: true);
     }
 
-    private async Task ReachFollowerRoute102()
+    private async Task ReachFollowerRoute()
     {
         for (int i = 7; i < 15; i++) await RenderFollowerStep(Facing.Right, running: true);
         for (int i = 11; i < 17; i++) await RenderFollowerStep(Facing.Down, running: true);
@@ -190,7 +190,7 @@ public partial class TraversalHost
 
     private async Task VerifyFollowerConnectedEdge()
     {
-        await ReachFollowerRoute102();
+        await ReachFollowerRoute();
         await RenderFollowerStep(Facing.Down, "follower-through-the-edge");
         await RenderFollowerStep(Facing.Left, "route102-to-petalburg");
         if (_session.Snapshot is not { Map: "MAP_PETALBURG_CITY", X: 29, Y: 18 })
@@ -202,7 +202,7 @@ public partial class TraversalHost
 
     private async Task VerifyFollowerJourney()
     {
-        await ReachFollowerRoute102();
+        await ReachFollowerRoute();
         for (int i = 0; i < 2; i++) await RenderFollowerStep(Facing.Down, running: true);
         for (int i = 0; i < 7; i++) await RenderFollowerStep(Facing.Right, running: true);
 
@@ -229,13 +229,13 @@ public partial class TraversalHost
         for (int frame = 0; frame < 1800; frame++)
         {
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            if (_session.Events.IsActive || _battleVisual003.Busy || _trainerMenu?.Snapshot is not null)
+            if (_session.Events.IsActive || _battleVisual.Busy || _trainerMenu?.Snapshot is not null)
             {
                 if (_followerSprite!.Visible || _session.FollowerPersonality != selected)
                     throw new InvalidOperationException("The battle did not keep the follower hidden and selected.");
                 if (LastResolvedBattleTurn()?.Player is { Executed: true, Move: MoveId.BodySlam }) usedMove = true;
-                if (_battleVisual003.WaitingForConfirmation) TrainerProofKey(Key.Z);
-                if (_battleVisual003.Busy) continue;
+                if (_battleVisual.WaitingForConfirmation) TrainerProofKey(Key.Z);
+                if (_battleVisual.Busy) continue;
                 if (_trainerMenu?.Snapshot?.Phase == "Actions" && !captured)
                 {
                     WriteFollowerViewport("follower-hidden-in-battle");
@@ -413,7 +413,7 @@ public partial class TraversalHost
 
     private void SetFollowerRunKey(bool pressed)
     {
-        var key = ProductControls001.Physical(_productBindings, Key.X);
+        var key = ProductControls.Physical(_productBindings, Key.X);
         using var input = new InputEventKey { Keycode = key, PhysicalKeycode = key, Pressed = pressed };
         Input.ParseInputEvent(input);
         Input.FlushBufferedEvents();

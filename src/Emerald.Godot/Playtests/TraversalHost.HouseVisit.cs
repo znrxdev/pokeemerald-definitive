@@ -35,7 +35,7 @@ public partial class TraversalHost
                 throw new InvalidOperationException("NPC-only doorway use changed the player's context.");
             await ForgeStep(Facing.Down);
             GD.Print("HOUSE_OBSERVE PASS");
-            _sourceSounds005?.PrepareProcessShutdown005();
+            _sourceSounds?.PrepareProcessShutdown();
             GetTree().Quit();
             return;
         }
@@ -70,7 +70,7 @@ public partial class TraversalHost
         await TakeServiceDoor(house);
         await CaptureForgeViewport("visit-ordinary-entry");
         GD.Print("HOUSE_VISIT PASS");
-        _sourceSounds005?.PrepareProcessShutdown005();
+        _sourceSounds?.PrepareProcessShutdown();
         GetTree().Quit();
     }
 }
