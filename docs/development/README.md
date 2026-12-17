@@ -11,7 +11,7 @@ Abre [PokemonEmeraldDefinitive.slnx](../../PokemonEmeraldDefinitive.slnx) en Vis
 | Reglas de Pokémon, equipo, objetos y RNG | [Emerald.Core](core-audit.md) y [recursos de datos](core-data.md) |
 | Cómo se describe y valida contenido nativo | `Emerald.Content` |
 | Edición de proyectos y construcción de paquetes | `Emerald.Forge.Core`, `Emerald.Forge.Studio` y `tools/Emerald.Forge.Cli` |
-| Lectura de mapas históricos | `Emerald.MapImport` |
+| Importación de mapas, animaciones y eventos históricos | [Emerald.MapImport y las dos CLI](map-import-audit.md) |
 
 El juego llama a Application. MapImport convierte los contratos históricos en mapas de World antes de entregarlos a Application. Application coordina Battle y World, que usan modelos de Core. World consume el contrato de Content para incorporar mapas nativos. Forge Studio y la CLI comparten operaciones de Forge Core y el mismo contrato de Content. `tests/` contiene xUnit y arneses de consola. Las pruebas que necesitan un viewport o controles de Godot tienen su entrada en las carpetas `Playtests` de ambos hosts.
 

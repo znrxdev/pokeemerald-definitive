@@ -1,85 +1,178 @@
-using Emerald.World;
-using System.Text.Json;
 using System.Security.Cryptography;
+using System.Text.Json;
+using Emerald.MapImport;
+using Emerald.World;
 
-if(args.Length==4&&args[0]=="map-callbacks")
+try
 {
-    string source=Path.GetFullPath(args[1]),target=Path.GetFullPath(args[3]);
-    if(target.StartsWith(source+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase)||File.Exists(target))throw new InvalidOperationException("Use a new callback output outside source.");
-    var map=SourceMapScriptImporter.Import(source,args[2]);Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-    using var file=new FileStream(target,FileMode.CreateNew,FileAccess.Write);file.Write(JsonSerializer.SerializeToUtf8Bytes(new[]{map}));file.Flush(true);Console.WriteLine("SOURCE_MAP_CALLBACKS "+map.Map);return;
-}
-
-if(args.Length<2)throw new ArgumentException("Expected selected source bundle and new output JSON");
-string root=Path.GetFullPath(args[0]),output=Path.GetFullPath(args[1]);
-if(File.Exists(output) || output.StartsWith(root+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Use a new output outside source.");
-var ids=new SortedSet<string>(StringComparer.Ordinal);
-foreach(string name in args.Length>2?args.Skip(2).Where(a=>!a.StartsWith("--",StringComparison.Ordinal)):new[]{"LittlerootTown","Route101","OldaleTown"})
-{
-    using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"data/maps",name,"map.json")));
-    foreach(string key in new[]{"object_events","coord_events","bg_events"})
-        foreach(var e in doc.RootElement.GetProperty(key).EnumerateArray())if(e.TryGetProperty("script",out var script)&&script.GetString() is {} id && id is not("0"or"0x0"))ids.Add(id);
-}
-var entries=new List<SourceEventEntry>();var dialogues=new Dictionary<string,SourceDialogueEntry>();
-bool timed=args.Contains("--timed-movement");
-var selected=args.Where(a=>a.StartsWith("--event=",StringComparison.Ordinal)).Select(a=>a[8..]).ToArray();
-if(selected.Length>0){ids.Clear();foreach(string id in selected)ids.Add(id);}
-foreach(string id in ids)
-{
-    try
+    if (args is ["map-callbacks", ..])
     {
-        var guards=args.Where(a=>a.StartsWith("--entry-var=",StringComparison.Ordinal)).Select(a=>a[12..].Split('=',2)).ToDictionary(a=>a[0],a=>int.Parse(a[1]));
-        foreach(var flag in args.Where(a=>a.StartsWith("--entry-flag=",StringComparison.Ordinal)).Select(a=>a[13..].Split('=',2)))guards.Add(flag[0],int.Parse(flag[1]));
-        var domains=args.Where(a=>a.StartsWith("--entry-domain=",StringComparison.Ordinal)).Select(a=>a[15..].Split('=',2))
-            .ToDictionary(a=>a[0],a=>a[1].Split(',').Select(int.Parse).ToArray());
-        var compiled=NativeSourceScriptCompiler.Compile(id,root,timedMovements:timed,entryConditions:guards.Count>0?guards:null,entryDomains:domains.Count>0?domains:null);
-        foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.Message))
-            if(!dialogues.ContainsKey(op.Argument))dialogues.Add(op.Argument,SourceDialogueImporter.Import(op.Argument,root));
-        foreach(var op in compiled.Operations.Where(o=>o.Code==EventOpCode.StartTrainerBattle))
-            foreach(string text in new[]{op.Target,op.Argument2})
-                if(!string.IsNullOrEmpty(text)&&!dialogues.ContainsKey(text))dialogues.Add(text,SourceDialogueImporter.Import(text,root));
-        entries.Add(new(id,DataDrivenEventProgramCodec.FromCompiled(compiled),compiled.IsSupported?null:string.Join(",",compiled.UnsupportedCommands)));
+        if (args.Length != 4)
+            throw new ArgumentException("Usage: map-callbacks source-bundle map-name new-output.json");
+
+        string root = Path.GetFullPath(args[1]);
+        string name = EventImportOptions.MapName(args[2]);
+        string output = NewOutput(root, args[3]);
+        ImportPaths.RequireSourceFile(root, $"data/maps/{name}/map.json");
+        ImportPaths.RequireSourceFile(root, $"data/maps/{name}/scripts.inc");
+        var map = SourceMapScriptImporter.Import(root, name);
+        WriteDocument(output, new[] { map });
+        Console.WriteLine("SOURCE_MAP_CALLBACKS " + map.Map);
+        return 0;
     }
-    catch(Exception e)when(e is InvalidDataException or NotSupportedException or IOException or KeyNotFoundException)
-    {entries.Add(new(id,null,e.GetType().Name+": "+e.Message));}
-}
-foreach (var argument in args.Where(argument => argument.StartsWith("--dialogue=", StringComparison.Ordinal)))
-{
-    string id = argument[11..];
-    if (!dialogues.ContainsKey(id)) dialogues.Add(id, SourceDialogueImporter.Import(id, root));
-}
-string macro=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(root,"data/scripts/std_msgbox.inc"))));
-var bundle=new SourceEventBundle(1,entries.ToArray(),dialogues.Values.ToArray(),macro);var catalogue=new EventContentCatalog(bundle,movementEnabled:timed,trainerBattlesEnabled:args.Contains("--trainer-battles"),sourceObjectsEnabled:args.Contains("--source-objects"),sceneServicesEnabled:args.Contains("--scene-services"));
-bool requireExecutable = args.Contains("--require-executable");
-var blocked = requireExecutable ? new List<string>() : null;
-int supported=0,guarded=0;
-foreach(var entry in entries)
-{
-    try
+
+    if (args.Length < 2 || args.Take(2).Any(value => value.StartsWith("--", StringComparison.Ordinal)))
+        throw new ArgumentException("Usage: source-bundle new-output.json [maps...] [options...]");
+
+    string source = Path.GetFullPath(args[0]);
+    string target = NewOutput(source, args[1]);
+    var options = EventImportOptions.Parse(args.AsSpan(2));
+    var bundle = CompileBundle(source, options);
+    var catalogue = new EventContentCatalog(bundle, movementEnabled: options.TimedMovement,
+        trainerBattlesEnabled: options.TrainerBattles, sourceObjectsEnabled: options.SourceObjects,
+        sceneServicesEnabled: options.SceneServices);
+
+    int supported = 0;
+    int guarded = 0;
+    foreach (var entry in bundle.Events)
     {
-        WorldState? declaredContext=null;
-        if(entry.Program is { } profile && (profile.EntryConditions is not null||profile.EntryDomains is not null))
+        var context = DeclaredContext(entry.Program);
+        if (context is not null)
+            guarded++;
+        try
         {
-            // Capability validation only. This declared sample is not gameplay
-            // or proof that the campaign has legally reached these conditions.
-            declaredContext=new("SOURCE_CAPABILITY_VALIDATION",0,0);guarded++;
-            foreach(var pair in profile.EntryConditions??new Dictionary<string,int>())Set(pair.Key,pair.Value);
-            foreach(var pair in profile.EntryDomains??new Dictionary<string,int[]>())Set(pair.Key,pair.Value[0]);
-            void Set(string key,int value){if(key.StartsWith("FLAG_",StringComparison.Ordinal)){if(value==1)declaredContext.SetFlag(key);}else declaredContext.SetVar(key,value);}
+            catalogue.GetExecutable(entry.Id, context);
+            supported++;
         }
-        catalogue.GetExecutable(entry.Id,declaredContext);supported++;
+        catch (NotSupportedException error)
+        {
+            if (options.RequireExecutable)
+                Console.Error.WriteLine($"{entry.Id}: {error.Message}");
+        }
     }
-    catch (NotSupportedException error)
-    {
-        blocked?.Add($"{entry.Id}: {error.Message}");
-    }
+
+    if (options.RequireExecutable && supported != bundle.Events.Length)
+        return 1;
+
+    WriteDocument(target, bundle, EventContentCatalog.JsonOptions);
+    Console.WriteLine($"SOURCE_EVENTS events={bundle.Events.Length} executable={supported} guarded={guarded} " +
+        $"validation=HOST_CAPABILITIES_NOT_GAMEPLAY dialogues={bundle.Dialogues.Length} macro={bundle.MacroSourceSha256}");
+    return 0;
 }
-if (blocked is { Count: > 0 })
+catch (Exception error) when (error is ArgumentException or IOException or InvalidDataException or
+    InvalidOperationException or UnauthorizedAccessException or NotSupportedException or
+    KeyNotFoundException or FormatException or OverflowException or JsonException)
 {
-    foreach (string failure in blocked)
-        Console.Error.WriteLine(failure);
-    Environment.ExitCode = 1;
-    return;
+    Console.Error.WriteLine($"Event import failed: {error.Message}");
+    return 1;
 }
-Directory.CreateDirectory(Path.GetDirectoryName(output)!);File.WriteAllText(output,JsonSerializer.Serialize(bundle,EventContentCatalog.JsonOptions));
-Console.WriteLine($"SOURCE_EVENTS events={entries.Count} executable={supported} guarded={guarded} validation=HOST_CAPABILITIES_NOT_GAMEPLAY dialogues={dialogues.Count} macro={macro}");
+
+static SourceEventBundle CompileBundle(string root, EventImportOptions options)
+{
+    var entries = new List<SourceEventEntry>();
+    var dialogues = new Dictionary<string, SourceDialogueEntry>(StringComparer.Ordinal);
+    void AddDialogue(string id)
+    {
+        if (!dialogues.ContainsKey(id))
+            dialogues.Add(id, SourceDialogueImporter.Import(id, root));
+    }
+
+    // Una selección explícita sustituye a los scripts de los mapas.
+    var ids = options.Events.Count > 0 ? options.Events : DiscoverEvents(root, options.Maps);
+    foreach (string id in ids)
+    {
+        try
+        {
+            var program = NativeSourceScriptCompiler.Compile(id, root, timedMovements: options.TimedMovement,
+                entryConditions: options.Conditions.Count > 0 ? options.Conditions : null,
+                entryDomains: options.Domains.Count > 0 ? options.Domains : null);
+
+            // El orden de inserción de los textos forma parte del documento generado.
+            foreach (var operation in program.Operations.Where(op => op.Code == EventOpCode.Message))
+                AddDialogue(operation.Argument);
+            foreach (var battle in program.Operations.Where(op => op.Code == EventOpCode.StartTrainerBattle))
+            {
+                if (!string.IsNullOrEmpty(battle.Target))
+                    AddDialogue(battle.Target);
+                if (!string.IsNullOrEmpty(battle.Argument2))
+                    AddDialogue(battle.Argument2);
+            }
+            string? reason = program.IsSupported ? null : string.Join(",", program.UnsupportedCommands);
+            entries.Add(new(id, DataDrivenEventProgramCodec.FromCompiled(program), reason));
+        }
+        catch (Exception error) when (error is InvalidDataException or NotSupportedException or IOException or KeyNotFoundException)
+        {
+            entries.Add(new(id, null, $"{error.GetType().Name}: {error.Message}"));
+        }
+    }
+    foreach (string id in options.Dialogues)
+        AddDialogue(id);
+
+    string path = ImportPaths.RequireSourceFile(root, "data/scripts/std_msgbox.inc");
+    using var macro = File.OpenRead(path);
+    return new(1, entries.ToArray(), dialogues.Values.ToArray(), Convert.ToHexString(SHA256.HashData(macro)));
+}
+
+static SortedSet<string> DiscoverEvents(string root, IEnumerable<string> maps)
+{
+    var ids = new SortedSet<string>(StringComparer.Ordinal);
+    string[] fields = ["object_events", "coord_events", "bg_events"];
+    foreach (string name in maps)
+    {
+        string path = ImportPaths.RequireSourceFile(root, $"data/maps/{name}/map.json");
+        using var header = JsonDocument.Parse(File.ReadAllText(path));
+        foreach (string field in fields)
+        {
+            foreach (var item in header.RootElement.GetProperty(field).EnumerateArray())
+            {
+                if (item.TryGetProperty("script", out var script) && script.GetString() is { } id && id is not ("0" or "0x0"))
+                    ids.Add(id);
+            }
+        }
+    }
+    return ids;
+}
+
+static WorldState? DeclaredContext(DataDrivenEventProgram? program)
+{
+    if (program is null || (program.EntryConditions is null && program.EntryDomains is null))
+        return null;
+
+    // GetExecutable verifica también las restricciones de entrada y el contexto de TV.
+    // La muestra declarada comprueba capacidades sin afirmar que el jugador pueda alcanzarla.
+    var context = new WorldState("SOURCE_CAPABILITY_VALIDATION", 0, 0);
+    if (program.EntryConditions is { } conditions)
+    {
+        foreach (var pair in conditions)
+            Set(pair.Key, pair.Value);
+    }
+    if (program.EntryDomains is { } domains)
+    {
+        foreach (var pair in domains)
+            Set(pair.Key, pair.Value[0]);
+    }
+    return context;
+
+    void Set(string key, int value)
+    {
+        if (!key.StartsWith("FLAG_", StringComparison.Ordinal))
+            context.SetVar(key, value);
+        else if (value == 1)
+            context.SetFlag(key);
+    }
+}
+
+static string NewOutput(string root, string output)
+{
+    string path = ImportPaths.RequireExternalOutput(root, output);
+    return Path.Exists(path) ? throw new IOException("Use a new output file.") : path;
+}
+
+static void WriteDocument<T>(string path, T document, JsonSerializerOptions? options = null)
+{
+    byte[] bytes = JsonSerializer.SerializeToUtf8Bytes(document, options);
+    Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+    using var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+    file.Write(bytes);
+    file.Flush(true);
+}

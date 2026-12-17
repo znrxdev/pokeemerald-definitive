@@ -4,7 +4,12 @@ namespace Emerald.MapImport;
 
 public sealed record SourceHash(string Path, string Sha256, long Bytes);
 public sealed record TileReference(ushort Raw, int TileId, int Palette, bool FlipH, bool FlipV);
-public sealed record Metatile(int Id, string Tileset, ushort RawAttributes, int Behavior, int LayerType, TileReference[] Tiles);
+public sealed record Metatile(int Id, string Tileset, ushort RawAttributes, int Behavior, int LayerType, TileReference[] Tiles)
+{
+    internal static int DecodeBehavior(ushort rawAttributes) => rawAttributes & 0xff;
+    internal static int DecodeLayer(ushort rawAttributes) => rawAttributes >> 12;
+}
+
 public sealed record MapCell(int X, int Y, ushort Raw, int MetatileId, int Collision, int Elevation);
 public sealed record DrawCell(int X, int Y, int Background, ushort RawTile, int AtlasIndex, bool FlipH, bool FlipV);
 public sealed record AtlasEntry(int Index, int TileId, int Palette, string Source, int LocalTile);

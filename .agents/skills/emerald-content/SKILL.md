@@ -5,6 +5,7 @@ description: Trabaja en la importación y validación de mapas, atlas, eventos y
 
 # Contenido
 
+- Al cambiar la [importación histórica](../../../docs/development/map-import-audit.md), compara los documentos y atlas con los de la revisión anterior sobre la misma raíz. Para animaciones verifica también el orden de transferencias y el reinicio. Conserva la reproducción compartida por Forge y Godot libre de lecturas de fuentes originales.
 - [ImportedWorldAdapter](../../../src/Emerald.MapImport/ImportedWorldAdapter.cs) convierte ImportedMap a WorldMap dentro de MapImport. Entrega mapas validados a Application. Comprueba las conexiones y la ocupación en el catálogo resultante, incluidos los destinos de las extensiones.
 
 - Las condiciones consultan el estado al alcanzarlas. Mantén la retirada de objetos como una acción separada y comprueba que una retirada insuficiente impide las acciones posteriores.

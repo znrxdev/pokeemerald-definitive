@@ -1,1 +1,9 @@
-<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../../src/Emerald.World/Emerald.World.csproj" /></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Emerald.World/Emerald.World.csproj" />
+    <Compile Include="../../src/Emerald.MapImport/ImportPaths.cs" Link="ImportPaths.cs" />
+  </ItemGroup>
+</Project>

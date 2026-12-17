@@ -294,7 +294,7 @@ public partial class TraversalHost
         string? battleMusic = CampaignBattleMusic005();
         _sourceSounds005?.Observe(_session, battleMusic);
         UpdateNativeCampaignDialogue();
-        UpdateGrassFieldEffects001();
+        UpdateGrassFieldEffects();
         UpdateLocationTitle008();
     }
     private SourceActorDefinition? FindCampaignActor(string symbol) =>

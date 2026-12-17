@@ -57,6 +57,10 @@ Check("N","Direct JASC fixture quantizes and expands",() => MapImporter.Expand5(
 Check("N","Missing source fails explicitly",() => Reject(() => MapImporter.Import(new SourceBundle(root),"MissingMapForTest")));
 Check("O","Route101 independent header and layout",() => route.Map.Name == "Route101" && route.Map.Cells.Length == 400 && route.Map.Header.GetProperty("connections").GetArrayLength() == 2 && route.Map.Header.GetProperty("object_events").GetArrayLength() == 6);
 Check("O","Route101 fixed prefix and differing geometry",() => route.Map.Cells[7].Raw == 1495 && route.Map.Cells[8].Raw == 12760 && !route.Map.Cells.Select(c => c.Raw).SequenceEqual(town.Map.Cells.Select(c => c.Raw)));
+Check("P", "Source boundary, link targets and deterministic provenance", () => { SourceChecks.Run(); return true; });
+Check("P", "Animation schedule, capacity, atlas and reset", () => { AnimationChecks.Run(selective); return true; });
+Check("P", "Indexed PNG filters, CRC and frame conversion", () => { PngChecks.Run(); return true; });
+Check("P", "Adapter geometry and event contracts", () => { AdapterChecks.Run(town.Map); return true; });
 var result = new { status=failures.Count == 0 ? "PASS":"FAIL", checks, failures, maps=new[]{town.Map.Name,route.Map.Name},scope="Structured importer tests; visual oracle and Godot runtime recorded separately." };
 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(args[1]))!);File.WriteAllText(args[1],JsonSerializer.Serialize(result,MapJson.Options));Console.WriteLine(JsonSerializer.Serialize(result,MapJson.Options));
 return failures.Count == 0 ? 0 : 1;
