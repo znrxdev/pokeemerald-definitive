@@ -28,7 +28,7 @@ public partial class OriginalCryAudio : Node
         _bus = "CampaignCries001_" + GetInstanceId();
         AudioServer.AddBus();
         int index = AudioServer.BusCount - 1;
-        AudioServer.SetBusName(index, _bus); AudioServer.SetBusSend(index, "Master");
+        AudioServer.SetBusName(index, _bus); AudioServer.SetBusSend(index, GameAudioVolume.EffectsBus);
         _panner = new AudioEffectPanner(); AudioServer.AddBusEffect(index, _panner);
         _voice = new AudioStreamPlayer { Name = "OriginalCryVoice001", Bus = _bus, MaxPolyphony = 1 };
         AddChild(_voice);

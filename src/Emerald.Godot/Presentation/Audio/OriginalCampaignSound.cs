@@ -60,11 +60,13 @@ public partial class OriginalCampaignSound : Node
         _fanfare.Finished += FinishLevelFanfare;
         _music = AddPlayer("SourceBGM");
         _outgoingMusic = AddPlayer("SourceBGMOutgoing");
+        _music.Bus = GameAudioVolume.MusicBus;
+        _outgoingMusic.Bus = GameAudioVolume.MusicBus;
         _cueBus = "OriginalCampaignCues005_" + GetInstanceId();
         AudioServer.AddBus();
         int busIndex = AudioServer.BusCount - 1;
         AudioServer.SetBusName(busIndex, _cueBus);
-        AudioServer.SetBusSend(busIndex, "Master");
+        AudioServer.SetBusSend(busIndex, GameAudioVolume.EffectsBus);
         _se1.Bus = _cueBus;
         _se2.Bus = _cueBus;
         _fanfare.Bus = _cueBus;

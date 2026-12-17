@@ -4,10 +4,10 @@ namespace Emerald.Application;
 public enum PlayerAvatar : byte { Brendan, May }
 public enum FrontendPhase { Title, MainMenu, Options, Dialogue, Gender, NameEntry, NameConfirmation, ReadyForTruck, ContinueRequested, Opening, DeveloperScenarios }
 public enum TextSpeed : byte { Slow, Mid, Fast, Instant }
-public sealed record GameOptions(TextSpeed TextSpeed=TextSpeed.Mid,int WindowFrame=0,bool MonoSound=true,bool ShiftBattleStyle=true,bool BattleScenes=true,ButtonMode ButtonMode=ButtonMode.Normal)
+public sealed record GameOptions(TextSpeed TextSpeed=TextSpeed.Mid,int WindowFrame=0,bool MonoSound=true,bool ShiftBattleStyle=true,bool BattleScenes=true,ButtonMode ButtonMode=ButtonMode.Normal, int MusicVolume=100, int SoundEffectsVolume=100)
 {
     public int CharacterDelay => TextSpeed switch { TextSpeed.Slow=>8,TextSpeed.Mid=>4,_=>1 };
-    public void Validate(){if(!Enum.IsDefined(TextSpeed)||!Enum.IsDefined(ButtonMode)||WindowFrame is <0 or >19)throw new InvalidDataException("Invalid original options value.");}
+    public void Validate(){if(!Enum.IsDefined(TextSpeed)||!Enum.IsDefined(ButtonMode)||WindowFrame is <0 or >19 || MusicVolume is <0 or >100 || SoundEffectsVolume is <0 or >100)throw new InvalidDataException("Invalid original options value.");}
 }
 public sealed record FrontendContent(Dictionary<string,string> Texts,Dictionary<string,string> SourceHashes);
 public sealed record PlayerProfile(string Name,PlayerAvatar Avatar);
@@ -31,8 +31,10 @@ public sealed class FrontendSession
     private int PersonalMenuEntryCount => CanContinue ? 3 : 2;
     private int MainMenuEntryCount => (DeveloperLauncher ? 1 : PersonalMenuEntryCount) + (DeveloperOptionsAvailable ? 1 : 0);
     public StartupSequence Opening {get;}=new();
-    public const int ControlsOptionIndex = 6;
-    public const int EnterCodeOptionIndex = 7;
+    public const int MusicVolumeOptionIndex = 6;
+    public const int SoundEffectsVolumeOptionIndex = 7;
+    public const int ControlsOptionIndex = 8;
+    public const int EnterCodeOptionIndex = 9;
     public const int SaveOptionIndex = EnterCodeOptionIndex + 1;
     public bool EnterCodeSelected => OptionSelection == EnterCodeOptionIndex;
     public int OptionSelection {get;private set;}
@@ -49,7 +51,10 @@ public sealed class FrontendSession
             0=>Options with{TextSpeed=(TextSpeed)(((int)Options.TextSpeed+direction+3)%3)},
             1=>Options with{BattleScenes=!Options.BattleScenes},2=>Options with{ShiftBattleStyle=!Options.ShiftBattleStyle},
             3=>Options with{MonoSound=!Options.MonoSound},4=>Options with{ButtonMode=(ButtonMode)(((int)Options.ButtonMode+direction+3)%3)},
-            5=>Options with{WindowFrame=(Options.WindowFrame+direction+20)%20},_=>Options
+            5=>Options with{WindowFrame=(Options.WindowFrame+direction+20)%20},
+            MusicVolumeOptionIndex => Options with { MusicVolume = Math.Clamp(Options.MusicVolume + direction * 10, 0, 100) },
+            SoundEffectsVolumeOptionIndex => Options with { SoundEffectsVolume = Math.Clamp(Options.SoundEffectsVolume + direction * 10, 0, 100) },
+            _=>Options
         };Options.Validate();
     }
     public string CurrentPage=>_message is null?"":_playback.Text;

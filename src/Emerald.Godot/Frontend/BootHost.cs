@@ -70,6 +70,7 @@ public partial class BootHost : Control
         if (_preferencesBlocked)
             _notice = "CONFIG INVALID; KEPT";
         _bindings = preferences.EffectiveBindings;
+        GameAudioVolume.Apply(preferences.EffectiveOptions);
 
         string source = Godot.FileAccess.GetFileAsString("res://Frontend/content.json");
         var content = JsonSerializer.Deserialize<FrontendContent>(source)
@@ -206,6 +207,8 @@ public partial class BootHost : Control
     private void Render()
     {
         var snapshot = _session.Snapshot;
+        if (snapshot.Phase == FrontendPhase.Options)
+            GameAudioVolume.Apply(snapshot.Options);
         bool phaseChanged = _previousPhase != snapshot.Phase;
         if (phaseChanged)
         {

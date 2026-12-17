@@ -72,6 +72,7 @@ public partial class TraversalHost : Control
                 PlaceFieldMaps(maps, []);
             }
 
+            GameAudioVolume.Apply(_productOptions ?? _session.EffectiveOptions);
             StartFieldPresentation(args);
             _contentReview?.Ready(_session.Snapshot.Map);
             if (_contentReview is not null && args.Contains("--content-memory"))

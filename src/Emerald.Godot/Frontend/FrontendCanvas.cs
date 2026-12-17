@@ -88,9 +88,9 @@ public partial class FrontendCanvas : Control
     private void Options()
     {
         MenuBackground();Header("OPTIONS");var o=Session.Options;
-        string[] names=["TEXT SPEED","BATTLE SCENE","BATTLE STYLE","SOUND","BUTTON MODE","TEXT FRAME","KEY MAPPING"];
-        string[] values=[o.TextSpeed.ToString().ToUpperInvariant(),o.BattleScenes?"ON":"OFF",o.ShiftBattleStyle?"SHIFT":"SET",o.MonoSound?"MONO":"STEREO",o.ButtonMode==ButtonMode.LEqualsA?"L=A":o.ButtonMode.ToString().ToUpperInvariant(),"TYPE "+(o.WindowFrame+1),"EDIT CONTROLS"];
-        string[] hints=["LEFT / RIGHT: CHANGE VALUE","BATTLE ANIMATION PREFERENCE","SWITCH PROMPT PREFERENCE","AUDIO OUTPUT PREFERENCE","L / R BUTTON BEHAVIOUR","SELECT A TEXT WINDOW STYLE","SET YOUR OWN KEY BINDINGS"];
+        string[] names=["TEXT SPEED","BATTLE SCENE","BATTLE STYLE","SOUND","BUTTON MODE","TEXT FRAME","MUSIC VOLUME","EFFECTS VOLUME","KEY MAPPING"];
+        string[] values=[o.TextSpeed.ToString().ToUpperInvariant(),o.BattleScenes?"ON":"OFF",o.ShiftBattleStyle?"SHIFT":"SET",o.MonoSound?"MONO":"STEREO",o.ButtonMode==ButtonMode.LEqualsA?"L=A":o.ButtonMode.ToString().ToUpperInvariant(),"TYPE "+(o.WindowFrame+1),o.MusicVolume + "%", o.SoundEffectsVolume + "%", "EDIT CONTROLS"];
+        string[] hints=["LEFT / RIGHT: CHANGE VALUE","BATTLE ANIMATION PREFERENCE","SWITCH PROMPT PREFERENCE","AUDIO OUTPUT PREFERENCE","L / R BUTTON BEHAVIOUR","SELECT A TEXT WINDOW STYLE","LEFT / RIGHT: MUSIC VOLUME","LEFT / RIGHT: EFFECTS VOLUME","SET YOUR OWN KEY BINDINGS"];
         names = [.. names, DeveloperText.EnterCode];
         values = [.. values, ""];
         hints = [.. hints, DeveloperText.EnterCodePrompt];
@@ -98,9 +98,11 @@ public partial class FrontendCanvas : Control
         values = [.. values, "SAVE"];
         hints = [.. hints, "SAVE OPTIONS AND RETURN"];
         const int rowHeight = 16;
-        for(int i=0;i<names.Length;i++)
+        const int visibleRows = 9;
+        int start = Math.Clamp(Session.OptionSelection - visibleRows + 1, 0, names.Length - visibleRows);
+        for(int i=start;i<Math.Min(names.Length,start+visibleRows);i++)
         {
-            int y=29+i*rowHeight;if(i==Session.OptionSelection){DrawRect(new(7,y,306,rowHeight-1),new Color("d0e2e4"));Pointer(10,y);}
+            int y=29+(i-start)*rowHeight;if(i==Session.OptionSelection){DrawRect(new(7,y,306,rowHeight-1),new Color("d0e2e4"));Pointer(10,y);}
             Text(names[i],22,y,138);Text(values[i],177,y,124);DrawRect(new(22,y+rowHeight-1,279,1),new Color("c6d2cf"));
         }
         Footer(Notice.Length>0?Notice:hints[Session.OptionSelection]);

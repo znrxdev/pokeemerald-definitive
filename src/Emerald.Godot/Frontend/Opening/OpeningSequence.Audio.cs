@@ -19,11 +19,13 @@ public partial class OpeningSequence
     {
         _music = new()
         {
-            Name = "OpeningMusic"
+            Name = "OpeningMusic",
+            Bus = GameAudioVolume.MusicBus
         };
         _effect = new()
         {
-            Name = "OpeningCue"
+            Name = "OpeningCue",
+            Bus = GameAudioVolume.EffectsBus
         };
         AddChild(_music);
         AddChild(_effect);

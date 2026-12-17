@@ -92,6 +92,7 @@ public partial class TraversalHost
 
     private void RenderFieldOptions()
     {
+        GameAudioVolume.Apply(_fieldOptions!.Options);
         var canvas=_fieldOptionsCanvas!;
         canvas.Visible=true;canvas.Controls=_fieldControls;canvas.ControlSelection=_fieldControlSelection;
         _fieldOptionsBackdrop!.Visible=true;
