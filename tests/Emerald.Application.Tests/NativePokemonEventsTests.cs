@@ -35,7 +35,7 @@ public sealed class NativePokemonEventsTests
         Assert.Equal(SpeciesId.Treecko, given.Pokemon.Species);
         Assert.Equal(5, given.Pokemon.Level);
         Assert.Equal(given.MaxHp, given.CurrentHp);
-        Assert.Equal(SourceProgressionRules067.InitialMoves(SpeciesId.Treecko, 5),
+        Assert.Equal(SourceProgressionRules.InitialMoves(SpeciesId.Treecko, 5),
             given.Moves.Select(move => (MoveId)move.MoveId));
         Assert.Contains(Flag("empty-party"), game.WorldSnapshot.Flags);
         Assert.Contains(Flag("received"), game.WorldSnapshot.Flags);
@@ -75,7 +75,7 @@ public sealed class NativePokemonEventsTests
         ]);
         var random = new Sfc32Random(7);
         for (int index = 0; index < PartyState.MaxPartySize; index++)
-            game.Party.Add(SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Zigzagoon, 3, ref random));
+            game.Party.Add(SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Zigzagoon, 3, ref random));
         game.Party.SelectActive(0);
         uint active = game.Party.Active!.Personality;
         var before = game.GameState.RandomState;
@@ -106,7 +106,7 @@ public sealed class NativePokemonEventsTests
             new SetFlagAction("naming-finished")
         ]);
         var random = new Sfc32Random(7);
-        game.Party.Add(SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Zigzagoon, 3, ref random));
+        game.Party.Add(SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Zigzagoon, 3, ref random));
         game.Party.SelectActive(0);
 
         Assert.True(EventProductCommands.Activate(game).Accepted);
@@ -190,7 +190,7 @@ public sealed class NativePokemonEventsTests
         var party = new AuthoredPartyEvents(state, world, new(state.Party));
 
         var expectedRandom = state.Random;
-        var expected = CampaignBattleRules066.Create(species, 5, ref expectedRandom);
+        var expected = CampaignBattleRules.Create(species, 5, ref expectedRandom);
         Assert.True(party.TryGivePokemon((ushort)species, 5, Receipt));
         var member = Assert.IsType<PartyPokemon>(state.Party.Active);
         const string migrated = "forge:pokemon:old-project:partner";

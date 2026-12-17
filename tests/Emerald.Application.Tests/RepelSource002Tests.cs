@@ -175,7 +175,7 @@ public sealed class RepelSource002Tests
     {
         var before=new Sfc32State(0,0,0,1,1);
         var random=new Sfc32Random(7);
-        var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,3,ref random);
+        var lead=CampaignBattleRules.Create(SpeciesId.Mudkip,3,ref random);
         var normalOwner=new ApplicationGameState(new(),before);
         var repelOwner=new ApplicationGameState(new(),before);
         var normal=new LandWildEncounter(normalOwner);
@@ -202,7 +202,7 @@ public sealed class RepelSource002Tests
         // then level 3 in Route102. The first non-egg party slot owns Repel.
         var before=new Sfc32State(0,0,0,1,1);
         var random=new Sfc32Random(7);
-        var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref random) with{CurrentHp=0};
+        var lead=CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref random) with{CurrentHp=0};
         var owner=new ApplicationGameState(new(),before);
         var field=new LandWildEncounter(owner);
         for(int step=0;step<4;step++)Assert.Equal(WildStepStatus.Immunity,field.Step("MAP_ROUTE102",2,lead,repelSteps:100).Status);

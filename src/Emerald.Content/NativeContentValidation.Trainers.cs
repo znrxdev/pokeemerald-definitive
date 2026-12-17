@@ -56,7 +56,7 @@ public static partial class NativeContentValidation
             error("trainer-ability", at, "Choose one of this species' abilities.");
         if (member.HeldItem is { } item && (!Enum.IsDefined((ItemId)item) || !ItemCatalog.TryGet(item, out var held) ||
             !held.OrdinaryTransferReviewed || held.Pocket is not ("POCKET_ITEMS" or "POCKET_BERRIES") ||
-            (ItemId)item == ItemId.OrangeMail || SourceEntryRules067.HasUnsupportedReactionItem067((ItemId)item)))
+            (ItemId)item == ItemId.OrangeMail || SourceEntryRules.HasUnsupportedReactionItem((ItemId)item)))
             error("trainer-held-item", at, "Choose a supported holdable item.");
         if (member.Moves is { } moves && (moves.Length is < 1 or > 4 || moves.Distinct().Count() != moves.Length))
         {
@@ -66,9 +66,9 @@ public static partial class NativeContentValidation
 
         try
         {
-            _ = SourceProgressionRules067.Yield((SpeciesId)member.Species);
+            _ = SourceProgressionRules.Yield((SpeciesId)member.Species);
             var selected = member.Moves is { } specified ? specified.Select(move => (MoveId)move) :
-                SourceProgressionRules067.InitialMoves((SpeciesId)member.Species, member.Level);
+                SourceProgressionRules.InitialMoves((SpeciesId)member.Species, member.Level);
             foreach (var move in selected)
             {
                 if (!BattleState.HasPrimaryHandler(move))

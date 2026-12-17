@@ -4,7 +4,7 @@ public sealed class SpreadAdditional067Tests
 {
     private static PartyPokemon Mon(uint id,MoveId move=MoveId.WorkUp,byte level=100,ushort ability=0,ItemId? held=null,SpeciesId species=SpeciesId.Mudkip,ushort? hp=null)
         =>PartyPokemon.Create(id,new(species,level,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,level),NatureId.Hardy,IndividualValues.Max,new(),ability),[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],heldItem:held,currentHp:hp);
-    private static DoublesMoveChoice067[] Choices(MoveId move)=>[new(0,move,1),new(1,MoveId.WorkUp,1),new(2,MoveId.WorkUp,2),new(3,MoveId.WorkUp,3)];
+    private static DoublesMoveChoice[] Choices(MoveId move)=>[new(0,move,1),new(1,MoveId.WorkUp,1),new(2,MoveId.WorkUp,2),new(3,MoveId.WorkUp,3)];
     [Theory]
     [InlineData(MoveId.Acid)] [InlineData(MoveId.Bubble)] [InlineData(MoveId.RockSlide)] [InlineData(MoveId.PowderSnow)]
     [InlineData(MoveId.IcyWind)] [InlineData(MoveId.HeatWave)] [InlineData(MoveId.MuddyWater)] [InlineData(MoveId.Discharge)]

@@ -32,7 +32,7 @@ public sealed class Stockpile002Tests
         for(byte i=1;i<=3;i++)
         {
             var turn = battle.ResolveTurn(MoveId.Stockpile,ref random,MoveId.FocusEnergy);
-            var effect = Assert.IsType<StockpileEffect067>(turn.Player.Stockpile);
+            var effect = Assert.IsType<StockpileEffect>(turn.Player.Stockpile);
             Assert.True(effect.Succeeded);
             Assert.Equal(i,effect.After);
             Assert.Equal((byte)(6+i),battle.PlayerStages[Stat.Defense]);
@@ -62,7 +62,7 @@ public sealed class Stockpile002Tests
         for(int i=0;i<stacks;i++)battle.ResolveTurn(MoveId.Stockpile,ref random,MoveId.FocusEnergy);
         var turn = battle.ResolveTurn(MoveId.Swallow,ref random,MoveId.FocusEnergy);
         Assert.Equal(hp,turn.PlayerHp);
-        Assert.Equal(new MoveRecovery067(0,1,hp,requested,(ushort)(hp-1),"Swallow"),turn.Player.Recovery);
+        Assert.Equal(new MoveRecovery(0,1,hp,requested,(ushort)(hp-1),"Swallow"),turn.Player.Recovery);
         Assert.True(turn.Player.Stockpile!.Consumed);
         Assert.Equal(stacks,turn.Player.Stockpile.Before);
         Assert.Equal((byte)0,turn.Player.Stockpile.After);
@@ -207,7 +207,7 @@ public sealed class Stockpile002Tests
             Member(3,40,moves,hp:40),Member(4,34,moves,hp:40)]);
         var random=new Sfc32Random(2);
         var first=battle.ResolveDoublesTurn(Enumerable.Range(0,4)
-            .Select(id=>new DoublesMoveChoice067(id,MoveId.Stockpile,id)).ToArray(),ref random);
+            .Select(id=>new DoublesMoveChoice(id,MoveId.Stockpile,id)).ToArray(),ref random);
         Assert.All(first.Actions,action=>Assert.Equal((byte)1,action.Result.Stockpile!.After));
         var next=battle.ResolveDoublesTurn([new(0,MoveId.Swallow,0),new(1,MoveId.Stockpile,1),
             new(2,MoveId.SpitUp,3),new(3,MoveId.Swallow,3)],ref random);

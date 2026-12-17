@@ -35,7 +35,7 @@ public sealed partial class TraversalSession : IEventWildBattles
         var authored = new AuthoredWildBattle(executionId, request, GameState.CaptureBattleRollback());
         _authoredWildBattle = authored;
         var candidateRandom = GameState.Random;
-        var opponent = SourceProgressionRules067.CreateOrdinaryWild((SpeciesId)request.Species, request.Level, ref candidateRandom)
+        var opponent = SourceProgressionRules.CreateOrdinaryWild((SpeciesId)request.Species, request.Level, ref candidateRandom)
             with { OriginalTrainerId = GameState.PlayerIdentity?.OriginalTrainerId };
         GameState.Random = candidateRandom;
         ushort origin = CampaignSummaryMetadata.Instance.LocationId(Catalogue.Find(_world.CurrentMap)) ?? ushort.MaxValue;

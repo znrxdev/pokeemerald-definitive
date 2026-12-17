@@ -46,7 +46,7 @@ public sealed partial class EncounterBattleMenu(EncounterBattleSession battle,Pl
                 labels.Length==0?null:labels.Skip(_selection/4*4).Take(4).ToArray(),_selection%4)
             {
                 Terrain=battle.Terrain,MegaAvailable=megaAvailable,MegaSelected=megaAvailable && _megaSelected,
-                PlayerAirborne=state.PlayerAirborne002,OpponentAirborne=state.OpponentAirborne002,
+                PlayerAirborne=state.PlayerAirborne,OpponentAirborne=state.OpponentAirborne,
                 PlayerIdentity=battle.Party.Active!.Personality,OpponentIdentity=battle.OpponentPersonality,
                 PlayerShiny=PokemonAppearanceRules.IsShiny(battle.Party.Active!),OpponentShiny=battle.OpponentShiny,
                 PlayerBall=(ItemId?)battle.Party.Active!.Origin005?.BallId,

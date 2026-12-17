@@ -11,9 +11,9 @@ public sealed class EncounterRuleTests
     public void RestrictionsRejectMenuAndDirectCommandsAndOpponentCanStillFlee()
     {
         var random = new Sfc32Random(3);
-        var lead = CampaignBattleRules066.Create(SpeciesId.Treecko, 5, ref random) with { CurrentHp = 1 };
-        var reserve = CampaignBattleRules066.Create(SpeciesId.Torchic, 5, ref random);
-        var opponent = CampaignBattleRules066.Create(SpeciesId.Zigzagoon, 2, ref random);
+        var lead = CampaignBattleRules.Create(SpeciesId.Treecko, 5, ref random) with { CurrentHp = 1 };
+        var reserve = CampaignBattleRules.Create(SpeciesId.Torchic, 5, ref random);
+        var opponent = CampaignBattleRules.Create(SpeciesId.Zigzagoon, 2, ref random);
         var party = new PartyState([lead, reserve]);
         party.SelectActive(0);
         var state = new ApplicationGameState(party, random.Capture());
@@ -59,8 +59,8 @@ public sealed class EncounterRuleTests
     public void FirstBattlePreservesMoveDrawsAndRewards(SpeciesId species)
     {
         var random = new Sfc32Random(41);
-        var lead = CampaignBattleRules066.Create(species, 5, ref random);
-        var opponent = CampaignBattleRules066.Create(SpeciesId.Zigzagoon, 2, ref random);
+        var lead = CampaignBattleRules.Create(species, 5, ref random);
+        var opponent = CampaignBattleRules.Create(SpeciesId.Zigzagoon, 2, ref random);
         var state = new ApplicationGameState(Party(), random.Capture());
         var encounter = new EncounterBattleSession("test", state, opponent, new(0, 0),
             firstBattle: true, fleeOnLowPlayerHp: true);
@@ -79,9 +79,9 @@ public sealed class EncounterRuleTests
             Assert.Equal(previous.Battle.OpponentHp, encounter.Battle.OpponentHp);
         }
         Assert.Equal(EncounterOutcome.Won, encounter.Outcome);
-        Assert.Equal(lead.Pokemon.Experience + CampaignBattleRules066.FirstWildExperience(opponent.Pokemon, lead.Pokemon),
+        Assert.Equal(lead.Pokemon.Experience + CampaignBattleRules.FirstWildExperience(opponent.Pokemon, lead.Pokemon),
             state.Party.Active!.Pokemon.Experience);
-        Assert.Equal(CampaignBattleRules066.EnemyEvYield, state.Party.Active.Pokemon.EVs);
+        Assert.Equal(CampaignBattleRules.EnemyEvYield, state.Party.Active.Pokemon.EVs);
 
         PartyState Party()
         {

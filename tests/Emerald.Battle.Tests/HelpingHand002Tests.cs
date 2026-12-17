@@ -17,7 +17,7 @@ public sealed class HelpingHand002Tests
         var random = new Sfc32Random(1);
         var result = battle.ResolveTurn(MoveId.HelpingHand, ref random, MoveId.Withdraw);
 
-        Assert.Equal(new[] { true, false }, result.PlayerActionOrder003);
+        Assert.Equal(new[] { true, false }, result.PlayerActionOrder);
         Assert.True(result.Player.Executed);
         Assert.False(result.Player.Hit);
         Assert.Null(result.Player.Accuracy);

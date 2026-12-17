@@ -49,7 +49,7 @@ public sealed class TrainerBattleMenu(WorldEventSession events,PlayerTrainerIden
                 battle.Player.Species,battle.Opponent.Species,battle.Player.Level,battle.Opponent.Level,battle.PlayerHp,battle.Player.CalculateStats().Hp,battle.OpponentHp,battle.Opponent.CalculateStats().Hp,moves,session.Phase.ToString(),campaign.RandomState,
                 postBattle || choices.Length == 0 ? null : choices.Skip(_selection / 4 * 4).Take(4).ToArray(), _selection % 4)
             {
-                PlayerAirborne=battle.PlayerAirborne002,OpponentAirborne=battle.OpponentAirborne002,
+                PlayerAirborne=battle.PlayerAirborne,OpponentAirborne=battle.OpponentAirborne,
                 MegaAvailable=megaAvailable,MegaSelected=megaAvailable && _megaSelected,
                 PlayerIdentity=campaign.Party.Active!.Personality,OpponentIdentity=session.TrainerParty.Active!.Personality,
                 PlayerShiny=PokemonAppearanceRules.IsShiny(campaign.Party.Active!),
@@ -214,7 +214,7 @@ public sealed class TrainerBattleMenu(WorldEventSession events,PlayerTrainerIden
     private static PartyPokemon LearningMember(TrainerBattleSession session)=>session.PlayerParty.Slots[InactiveLearner(session)??session.PlayerActiveSlot]!;
     private void ApplyLearning(string owner,int? replacement=null,bool decline=false)
     {
-        if(replacement is {} slot&&!SourceMoveLearningRules005.CanForget((MoveId)LearningMember(events.TrainerBattles!.ActiveSession!).Moves[slot].MoveId))
+        if(replacement is {} slot&&!SourceMoveLearningRules.CanForget((MoveId)LearningMember(events.TrainerBattles!.ActiveSession!).Moves[slot].MoveId))
         { _message="HM moves can't be forgotten.";return; }
         var campaign=events.TrainerBattles!;events.ResolveTrainerLearning(owner,InactiveLearner(campaign.ActiveSession!),replacement,decline);_phase="Actions";_selection=0;
     }

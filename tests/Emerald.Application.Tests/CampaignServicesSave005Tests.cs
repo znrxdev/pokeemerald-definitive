@@ -14,7 +14,7 @@ public sealed class CampaignServicesSave005Tests
         var state = session.GameState;
         var services = state.CampaignServices!;
         var generator = new Sfc32Random(19);
-        var starter = CampaignBattleRules066.Create(SpeciesId.Treecko, 5, ref generator) with
+        var starter = CampaignBattleRules.Create(SpeciesId.Treecko, 5, ref generator) with
         {
             OriginalTrainerId = state.PlayerIdentity!.OriginalTrainerId,
             Origin005 = new("HOENN", 1, 5, 16, 3, 1, 50, 0, 0, false, false)
@@ -27,7 +27,7 @@ public sealed class CampaignServicesSave005Tests
         Assert.Null(services.Storage.Get(destination));
         Assert.Same(starter, session.Party.Active);
 
-        var reserve = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref generator);
+        var reserve = CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref generator);
         session.Party.Add(reserve);
         services.Deposit(0, destination);
         Assert.Same(reserve, session.Party.Active);

@@ -278,7 +278,7 @@ public sealed class SharedStatusAndWeatherMovesTests
         var user = Member(1, SpeciesId.Zubat, MoveId.PoisonFang, ability: 173);
         var battle = Singles(user, Member(2, SpeciesId.Mudkip));
         var random = new Sfc32Random(41);
-        Assert.Equal(75, SourcePowerRules067.Apply(MoveCatalog.Get(MoveId.PoisonFang), 173).Power);
+        Assert.Equal(75, SourcePowerRules.Apply(MoveCatalog.Get(MoveId.PoisonFang), 173).Power);
 
         var action = battle.ResolveTurn(MoveId.PoisonFang, ref random, MoveId.Harden).Player;
         var effect = Assert.Single(action.SecondaryEffects!);

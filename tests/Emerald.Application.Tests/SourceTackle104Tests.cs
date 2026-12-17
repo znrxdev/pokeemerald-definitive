@@ -20,7 +20,7 @@ public sealed class SourceTackle104Tests
         var action=new ActionResult(true,hit,MoveId.Tackle,hit?new DamageResult(
             (uint)(effectiveness>0?10:0),100,false,effectiveness,(11,22,33,44)):null,null);
         var turn=new TurnResult(actor==0?action:None,actor==1?action:None,BattleStatus.AwaitingAction,
-            after.PlayerHp,after.OpponentHp,(11,22,33,44)){PlayerActionOrder003=[actor==0]};
+            after.PlayerHp,after.OpponentHp,(11,22,33,44)){PlayerActionOrder=[actor==0]};
         var visual=new BattleVisualPlayback();
         visual.Observe(before,false,battleScenes:scenes);visual.CompleteForTest();
         visual.Commit(before,after,turn);

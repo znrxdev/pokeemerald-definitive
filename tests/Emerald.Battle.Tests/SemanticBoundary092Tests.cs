@@ -24,14 +24,14 @@ public sealed class SemanticBoundary092Tests
     private static string Snapshot(BattleState battle) => JsonSerializer.Serialize(new
     {
         Participants = battle.ParticipantSnapshots(), battle.Status, battle.CurrentTurnTieIndex,
-        battle.NextTurnTieIndex, battle.LastOrderPreparation, battle.RequiresEntryEvents067,
-        battle.LastEntryPhase067, battle.HasSuspendedDoublesTurn067, battle.ExperienceGained,
+        battle.NextTurnTieIndex, battle.LastOrderPreparation, battle.RequiresEntryEvents,
+        battle.LastEntryPhase, battle.HasSuspendedDoublesTurn, battle.ExperienceGained,
         battle.LevelUpOccurred, battle.LastMessage, battle.LastStatusEffect, battle.LastSecondaryEffects,
         battle.CurrentOpponentRewarded, battle.PlayerVolatile, battle.OpponentVolatile,
         Hazards = Enumerable.Range(0, 2).Select(side => new
         {
-            Spikes = battle.SpikesLayers067(side), Toxic = battle.ToxicSpikesLayers067(side),
-            Rock = battle.HasStealthRock067(side), Web = battle.HasStickyWeb067(side)
+            Spikes = battle.SpikesLayers(side), Toxic = battle.ToxicSpikesLayers(side),
+            Rock = battle.HasStealthRock(side), Web = battle.HasStickyWeb(side)
         }).ToArray(),
         Reserves = battle.IsDoubleBattle
             ? Enumerable.Range(0, 2).Select(battle.DoublesReserveMembers).ToArray() : null
@@ -161,7 +161,7 @@ public sealed class SemanticBoundary092Tests
                 ability: (ushort)(id == 0 ? 104 : id == guardedTarget ? 26 : 0), hp: id == 1 && guardedTarget == 3 ? (ushort)1 : null)).ToArray();
         var battle = new BattleState(participants); var random = new Sfc32Random(35);
         int selected = guardedTarget == 2 ? 2 : 1;
-        DoublesMoveChoice067[] choices = [new(0, MoveId.MudSlap, selected), new(1, MoveId.Withdraw, 1),
+        DoublesMoveChoice[] choices = [new(0, MoveId.MudSlap, selected), new(1, MoveId.Withdraw, 1),
             guardedTarget == 3 ? new(2, MoveId.QuickAttack, 1) : new(2, MoveId.Withdraw, 2), new(3, MoveId.Withdraw, 3)];
         var rng = random.Capture(); var before = Snapshot(battle);
         Assert.Throws<NotSupportedException>(() => battle.ResolveDoublesTurn(choices, ref random));
@@ -244,7 +244,7 @@ public sealed class SemanticBoundary092Tests
         var state=new BattleState(Mon(),Mon(26),[MoveId.SandAttack,MoveId.Spikes],[MoveId.Withdraw]);var random=new Sfc32Random(1);
         Assert.True(state.ResolveTurn(MoveId.SandAttack,ref random,MoveId.Withdraw).Player.Executed);
         Assert.True(state.ResolveTurn(MoveId.Spikes,ref random,MoveId.Withdraw).Player.Executed);
-        Assert.Equal(1,state.SpikesLayers067(1));
+        Assert.Equal(1,state.SpikesLayers(1));
     }
 
 }

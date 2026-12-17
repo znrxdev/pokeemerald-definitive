@@ -27,10 +27,10 @@ public sealed class LandWildEncounter
     // Drizzle, Damp, Shed Skin and Truant leave the field draws unchanged.
     // Vital Spirit modifies the level roll after selection of the slot.
     private static readonly HashSet<ushort> SupportedLeadAbilities=
-        [2,6,19,22,27,28,33,34,36,37,44,47,48,50,51,53,SourceShedSkinRules106.Ability,62,65,66,67,
+        [2,6,19,22,27,28,33,34,36,37,44,47,48,50,51,53,SourceShedSkinRules.Ability,62,65,66,67,
             SourceTruantRules.Truant, SourceTruantRules.VitalSpirit,
-            SourceSpeciesAbilityRules110.CompoundEyes, SourceSpeciesAbilityRules110.Swarm, SourceSpeciesAbilityRules110.Rivalry,
-            SourceSpeciesAbilityRules110.Moxie, 82,90,93,95,155,157];
+            SourceSpeciesAbilityRules.CompoundEyes, SourceSpeciesAbilityRules.Swarm, SourceSpeciesAbilityRules.Rivalry,
+            SourceSpeciesAbilityRules.Moxie, 82,90,93,95,155,157];
     private readonly ApplicationGameState _state;
     private ref Sfc32Random _random=>ref _state.Random;
     private int _steps;
@@ -147,7 +147,7 @@ public sealed class LandWildEncounter
             return Result(WildStepStatus.NoEncounter,"Lead ability repelled a lower-level encounter");
         }
         PartyPokemon wild;
-        try{wild=SourceProgressionRules067.CreateOrdinaryWild(chosen.Species,level,ref random);}
+        try{wild=SourceProgressionRules.CreateOrdinaryWild(chosen.Species,level,ref random);}
         catch(Exception ex) when((surfing || authored is not null) && ex is NotSupportedException or KeyNotFoundException)
         {
             // A projected legal species/level is not proof of executable Battle
@@ -157,7 +157,7 @@ public sealed class LandWildEncounter
         // SetWildMonHeldItem always consumes one draw, including SPECIES with no items.
         int itemRoll=random.Next16()%100;
         var items=Data.HeldItems.Concat(Water.HeldItems).FirstOrDefault(h=>h.Species==(ushort)chosen.Species);
-        bool itemBoost=lead.Pokemon.AbilityId==SourceSpeciesAbilityRules110.CompoundEyes && lead.Origin005?.IsEgg!=true;
+        bool itemBoost=lead.Pokemon.AbilityId==SourceSpeciesAbilityRules.CompoundEyes && lead.Origin005?.IsEgg!=true;
         ushort held=items is null || itemRoll<(itemBoost?20:45)?(ushort)0:itemRoll<(itemBoost?80:95)?items.Common:items.Rare;
         wild=wild with{HeldItem=held==0?null:(ItemId)held,OriginalTrainerId=_state.PlayerIdentity?.OriginalTrainerId};
         _random=random;_previousBehavior=behavior;_steps=0;

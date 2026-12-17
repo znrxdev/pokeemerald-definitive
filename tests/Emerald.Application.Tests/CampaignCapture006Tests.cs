@@ -14,7 +14,7 @@ public sealed class CampaignCapture006Tests
         var random=new Sfc32Random(42);
         for(int i=0;i<count;i++)
         {
-            var mon=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Mudkip,5,ref random) with
+            var mon=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Mudkip,5,ref random) with
             {Personality=(uint)(100+i),OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId,
                 Origin005=new("HOENN",0,5,16,3,1,70,0,0,false,false)};
             state.Party.Add(mon);
@@ -22,7 +22,7 @@ public sealed class CampaignCapture006Tests
         state.Party.SelectActive(0);
         state.CampaignServices!.Acquisition!.Pokedex!.RegisterCaught(SpeciesId.Mudkip);
         if(obtained)state.CampaignServices.Acquisition.ReceiveSourcePokedex();
-        var wild=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Zigzagoon,2,ref random) with
+        var wild=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Zigzagoon,2,ref random) with
         {Personality=999,OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId,
             Origin005=new("HOENN",0,2,16,3,1,70,0,0,false,false)};
         return(state,wild);
@@ -65,7 +65,7 @@ public sealed class CampaignCapture006Tests
     {
         var (state, specimen) = Fixture();
         var random = new Sfc32Random(11);
-        var generated = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Ralts, 4, ref random);
+        var generated = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Ralts, 4, ref random);
         var wild = generated with
         {
             Pokemon = generated.Pokemon with { AbilityId = 36 },

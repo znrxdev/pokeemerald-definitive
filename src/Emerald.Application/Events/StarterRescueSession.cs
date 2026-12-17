@@ -94,10 +94,10 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
     private void BeginBattle()
     {
         // Validate the whole supported content slice before acquiring a Pokémon or consuming RNG.
-        var species=SpeciesForChoice(_starter);_=CampaignBattleRules066.InitialMoves(species,5);_=CampaignBattleRules066.InitialMoves(SpeciesId.Zigzagoon,2);
+        var species=SpeciesForChoice(_starter);_=CampaignBattleRules.InitialMoves(species,5);_=CampaignBattleRules.InitialMoves(SpeciesId.Zigzagoon,2);
         var pending=Random;
         var player = PartyAcquisition.Prepare(state, world, species, 5, ref pending);
-        var opponent=CampaignBattleRules066.Create(SpeciesId.Zigzagoon,2,ref pending);
+        var opponent=CampaignBattleRules.Create(SpeciesId.Zigzagoon,2,ref pending);
         // The scripted wild creation uses OTID_STRUCT_PLAYER_ID and the fresh
         // zero modifier. This presentation projection never draws another PID.
         bool opponentShiny=PokemonAppearanceRules.IsShiny(opponent.Personality,state.PlayerIdentity!.OriginalTrainerId,false);
@@ -114,7 +114,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
     private void Resolve(MoveId move)
     {
         var b=_battle!.Battle;var before=state.RandomState;MoveId? opponentMove=null;TurnResult? result=null;
-        if((uint)b.PlayerHp*100/b.Player.CalculateStats().Hp<=CampaignBattleRules066.FleeThreshold)
+        if((uint)b.PlayerHp*100/b.Player.CalculateStats().Hp<=CampaignBattleRules.FleeThreshold)
         {
             _battle.OpponentFlee();LastOutcome="OpponentFled";_message="Wild ZIGZAGOON fled!";
         }
@@ -125,7 +125,7 @@ public sealed class StarterRescueSession(WorldState world,ApplicationGameState s
             result=_battle.ResolveTurn(move,ref Random,opponentMove);
             if(b.Status==BattleStatus.Won)
             {
-                b.AwardEffort(CampaignBattleRules066.EnemyEvYield,CampaignBattleRules066.EvCap);b.AwardExperience(CampaignBattleRules066.FirstWildExperience(b.Opponent,b.Player));LastOutcome="Won";
+                b.AwardEffort(CampaignBattleRules.EnemyEvYield,CampaignBattleRules.EvCap);b.AwardExperience(CampaignBattleRules.FirstWildExperience(b.Opponent,b.Player));LastOutcome="Won";
             }
             else if(b.Status==BattleStatus.Lost)LastOutcome="Lost";
             _message=$"{b.Player.Species} used {MoveCatalog.Get(move).Name}!\n"+(result.Value.Opponent.Executed?$"ZIGZAGOON used {MoveCatalog.Get(opponentMove.Value).Name}!":b.Status==BattleStatus.Won?"Wild ZIGZAGOON fainted!":"");

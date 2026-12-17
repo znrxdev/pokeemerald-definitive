@@ -34,7 +34,7 @@ public sealed class CampaignSourceUi001Tests
     private static ApplicationGameState State(bool party)
     {
         var state=ApplicationGameState.Empty(13);state.Inventory.TryAdd(ItemId.Potion,1);state.Inventory.TryAdd(ItemId.Antidote,2);
-        if(party){var random=new Sfc32Random(1);state.Party.Add(CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref random));state.Party.SelectActive(0);}
+        if(party){var random=new Sfc32Random(1);state.Party.Add(CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref random));state.Party.SelectActive(0);}
         return state;
     }
     [Fact]public void TypedBagViewRetainsPocketCursorAndUsesActualQuantitiesWithoutMutation()

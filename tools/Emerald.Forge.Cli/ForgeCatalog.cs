@@ -109,7 +109,7 @@ internal static class ForgeCatalog
 
     private static object Trainers(string query) => new
     {
-        campaignTrainers = Emerald.Battle.SourceTrainerParties099.Symbols
+        campaignTrainers = Emerald.Battle.SourceTrainerParties.Symbols
             .Where(symbol => symbol.Contains(query, StringComparison.OrdinalIgnoreCase))
     };
 

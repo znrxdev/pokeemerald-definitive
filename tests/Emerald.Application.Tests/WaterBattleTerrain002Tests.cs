@@ -33,9 +33,9 @@ public sealed class WaterBattleTerrain002Tests
     {
         var owner = ApplicationGameState.Empty(17);
         var generation = new Sfc32Random(19);
-        owner.Party.SetSlot(0, CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref generation));
+        owner.Party.SetSlot(0, CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref generation));
         owner.Party.SelectActive(0);
-        var opponent = SourceProgressionRules067.CreateOrdinaryWild((SpeciesId)118, 20, ref generation);
+        var opponent = SourceProgressionRules.CreateOrdinaryWild((SpeciesId)118, 20, ref generation);
         var before = owner.RandomState;
         var session = new EncounterBattleSession("terrain", owner, opponent, new(0, 0), terrain: terrain);
         var menu = new EncounterBattleMenu(session);
@@ -60,7 +60,7 @@ public sealed class WaterBattleTerrain002Tests
     {
         var owner = ApplicationGameState.Empty(17);
         var generation = new Sfc32Random(19);
-        var member = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref generation);
+        var member = CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref generation);
         owner.Party.SetSlot(0, member);
         owner.Party.SelectActive(0);
         var before = owner.RandomState;

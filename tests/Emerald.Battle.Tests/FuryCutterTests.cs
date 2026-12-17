@@ -51,7 +51,7 @@ public sealed class FuryCutterTests
         AssertDamage(user, foe, battle.ResolveTurn(MoveId.FuryCutter, ref random, MoveId.FocusEnergy).Player, 40);
         var replacement = Member(3, SpeciesId.Magikarp, 57, 33, MoveId.FocusEnergy);
         battle.SwitchOpponent(replacement);
-        AssertDamage(user, replacement, battle.ResolvePlayerResponse002(MoveId.FuryCutter, ref random).Player, 80);
+        AssertDamage(user, replacement, battle.ResolvePlayerResponse(MoveId.FuryCutter, ref random).Player, 80);
     }
 
     [Fact]
@@ -108,7 +108,7 @@ public sealed class FuryCutterTests
     [Fact]
     public void DoublesTrackTheStreakOnEachAttacker()
     {
-        const ushort compoundEyes = SourceSpeciesAbilityRules110.CompoundEyes;
+        const ushort compoundEyes = SourceSpeciesAbilityRules.CompoundEyes;
         var user = Member(1, SpeciesId.Nincada, 15, compoundEyes, MoveId.FuryCutter, MoveId.FocusEnergy);
         var ally = Member(2, SpeciesId.Nincada, 15, compoundEyes, MoveId.FuryCutter);
         var firstFoe = Member(3, SpeciesId.Magikarp, 58, 33, MoveId.FocusEnergy);
@@ -126,7 +126,7 @@ public sealed class FuryCutterTests
         AssertDamage(user, firstFoe, third.Actions.Single(action => action.Actor == 0).Result, 40);
         AssertDamage(ally, secondFoe, third.Actions.Single(action => action.Actor == 2).Result, 160);
 
-        static DoublesMoveChoice067[] Choices(MoveId left) =>
+        static DoublesMoveChoice[] Choices(MoveId left) =>
             [new(0, left, left == MoveId.FocusEnergy ? 0 : 1), new(1, MoveId.FocusEnergy, 1),
             new(2, MoveId.FuryCutter, 3), new(3, MoveId.FocusEnergy, 3)];
     }
@@ -135,10 +135,10 @@ public sealed class FuryCutterTests
     public void TheSlicingFlagUsesTheExistingPowerModifierPhase()
     {
         var cutter = MoveCatalog.Get(MoveId.FuryCutter);
-        Assert.Equal(60, SourcePowerRules067.Apply(cutter, 292).Power);
-        Assert.Equal(120, SourcePowerRules067.Apply(cutter with { Power = 80 }, 292).Power);
-        Assert.Equal(60, SourcePowerRules067.Apply(cutter, 101).Power);
-        Assert.Equal(80, SourcePowerRules067.Apply(cutter with { Power = 80 }, 101).Power);
+        Assert.Equal(60, SourcePowerRules.Apply(cutter, 292).Power);
+        Assert.Equal(120, SourcePowerRules.Apply(cutter with { Power = 80 }, 292).Power);
+        Assert.Equal(60, SourcePowerRules.Apply(cutter, 101).Power);
+        Assert.Equal(80, SourcePowerRules.Apply(cutter with { Power = 80 }, 101).Power);
     }
 
     private static PartyPokemon Member(uint personality, SpeciesId species, byte level, ushort ability,

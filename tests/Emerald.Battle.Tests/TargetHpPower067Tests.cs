@@ -6,12 +6,12 @@ public sealed class TargetHpPower067Tests
     private static DamageInput Input(MoveId move,ushort hp)=>new(Mon(),Mon(SpeciesId.Mudkip),move,Randomize:false,CurrentHp:1,DefenderHp:hp);
     [Theory][InlineData(MoveId.WringOut,79,120)][InlineData(MoveId.CrushGrip,40,60)][InlineData(MoveId.CrushGrip,41,62)][InlineData(MoveId.HardPress,48,60)][InlineData(MoveId.HardPress,49,62)][InlineData(MoveId.HardPress,79,100)][InlineData(MoveId.WringOut,1,1)][InlineData(MoveId.CrushGrip,0,1)]
     public void CurrentTargetHpFloorsAndUsesMinimumOne(MoveId move,ushort hp,ushort expected)
-    {Assert.Equal(expected,SourceConditionalPower067.Intrinsic(MoveCatalog.Get(move),Input(move,hp)).Power);}
+    {Assert.Equal(expected,SourceConditionalPower.Intrinsic(MoveCatalog.Get(move),Input(move,hp)).Power);}
     [Theory][InlineData(MoveId.WringOut,40,90)][InlineData(MoveId.WringOut,41,62)][InlineData(MoveId.HardPress,48,90)][InlineData(MoveId.HardPress,49,62)]
     public void DeclaredLargePowerUsesActualTechnicianThreshold(MoveId move,ushort hp,ushort expected)
-    {Assert.Equal(expected,SourcePowerRules067.Apply(SourceConditionalPower067.Intrinsic(MoveCatalog.Get(move),Input(move,hp)),101).Power);}
+    {Assert.Equal(expected,SourcePowerRules.Apply(SourceConditionalPower.Intrinsic(MoveCatalog.Get(move),Input(move,hp)),101).Power);}
     [Fact]public void TargetDamageContextNeverUsesUsersCurrentHp()
-    {var a=Input(MoveId.WringOut,40);Assert.Equal(SourceConditionalPower067.Intrinsic(MoveCatalog.Get(a.Move),a),SourceConditionalPower067.Intrinsic(MoveCatalog.Get(a.Move),a with{CurrentHp=73}));}
+    {var a=Input(MoveId.WringOut,40);Assert.Equal(SourceConditionalPower.Intrinsic(MoveCatalog.Get(a.Move),a),SourceConditionalPower.Intrinsic(MoveCatalog.Get(a.Move),a with{CurrentHp=73}));}
     [Fact]public void SpecialWringOutStillTriggersNativeContactDamage()
     {
         var state=new BattleState(Mon(),Mon(SpeciesId.Mudkip,24),[MoveId.WringOut],[MoveId.Withdraw]);var random=new Sfc32Random(0);var turn=state.ResolveTurn(MoveId.WringOut,ref random,MoveId.Withdraw);

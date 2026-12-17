@@ -80,14 +80,14 @@ public static partial class NativeContentValidation
         var species = (SpeciesId)slot.Species;
         try
         {
-            _ = SourceProgressionRules067.Yield(species);
+            _ = SourceProgressionRules.Yield(species);
             // Recheck when the initial moves can change within the specified level range.
-            var changes = SourceProgressionRules067.Learnset(species).Select(move => move.Level)
+            var changes = SourceProgressionRules.Learnset(species).Select(move => move.Level)
                 .Where(level => level > slot.MinLevel && level <= slot.MaxLevel).Distinct();
             var seed = new Sfc32Random(1);
             foreach (byte level in changes.Prepend(slot.MinLevel))
             {
-                var wild = SourceProgressionRules067.CreateOrdinaryWild(species, level, ref seed);
+                var wild = SourceProgressionRules.CreateOrdinaryWild(species, level, ref seed);
                 foreach (var move in wild.Moves)
                     if (!BattleState.HasPrimaryHandler((MoveId)move.MoveId))
                         throw new NotSupportedException($"Move {move.MoveId} has no battle handler at level {level}.");

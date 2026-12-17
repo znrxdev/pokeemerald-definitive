@@ -12,8 +12,8 @@ public sealed class BattleFeedbackR11Tests
     {
         Assert.Equal(0.5,TypeEffectiveness.Multiplier(PokemonType.Water,SpeciesCatalog.Get(SpeciesId.Mudkip).Types));
         var rng=new Sfc32Random(17);
-        var wingull=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Wingull,5,ref rng);
-        var mudkip=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref rng);
+        var wingull=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Wingull,5,ref rng);
+        var mudkip=CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref rng);
         var result=DamageCalculator.Calculate(new DamageInput(wingull.Pokemon,mudkip.Pokemon,MoveId.WaterGun,Randomize:false));
         Assert.Equal(0.5,result.TypeMultiplier);Assert.True(result.Damage>0);
     }
@@ -113,8 +113,8 @@ public sealed class BattleFeedbackR11Tests
     public void ReserveLevelUpAnimatesItsOwnExperienceAndWaitsOnBothStatPages()
     {
         var rng=new Sfc32Random(17);
-        var active=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref rng) with{Personality=1};
-        var reserve=CampaignBattleRules066.Create(SpeciesId.Treecko,5,ref rng);
+        var active=CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref rng) with{Personality=1};
+        var reserve=CampaignBattleRules.Create(SpeciesId.Treecko,5,ref rng);
         var advanced=reserve with{Pokemon=reserve.Pokemon with{Level=7,Experience=237}};
         var before=View() with{PlayerExperience=BattleExperienceView.From(active.Pokemon)};
         var after=before with{Phase="Result",Outcome="Won",OpponentHp=0};

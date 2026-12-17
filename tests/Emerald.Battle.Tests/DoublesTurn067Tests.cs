@@ -8,7 +8,7 @@ public sealed class DoublesTurn067Tests
     {
         var data=MoveCatalog.Get(move);return PartyPokemon.Create(id,new(species,level,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,level),NatureId.Hardy,IndividualValues.Max,new(),ability),[new((int)move,data.Pp,data.Pp)],status,hp);
     }
-    private static DoublesMoveChoice067[] SelfChoices()=>Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice067(id,MoveId.WorkUp,id)).ToArray();
+    private static DoublesMoveChoice[] SelfChoices()=>Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice(id,MoveId.WorkUp,id)).ToArray();
     [Fact]
     public void FourActualParticipantsShareOneTurnAndOwnTheirStagesPpAndIdentity()
     {
@@ -123,7 +123,7 @@ public sealed class DoublesTurn067Tests
         for(uint seed=0;seed<256&&!found;seed++)
         {
             BattleState Create(ushort ability)=>new(new[]{Mon(1,MoveId.IronHead,60),Mon(2,level:50,ability:ability),Mon(3),Mon(4)});
-            DoublesMoveChoice067[] choices=[new(0,MoveId.IronHead,1),new(1,MoveId.WorkUp,1),new(2,MoveId.WorkUp,2),new(3,MoveId.WorkUp,3)];
+            DoublesMoveChoice[] choices=[new(0,MoveId.IronHead,1),new(1,MoveId.WorkUp,1),new(2,MoveId.WorkUp,2),new(3,MoveId.WorkUp,3)];
             var battle=Create(0);var random=new Sfc32Random(seed);var normal=battle.ResolveDoublesTurn(choices,ref random);
             if(!normal.Actions.First().Result.SecondaryEffects!.Any(e=>e.Applied))continue;
             found=true;Assert.True(normal.Actions.Single(a=>a.Actor==1).Result.PreventedByFlinch);Assert.Equal(30,normal.Participants[1].Member.Moves[0].CurrentPp);

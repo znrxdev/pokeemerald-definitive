@@ -35,7 +35,7 @@ public sealed class TrainerVoluntarySwitch002Tests
         var projection=new TrainerPartyProjection(trainers,state,state,"Directed ALL_MOVES_BAD fixture, not source trainer generation.");
         var policy=new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove,sourceCheckBadMoveV2:true);
         var session=new TrainerBattleSession(players,projection,policy);
-        var random=new Sfc32Random(18);session.PrepareEntryEvents109(ref random);
+        var random=new Sfc32Random(18);session.PrepareEntryEvents(ref random);
         return(session,policy);
     }
 
@@ -47,12 +47,12 @@ public sealed class TrainerVoluntarySwitch002Tests
         var trainers=JsonSerializer.Serialize(session.TrainerParty.Snapshot());
         var active=JsonSerializer.Serialize(session.Battle.ParticipantSnapshots());
         var random=new Sfc32Random(12);var initial=random.Capture();
-        for(int repeat=0;repeat<3;repeat++)Assert.Equal(1,policy.SelectSingleReserveSwitch002(session.Battle,session.TrainerParty));
+        for(int repeat=0;repeat<3;repeat++)Assert.Equal(1,policy.SelectSingleReserveSwitch(session.Battle,session.TrainerParty));
         Assert.Equal(initial,random.Capture());
         Assert.Equal(players,JsonSerializer.Serialize(session.PlayerParty.Snapshot()));
         Assert.Equal(trainers,JsonSerializer.Serialize(session.TrainerParty.Snapshot()));
         Assert.Equal(active,JsonSerializer.Serialize(session.Battle.ParticipantSnapshots()));
-        Assert.Null(session.LastTrainerSwitch002);
+        Assert.Null(session.LastTrainerSwitch);
         Assert.Null(session.LastTrainerDecision);
     }
 
@@ -89,7 +89,7 @@ public sealed class TrainerVoluntarySwitch002Tests
         Assert.Equal(TrainerBattlePhase.Active,session.Phase);
         Assert.Equal(BattleStatus.AwaitingAction,turn.Status);
         Assert.Null(session.LastTrainerDecision);
-        Assert.Equal(new TrainerSwitchDecision002(0,1,"source-all-moves-bad-single-reserve-known-state-v2"),session.LastTrainerSwitch002);
+        Assert.Equal(new TrainerSwitchDecision(0,1,"source-all-moves-bad-single-reserve-known-state-v2"),session.LastTrainerSwitch);
         Assert.Empty(session.ExperienceAwardedByTrainerSlot);
     }
 
@@ -124,7 +124,7 @@ public sealed class TrainerVoluntarySwitch002Tests
         Assert.Equal(trainers,JsonSerializer.Serialize(session.TrainerParty.Snapshot()));
         Assert.Equal(active,JsonSerializer.Serialize(session.Battle.ParticipantSnapshots()));
         Assert.Equal(0,session.TrainerActiveSlot);
-        Assert.Null(session.LastTrainerSwitch002);
+        Assert.Null(session.LastTrainerSwitch);
         Assert.Null(session.LastResolvedTurn);
     }
 
@@ -132,7 +132,7 @@ public sealed class TrainerVoluntarySwitch002Tests
     public void AUsefulCurrentStatusPreventsAllMovesBadFromFiring()
     {
         var(session,policy)=Create(usefulCurrentStatus:true);
-        Assert.Null(policy.SelectSingleReserveSwitch002(session.Battle,session.TrainerParty));
+        Assert.Null(policy.SelectSingleReserveSwitch(session.Battle,session.TrainerParty));
         Assert.Equal(0,session.TrainerActiveSlot);
     }
 
@@ -140,7 +140,7 @@ public sealed class TrainerVoluntarySwitch002Tests
     public void FaintedReserveIsNotEligibleAndDoesNotCauseAFalseSwitch()
     {
         var(session,policy)=Create(healthyReserve:false);
-        Assert.Null(policy.SelectSingleReserveSwitch002(session.Battle,session.TrainerParty));
+        Assert.Null(policy.SelectSingleReserveSwitch(session.Battle,session.TrainerParty));
         Assert.False(session.TrainerHasReserve);
         Assert.Equal(0,session.TrainerActiveSlot);
     }
@@ -149,7 +149,7 @@ public sealed class TrainerVoluntarySwitch002Tests
     public void MultipleReservesRemainOutsideTheReviewedSingleCandidateContract()
     {
         var(session,policy)=Create(twoReserves:true);
-        Assert.Null(policy.SelectSingleReserveSwitch002(session.Battle,session.TrainerParty));
+        Assert.Null(policy.SelectSingleReserveSwitch(session.Battle,session.TrainerParty));
         Assert.Equal(0,session.TrainerActiveSlot);
     }
 
@@ -164,7 +164,7 @@ public sealed class TrainerVoluntarySwitch002Tests
         Assert.Equal(initial,random.Capture());
         Assert.Equal(players,JsonSerializer.Serialize(session.PlayerParty.Snapshot()));
         Assert.Equal(trainers,JsonSerializer.Serialize(session.TrainerParty.Snapshot()));
-        Assert.Null(session.LastTrainerSwitch002);
+        Assert.Null(session.LastTrainerSwitch);
         Assert.Null(session.LastTrainerDecision);
     }
 
@@ -181,7 +181,7 @@ public sealed class TrainerVoluntarySwitch002Tests
         Assert.Equal(initial,random.Capture());
         Assert.Equal(players,JsonSerializer.Serialize(session.PlayerParty.Snapshot()));
         Assert.Equal(trainers,JsonSerializer.Serialize(session.TrainerParty.Snapshot()));
-        Assert.Null(session.LastTrainerSwitch002);
+        Assert.Null(session.LastTrainerSwitch);
         Assert.Null(session.LastTrainerDecision);
     }
 }

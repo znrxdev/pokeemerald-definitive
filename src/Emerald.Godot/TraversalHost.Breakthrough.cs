@@ -123,7 +123,7 @@ public partial class TraversalHost
         if(events.IsActive)return;
         if(_breakthroughStarted)
         {
-            string symbol=_breakthroughTargets[_breakthroughIndex].Symbol;var reward=SourceTrainerRewards098.GetNormalSingle(symbol);
+            string symbol=_breakthroughTargets[_breakthroughIndex].Symbol;var reward=SourceTrainerRewards.GetNormalSingle(symbol);
             if(!_session.CaptureGameSave().World.RewardLedger.Contains("trainer:"+TrainerCampaignSession.DefeatFlagKey(reward.DefeatFlagIndex)))
                 throw new InvalidOperationException("Trainer ended without confirmed reward: "+events.Snapshot.LastResult);
             _breakthroughEvidence.Add(new{kind="WorldReturn",trainer=symbol,party=_session.Party.Snapshot(),random=_session.GameState.RandomState,money=_session.GameState.Wallet.Money,world=_session.Snapshot});

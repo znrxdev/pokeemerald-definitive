@@ -1,3 +1,4 @@
+using Emerald.BattleImport;
 using Emerald.Core;
 namespace Emerald.Battle.Tests;
 
@@ -69,10 +70,10 @@ public sealed class ComposedMoves067Tests
         var rng=new Sfc32Random(1);var turn=battle.ResolveTurn(MoveId.IcyWind,ref rng,MoveId.Growl);
         Assert.True(turn.Player.Executed);Assert.Equal(MoveCatalog.Get(MoveId.IcyWind).Pp-1,battle.PlayerPp[MoveId.IcyWind]);
     }
-    private static SourceDirectMoves067.Result Import(string effect,string tail="",bool frostbite=false)
+    private static DirectMoveImporter.Result Import(string effect,string tail="",bool frostbite=false)
     {
         string source="[MOVE_TEST] = {\n.name = COMPOUND_STRING(\"Test\"),\n.effect = EFFECT_HIT,\n.power = 60,\n.type = TYPE_ICE,\n.accuracy = 100,\n.pp = 20,\n.target = TARGET_SELECTED,\n.priority = 0,\n.category = DAMAGE_CATEGORY_SPECIAL,\n.additionalEffects = ADDITIONAL_EFFECTS({\n.moveEffect = "+effect+",\n.chance = 10,\n"+tail+"\n}),\n},";
-        return SourceDirectMoves067.Import(source,"MOVE_TEST = 123,","#define B_UPDATED_MOVE_DATA GEN_LATEST\n#define B_UPDATED_MOVE_TYPES GEN_LATEST\n#define B_UPDATED_MOVE_FLAGS GEN_LATEST\n#define B_USE_FROSTBITE "+(frostbite?"TRUE":"FALSE"),new Dictionary<string,long>{{"GEN_LATEST",8},{"TRUE",1},{"FALSE",0}},true);
+        return DirectMoveImporter.Import(source,"MOVE_TEST = 123,","#define B_UPDATED_MOVE_DATA GEN_LATEST\n#define B_UPDATED_MOVE_TYPES GEN_LATEST\n#define B_UPDATED_MOVE_FLAGS GEN_LATEST\n#define B_USE_FROSTBITE "+(frostbite?"TRUE":"FALSE"),new Dictionary<string,long>{{"GEN_LATEST",8},{"TRUE",1},{"FALSE",0}},true);
     }
     [Fact]
     public void ImportKeepsOneStatGroupAndRejectsUnimplementedEffectConditions()

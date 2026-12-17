@@ -4,7 +4,7 @@ namespace Emerald.Battle.Tests;
 
 public sealed class KnockoutAbilityTests
 {
-    private const ushort Moxie = SourceSpeciesAbilityRules110.Moxie;
+    private const ushort Moxie = SourceSpeciesAbilityRules.Moxie;
     private static readonly SpeciesId Mightyena = (SpeciesId)262;
 
     private static PartyPokemon Member(uint id, MoveId move = MoveId.Withdraw, ushort? hp = null,
@@ -87,7 +87,7 @@ public sealed class KnockoutAbilityTests
     public void SpreadCountsDirectKnockoutsIncludingAnAllyOnlyWhileBattleContinues(
         bool reserve, bool weakFoes, int boost, int expectedAttack)
     {
-        static DoublesTurn067 Resolve(bool reserve, bool weakFoes, ushort ability)
+        static DoublesTurn Resolve(bool reserve, bool weakFoes, ushort ability)
         {
             ushort? foeHp = weakFoes ? (ushort)1 : null;
             var battle = new BattleState([

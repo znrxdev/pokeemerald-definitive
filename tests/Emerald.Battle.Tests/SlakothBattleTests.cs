@@ -8,15 +8,15 @@ public sealed class SlakothBattleTests
     public void NativeSlakothHasItsOwnGrowthMovesEvAndEvolutionFamily()
     {
         var random = new Sfc32Random(42);
-        var wild = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Slakoth, 5, ref random);
+        var wild = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Slakoth, 5, ref random);
         Assert.Equal(SourceTruantRules.Truant, wild.Pokemon.AbilityId);
         Assert.Equal(GrowthRate.Slow, SpeciesCatalog.Get(SpeciesId.Slakoth).GrowthRate);
         Assert.Equal(255, SpeciesCatalog.Get(SpeciesId.Slakoth).CatchRate);
         Assert.Equal(156u, wild.Pokemon.Experience);
-        Assert.Equal(new EffortValues(1, 0, 0, 0, 0, 0), SourceProgressionRules067.Yield(SpeciesId.Slakoth));
+        Assert.Equal(new EffortValues(1, 0, 0, 0, 0, 0), SourceProgressionRules.Yield(SpeciesId.Slakoth));
         Assert.Equal(new[] { MoveId.Scratch, MoveId.Yawn }, wild.Moves.Select(move => (MoveId)move.MoveId));
         Assert.Equal(new[] { MoveId.Scratch, MoveId.Yawn, MoveId.Encore },
-            SourceProgressionRules067.InitialMoves(SpeciesId.Slakoth, 6));
+            SourceProgressionRules.InitialMoves(SpeciesId.Slakoth, 6));
 
         var atEighteen = wild with
         {
@@ -108,7 +108,7 @@ public sealed class SlakothBattleTests
     public void LowLevelMagikarpTakesAnOrdinaryTrainerTurnUsingSplash()
     {
         var random = new Sfc32Random(8);
-        var opponent = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Magikarp, 7, ref random);
+        var opponent = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Magikarp, 7, ref random);
         Assert.Equal(MoveId.Splash, (MoveId)Assert.Single(opponent.Moves).MoveId);
         var battle = new BattleState(Mon(SpeciesId.Zigzagoon, 0), opponent.Pokemon,
             [MoveId.TailWhip], [MoveId.Splash], deferVictoryRewards: true);

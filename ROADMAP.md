@@ -12,6 +12,8 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 - **Importación histórica.** La [auditoría de MapImport y las CLI](docs/development/map-import-audit.md) separa la extracción, la adaptación y la reproducción de atlas. Para regenerar el gimnasio de Petalburg y los efectos de hierba se necesitan fuentes adicionales al lote parcial.
 
+- **Combate durante la campaña.** La [auditoría de Battle](docs/development/battle-audit.md) deja estable la resolución actual. Completar la campaña con Forge antes de ampliar las mecánicas y revisar los contratos de resultados. Quedan documentados el diagnóstico de Mud-Slap y la vigencia de `LastTrainerSwitch`.
+
 ## Pendientes del proyecto
 
 - **Campaña editable.** La entrada de Oldale y Ruta 103, ambos encuentros con el rival y tres conversaciones de las rutas usan datos nativos. El inicio del rescate de Ruta 101 se edita en NorthRoutes y devuelve el control en estado 2. La mochila entrega el inicial, configura el encuentro y activa el laboratorio. NorthRoutes controla la llegada, el apodo y la entrega de la Pokédex y cinco Poké Balls tras vencer al rival. [Progresión del laboratorio](docs/development/interactive.md#laboratorio) Mantén las conexiones aceptadas y las tablas de entrada hasta verificar sus sustitutos.

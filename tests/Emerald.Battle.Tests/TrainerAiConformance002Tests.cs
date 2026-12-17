@@ -203,9 +203,9 @@ public sealed class TrainerAiConformance002Tests
     {
         var party=new PartyState([PartyPokemon.Create(1,Mon(),[new((int)MoveId.Tackle,35,35)])]);
         party.SelectActive(0);
-        var team=SourceTrainerRick067.GenerateFromVerifiedLocalState(new Sfc32Random(1).Capture());
+        var team=SourceTrainerRick.GenerateFromVerifiedLocalState(new Sfc32Random(1).Capture());
         var session=new TrainerBattleSession(party,team,SourcePolicy());
-        var random=new Sfc32Random(4);session.PrepareEntryEvents109(ref random);
+        var random=new Sfc32Random(4);session.PrepareEntryEvents(ref random);
         var before=random.Capture();var snapshot=JsonSerializer.Serialize(party.Snapshot());
         Assert.Throws<InvalidOperationException>(()=>session.ResolveTurn(MoveId.Ember,ref random));
         Assert.Equal(before,random.Capture());

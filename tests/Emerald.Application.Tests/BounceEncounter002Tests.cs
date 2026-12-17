@@ -44,12 +44,12 @@ public sealed class BounceEncounter002Tests
     {
         // Controlled capture-ownership fixture, not legal acquisition evidence.
         var state=LegalNewGameTests.New().GameState;var generator=new Sfc32Random(2);
-        var player=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Mudkip,5,ref generator) with
+        var player=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Mudkip,5,ref generator) with
             { Moves=[new((int)MoveId.FocusEnergy,30,30)] };
         state.Party.Add(player);state.Party.SelectActive(0);
         state.CampaignServices!.Acquisition!.ReceiveSourcePokedex();
         Assert.True(state.Inventory.TryAdd(ItemId.MasterBall,1));
-        var wild=SourceProgressionRules067.CreateOrdinaryWild((SpeciesId)183,25,ref generator) with
+        var wild=SourceProgressionRules.CreateOrdinaryWild((SpeciesId)183,25,ref generator) with
         {
             Moves=[new((int)MoveId.Bounce,5,5)],
             OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId,
@@ -57,7 +57,7 @@ public sealed class BounceEncounter002Tests
         };
         var encounter=new EncounterBattleSession("air-capture",state,wild,new(0,1),captureAllowed:true);
         Assert.True(encounter.Submit(new(encounter.Id,0,EncounterActionKind.Move,Move:MoveId.FocusEnergy)).Accepted);
-        Assert.True(encounter.Battle.OpponentAirborne002);
+        Assert.True(encounter.Battle.OpponentAirborne);
         var before=state.RandomState;long revision=encounter.Revision;
         var capture=encounter.Submit(new(encounter.Id,revision,EncounterActionKind.Item,Item:ItemId.MasterBall));
         Assert.False(capture.Accepted);Assert.Contains("no Pokémon in sight",capture.Reason);

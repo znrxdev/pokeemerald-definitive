@@ -32,7 +32,7 @@ public sealed class Encore067Tests
         var moves=new Dictionary<MoveId,byte>{{MoveId.Encore,5},{MoveId.Bide,10},{MoveId.Growl,0},{MoveId.Tackle,35}};
         var order=moves.Keys.ToArray();
         Assert.False(state.TryApplyEncore(moves,order,false));
-        Assert.False(SourcePpRules067.EncoreBanned(MoveId.Bide)); // This checkout does not ban Bide.
+        Assert.False(SourcePpRules.EncoreBanned(MoveId.Bide)); // This checkout does not ban Bide.
         foreach(var move in new[]{MoveId.Encore,MoveId.Struggle,MoveId.Growl})
         {
             state.RecordMove(move);Assert.False(state.TryApplyEncore(moves,order,false));

@@ -75,7 +75,7 @@ public sealed partial class WorldEventSession
             operations[3].Code != EventOpCode.FacePlayer ||
             operations[4].Code != EventOpCode.StartTrainerBattle ||
             operations[4].Value is not (TrainerBattleEntry.Normal or TrainerBattleEntry.WithVictoryScript)) return null;
-        string defeated = SourceTrainerRewards098.GetNormalSingle(operations[4].Argument).DefeatFlag;
+        string defeated = SourceTrainerRewards.GetNormalSingle(operations[4].Argument).DefeatFlag;
         return operations[1].Argument == defeated && !_world.HasFlag(defeated) ? operations[2] : null;
     }
 

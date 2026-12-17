@@ -13,49 +13,49 @@ public sealed class EntryItems067Tests
     [InlineData(0,7,null)] [InlineData(86,8,null)] [InlineData(126,5,null)] [InlineData(128,7,128)] [InlineData(172,7,172)] [InlineData(155,8,155)]
     public void OrbUsesSourceSecondQueueAfterTheFirstEligibleMessageAndNoExtraRng(ushort ability,byte speed,int? response)
     {
-        var b=Single(Mon(1,22),Mon(2,ability,ItemId.AdrenalineOrb));var rng=new Sfc32Random(40);var before=rng.Capture();var pp=b.OpponentPp[MoveId.Withdraw];var entry=b.ResolveEntryEvents067(ref rng)!;var item=Assert.Single(entry.Items!);
+        var b=Single(Mon(1,22),Mon(2,ability,ItemId.AdrenalineOrb));var rng=new Sfc32Random(40);var before=rng.Capture();var pp=b.OpponentPp[MoveId.Withdraw];var entry=b.ResolveEntryEvents(ref rng)!;var item=Assert.Single(entry.Items!);
         Assert.Equal(ItemId.AdrenalineOrb,item.Item);Assert.Equal(1,item.Actor);Assert.Equal(0,item.TriggerActor);Assert.Equal(response,item.AfterAbility is{} a?(int?)a:null);Assert.Equal(speed,b.OpponentStages[Stat.Speed]);Assert.Null(b.OpponentHeldItem);Assert.Equal(before,rng.Capture());Assert.Equal(pp,b.OpponentPp[MoveId.Withdraw]);
-        Assert.Null(b.ResolveEntryEvents067(ref rng));Assert.Same(entry,b.LastEntryPhase067);
+        Assert.Null(b.ResolveEntryEvents(ref rng));Assert.Same(entry,b.LastEntryPhase);
     }
     [Theory]
     [InlineData(0,0,6)] [InlineData(39,6,6)] [InlineData(52,6,6)] [InlineData(103,6,6)] [InlineData(126,12,6)]
     public void OrbStaysHeldOnFloorBlockedDropKlutzOrContraryCap(ushort ability,byte attack,byte speed)
     {
-        var b=Single(Mon(1,22),Mon(2,ability,ItemId.AdrenalineOrb));b.OpponentStages[Stat.Attack]=attack;var rng=new Sfc32Random(0);b.ResolveEntryEvents067(ref rng);Assert.Null(b.LastEntryPhase067!.Items);Assert.Equal(ItemId.AdrenalineOrb,b.OpponentHeldItem);Assert.Equal(speed,b.OpponentStages[Stat.Speed]);
+        var b=Single(Mon(1,22),Mon(2,ability,ItemId.AdrenalineOrb));b.OpponentStages[Stat.Attack]=attack;var rng=new Sfc32Random(0);b.ResolveEntryEvents(ref rng);Assert.Null(b.LastEntryPhase!.Items);Assert.Equal(ItemId.AdrenalineOrb,b.OpponentHeldItem);Assert.Equal(speed,b.OpponentStages[Stat.Speed]);
     }
     [Theory]
     [InlineData(0)] [InlineData(155)]
     public void OrbConsumesOnceAtSpeedCapEvenIfSecondQueueCannotRaiseIt(ushort ability)
     {
-        var b=Single(Mon(1,22),Mon(2,ability,ItemId.AdrenalineOrb));b.OpponentStages[Stat.Speed]=12;var rng=new Sfc32Random(0);var entry=b.ResolveEntryEvents067(ref rng)!;Assert.Equal(SecondaryEffectFailure.StageAtLimit,Assert.Single(Assert.Single(entry.Items!).Changes).Failure);Assert.Null(b.OpponentHeldItem);Assert.Equal(12,b.OpponentStages[Stat.Speed]);
+        var b=Single(Mon(1,22),Mon(2,ability,ItemId.AdrenalineOrb));b.OpponentStages[Stat.Speed]=12;var rng=new Sfc32Random(0);var entry=b.ResolveEntryEvents(ref rng)!;Assert.Equal(SecondaryEffectFailure.StageAtLimit,Assert.Single(Assert.Single(entry.Items!).Changes).Failure);Assert.Null(b.OpponentHeldItem);Assert.Equal(12,b.OpponentStages[Stat.Speed]);
     }
     [Fact]
     public void SharedOrbGuardSelectsOnlyFirstHolderAcrossAllEntryAbilitiesAndResetsNextBoundary()
     {
-        var b=new BattleState(new[]{Mon(1,22),Mon(2,item:ItemId.AdrenalineOrb),Mon(3,22,species:SpeciesId.Treecko),Mon(4,item:ItemId.AdrenalineOrb)},playerReserves:[Mon(5,22)]);var rng=new Sfc32Random(0);var entry=b.ResolveEntryEvents067(ref rng)!;
+        var b=new BattleState(new[]{Mon(1,22),Mon(2,item:ItemId.AdrenalineOrb),Mon(3,22,species:SpeciesId.Treecko),Mon(4,item:ItemId.AdrenalineOrb)},playerReserves:[Mon(5,22)]);var rng=new Sfc32Random(0);var entry=b.ResolveEntryEvents(ref rng)!;
         Assert.Equal(new[]{2,0},entry.Events.Select(e=>e.Actor));Assert.Equal(1,Assert.Single(entry.Items!).Actor);Assert.Null(b.ParticipantSnapshots()[1].Member.HeldItem);Assert.Equal(ItemId.AdrenalineOrb,b.ParticipantSnapshots()[3].Member.HeldItem);Assert.Equal(4,b.ParticipantSnapshots()[3].Stages[Stat.Attack]);
         // Singles switching exercises the same phase-local flag reset.
-        var single=Single(Mon(10,22),Mon(11,item:ItemId.AdrenalineOrb));single.ResolveEntryEvents067(ref rng);single.SwitchOpponent(Mon(12,item:ItemId.AdrenalineOrb));Assert.Empty(single.ResolveEntryEvents067(ref rng)!.Events);Assert.Equal(ItemId.AdrenalineOrb,single.OpponentHeldItem);
-        single.SwitchPlayer(Mon(13,22));Assert.Single(single.ResolveEntryEvents067(ref rng)!.Items!);Assert.Null(single.OpponentHeldItem);
+        var single=Single(Mon(10,22),Mon(11,item:ItemId.AdrenalineOrb));single.ResolveEntryEvents(ref rng);single.SwitchOpponent(Mon(12,item:ItemId.AdrenalineOrb));Assert.Empty(single.ResolveEntryEvents(ref rng)!.Events);Assert.Equal(ItemId.AdrenalineOrb,single.OpponentHeldItem);
+        single.SwitchPlayer(Mon(13,22));Assert.Single(single.ResolveEntryEvents(ref rng)!.Items!);Assert.Null(single.OpponentHeldItem);
     }
     [Fact]
     public void WhiteHerbWaitsForAllEntryIntimidatesAndRestoresInRawSpeedOrder()
     {
-        var b=new BattleState(new[]{Mon(1,22),Mon(2,item:ItemId.WhiteHerb,species:SpeciesId.Treecko),Mon(3,22),Mon(4,item:ItemId.WhiteHerb)});var rng=new Sfc32Random(0);var before=rng.Capture();var entry=b.ResolveEntryEvents067(ref rng)!;
+        var b=new BattleState(new[]{Mon(1,22),Mon(2,item:ItemId.WhiteHerb,species:SpeciesId.Treecko),Mon(3,22),Mon(4,item:ItemId.WhiteHerb)});var rng=new Sfc32Random(0);var before=rng.Capture();var entry=b.ResolveEntryEvents(ref rng)!;
         Assert.Equal(2,entry.Events.Count);Assert.Equal(4,entry.Events[1].Targets[0].Change.After);Assert.Equal(entry.RawSpeedOrder.Where(i=>i is 1 or 3),entry.Items!.Select(i=>i.Actor));Assert.All(entry.Items!,i=>{Assert.Equal("Entry",i.Timing);Assert.Equal(4,Assert.Single(i.Changes).Before);Assert.Equal(6,Assert.Single(i.Changes).After);});Assert.Null(b.ParticipantSnapshots()[1].Member.HeldItem);Assert.Null(b.ParticipantSnapshots()[3].Member.HeldItem);Assert.Equal(before,rng.Capture());
     }
     [Theory]
     [InlineData(0)] [InlineData(86)] [InlineData(126)]
     public void WhiteHerbAssignsNeutralDirectlyForEveryNegativeStageAndKeepsPositiveOnes(ushort ability)
     {
-        var b=Single(Mon(1),Mon(2,ability,ItemId.WhiteHerb));b.OpponentStages[Stat.Attack]=1;b.OpponentStages[Stat.Speed]=9;b.OpponentStages[Stat.SpecialAttack]=4;b.OpponentAccuracyStages[AccuracyStat.Accuracy]=0;b.OpponentAccuracyStages[AccuracyStat.Evasion]=10;var rng=new Sfc32Random(0);var entry=b.ResolveEntryEvents067(ref rng)!;var item=Assert.Single(entry.Items!);
+        var b=Single(Mon(1),Mon(2,ability,ItemId.WhiteHerb));b.OpponentStages[Stat.Attack]=1;b.OpponentStages[Stat.Speed]=9;b.OpponentStages[Stat.SpecialAttack]=4;b.OpponentAccuracyStages[AccuracyStat.Accuracy]=0;b.OpponentAccuracyStages[AccuracyStat.Evasion]=10;var rng=new Sfc32Random(0);var entry=b.ResolveEntryEvents(ref rng)!;var item=Assert.Single(entry.Items!);
         Assert.Equal(new Stat?[]{Stat.Attack,Stat.SpecialAttack,null},item.Changes.Select(c=>c.Stat));Assert.All(item.Changes,c=>Assert.Equal(6,c.After));Assert.Equal(9,b.OpponentStages[Stat.Speed]);Assert.Equal(10,b.OpponentAccuracyStages[AccuracyStat.Evasion]);Assert.Null(b.OpponentHeldItem);
     }
     [Theory]
     [InlineData(0)] [InlineData(103)]
     public void WhiteHerbPreservesItemWithoutLossOrWhenKlutzDisablesIt(ushort ability)
     {
-        var b=Single(Mon(1),Mon(2,ability,ItemId.WhiteHerb));if(ability==103)b.OpponentStages[Stat.Attack]=2;var rng=new Sfc32Random(0);Assert.Null(b.ResolveEntryEvents067(ref rng)!.Items);Assert.Equal(ItemId.WhiteHerb,b.OpponentHeldItem);
+        var b=Single(Mon(1),Mon(2,ability,ItemId.WhiteHerb));if(ability==103)b.OpponentStages[Stat.Attack]=2;var rng=new Sfc32Random(0);Assert.Null(b.ResolveEntryEvents(ref rng)!.Items);Assert.Equal(ItemId.WhiteHerb,b.OpponentHeldItem);
     }
     [Fact]
     public void MoveEndHerbRestoresWholeGroupAfterDefiantAndDoesNotTriggerOrbOutsideIntimidate()
@@ -73,7 +73,7 @@ public sealed class EntryItems067Tests
     [Fact]
     public void LethalDamageCannotConsumeFaintedHoldersHerb()
     {
-        var b=Single(Mon(1,move:MoveId.ExtremeSpeed,level:100),Mon(2,item:ItemId.WhiteHerb,hp:1));var rng=new Sfc32Random(40);b.ResolveEntryEvents067(ref rng);b.OpponentStages[Stat.Attack]=3;var turn=b.ResolveTurn(MoveId.ExtremeSpeed,ref rng,MoveId.Withdraw);Assert.Equal(BattleStatus.Won,turn.Status);Assert.Equal(ItemId.WhiteHerb,b.OpponentHeldItem);Assert.Null(turn.Player.StatItems);
+        var b=Single(Mon(1,move:MoveId.ExtremeSpeed,level:100),Mon(2,item:ItemId.WhiteHerb,hp:1));var rng=new Sfc32Random(40);b.ResolveEntryEvents(ref rng);b.OpponentStages[Stat.Attack]=3;var turn=b.ResolveTurn(MoveId.ExtremeSpeed,ref rng,MoveId.Withdraw);Assert.Equal(BattleStatus.Won,turn.Status);Assert.Equal(ItemId.WhiteHerb,b.OpponentHeldItem);Assert.Null(turn.Player.StatItems);
     }
     [Fact]
     public void SpreadDropsRestoreBothHoldersAtOneSharedMoveEndBoundary()

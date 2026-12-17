@@ -55,7 +55,7 @@ public sealed class ShopBattleItems002Tests
         Assert.Equal(39,encounter.Battle.OpponentPp[MoveId.Withdraw]);
         Assert.Equal(20u,state.RandomState.Counter);
         if(stat is {} changed)Assert.Equal((byte)8,encounter.Battle.PlayerStages[changed]);
-        Assert.Equal(item,result.Turn.Value.PlayerItem002!.Item);
+        Assert.Equal(item,result.Turn.Value.PlayerItem!.Item);
         Assert.Equal(stat is null ? 199 : 201,party.Active.Origin005!.Friendship);
     }
 

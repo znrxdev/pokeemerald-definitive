@@ -44,7 +44,7 @@ public sealed class AquaRing002Tests
         Assert.True(first.Player.AquaRingStarted);
         Assert.Equal((byte)19, battle.PlayerPp[MoveId.AquaRing]); // self target, even against Pressure
         Assert.Equal(expected, first.PlayerHp);
-        Assert.Equal(new MoveRecovery067(0, 50, expected, (ushort)(expected - 50),
+        Assert.Equal(new MoveRecovery(0, 50, expected, (ushort)(expected - 50),
             (ushort)(expected - 50), "AquaRing"), Assert.Single(first.AquaRingRecovery!));
         Assert.Equal(random.Capture(), controlRandom.Capture());
         Assert.Equal(item, battle.PlayerHeldItem);
@@ -76,7 +76,7 @@ public sealed class AquaRing002Tests
         if (restored == 0)
             Assert.Null(turn.AquaRingRecovery);
         else
-            Assert.Equal(new MoveRecovery067(0, hp, expected, amount, restored, "AquaRing"), Assert.Single(turn.AquaRingRecovery!));
+            Assert.Equal(new MoveRecovery(0, hp, expected, amount, restored, "AquaRing"), Assert.Single(turn.AquaRingRecovery!));
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public sealed class AquaRing002Tests
             Mon(4, 34, 50, MoveId.AquaRing)
         });
         var random = new Sfc32Random(5);
-        var choices = Enumerable.Range(0, 4).Select(i => new DoublesMoveChoice067(i, MoveId.AquaRing, i)).ToArray();
+        var choices = Enumerable.Range(0, 4).Select(i => new DoublesMoveChoice(i, MoveId.AquaRing, i)).ToArray();
 
         var turn = battle.ResolveDoublesTurn(choices, ref random);
 

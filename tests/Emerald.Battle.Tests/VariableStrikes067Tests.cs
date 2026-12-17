@@ -5,12 +5,12 @@ public sealed class VariableStrikes067Tests
     private static Sfc32Random Sample(ushort value){Sfc32Random r=default;r.Restore(new Sfc32State((uint)value<<16,0,0,0,1));return r;}
     [Theory][InlineData(0,2)][InlineData(22937,2)][InlineData(22938,3)][InlineData(45875,3)][InlineData(45876,4)][InlineData(55705,4)][InlineData(55706,5)][InlineData(65535,5)]
     public void NativeWeightedBucketEdgesConsumeOneSample(ushort sample,int count)
-    {var rng=Sample(sample);var result=SourceVariableStrikes067.Roll(0,null,ref rng);Assert.Equal(count,result.Count);Assert.Equal("Weighted",result.Reason);Assert.Equal(result.Before.Counter+1,result.After.Counter);Assert.Equal(sample,result.Sample);}
+    {var rng=Sample(sample);var result=SourceVariableStrikes.Roll(0,null,ref rng);Assert.Equal(count,result.Count);Assert.Equal("Weighted",result.Reason);Assert.Equal(result.Before.Counter+1,result.After.Counter);Assert.Equal(sample,result.Sample);}
     [Theory][InlineData(32767,4)][InlineData(32768,5)]
     public void LoadedDiceUsesNativeUniformAndDoesNotConsumeTheItem(ushort sample,int count)
-    {var rng=Sample(sample);var result=SourceVariableStrikes067.Roll(0,ItemId.LoadedDice,ref rng);Assert.Equal(count,result.Count);Assert.Equal("LoadedDice",result.Reason);Assert.Equal(1u,rng.Capture().Counter);}
+    {var rng=Sample(sample);var result=SourceVariableStrikes.Roll(0,ItemId.LoadedDice,ref rng);Assert.Equal(count,result.Count);Assert.Equal("LoadedDice",result.Reason);Assert.Equal(1u,rng.Capture().Counter);}
     [Fact] public void SkillLinkPrecedesDiceWithoutAnyDrawAndKlutzDisablesDice()
-    {var r=Sample(26915);var original=r.Capture();Assert.Equal(5,SourceVariableStrikes067.Roll(92,ItemId.LoadedDice,ref r).Count);Assert.Equal(original,r.Capture());var klutz=SourceVariableStrikes067.Roll(103,ItemId.LoadedDice,ref r);Assert.Equal(3,klutz.Count);Assert.Equal("Weighted",klutz.Reason);}
+    {var r=Sample(26915);var original=r.Capture();Assert.Equal(5,SourceVariableStrikes.Roll(92,ItemId.LoadedDice,ref r).Count);Assert.Equal(original,r.Capture());var klutz=SourceVariableStrikes.Roll(103,ItemId.LoadedDice,ref r);Assert.Equal(3,klutz.Count);Assert.Equal("Weighted",klutz.Reason);}
     private static PartyPokemon Mon(uint id,MoveId move=MoveId.Withdraw,ushort ability=0,SpeciesId species=SpeciesId.Mudkip,byte level=30,ItemId? item=null)
         =>PartyPokemon.Create(id,new(species,level,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,level),NatureId.Hardy,IndividualValues.Max,new(),ability),[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],heldItem:item);
     private static BattleState Single(PartyPokemon a,PartyPokemon b)

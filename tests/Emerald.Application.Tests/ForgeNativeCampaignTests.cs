@@ -105,7 +105,7 @@ public sealed class ForgeNativeCampaignTests
             Moves = [BattleMove(MoveId.GigaDrain), BattleMove(MoveId.MudSport)]
         });
         var seed = new Sfc32Random(32);
-        var foe = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Magikarp, 6, ref seed);
+        var foe = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Magikarp, 6, ref seed);
         var session = new EncounterBattleSession("wild-drain", game.GameState, foe, new(0, 0));
         var random = session.RandomState;
         var rejected = session.Submit(new(session.Id, session.Revision, EncounterActionKind.Move, MoveId.MudSport));
@@ -248,7 +248,7 @@ public sealed class ForgeNativeCampaignTests
         if (hasReserve)
         {
             var seed = new Sfc32Random(3);
-            var reserve = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Treecko, 70, ref seed);
+            var reserve = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 70, ref seed);
             game.Party.Add(reserve);
         }
         var events = game.Events!;
@@ -478,7 +478,7 @@ public sealed class ForgeNativeCampaignTests
         var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
         var state = ApplicationGameState.Empty(1);
         var seed = new Sfc32Random(2);
-        var lead = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Treecko, 18, ref seed);
+        var lead = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 18, ref seed);
         byte pp = MoveCatalog.Get(MoveId.QuickAttack).Pp;
         state.Party.Add(lead with { Moves = [new((int)MoveId.QuickAttack, pp, pp)] });
         state.Party.SelectActive(0);

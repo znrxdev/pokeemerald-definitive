@@ -28,12 +28,12 @@ public sealed class FaintStatus067Tests
     public void ResidualKoUsesSameCleanupInSinglesAndDoublesAndKeepsEventCause(PrimaryStatusCondition status)
     {
         var user=Mon(1,hp:1,status:new(status,14));var s=Single(user,Mon(2));var rng=new Sfc32Random(40);s.ResolveTurn(MoveId.Withdraw,ref rng,MoveId.Withdraw);Assert.Equal(0,s.PlayerHp);Assert.Equal(default,s.PlayerPersistentStatus);
-        var d=new BattleState(new[]{user,Mon(2),Mon(3),Mon(4)},playerReserves:[Mon(5)]);var control=new BattleState(new[]{user with{Pokemon=user.Pokemon with{AbilityId=98}},Mon(2),Mon(3),Mon(4)},playerReserves:[Mon(5)]);var other=new Sfc32Random(40);rng=new(40);var choices=Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice067(id,MoveId.Withdraw,id)).ToArray();var t=d.ResolveDoublesTurn(choices,ref rng);control.ResolveDoublesTurn(choices,ref other);
+        var d=new BattleState(new[]{user,Mon(2),Mon(3),Mon(4)},playerReserves:[Mon(5)]);var control=new BattleState(new[]{user with{Pokemon=user.Pokemon with{AbilityId=98}},Mon(2),Mon(3),Mon(4)},playerReserves:[Mon(5)]);var other=new Sfc32Random(40);rng=new(40);var choices=Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice(id,MoveId.Withdraw,id)).ToArray();var t=d.ResolveDoublesTurn(choices,ref rng);control.ResolveDoublesTurn(choices,ref other);
         Assert.Equal(default,t.Participants[0].Member.Status);Assert.Equal(0,t.Participants[0].Member.CurrentHp);Assert.Equal(status,Assert.Single(t.Residuals).Condition);Assert.Equal(new[]{0},d.PendingDoublesReplacementActors());Assert.Equal(other.Capture(),rng.Capture());
     }
     [Fact] public void PoisonThenLethalRockKeepsEntryEvidenceButClearsOwnedStatusWithoutRandom()
     {
-        var user=Mon(1,MoveId.ToxicSpikes);user=user with{Moves=[user.Moves[0],new((int)MoveId.StealthRock,20,20)]};var s=Single(user,Mon(2));var rng=new Sfc32Random(40);s.ResolveTurn(MoveId.ToxicSpikes,ref rng,MoveId.Withdraw);s.ResolveTurn(MoveId.StealthRock,ref rng,MoveId.Withdraw);s.SwitchOpponent(Mon(3,ability:22,hp:1));var before=rng.Capture();var entry=s.ResolveEntryEvents067(ref rng)!;
+        var user=Mon(1,MoveId.ToxicSpikes);user=user with{Moves=[user.Moves[0],new((int)MoveId.StealthRock,20,20)]};var s=Single(user,Mon(2));var rng=new Sfc32Random(40);s.ResolveTurn(MoveId.ToxicSpikes,ref rng,MoveId.Withdraw);s.ResolveTurn(MoveId.StealthRock,ref rng,MoveId.Withdraw);s.SwitchOpponent(Mon(3,ability:22,hp:1));var before=rng.Capture();var entry=s.ResolveEntryEvents(ref rng)!;
         Assert.Equal(new[]{"ToxicSpikes","StealthRock"},entry.Hazards!.Select(e=>e.Hazard));Assert.True(entry.Hazards![0].StatusEffect!.Value.Applied);Assert.Equal(0,s.OpponentHp);Assert.Equal(default,s.OpponentPersistentStatus);Assert.Empty(entry.Events);Assert.Equal(before,rng.Capture());
     }
     [Fact] public void LivingPoisonedMemberRetainsStatusAndToxicCounter()

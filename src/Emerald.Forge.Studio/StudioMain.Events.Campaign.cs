@@ -8,7 +8,7 @@ public sealed partial class StudioMain
 {
     private void BuildCampaignBattle(int index, CampaignBattleAction battle)
     {
-        var trainers = SourceTrainerParties099.Symbols.Select(symbol => (symbol, symbol)).ToArray();
+        var trainers = SourceTrainerParties.Symbols.Select(symbol => (symbol, symbol)).ToArray();
         EventChoice("Campaign trainer", trainers, battle.Trainer,
             value => UpdateEventAction<CampaignBattleAction>(index, action => action with { Trainer = value }));
         EventText("Defeat dialogue ID", battle.Defeat,

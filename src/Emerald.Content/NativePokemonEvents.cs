@@ -23,7 +23,7 @@ public static partial class NativeContentValidation
 
         try
         {
-            _ = SourceProgressionRules067.InitialMoves((SpeciesId)species, level);
+            _ = SourceProgressionRules.InitialMoves((SpeciesId)species, level);
             return true;
         }
         catch (KeyNotFoundException)

@@ -1,3 +1,4 @@
+using Emerald.BattleImport;
 using Emerald.Core;
 namespace Emerald.Battle.Tests;
 
@@ -17,7 +18,7 @@ public sealed class DirectMoveFamily067Tests
     [Fact]
     public void EveryImportedDefinitionRunsThroughActualSharedTurnAndOrdinaryOrPressurePpBoundary()
     {
-        foreach(var row in SourceDirectMoveCatalog067.Rows)
+        foreach(var row in SourceDirectMoveCatalog.Rows)
         foreach(byte ability in new byte[]{0,46})
         {
             var move=(MoveId)row.Id;var player=Mon(SpeciesId.Mudkip,30);var foe=Mon(SpeciesId.Zigzagoon,30) with{AbilityId=ability};
@@ -43,19 +44,19 @@ public sealed class DirectMoveFamily067Tests
     [Fact]
     public void SourceRowsAreExecutableWithoutPromotingInteractionFlagsOrUnsupportedFamilies()
     {
-        Assert.NotEmpty(SourceDirectMoveCatalog067.Rows);
+        Assert.NotEmpty(SourceDirectMoveCatalog.Rows);
         Assert.Equal(110,MoveCatalog.Get(MoveId.HydroPump).Power);Assert.Equal(80,MoveCatalog.Get(MoveId.HydroPump).Accuracy);
         Assert.Equal(0,MoveCatalog.Get(MoveId.AerialAce).Accuracy);Assert.Equal(-1,BattleSourceRules.Priority(MoveId.VitalThrow));
-        Assert.All(SourceDirectMoveCatalog067.Rows,row=>{Assert.True(BattleState.HasPrimaryHandler((MoveId)row.Id));Assert.Contains(BattleSourceRules.Target((MoveId)row.Id),new[]{"TARGET_SELECTED","TARGET_BOTH","TARGET_FOES_AND_ALLY","TARGET_USER","TARGET_USER_AND_ALLY","TARGET_ALLY","TARGET_FIELD"});});
+        Assert.All(SourceDirectMoveCatalog.Rows,row=>{Assert.True(BattleState.HasPrimaryHandler((MoveId)row.Id));Assert.Contains(BattleSourceRules.Target((MoveId)row.Id),new[]{"TARGET_SELECTED","TARGET_BOTH","TARGET_FOES_AND_ALLY","TARGET_USER","TARGET_USER_AND_ALLY","TARGET_ALLY","TARGET_FIELD"});});
         Assert.True(BattleState.HasPrimaryHandler(MoveId.DoubleSlap)); // Explicit M65 ordinary multihit import.
         Assert.False(BattleState.HasPrimaryHandler((MoveId)594)); // Species override Water Shuriken remains excluded.
         Assert.False(BattleState.HasPrimaryHandler((MoveId)819));
-        Assert.Contains(SourceDirectMoveCatalog067.Rows.Single(r=>r.Id==(ushort)MoveId.MachPunch).InteractionFlags,f=>f=="punchingMove");
+        Assert.Contains(SourceDirectMoveCatalog.Rows.Single(r=>r.Id==(ushort)MoveId.MachPunch).InteractionFlags,f=>f=="punchingMove");
     }
-    private static SourceDirectMoves067.Result Import(string extra)
+    private static DirectMoveImporter.Result Import(string extra)
     {
         string text="[MOVE_TEST] = {\n.name = COMPOUND_STRING(\"Test\"),\n.effect = EFFECT_HIT,\n.power = B_UPDATED_MOVE_DATA >= GEN_6 ? 80 : 40,\n.type = TYPE_WATER,\n.accuracy = 100,\n.pp = 20,\n.target = TARGET_SELECTED,\n.priority = 0,\n.category = DAMAGE_CATEGORY_SPECIAL,\n"+extra+"\n},";
-        return SourceDirectMoves067.Import(text,"MOVE_TEST = 123,","#define B_UPDATED_MOVE_DATA GEN_LATEST\n#define B_UPDATED_MOVE_TYPES GEN_LATEST\n#define B_UPDATED_MOVE_FLAGS GEN_LATEST",new Dictionary<string,long>{{"GEN_LATEST",8},{"GEN_6",5},{"TRUE",1},{"FALSE",0}});
+        return DirectMoveImporter.Import(text,"MOVE_TEST = 123,","#define B_UPDATED_MOVE_DATA GEN_LATEST\n#define B_UPDATED_MOVE_TYPES GEN_LATEST\n#define B_UPDATED_MOVE_FLAGS GEN_LATEST",new Dictionary<string,long>{{"GEN_LATEST",8},{"GEN_6",5},{"TRUE",1},{"FALSE",0}});
     }
     [Theory]
     [InlineData(".multiHit = TRUE,","multiHit")]

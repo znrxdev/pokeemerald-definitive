@@ -657,7 +657,7 @@ public static partial class NativeContentValidation
                         ValidateActions(captured, location + "/onCapture", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case CampaignBattleAction encounter:
-                    if (!story || !Emerald.Battle.SourceTrainerParties099.Symbols.Contains(encounter.Trainer) ||
+                    if (!story || !Emerald.Battle.SourceTrainerParties.Symbols.Contains(encounter.Trainer) ||
                         !IsId(encounter.Defeat))
                         error("campaign-battle", location, "Choose a known campaign trainer and defeat message in a story event.");
                     break;

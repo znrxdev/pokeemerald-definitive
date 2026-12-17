@@ -9,7 +9,7 @@ public sealed class ContactStatus067Tests
     {
         var b=Mon(2,ability:ability,species:SpeciesId.Mudkip,hp:hp);var state=new BattleState(a.Pokemon,b.Pokemon,[(MoveId)a.Moves[0].MoveId],[MoveId.Withdraw]);state.SwitchPlayer(a);state.SwitchOpponent(b);return state;
     }
-    private static (BattleState State,ContactReaction067 Reaction,TurnResult Turn) Probe(ushort ability,PartyPokemon? user=null,bool faintTarget=false)
+    private static (BattleState State,ContactReaction Reaction,TurnResult Turn) Probe(ushort ability,PartyPokemon? user=null,bool faintTarget=false)
     {
         for(uint seed=0;seed<128;seed++)
         {

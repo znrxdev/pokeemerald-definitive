@@ -66,7 +66,7 @@ public sealed partial class TraversalSession
         if (progression.LevelUpOccurred)
         {
             var known = member.Moves.Select(move => (MoveId)move.MoveId).ToArray();
-            var eligible = SourceProgressionRules067.Learnset(member.Pokemon.Species)
+            var eligible = SourceProgressionRules.Learnset(member.Pokemon.Species)
                 .Where(move => move.Level > progression.OldLevel && move.Level <= progression.NewLevel && !known.Contains(move.Move))
                 .ToArray();
             foreach (var move in eligible) _ = MoveCatalog.Get(move.Move);

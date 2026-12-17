@@ -31,7 +31,7 @@ public sealed record SourceTrainerIntroduction(
         foreach (var row in data.Trainers)
         {
             if (row.Name != TrainerCatalog.GetComplete(row.Symbol).Name ||
-                row.ClassSymbol != SourceTrainerRewards098.GetNormalSingle(row.Symbol).ClassSymbol ||
+                row.ClassSymbol != SourceTrainerRewards.GetNormalSingle(row.Symbol).ClassSymbol ||
                 !row.FrontResource.StartsWith("res://BattleAnimations003/", StringComparison.Ordinal) ||
                 row.FrontResource.Contains("..", StringComparison.Ordinal))
                 throw new InvalidDataException("Trainer introduction disagrees with its source profile.");

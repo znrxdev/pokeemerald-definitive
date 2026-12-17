@@ -40,7 +40,7 @@ public sealed class TrainerBag103Tests
         Assert.True(result.Accepted);
         Assert.Equal(hp,session.Battle.PlayerHp);
         Assert.Equal(hp,session.PlayerParty.Active!.CurrentHp);
-        var trace=result.Turn!.Value.PlayerItem002!;
+        var trace=result.Turn!.Value.PlayerItem!;
         Assert.True(trace.Active);
         Assert.Equal((ushort)20,trace.HpBefore);
         Assert.Equal(hp,trace.HpAfter);
@@ -71,7 +71,7 @@ public sealed class TrainerBag103Tests
         Assert.Equal(1,policy.Selections);
         Assert.Equal(39,session.TrainerParty.Active!.Moves[0].CurrentPp);
         Assert.Equal(20u,random.Capture().Counter);
-        var trace=result.Turn!.Value.PlayerItem002!;
+        var trace=result.Turn!.Value.PlayerItem!;
         Assert.Equal(stat,trace.StatChange!.Stat);
         Assert.Equal(expected,trace.StatChange.After);
         Assert.Equal((byte)6,trace.StatChange.Before);

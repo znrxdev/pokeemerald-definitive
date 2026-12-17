@@ -5,7 +5,7 @@ public sealed class Technician067Tests
     private static PersistentPokemon Mon(SpeciesId species,ushort ability=0)=>new(species,30,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,30),NatureId.Hardy,IndividualValues.Max,new(),ability);
     [Theory][InlineData(15,22)][InlineData(59,88)][InlineData(60,90)][InlineData(61,61)]
     public void CurrentIntrinsicPowerUsesInclusiveThresholdAndHalfDown(ushort intrinsic,ushort expected)
-    {var data=MoveCatalog.Get(MoveId.TripleAxel) with{Power=intrinsic};Assert.Equal(expected,SourcePowerRules067.Apply(data,101).Power);Assert.Equal(intrinsic,SourcePowerRules067.Apply(data,0).Power);}
+    {var data=MoveCatalog.Get(MoveId.TripleAxel) with{Power=intrinsic};Assert.Equal(expected,SourcePowerRules.Apply(data,101).Power);Assert.Equal(intrinsic,SourcePowerRules.Apply(data,0).Power);}
     [Fact] public void DamageEntryPointAppliesTechnicianAfterPerHitPowerOverride()
     {
         var defender=Mon(SpeciesId.Mudkip);var input=new DamageInput(Mon(SpeciesId.Treecko,101),defender,MoveId.TripleAxel,Randomize:false,PowerOverride:60);var expected=input with{Attacker=Mon(SpeciesId.Treecko),PowerOverride=90};Assert.Equal(DamageCalculator.Calculate(expected,6,6),DamageCalculator.Calculate(input,6,6));input=input with{PowerOverride=61};expected=expected with{PowerOverride=61};Assert.Equal(DamageCalculator.Calculate(expected),DamageCalculator.Calculate(input));Assert.Equal((ushort)20,MoveCatalog.Get(MoveId.TripleAxel).Power);
@@ -32,7 +32,7 @@ public sealed class Technician067Tests
     }
     [Fact] public void ConfiguredContactFlagsDistinguishFeintAttackAndAncientPower()
     {
-        Assert.True(SourceContactRules067.MoveFlags(MoveId.FeintAttack).MakesContact);Assert.False(SourceContactRules067.MoveFlags(MoveId.AncientPower).MakesContact);
+        Assert.True(SourceContactRules.MoveFlags(MoveId.FeintAttack).MakesContact);Assert.False(SourceContactRules.MoveFlags(MoveId.AncientPower).MakesContact);
         foreach(var move in new[]{MoveId.FeintAttack,MoveId.AncientPower})
         {var s=new BattleState(Mon(SpeciesId.Treecko,101),Mon(SpeciesId.Mudkip,24),[move],[MoveId.Withdraw]);var r=new Sfc32Random(1);s.ResolveTurn(move,ref r,MoveId.Withdraw);Assert.Equal(move==MoveId.FeintAttack?64:73,s.PlayerHp);}
     }

@@ -12,7 +12,7 @@ public sealed class WildCampaign001Tests
     [Fact]public void RetainsNinetySixIndependentEncounterPrefixesAndAddsOneSourceItemDraw()
     {
         using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Corpus/route101-oracle-067.json")));
-        int checkedVectors=0,encounters=0;var leadRng=new Sfc32Random(1);var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref leadRng);
+        int checkedVectors=0,encounters=0;var leadRng=new Sfc32Random(1);var lead=CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref leadRng);
         foreach(var vector in doc.RootElement.GetProperty("vectors").EnumerateArray())
         {
             var state=new ApplicationGameState(new(),new Sfc32Random(vector.GetProperty("seed").GetUInt32()).Capture());var engine=new LandWildEncounter(state);
@@ -35,7 +35,7 @@ public sealed class WildCampaign001Tests
     }
     [Fact]public void UnsupportedModifierIsAtomicAndMapEntryResetsFourTransientChecksWithoutRng()
     {
-        var r=new Sfc32Random(4);var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref r);var state=ApplicationGameState.Empty(1);var field=new LandWildEncounter(state);var before=state.RandomState;
+        var r=new Sfc32Random(4);var lead=CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref r);var state=ApplicationGameState.Empty(1);var field=new LandWildEncounter(state);var before=state.RandomState;
         Assert.Equal(WildStepStatus.Unsupported,field.Step("MAP_ROUTE101",2,lead with{HeldItem=ItemId.WhiteHerb}).Status);Assert.Equal(before,state.RandomState);
         for(int i=0;i<4;i++)Assert.Equal(WildStepStatus.Immunity,field.Step("MAP_ROUTE101",0,lead).Status);
         Assert.Equal(before,state.RandomState);field.ResetOnEntry();for(int i=0;i<4;i++)Assert.Equal(WildStepStatus.Immunity,field.Step("MAP_ROUTE103",2,lead).Status);Assert.Equal(before,state.RandomState);
@@ -86,7 +86,7 @@ public sealed class WildCampaign001Tests
     }
     [Fact]public void CaptureWithoutPersistentCampaignStorageIsRejectedBeforeAnyMutation()
     {
-        var r=new Sfc32Random(1);var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref r);var party=new PartyState();party.Add(lead);party.SelectActive(0);var state=new ApplicationGameState(party,new Sfc32Random(12).Capture());state.Inventory.TryAdd(ItemId.PokeBall,1);var target=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Wurmple,2,ref r);var before=state.RandomState;
+        var r=new Sfc32Random(1);var lead=CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref r);var party=new PartyState();party.Add(lead);party.SelectActive(0);var state=new ApplicationGameState(party,new Sfc32Random(12).Capture());state.Inventory.TryAdd(ItemId.PokeBall,1);var target=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Wurmple,2,ref r);var before=state.RandomState;
         Assert.Throws<NotSupportedException>(()=>new EncounterBattleSession("capture",state,target,new(0,0),captureAllowed:true));Assert.Equal(before,state.RandomState);Assert.Equal(1,state.Inventory.Count(ItemId.PokeBall));Assert.Equal(lead,state.Party.Active);
     }
 

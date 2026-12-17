@@ -8,7 +8,7 @@ public sealed class MixedDefendingStat067Tests
     {
         var input=new DamageInput(Mon(SpeciesId.Mudkip),Mon(),move,Randomize:false);
         Assert.Equal(expected,DamageCalculator.Calculate(input).Damage);Assert.Equal(expected,DamageCalculator.Calculate(input,6,6).Damage);
-        Assert.Equal(MoveCategory.Special,MoveCatalog.Get(move).Category);Assert.Equal(Stat.Defense,SourceDirectMoveCatalog067.DefendingStat(MoveCatalog.Get(move)));Assert.Equal(expected,DamageCalculator.Calculate(input with{Burned=true}).Damage);
+        Assert.Equal(MoveCategory.Special,MoveCatalog.Get(move).Category);Assert.Equal(Stat.Defense,SourceDirectMoveCatalog.DefendingStat(MoveCatalog.Get(move)));Assert.Equal(expected,DamageCalculator.Calculate(input with{Burned=true}).Damage);
     }
     [Fact]public void CriticalBypassesPositiveDefenseStageButNotRawDefense()
     {
@@ -16,7 +16,7 @@ public sealed class MixedDefendingStat067Tests
         Assert.Equal(16u,DamageCalculator.Calculate(input,6,8).Damage);Assert.Equal(45u,DamageCalculator.Calculate(input with{Critical=true},6,8).Damage);
     }
     [Fact]public void OrdinarySpecialRowsStillUseSpecialDefense()
-    {Assert.Equal(Stat.SpecialDefense,SourceDirectMoveCatalog067.DefendingStat(MoveCatalog.Get(MoveId.WaterGun)));Assert.Equal(Stat.Defense,SourceDirectMoveCatalog067.DefendingStat(MoveCatalog.Get(MoveId.Scratch)));}
+    {Assert.Equal(Stat.SpecialDefense,SourceDirectMoveCatalog.DefendingStat(MoveCatalog.Get(MoveId.WaterGun)));Assert.Equal(Stat.Defense,SourceDirectMoveCatalog.DefendingStat(MoveCatalog.Get(MoveId.Scratch)));}
     [Fact]public void UnreviewedDefensiveAbilityRejectsBeforeCommandCommit()
     {
         var battle=new BattleState(Mon(),Mon(SpeciesId.Mudkip,169),[MoveId.Psyshock],[MoveId.Withdraw]);var rng=new Sfc32Random(0);var before=rng.Capture();

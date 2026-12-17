@@ -4,7 +4,7 @@ public sealed class SpreadHitStats067Tests
 {
     private static PartyPokemon Mon(uint id,MoveId move=MoveId.Withdraw,ushort ability=0,ItemId? item=null,ushort? hp=null,SpeciesId species=SpeciesId.Mudkip)
         =>PartyPokemon.Create(id,new(species,30,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,30),NatureId.Hardy,IndividualValues.Max,new(),ability),[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],heldItem:item,currentHp:hp);
-    private static DoublesMoveChoice067[] Choices(MoveId move,int target=1)=>[new(0,move,target),new(1,MoveId.Withdraw,1),new(2,MoveId.Withdraw,2),new(3,MoveId.Withdraw,3)];
+    private static DoublesMoveChoice[] Choices(MoveId move,int target=1)=>[new(0,move,target),new(1,MoveId.Withdraw,1),new(2,MoveId.Withdraw,2),new(3,MoveId.Withdraw,3)];
     [Fact] public void SpreadStatsUseSelectedFirstRecipientOrderAndSeparateItems()
     {
         var s=new BattleState(new[]{Mon(1,MoveId.BrutalSwing,species:SpeciesId.Treecko),Mon(2,ability:133,item:ItemId.WhiteHerb),Mon(3,ability:192),Mon(4,ability:155)});var r=new Sfc32Random(1);var t=s.ResolveDoublesTurn(Choices(MoveId.BrutalSwing),ref r);var a=t.Actions.Single(a=>a.Actor==0).Result;

@@ -81,21 +81,21 @@ public sealed class TrainerCampaignSession : INativeTrainerBattleService
                 _configuration.ActionPolicy ?? new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove));
         }
         else session = BuildSourceBattle(request.TrainerSymbol, ref candidateRandom, out generation);
-        if(skipIntro)session.Battle.ValidatePendingEntry131();
+        if(skipIntro)session.Battle.ValidatePendingEntry();
         // Construction/preflight precedes ownership and does not consume the world stream.
         _rollback = rollback;_state.Random=candidateRandom;GenerationTrace=generation;
         _reward = reward; _request = request; ActiveSession = session;
         _evolutionEntry = BattleEvolutionBatch.Capture(Party);
         Evolutions = null;
         _sceneRewardKey=request.NoIntroContinue?"trainer-scene:"+reward.DefeatFlag+":"+rollback.Random.A+":"+rollback.Random.B+":"+rollback.Random.C+":"+rollback.Random.Counter:null;
-        if(skipIntro){ActiveSession.PrepareEntryEvents109(ref _state.Random);Phase=TrainerCampaignPhase.Active;ObserveOutcome();}
+        if(skipIntro){ActiveSession.PrepareEntryEvents(ref _state.Random);Phase=TrainerCampaignPhase.Active;ObserveOutcome();}
         else{_dialogue.Show(request.IntroText); Phase = TrainerCampaignPhase.Intro;}
         return NativeTrainerBattleProgress.Pending;
     }
 
     private static (string DefeatFlag, uint Money) SourceReward(string symbol)
     {
-        var reward = SourceTrainerRewards098.GetNormalSingle(symbol);
+        var reward = SourceTrainerRewards.GetNormalSingle(symbol);
         return (reward.DefeatFlag, reward.NormalSinglePayout);
     }
 
@@ -110,9 +110,9 @@ public sealed class TrainerCampaignSession : INativeTrainerBattleService
                 throw new NotSupportedException("Semantic-v1 requires an owned player OTID; legacy V1 does not invent identity.");
             (projection, generation) = TrainerSeedContractV1.Generate(symbol, otid, ref random);
         }
-        else projection = SourceTrainerParties099.GenerateFromVerifiedLocalState(symbol,
+        else projection = SourceTrainerParties.GenerateFromVerifiedLocalState(symbol,
             (_configuration.LocalPartyState ?? throw new NotSupportedException("No directed local state or semantic contract."))(symbol));
-        var aiFlags = _configuration.EditionSemanticV1 ? SourceTrainerParties099.CampaignAiFlags(symbol) : TrainerAiFlags.CheckBadMove;
+        var aiFlags = _configuration.EditionSemanticV1 ? SourceTrainerParties.CampaignAiFlags(symbol) : TrainerAiFlags.CheckBadMove;
         bool sourceBadMove = _configuration.EditionSemanticV1 && aiFlags == TrainerAiFlags.CheckBadMove;
         bool sourceFaint = _configuration.EditionSemanticV1 &&
             aiFlags == (TrainerAiFlags.CheckBadMove | TrainerAiFlags.TryToFaint | TrainerAiFlags.ForceSetupFirstTurn);
@@ -126,7 +126,7 @@ public sealed class TrainerCampaignSession : INativeTrainerBattleService
         Require(execution, TrainerCampaignPhase.Intro, TrainerCampaignPhase.DefeatText);
         if (Phase == TrainerCampaignPhase.Intro)
         {
-            ActiveSession!.PrepareEntryEvents109(ref _state.Random);
+            ActiveSession!.PrepareEntryEvents(ref _state.Random);
             _dialogue.Close(); Phase = TrainerCampaignPhase.Active; ObserveOutcome();
             return;
         }
@@ -154,7 +154,7 @@ public sealed class TrainerCampaignSession : INativeTrainerBattleService
         var rule = activateForm ? _state.AvailableBattleForm(ActiveSession!.Battle)
             ?? throw new InvalidOperationException("Mega Evolution is unavailable.") : null;
         var result = ActiveSession!.ResolveTurn(move, ref _state.Random, rule, reportRejectedAction: true);
-        ActiveSession.PrepareEntryEvents109(ref _state.Random); ObserveOutcome();
+        ActiveSession.PrepareEntryEvents(ref _state.Random); ObserveOutcome();
         return result;
     }
 
@@ -163,16 +163,16 @@ public sealed class TrainerCampaignSession : INativeTrainerBattleService
         Require(execution, TrainerCampaignPhase.Active);
         if (forced) ActiveSession!.ForceSwitchPlayer(slot);
         else ActiveSession!.SwitchPlayer(slot, ref _state.Random);
-        ActiveSession.PrepareEntryEvents109(ref _state.Random); ObserveOutcome();
+        ActiveSession.PrepareEntryEvents(ref _state.Random); ObserveOutcome();
     }
 
-    public TrainerItemTurn103 SubmitItem(string execution, ItemId item, int slot, int moveSlot = -1)
+    public TrainerItemTurn SubmitItem(string execution, ItemId item, int slot, int moveSlot = -1)
     {
         Require(execution, TrainerCampaignPhase.Active);
         ushort? section = BattleItemEffects.StatBoost(item) is not null
             ? CampaignSummaryMetadata.Instance.LocationId(_world.Maps.Find(_world.CurrentMap)) : null;
         var result = ActiveSession!.UsePlayerItem(Inventory, item, slot, moveSlot, ref _state.Random, section);
-        if (result.Accepted) { ActiveSession.PrepareEntryEvents109(ref _state.Random); ObserveOutcome(); }
+        if (result.Accepted) { ActiveSession.PrepareEntryEvents(ref _state.Random); ObserveOutcome(); }
         return result;
     }
 
@@ -183,7 +183,7 @@ public sealed class TrainerCampaignSession : INativeTrainerBattleService
         if (inactiveSlot is { } slot)
         { if (decline) session.CancelInactiveMoveLearning(slot); else session.ResolveInactiveMoveLearning(slot, replacementSlot); }
         else { if (decline) session.CancelMoveLearning(); else session.ResolveMoveLearning(replacementSlot); }
-        session.PrepareEntryEvents109(ref _state.Random); ObserveOutcome();
+        session.PrepareEntryEvents(ref _state.Random); ObserveOutcome();
     }
 
     private void ObserveOutcome()

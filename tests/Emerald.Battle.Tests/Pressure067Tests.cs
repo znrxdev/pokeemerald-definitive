@@ -7,7 +7,7 @@ public sealed class Pressure067Tests
     [InlineData(MoveId.Tackle,2)] [InlineData(MoveId.Growl,2)] [InlineData(MoveId.SonicBoom,2)]
     [InlineData(MoveId.Harden,1)] [InlineData(MoveId.Howl,1)] [InlineData(MoveId.Struggle,0)]
     public void SourceTargetsDeterminePressureCost(MoveId move,int expected)
-        =>Assert.Equal(expected,SourcePpRules067.Cost(move,46));
+        =>Assert.Equal(expected,SourcePpRules.Cost(move,46));
     [Theory]
     [InlineData(1)] [InlineData(2)] [InlineData(3)]
     public void LastPpCanBeSpentWithoutUnderflowAndFallbackIsImmediate(byte pp)

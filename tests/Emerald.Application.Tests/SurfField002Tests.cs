@@ -30,7 +30,7 @@ public sealed class SurfField002Tests
         var shell = new TraversalSession(worldContent.Maps, map, x, y, Facing.Right, eventContent: worldContent.Events,
             options: new(TextSpeed.Instant), clockState: original.Events!.ClockState.Fork());
         var random = new Sfc32Random(7);
-        var mon = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref random);
+        var mon = CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref random);
         if (learned) mon = mon with { Moves = [.. mon.Moves, new(57, 15, 15)] };
         original.Party.SetSlot(0, mon);
         original.Party.SelectActive(0);

@@ -20,7 +20,7 @@ public sealed class PursuitTests
         var row = MoveCatalog.Get(MoveId.Pursuit);
         Assert.Equal((40, 100, 20, PokemonType.Dark, MoveCategory.Physical),
             ((int)row.Power, (int)row.Accuracy, (int)row.Pp, row.Type, row.Category));
-        Assert.Equal(16, SourceProgressionRules067.Learnset(SpeciesId.Treecko)
+        Assert.Equal(16, SourceProgressionRules.Learnset(SpeciesId.Treecko)
             .Single(entry => entry.Move == MoveId.Pursuit).Level);
 
         var player = Member(1, SpeciesId.Treecko, 16, MoveId.Pursuit);
@@ -126,7 +126,7 @@ public sealed class PursuitTests
         var projection = new TrainerPartyProjection(foes, random.Capture(), random.Capture(), "Directed switch test");
         var session = new TrainerBattleSession(team, projection,
             new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove, sourceCheckBadMoveV2: true));
-        session.PrepareEntryEvents109(ref random);
+        session.PrepareEntryEvents(ref random);
 
         var turn = session.ResolveTurn(MoveId.Pursuit, ref random);
 
@@ -137,7 +137,7 @@ public sealed class PursuitTests
         Assert.Equal(19, session.PlayerParty.Active!.Moves.Single().CurrentPp);
         Assert.Equal(35, session.TrainerParty.Slots[0]!.Moves.Single().CurrentPp);
         Assert.Equal(incoming.CurrentHp, session.TrainerParty.Slots[1]!.CurrentHp);
-        Assert.Equal(!knockout, session.LastTrainerSwitch002 is not null);
+        Assert.Equal(!knockout, session.LastTrainerSwitch is not null);
         if (knockout)
             Assert.Equal(BattleStatus.Won, turn.Status);
         else

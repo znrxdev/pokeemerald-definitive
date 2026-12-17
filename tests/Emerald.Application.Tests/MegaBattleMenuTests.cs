@@ -33,8 +33,8 @@ public sealed class MegaBattleMenuTests
         var turn = Assert.IsType<TurnResult>(result.Turn);
         var form = Assert.IsType<BattleFormChange>(turn.PlayerFormChange);
         Assert.Equal(ManectricForm.FormSpecies, form.FormSpecies);
-        Assert.Equal(SourceEntryRules067.IntimidateAbility, form.FormAbility);
-        Assert.Equal(new[] { true, false }, turn.PlayerActionOrder003);
+        Assert.Equal(SourceEntryRules.IntimidateAbility, form.FormAbility);
+        Assert.Equal(new[] { true, false }, turn.PlayerActionOrder);
         Assert.Equal(5, encounter.Battle.OpponentStages[Stat.Attack]);
         Assert.Equal(member.MaxHp, encounter.Battle.Player.CalculateStats().Hp);
         Assert.Equal(member.Pokemon, state.Party.Active!.Pokemon);

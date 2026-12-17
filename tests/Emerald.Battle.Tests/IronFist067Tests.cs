@@ -8,7 +8,7 @@ public sealed class IronFist067Tests
     {var s=new BattleState(a.Pokemon,b.Pokemon,a.Moves.Select(m=>(MoveId)m.MoveId),b.Moves.Select(m=>(MoveId)m.MoveId));s.SwitchPlayer(a);s.SwitchOpponent(b);return s;}
     [Fact] public void PunchFlagUsesRoundedBasePowerAndCannotMutateCatalog()
     {
-        var data=MoveCatalog.Get(MoveId.CometPunch);Assert.Equal((ushort)18,data.Power);Assert.Equal((ushort)22,SourcePowerRules067.Apply(data,89).Power);Assert.Equal((ushort)18,MoveCatalog.Get(MoveId.CometPunch).Power);Assert.Equal((ushort)40,SourcePowerRules067.Apply(MoveCatalog.Get(MoveId.Tackle),89).Power);
+        var data=MoveCatalog.Get(MoveId.CometPunch);Assert.Equal((ushort)18,data.Power);Assert.Equal((ushort)22,SourcePowerRules.Apply(data,89).Power);Assert.Equal((ushort)18,MoveCatalog.Get(MoveId.CometPunch).Power);Assert.Equal((ushort)40,SourcePowerRules.Apply(MoveCatalog.Get(MoveId.Tackle),89).Power);
     }
     [Fact] public void PerHitAlwaysCriticalUsesSamePowerModifierWithoutExtraDraws()
     {

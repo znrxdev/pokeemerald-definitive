@@ -46,7 +46,7 @@ public sealed class TypePowerItems002Tests
         var random = new Sfc32Random(0);
         random.Restore(new Sfc32State(0xffff0000, 0, 0, 0, 1));
 
-        var order = SourceTurnOrderRules067.Prepare(0, 103, item, MoveId.WaterPulse, ref random);
+        var order = SourceTurnOrderRules.Prepare(0, 103, item, MoveId.WaterPulse, ref random);
 
         // First sample 65535 is in the last 20%. The second is 0.
         Assert.Equal((byte)20, order.ItemParameter);

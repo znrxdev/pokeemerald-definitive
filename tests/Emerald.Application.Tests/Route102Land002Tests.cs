@@ -19,7 +19,7 @@ public sealed class Route102Land002Tests
     public void SourceSlotsAndHeldItemsProduceRealEncountersWithTheExistingRngAndBattle()
     {
         var leadRng = new Sfc32Random(3);
-        var lead = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref leadRng);
+        var lead = CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref leadRng);
         var covered = new HashSet<int>();
         var rareHerbs = new HashSet<ItemId>();
         for (uint seed = 1; seed < 100_000 && (covered.Count != 12 || rareHerbs.Count != 2); seed++)
@@ -94,7 +94,7 @@ public sealed class Route102Land002Tests
     public void LowLevelDeterrenceDrawsAfterLevelAndBeforeBuildingThePokemon(ushort ability)
     {
         var creation = new Sfc32Random(3);
-        var lead = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref creation);
+        var lead = CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref creation);
         lead = lead with
         {
             Pokemon = lead.Pokemon with { AbilityId = ability, Level = 10,
@@ -127,7 +127,7 @@ public sealed class Route102Land002Tests
     public void GenNineSynchronizeIsInertForOrdinaryEncounters()
     {
         var rng = new Sfc32Random(3);
-        var lead = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref rng);
+        var lead = CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref rng);
         var regular = new LandWildEncounter(new ApplicationGameState(new PartyState(), rng.Capture()));
         var synchronize = new LandWildEncounter(new ApplicationGameState(new PartyState(), rng.Capture()));
         var synchronizedLead = lead with { Pokemon = lead.Pokemon with { AbilityId = 28, Nature = NatureId.Adamant } };
@@ -148,7 +148,7 @@ public sealed class Route102Land002Tests
     [InlineData(183, 37)]
     [InlineData(183, 47)]
     [InlineData(183, 157)]
-    [InlineData(262, SourceSpeciesAbilityRules110.Moxie)]
+    [InlineData(262, SourceSpeciesAbilityRules.Moxie)]
     public void BattleOnlyAbilitiesDoNotBlockOrModifyAnOrdinaryLandEncounter(ushort species, ushort ability)
     {
         var profile = SpeciesCatalog.Get((SpeciesId)species);

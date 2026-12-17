@@ -39,8 +39,8 @@ public sealed class TrainerAiBreakthroughTests
  [Fact]public void InvalidPlayerCommandDoesNotSpendTheTentativeAiChoiceDraw()
  {
   var party=new PartyState([PartyPokemon.Create(1,Mon(),[new((int)MoveId.Tackle,35,35)])]);party.SelectActive(0);
-  var team=SourceTrainerRick067.GenerateFromVerifiedLocalState(new Sfc32Random(1).Capture());var session=new TrainerBattleSession(party,team,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove,true));
-  var r=new Sfc32Random(4);session.PrepareEntryEvents109(ref r);var before=r.Capture();
+  var team=SourceTrainerRick.GenerateFromVerifiedLocalState(new Sfc32Random(1).Capture());var session=new TrainerBattleSession(party,team,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove,true));
+  var r=new Sfc32Random(4);session.PrepareEntryEvents(ref r);var before=r.Capture();
   Assert.Throws<InvalidOperationException>(()=>session.ResolveTurn(MoveId.Ember,ref r));Assert.Equal(before,r.Capture());Assert.Null(session.LastTrainerDecision);
  }
 }

@@ -13,14 +13,14 @@ public sealed class SoakEncounter002Tests
     {
         var world=LegalNewGameTests.New();LegalNewGameTests.SettleTruck(world);
         var state=world.GameState;var random=new Sfc32Random(42);
-        var player=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Mudkip,5,ref random) with
+        var player=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Mudkip,5,ref random) with
         {
             Moves=[new((int)MoveId.Soak,20,20)],
             OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId,
             Origin005=new("HOENN",0,5,16,3,1,70,0,0,false,false)
         };
         state.Party.Add(player);state.Party.SelectActive(0);
-        var wild=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Zigzagoon,2,ref random) with
+        var wild=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Zigzagoon,2,ref random) with
         {
             Moves=[new((int)MoveId.FocusEnergy,30,30)],
             OriginalTrainerId=state.PlayerIdentity.OriginalTrainerId,

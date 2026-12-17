@@ -64,7 +64,7 @@ public sealed partial class BattleVisualPlayback
         return transformed;
     }
 
-    private void AddEndTurnAbilities(IReadOnlyList<EndTurnAbility106>? results,
+    private void AddEndTurnAbilities(IReadOnlyList<EndTurnAbility>? results,
         ref CampaignBattleSnapshot current)
     {
         if (results is null) return;

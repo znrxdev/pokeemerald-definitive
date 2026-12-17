@@ -247,7 +247,7 @@ public sealed class EvolutionScene
             else if (command == CampaignMenuCommand.Confirm)
             {
                 if (SelectedMove == 4) Decline();
-                else if (!SourceMoveLearningRules005.CanForget((MoveId)_state.Party.Slots[Slot]!.Moves[SelectedMove].MoveId))
+                else if (!SourceMoveLearningRules.CanForget((MoveId)_state.Party.Slots[Slot]!.Moves[SelectedMove].MoveId))
                     Message(EvolutionPhase.CannotForget, "HM moves can't be\nforgotten now.");
                 else
                 {

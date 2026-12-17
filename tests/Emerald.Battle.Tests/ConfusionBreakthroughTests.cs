@@ -78,7 +78,7 @@ public sealed class ConfusionBreakthroughTests
         static PartyPokemon Member(uint id,MoveId move)
         {var m=MoveCatalog.Get(move);return PartyPokemon.Create(id,Mon(),[new((int)move,m.Pp,m.Pp)]);}
         var b=new BattleState(new[]{Member(1,MoveId.ConfuseRay),Member(2,MoveId.Withdraw),Member(3,MoveId.Withdraw),Member(4,MoveId.Withdraw)});
-        var r=new Sfc32Random(1);var turn=b.ResolveDoublesTurn(new[]{new DoublesMoveChoice067(0,MoveId.ConfuseRay,1),new(1,MoveId.Withdraw,1),new(2,MoveId.Withdraw,2),new(3,MoveId.Withdraw,3)},ref r);
+        var r=new Sfc32Random(1);var turn=b.ResolveDoublesTurn(new[]{new DoublesMoveChoice(0,MoveId.ConfuseRay,1),new(1,MoveId.Withdraw,1),new(2,MoveId.Withdraw,2),new(3,MoveId.Withdraw,3)},ref r);
         var action=turn.Actions.Single(a=>a.Actor==0).Result;
         Assert.True(Assert.Single(action.SecondaryEffects!).Applied);
         Assert.Equal((byte)9,b.ParticipantSnapshots()[0].Member.Moves[0].CurrentPp);

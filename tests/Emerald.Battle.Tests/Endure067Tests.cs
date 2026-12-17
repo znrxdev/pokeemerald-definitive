@@ -12,7 +12,7 @@ public sealed class Endure067Tests
     public void EndureOnlyDrawsAndAdjustsAtTheSharedLethalBoundary(ushort hp,ushort remaining,bool lethal,uint counter)
     {
         var s=Single(Mon(1,MoveId.Endure,hp,species:SpeciesId.Treecko),Mon(2,MoveId.Tackle));var rng=new Sfc32Random(1);var turn=s.ResolveTurn(MoveId.Endure,ref rng,MoveId.Tackle);
-        Assert.True(turn.Player.Protection!.Success);Assert.Equal(ProtectionMethod067.Endure,turn.Player.Protection.Method);Assert.False(turn.Opponent.BlockedByProtection);Assert.Equal(remaining,s.PlayerHp);Assert.Equal(lethal,turn.Opponent.Survival?.Endured??false);Assert.Equal(counter,rng.Capture().Counter);Assert.Equal(9,s.PlayerPp[MoveId.Endure]);Assert.False(s.PlayerVolatile.Endured);
+        Assert.True(turn.Player.Protection!.Success);Assert.Equal(ProtectionMethod.Endure,turn.Player.Protection.Method);Assert.False(turn.Opponent.BlockedByProtection);Assert.Equal(remaining,s.PlayerHp);Assert.Equal(lethal,turn.Opponent.Survival?.Endured??false);Assert.Equal(counter,rng.Capture().Counter);Assert.Equal(9,s.PlayerPp[MoveId.Endure]);Assert.False(s.PlayerVolatile.Endured);
     }
     [Theory][InlineData(MoveId.DoubleKick,2)][InlineData(MoveId.SurgingStrikes,3)]
     public void EveryStrikeAtOneHpRemainsAHitAndKeepsItsOwnLethalSample(MoveId attack,int count)
@@ -48,7 +48,7 @@ public sealed class Endure067Tests
     }
     [Fact] public void EndurePrecedesSturdyAndExpiresBeforeTheNextTurn()
     {
-        var rng=new Sfc32Random(1);var adjusted=SourceDamagePhaseRules067.AdjustLethal(100,73,73,5,ref rng,endured:true)!;Assert.True(adjusted.Endured);Assert.False(adjusted.Sturdy);Assert.Equal(72u,adjusted.Adjusted);Assert.Equal(adjusted.Before.Counter+1,adjusted.After.Counter);
+        var rng=new Sfc32Random(1);var adjusted=SourceDamagePhaseRules.AdjustLethal(100,73,73,5,ref rng,endured:true)!;Assert.True(adjusted.Endured);Assert.False(adjusted.Sturdy);Assert.Equal(72u,adjusted.Adjusted);Assert.Equal(adjusted.Before.Counter+1,adjusted.After.Counter);
         var s=Single(Mon(1,MoveId.Endure,1,species:SpeciesId.Treecko,second:MoveId.Withdraw),Mon(2,MoveId.Tackle));rng=new(1);s.ResolveTurn(MoveId.Endure,ref rng,MoveId.Tackle);var next=s.ResolveTurn(MoveId.Withdraw,ref rng,MoveId.Tackle);Assert.False(next.Opponent.Survival!.Endured);Assert.Equal(BattleStatus.Lost,s.Status);
     }
 }

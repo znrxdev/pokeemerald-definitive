@@ -5,8 +5,8 @@ public sealed class GroupStats067Tests
 {
     private static PartyPokemon Mon(uint id,MoveId move=MoveId.WorkUp,byte level=30,ushort ability=0,ItemId? held=null,ushort? hp=null)
         =>PartyPokemon.Create(id,new(SpeciesId.Mudkip,level,ExperienceTables.MediumSlow(level),NatureId.Hardy,IndividualValues.Max,new(),ability),[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],currentHp:hp,heldItem:held);
-    private static DoublesMoveChoice067[] Choices(MoveId move,int actor=0)
-        =>Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice067(id,id==actor?move:MoveId.WorkUp,id==actor?(move==MoveId.Howl?actor:(actor&1)^1):id)).ToArray();
+    private static DoublesMoveChoice[] Choices(MoveId move,int actor=0)
+        =>Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice(id,id==actor?move:MoveId.WorkUp,id==actor?(move==MoveId.Howl?actor:(actor&1)^1):id)).ToArray();
     [Theory]
     [InlineData(MoveId.TailWhip)]
     [InlineData(MoveId.Leer)]

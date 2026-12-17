@@ -8,7 +8,7 @@ public sealed class ContactReaction067Tests
     private static BattleState Single(PartyPokemon a,PartyPokemon b)
     {var s=new BattleState(a.Pokemon,b.Pokemon,a.Moves.Select(m=>(MoveId)m.MoveId),b.Moves.Select(m=>(MoveId)m.MoveId));s.SwitchPlayer(a);s.SwitchOpponent(b);return s;}
     [Fact] public void CurrentCatalogFlagsAreSourceBoundedAndAncientPowerIsNotContactInGen9()
-    {foreach(var move in Enum.GetValues<MoveId>())_=SourceContactRules067.MoveFlags(move);Assert.False(SourceContactRules067.MoveFlags(MoveId.AncientPower).MakesContact);Assert.True(SourceContactRules067.MoveFlags(MoveId.RapidSpin).MakesContact);Assert.True(SourceContactRules067.MoveFlags(MoveId.FirePunch).PunchingMove);Assert.Equal(1,SourceContactRules067.Damage(1));Assert.Equal(10,SourceContactRules067.Damage(87));}
+    {foreach(var move in Enum.GetValues<MoveId>())_=SourceContactRules.MoveFlags(move);Assert.False(SourceContactRules.MoveFlags(MoveId.AncientPower).MakesContact);Assert.True(SourceContactRules.MoveFlags(MoveId.RapidSpin).MakesContact);Assert.True(SourceContactRules.MoveFlags(MoveId.FirePunch).PunchingMove);Assert.Equal(1,SourceContactRules.Damage(1));Assert.Equal(10,SourceContactRules.Damage(87));}
     [Theory] [InlineData(24)] [InlineData(160)]
     public void OriginalRetaliationUsesUserMaxHpAndConsumesNoExtraRng(ushort ability)
     {
@@ -33,7 +33,7 @@ public sealed class ContactReaction067Tests
     }
     [Fact] public void RapidSpinBoostPrecedesContactKoButGen9CleanupRequiresLivingUser()
     {
-        var s=Single(Mon(1,MoveId.RapidSpin,hp:1),Mon(2,MoveId.Spikes,24));var rng=new Sfc32Random(40);s.ResolveTurn(MoveId.Withdraw,ref rng,MoveId.Spikes);var t=s.ResolveTurn(MoveId.RapidSpin,ref rng,MoveId.Spikes);Assert.Equal(7,s.PlayerStages[Stat.Speed]);Assert.Equal(0,s.PlayerHp);Assert.Null(t.Player.RemovedHazards);Assert.True(s.SpikesLayers067(0)>0);Assert.Equal("Applied",Assert.Single(t.Player.ContactReactions!).Reason);Assert.Equal(39,s.PlayerPp[MoveId.RapidSpin]);
+        var s=Single(Mon(1,MoveId.RapidSpin,hp:1),Mon(2,MoveId.Spikes,24));var rng=new Sfc32Random(40);s.ResolveTurn(MoveId.Withdraw,ref rng,MoveId.Spikes);var t=s.ResolveTurn(MoveId.RapidSpin,ref rng,MoveId.Spikes);Assert.Equal(7,s.PlayerStages[Stat.Speed]);Assert.Equal(0,s.PlayerHp);Assert.Null(t.Player.RemovedHazards);Assert.True(s.SpikesLayers(0)>0);Assert.Equal("Applied",Assert.Single(t.Player.ContactReactions!).Reason);Assert.Equal(39,s.PlayerPp[MoveId.RapidSpin]);
     }
     [Theory] [InlineData(false)] [InlineData(true)]
     public void ContactSpreadVisitsAutomaticGroupTargetsAndStopsRetaliatingAfterUserKo(bool tiny)

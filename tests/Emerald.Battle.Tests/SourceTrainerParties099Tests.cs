@@ -12,7 +12,7 @@ public sealed class SourceTrainerParties099Tests
     [InlineData("TRAINER_TIANA",263,285,4,4,53,27)]
     public void SourceProfilesUseOneIndependentLocalRngVectorAndNativePartyFacts(string symbol,int first,int second,int firstLevel,int secondLevel,int firstAbility,int secondAbility)
     {
-        var projection=SourceTrainerParties099.GenerateFromVerifiedLocalState(symbol,Initial);
+        var projection=SourceTrainerParties.GenerateFromVerifiedLocalState(symbol,Initial);
         Assert.Equal(symbol,projection.SourceTrainerSymbol);Assert.Equal(Initial,projection.LocalBefore);Assert.Equal(After,projection.LocalAfter);
         // Independent Python transcript of source SFC32 + native PID/nature adjustment, not calls to this generator.
         Assert.Equal(new[]{2282023650u,3454598700u},projection.Party.Slots.Take(2).Select(m=>m!.Personality));
@@ -28,22 +28,22 @@ public sealed class SourceTrainerParties099Tests
     [Fact]public void MismatchedTrainerIdentityRejectsBeforeBorrowingOrMutatingPlayerParty()
     {
         var pokemon=new PersistentPokemon(SpeciesId.Treecko,30,21760,NatureId.Hardy,IndividualValues.Max,new(),0);var players=new PartyState([PartyPokemon.Create(100,pokemon,[new((int)MoveId.QuickAttack,30,30)])]);players.SelectActive(0);
-        var tiana=SourceTrainerParties099.GenerateFromVerifiedLocalState("TRAINER_TIANA",Initial);var before=players.Active;
+        var tiana=SourceTrainerParties.GenerateFromVerifiedLocalState("TRAINER_TIANA",Initial);var before=players.Active;
         Assert.Throws<InvalidDataException>(()=>new TrainerBattleSession(players,"TRAINER_ALLEN",tiana,new FirstAvailableDamagingMovePolicy()));
         Assert.Throws<InvalidDataException>(()=>new TrainerBattleSession(players,tiana,new FirstAvailableDamagingMovePolicy()));Assert.Same(before,players.Active);
     }
     [Fact]public void MissingProfileOrWrongStreamNeverInventsTeamOrReplacementSeed()
     {
-        Assert.Throws<NotSupportedException>(()=>SourceTrainerParties099.GenerateFromVerifiedLocalState("TRAINER_NOT_IMPORTED",Initial));
-        Assert.Throws<ArgumentException>(()=>SourceTrainerParties099.GenerateFromVerifiedLocalState("TRAINER_ALLEN",Initial with{Stream=29}));
+        Assert.Throws<NotSupportedException>(()=>SourceTrainerParties.GenerateFromVerifiedLocalState("TRAINER_NOT_IMPORTED",Initial));
+        Assert.Throws<ArgumentException>(()=>SourceTrainerParties.GenerateFromVerifiedLocalState("TRAINER_ALLEN",Initial with{Stream=29}));
         Assert.Equal(17u,Initial.Counter);
     }
     [Theory][InlineData("TRAINER_ALLEN")][InlineData("TRAINER_TIANA")]
     public void OtherSourceTrainersCanResolveSupportedBattleActionsThroughTheExistingSession(string symbol)
     {
         var pokemon=new PersistentPokemon(SpeciesId.Treecko,30,21760,NatureId.Hardy,IndividualValues.Max,new(),0);var players=new PartyState([PartyPokemon.Create(100,pokemon,[new((int)MoveId.QuickAttack,30,30)])]);players.SelectActive(0);
-        var projection=SourceTrainerParties099.GenerateFromVerifiedLocalState(symbol,Initial);var session=new TrainerBattleSession(players,symbol,projection,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove));var random=new Sfc32Random(1);
+        var projection=SourceTrainerParties.GenerateFromVerifiedLocalState(symbol,Initial);var session=new TrainerBattleSession(players,symbol,projection,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove));var random=new Sfc32Random(1);
         session.ResolveTurn(MoveId.QuickAttack,ref random);session.ResolveTurn(MoveId.QuickAttack,ref random);
-        Assert.Equal(TrainerBattlePhase.Won,session.Phase);Assert.Equal(28,players.Active!.Moves[0].CurrentPp);Assert.All(session.TrainerParty.Slots.Take(2),m=>Assert.True(m!.IsFainted));Assert.Equal(2,session.ExperienceAwards098.Count);
+        Assert.Equal(TrainerBattlePhase.Won,session.Phase);Assert.Equal(28,players.Active!.Moves[0].CurrentPp);Assert.All(session.TrainerParty.Slots.Take(2),m=>Assert.True(m!.IsFainted));Assert.Equal(2,session.ExperienceAwards.Count);
     }
 }

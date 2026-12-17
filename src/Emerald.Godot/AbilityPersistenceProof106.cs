@@ -47,7 +47,7 @@ public partial class AbilityPersistenceProof106 : Node
                     var result = encounter.Submit(new(encounter.Id, encounter.Revision, EncounterActionKind.Move, MoveId.Harden));
                     if (!result.Accepted) throw new InvalidDataException(result.Reason);
                     sourceTurn = result.Turn;
-                    if (sourceTurn?.EndTurnAbilities106?.Single().Check.Cured != true) continue;
+                    if (sourceTurn?.EndTurnAbilities?.Single().Check.Cured != true) continue;
                     var exit = encounter.Submit(new(encounter.Id, encounter.Revision, EncounterActionKind.Interrupt));
                     if (!exit.Accepted) throw new InvalidDataException(exit.Reason);
                     sourceSeed = seed;

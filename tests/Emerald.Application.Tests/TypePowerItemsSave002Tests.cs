@@ -16,7 +16,7 @@ public sealed class TypePowerItemsSave002Tests
         LegalNewGameTests.SettleTruck(session);
         var state = session.GameState;
         var generation = new Sfc32Random(19);
-        session.Party.Add(CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref generation));
+        session.Party.Add(CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref generation));
         session.Party.SelectActive(0);
         Assert.True(state.Inventory.TryAdd(item, 1));
         var expectedRandom = state.RandomState;

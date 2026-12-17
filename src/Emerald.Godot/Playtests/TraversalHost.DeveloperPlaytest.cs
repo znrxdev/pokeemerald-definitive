@@ -181,7 +181,7 @@ public partial class TraversalHost
     private async Task VerifyDeveloperCandyLearningAndEvolution()
     {
         var before = _session.Party.Active!;
-        var moves = MovePpPersistence.Learn([], SourceProgressionRules067.InitialMoves(before.Pokemon.Species, before.Pokemon.Level));
+        var moves = MovePpPersistence.Learn([], SourceProgressionRules.InitialMoves(before.Pokemon.Species, before.Pokemon.Level));
         if (before.Pokemon.Species != SpeciesId.Treecko || before.Pokemon.Level != 15 || moves.Length != 4)
             throw new InvalidOperationException("Expected Treecko's four level-15 moves for the candy fixture.");
         moves[0] = moves[0] with { CurrentPp = (byte)(moves[0].MaxPp - 1) };

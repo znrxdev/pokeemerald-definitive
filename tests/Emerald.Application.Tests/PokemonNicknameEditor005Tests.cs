@@ -67,7 +67,7 @@ public sealed class PokemonNicknameEditor005Tests
         var session=LegalNewGameTests.New();
         LegalNewGameTests.SettleTruck(session);
         var random=new Sfc32Random(9);
-        var member=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref random) with
+        var member=CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref random) with
         {
             OriginalTrainerId=session.GameState.PlayerIdentity!.OriginalTrainerId,
             Origin005=new("HOENN",0,5,16,3,1,50,0,0,false,false),Nickname="OLD"

@@ -22,8 +22,8 @@ public sealed class TrainerLegalChoice129Tests
     [Fact]public void AnImportedTrainerWithStatusPpSpentCanAttackAnImmunePlayer()
     {
         var party=new PartyState([PartyPokemon.Create(129,Mon(SpeciesId.Duskull),[new((int)MoveId.Growl,40,40)])]);party.SelectActive(0);
-        var projection=SourceTrainerParties099.GenerateFromVerifiedLocalState("TRAINER_RICK",new Sfc32Random(771).Capture());
-        var session=new TrainerBattleSession(party,"TRAINER_RICK",projection,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove));var rng=new Sfc32Random(1);session.PrepareEntryEvents109(ref rng);
+        var projection=SourceTrainerParties.GenerateFromVerifiedLocalState("TRAINER_RICK",new Sfc32Random(771).Capture());
+        var session=new TrainerBattleSession(party,"TRAINER_RICK",projection,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove));var rng=new Sfc32Random(1);session.PrepareEntryEvents(ref rng);
         var foe=session.TrainerParty.Active! with{Moves=session.TrainerParty.Active!.Moves.Select(m=>m.MoveId==(int)MoveId.StringShot?m with{CurrentPp=0}:m).ToArray()};session.TrainerParty.SetSlot(session.TrainerParty.ActiveSlot,foe);session.Battle.SwitchOpponent(foe);
         ushort hp=party.Active!.CurrentHp;var turn=session.ResolveTurn(MoveId.Growl,ref rng);
         Assert.Equal(TrainerBattlePhase.Active,session.Phase);Assert.Equal(MoveId.Tackle,session.LastTrainerDecision!.Value.Move);Assert.Equal(34,session.TrainerParty.Active!.Moves.Single(m=>m.MoveId==(int)MoveId.Tackle).CurrentPp);

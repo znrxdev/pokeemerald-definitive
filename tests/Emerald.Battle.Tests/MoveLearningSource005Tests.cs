@@ -11,9 +11,9 @@ public sealed class MoveLearningSource005Tests
         Assert.Equal(9,BattleSourceRules.Generation);
         // FOREACH_HM and constants/moves.h, independent native ids.
         foreach(int id in new[]{15,19,57,70,148,249,127,291})
-            Assert.False(SourceMoveLearningRules005.CanForget((MoveId)id));
-        Assert.True(SourceMoveLearningRules005.CanForget(MoveId.Tackle));
-        Assert.True(SourceMoveLearningRules005.CanForget(MoveId.Growl));
+            Assert.False(SourceMoveLearningRules.CanForget((MoveId)id));
+        Assert.True(SourceMoveLearningRules.CanForget(MoveId.Tackle));
+        Assert.True(SourceMoveLearningRules.CanForget(MoveId.Growl));
     }
 
     [Fact]

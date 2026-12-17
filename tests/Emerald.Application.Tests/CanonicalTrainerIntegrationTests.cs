@@ -177,8 +177,8 @@ public sealed class CanonicalTrainerIntegrationTests
     [Fact]
     public void EmbeddedBattleAndCoreResourcesLoadFromThePromotedAssemblies()
     {
-        Assert.Equal(64u, SourceTrainerRewards098.GetNormalSingle("TRAINER_RICK").NormalSinglePayout);
-        Assert.Contains("TRAINER_RICK", SourceTrainerParties099.Symbols);
+        Assert.Equal(64u, SourceTrainerRewards.GetNormalSingle("TRAINER_RICK").NormalSinglePayout);
+        Assert.Contains("TRAINER_RICK", SourceTrainerParties.Symbols);
         Assert.NotEmpty(typeof(BattleState).Assembly.GetManifestResourceNames());
         Assert.Contains("Emerald.Core.Data.species-facts.json", typeof(PartyState).Assembly.GetManifestResourceNames());
     }

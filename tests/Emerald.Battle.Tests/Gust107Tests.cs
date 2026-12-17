@@ -15,11 +15,11 @@ public sealed class Gust107Tests
         Assert.Equal(MoveCategory.Special, move.Category);
         Assert.Equal((sbyte)0, BattleSourceRules.Priority(MoveId.Gust));
         Assert.Equal("TARGET_SELECTED", BattleSourceRules.Target(MoveId.Gust));
-        Assert.Equal((byte)1, SourcePpRules067.Cost(MoveId.Gust, 0));
-        Assert.Equal((byte)2, SourcePpRules067.Cost(MoveId.Gust, 46));
-        Assert.False(SourcePpRules067.EncoreBanned(MoveId.Gust));
-        Assert.False(SourceContactRules067.MoveFlags(MoveId.Gust).MakesContact);
-        Assert.False(SourceContactRules067.MoveFlags(MoveId.Gust).PunchingMove);
+        Assert.Equal((byte)1, SourcePpRules.Cost(MoveId.Gust, 0));
+        Assert.Equal((byte)2, SourcePpRules.Cost(MoveId.Gust, 46));
+        Assert.False(SourcePpRules.EncoreBanned(MoveId.Gust));
+        Assert.False(SourceContactRules.MoveFlags(MoveId.Gust).MakesContact);
+        Assert.False(SourceContactRules.MoveFlags(MoveId.Gust).PunchingMove);
         Assert.Equal(0, SourceCriticalRules.Move(MoveId.Gust).Stage);
         Assert.False(SourceCriticalRules.Move(MoveId.Gust).Always);
     }
@@ -37,7 +37,7 @@ public sealed class Gust107Tests
         var move = MoveCatalog.Get(MoveId.Gust);
         var normal = DamageCalculator.CalculateRaw(20, 100, 50, move, critical, stab, type, randomize: false);
         var onAir = DamageCalculator.CalculateRaw(20, 100, 50, move, critical, stab, type,
-            randomize: false, defenderAirborne107: true);
+            randomize: false, defenderAirborne: true);
         Assert.Equal(ordinary, normal.Damage);
         Assert.Equal(airborne, onAir.Damage);
         Assert.Equal((ushort)40, MoveCatalog.Get(MoveId.Gust).Power);
@@ -55,11 +55,11 @@ public sealed class Gust107Tests
         var battle = new BattleState(own, foe, [MoveId.Harden, MoveId.Gust], [MoveId.Bounce], deferVictoryRewards: true);
         var random = new Sfc32Random(7);
         var first = battle.ResolveTurn(MoveId.Harden, ref random, MoveId.Bounce);
-        Assert.True(first.Opponent.TwoTurn002?.Charging);
+        Assert.True(first.Opponent.TwoTurn?.Charging);
         var turn = battle.ResolveTurn(MoveId.Gust, ref random, MoveId.Bounce);
-        Assert.True(turn.PlayerActionOrder003![0]);
+        Assert.True(turn.PlayerActionOrder![0]);
         Assert.True(turn.Player.Hit);
-        Assert.False(turn.Player.AvoidedAirborne002);
+        Assert.False(turn.Player.AvoidedAirborne);
         var damage = Assert.IsType<DamageResult>(turn.Player.Damage);
         var attack = own.CalculateStats().SpecialAttack;
         var defense = foe.CalculateStats().SpecialDefense;

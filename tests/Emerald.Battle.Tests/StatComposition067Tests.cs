@@ -1,3 +1,4 @@
+using Emerald.BattleImport;
 using Emerald.Core;
 namespace Emerald.Battle.Tests;
 
@@ -24,7 +25,7 @@ public sealed class StatComposition067Tests
         Assert.True(turn.Player.Executed);Assert.Single(turn.Player.SecondaryEffects!);
         Assert.Equal(ability==86?4:-2,Assert.Single(turn.Player.SecondaryEffects![0].Changes!).Delta);
         // Independent pure vector verifies default6 → expected10/4.
-        Assert.Equal(expected,SourceStatRules067.Resolve(new(Stat.Attack,2),6,ability,null,true).After);
+        Assert.Equal(expected,SourceStatRules.Resolve(new(Stat.Attack,2),6,ability,null,true).After);
     }
     [Theory]
     [InlineData(29,null,Stat.Attack,SecondaryEffectFailure.AbilityBlocked)]
@@ -82,11 +83,11 @@ public sealed class StatComposition067Tests
     [Fact]
     public void AdjustedDeltaClampsAtBothLimitsAndSpecificProtectionDoesNotProtectOtherStats()
     {
-        Assert.Equal(12,SourceStatRules067.Resolve(new(Stat.Attack,2),11,86,null,true).After);
-        Assert.Equal(0,SourceStatRules067.Resolve(new(Stat.Attack,2),1,126,null,true).After);
-        Assert.Equal(5,SourceStatRules067.Resolve(new(Stat.Defense,-1),6,52,null,false).After);
-        Assert.Equal(5,SourceStatRules067.Resolve(new(null,-1,AccuracyStat.Evasion),6,300,null,false).After);
-        Assert.Equal(SecondaryEffectFailure.StageAtLimit,SourceStatRules067.Resolve(new(Stat.Attack,-1),0,29,ItemId.ClearAmulet,false,true).Failure);
+        Assert.Equal(12,SourceStatRules.Resolve(new(Stat.Attack,2),11,86,null,true).After);
+        Assert.Equal(0,SourceStatRules.Resolve(new(Stat.Attack,2),1,126,null,true).After);
+        Assert.Equal(5,SourceStatRules.Resolve(new(Stat.Defense,-1),6,52,null,false).After);
+        Assert.Equal(5,SourceStatRules.Resolve(new(null,-1,AccuracyStat.Evasion),6,300,null,false).After);
+        Assert.Equal(SecondaryEffectFailure.StageAtLimit,SourceStatRules.Resolve(new(Stat.Attack,-1),0,29,ItemId.ClearAmulet,false,true).Failure);
     }
     [Theory]
     [InlineData(86,4)]
@@ -104,10 +105,10 @@ public sealed class StatComposition067Tests
         string text="[MOVE_TEST] = {\n.name = COMPOUND_STRING(\"Test\"),\n.effect = EFFECT_STAT_CHANGE,\n.power = 0,\n.type = TYPE_NORMAL,\n.accuracy = 0,\n.pp = 20,\n.target = B_UPDATED_MOVE_DATA >= GEN_8 ? TARGET_USER_AND_ALLY : TARGET_USER,\n.category = DAMAGE_CATEGORY_STATUS,\n.additionalEffects = ADDITIONAL_EFFECTS({\n.moveEffect = STAT_CHANGE_EFFECT_PLUS,\n.attack = 2,\n}),\n},";
         const string config="#define B_UPDATED_MOVE_DATA GEN_LATEST\n#define B_UPDATED_MOVE_TYPES GEN_LATEST\n#define B_UPDATED_MOVE_FLAGS GEN_LATEST\n#define B_USE_FROSTBITE FALSE";
         var symbols=new Dictionary<string,long>{{"GEN_LATEST",8},{"GEN_8",7},{"TRUE",1},{"FALSE",0}};
-        var result=SourceDirectMoves067.Import(text,"MOVE_TEST = 123,",config,symbols,true,true);var row=Assert.Single(result.Moves);
+        var result=DirectMoveImporter.Import(text,"MOVE_TEST = 123,",config,symbols,true,true);var row=Assert.Single(result.Moves);
         Assert.Equal("TARGET_USER_AND_ALLY",row.Target);Assert.Equal("EFFECT_STAT_CHANGE",row.PrimaryEffect);Assert.True(Assert.Single(row.SecondaryEffects!).Self);
-        var rejected=SourceDirectMoves067.Import(text.Replace(".attack = 2,",".attack = 2,\n.onlyIfTargetRaisedStats = TRUE,"),"MOVE_TEST = 123,",config,symbols,true,true);
+        var rejected=DirectMoveImporter.Import(text.Replace(".attack = 2,",".attack = 2,\n.onlyIfTargetRaisedStats = TRUE,"),"MOVE_TEST = 123,",config,symbols,true,true);
         Assert.Empty(rejected.Moves);Assert.Contains("onlyIfTargetRaisedStats",Assert.Single(rejected.Excluded).Reason);
-        Assert.Empty(SourceDirectMoves067.Import(text,"MOVE_TEST = 123,",config,symbols,true).Moves);
+        Assert.Empty(DirectMoveImporter.Import(text,"MOVE_TEST = 123,",config,symbols,true).Moves);
     }
 }

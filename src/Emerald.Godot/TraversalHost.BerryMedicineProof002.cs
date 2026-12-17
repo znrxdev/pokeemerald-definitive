@@ -47,7 +47,7 @@ public partial class TraversalHost
             {
                 var result=wild.Results[_battleBerryRecorded002];
                 var item=BattleBerryProofItems002[_battleBerryRecorded002];
-                if(!result.Accepted || result.Turn?.PlayerItem002 is not {} use || use.Item!=item || !use.Active ||
+                if(!result.Accepted || result.Turn?.PlayerItem is not {} use || use.Item!=item || !use.Active ||
                     use.StatusAfter!=PrimaryStatusCondition.None ||
                     use.HpAfter!=ExpectedBerryMedicineHp002(item,use.HpBefore) ||
                     _session.GameState.Inventory.Count(item)!=0 ||

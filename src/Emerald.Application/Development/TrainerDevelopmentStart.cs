@@ -20,7 +20,7 @@ public sealed record TrainerDevelopmentStart(int Schema, string Scope, string Ma
         if (value.Schema != 1 || value.Scope != RequiredScope || string.IsNullOrWhiteSpace(value.Map)
             || value.Moves is null || value.Moves.Length is < 1 or > 4 || value.Level is < 1 or > 100)
             throw new InvalidDataException("Unreviewed development start scope or party.");
-        _ = SourceTrainerRewards098.GetNormalSingle(value.TrainerSymbol);
+        _ = SourceTrainerRewards.GetNormalSingle(value.TrainerSymbol);
         return value;
     }
     public ApplicationGameState CreateState()

@@ -5,8 +5,8 @@ public sealed class SpreadDamage067Tests
 {
     private static PartyPokemon Mon(uint id,MoveId move=MoveId.WorkUp,byte level=100,ushort? hp=null,ushort ability=0,SpeciesId species=SpeciesId.Mudkip)
         =>PartyPokemon.Create(id,new(species,level,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,level),NatureId.Hardy,IndividualValues.Max,new(),ability),[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],currentHp:hp);
-    private static DoublesMoveChoice067[] Choices(MoveId move,int actor=0)
-        =>Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice067(id,id==actor?move:MoveId.WorkUp,id==actor?(actor&1)^1:id)).ToArray();
+    private static DoublesMoveChoice[] Choices(MoveId move,int actor=0)
+        =>Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice(id,id==actor?move:MoveId.WorkUp,id==actor?(actor&1)^1:id)).ToArray();
     [Theory]
     [InlineData(MoveId.RazorLeaf)] [InlineData(MoveId.Swift)] [InlineData(MoveId.AirCutter)]
     [InlineData(MoveId.PetalBlizzard)] [InlineData(MoveId.DazzlingGleam)] [InlineData(MoveId.LandsWrath)]
@@ -26,7 +26,7 @@ public sealed class SpreadDamage067Tests
     [InlineData(5u,4u)] [InlineData(6u,4u)] [InlineData(7u,5u)] [InlineData(8u,6u)]
     public void SpreadUsesSourceNearestHalfDownRatherThanFloorOrFinalDamageScaling(uint input,uint expected)
     {
-        Assert.Equal(expected,SourceDamagePhaseRules067.ApplyTargetModifier(input,2));Assert.Equal(expected,SourceDamagePhaseRules067.ApplyTargetModifier(input,3));Assert.Equal(input,SourceDamagePhaseRules067.ApplyTargetModifier(input,1));
+        Assert.Equal(expected,SourceDamagePhaseRules.ApplyTargetModifier(input,2));Assert.Equal(expected,SourceDamagePhaseRules.ApplyTargetModifier(input,3));Assert.Equal(input,SourceDamagePhaseRules.ApplyTargetModifier(input,1));
     }
     [Fact]
     public void SharedDamageCalculatorAppliesSpreadRoundingBeforeCriticalAndRoll()
@@ -88,10 +88,10 @@ public sealed class SpreadDamage067Tests
     public void LethalBoundaryAlwaysDrawsEvenWithoutSurvivalAndSturdyNeedsFullHp(ushort ability)
     {
         var random=new Sfc32Random(39);var oracle=random;ushort expected=oracle.Next16();
-        var result=SourceDamagePhaseRules067.AdjustLethal(100,30,30,ability,ref random)!;
+        var result=SourceDamagePhaseRules.AdjustLethal(100,30,30,ability,ref random)!;
         Assert.Equal(expected,result.Sample);Assert.Equal(expected%100,result.Roll);Assert.Equal(ability==5?29u:100u,result.Adjusted);Assert.Equal(oracle.Capture(),random.Capture());
-        random=new(39);Assert.Equal(100u,SourceDamagePhaseRules067.AdjustLethal(100,29,30,5,ref random)!.Adjusted);
-        random=new(39);var before=random.Capture();Assert.Null(SourceDamagePhaseRules067.AdjustLethal(29,30,30,5,ref random));Assert.Equal(before,random.Capture());
+        random=new(39);Assert.Equal(100u,SourceDamagePhaseRules.AdjustLethal(100,29,30,5,ref random)!.Adjusted);
+        random=new(39);var before=random.Capture();Assert.Null(SourceDamagePhaseRules.AdjustLethal(29,30,30,5,ref random));Assert.Equal(before,random.Capture());
     }
     [Fact]
     public void SturdyPersistsInTheSharedSingleBattleAndCannotSaveAnAlreadyDamagedTarget()

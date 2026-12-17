@@ -78,6 +78,6 @@ public sealed class BagBerryMedicine002Tests
         Assert.Equal(39,encounter.Battle.OpponentPp[MoveId.Withdraw]);
         // Independent src/random.c SFC32 seed1, 16 warm-ups plus three draws.
         Assert.Equal(new Sfc32State(194465194,3056105906,2349964327,20,1),state.RandomState);
-        Assert.Equal(berry,result.Turn.Value.PlayerItem002!.Item);
+        Assert.Equal(berry,result.Turn.Value.PlayerItem!.Item);
     }
 }

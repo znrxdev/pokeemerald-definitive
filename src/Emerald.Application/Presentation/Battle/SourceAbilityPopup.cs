@@ -46,12 +46,12 @@ public static class SourceAbilityPopup
 public sealed class AbilityCurePresentation
 {
     private readonly string[] _printing;
-    public AbilityCurePresentation(EndTurnAbility106 result, string nickname, string prefix, GameOptions options)
+    public AbilityCurePresentation(EndTurnAbility result, string nickname, string prefix, GameOptions options)
     {
         if (!result.Check.Cured) throw new ArgumentException("Only a committed cure has a presentation.", nameof(result));
         Result = result;
         Name = nickname;
-        Message = SourceShedSkinRules106.CureMessage(result.Check.Before.Condition, prefix + nickname);
+        Message = SourceShedSkinRules.CureMessage(result.Check.Before.Condition, prefix + nickname);
         var text = new SourceTextPlayback();
         text.Load(Message);
         var rows = new List<string> { "" };
@@ -63,12 +63,12 @@ public sealed class AbilityCurePresentation
         if (!text.Complete) throw new InvalidDataException("Unbounded ability cure text.");
         _printing = rows.ToArray();
     }
-    public EndTurnAbility106 Result { get; }
+    public EndTurnAbility Result { get; }
     public string Name { get; }
     public string Ability => Result.Ability switch
     {
-        BattleState.HydrationAbility067 => "Hydration",
-        ushort ability when ability == SourceShedSkinRules106.Ability => "Shed Skin",
+        BattleState.HydrationAbility => "Hydration",
+        ushort ability when ability == SourceShedSkinRules.Ability => "Shed Skin",
         _ => throw new NotSupportedException("Status cure popup unavailable for ability " + Result.Ability)
     };
     public string Message { get; }

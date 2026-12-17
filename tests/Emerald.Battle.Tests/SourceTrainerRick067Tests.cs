@@ -15,7 +15,7 @@ public sealed class SourceTrainerRick067Tests
             int difference=(int)(personality%25);int sign=-1;if(difference>12){difference=25-difference;sign=1;}
             personalities[i]=unchecked(personality+(uint)(lut[difference]*256*sign));
         }
-        var projection=SourceTrainerRick067.GenerateFromVerifiedLocalState(initial.Capture());
+        var projection=SourceTrainerRick.GenerateFromVerifiedLocalState(initial.Capture());
         Assert.Equal(initial.Capture(),projection.LocalBefore);Assert.Equal(expected.Capture(),projection.LocalAfter);
         Assert.Equal(personalities,projection.Party.Slots.Take(2).Select(mon=>mon!.Personality));
         foreach(var member in projection.Party.Slots.Take(2))
@@ -30,6 +30,6 @@ public sealed class SourceTrainerRick067Tests
     [Fact]
     public void InvalidLocalStreamIsRejectedWithoutInventingAReplacementSeed()
     {
-        var initial=new Sfc32Random(67,29);Assert.Throws<ArgumentException>(()=>SourceTrainerRick067.GenerateFromVerifiedLocalState(initial.Capture()));
+        var initial=new Sfc32Random(67,29);Assert.Throws<ArgumentException>(()=>SourceTrainerRick.GenerateFromVerifiedLocalState(initial.Capture()));
     }
 }

@@ -38,7 +38,7 @@ public sealed partial class WorldEventSession
         catch (Exception ex) { Recover(ex); return null; }
     }
 
-    public TrainerItemTurn103 SubmitTrainerItem(string executionId, ItemId item, int slot, int moveSlot = -1)
+    public TrainerItemTurn SubmitTrainerItem(string executionId, ItemId item, int slot, int moveSlot = -1)
     {
         if (!OwnsTrainerCommand(executionId)) return new(false, "Stale trainer event.");
         try

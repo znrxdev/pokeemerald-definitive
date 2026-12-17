@@ -43,7 +43,7 @@ public sealed class Corrosion067Tests
     [Fact] public void PoisonEligibilityKeepsNativeFailurePrecedenceAndExistingCounter()
     {
         var s=new BattleStatusState();s.Restore(new(PrimaryStatusCondition.Burn));Assert.Equal(StatusApplicationFailure.TypeImmune,s.CheckApplication(PrimaryStatusCondition.Poison,PokemonType.Poison,abilityImmune:true));Assert.Equal(StatusApplicationFailure.AbilityImmune,s.CheckApplication(PrimaryStatusCondition.Poison,PokemonType.Poison,abilityImmune:true,bypassPoisonType:true));Assert.Equal(StatusApplicationFailure.AlreadyAffected,s.CheckApplication(PrimaryStatusCondition.Poison,PokemonType.Poison,bypassPoisonType:true));
-        s.Restore(new(PrimaryStatusCondition.ToxicPoison,9));Assert.Equal(StatusApplicationFailure.AlreadyAffected,s.TryApply(PrimaryStatusCondition.Poison,PokemonType.Poison,abilityImmune:true,bypassPoisonType:true).Failure);Assert.Equal(9,s.ToxicCounter);Assert.False(SourceSecondaryRules067.BypassesPoisonType(212,PrimaryStatusCondition.Burn));
+        s.Restore(new(PrimaryStatusCondition.ToxicPoison,9));Assert.Equal(StatusApplicationFailure.AlreadyAffected,s.TryApply(PrimaryStatusCondition.Poison,PokemonType.Poison,abilityImmune:true,bypassPoisonType:true).Failure);Assert.Equal(9,s.ToxicCounter);Assert.False(SourceSecondaryRules.BypassesPoisonType(212,PrimaryStatusCondition.Burn));
     }
     [Theory][InlineData(197)][InlineData(256)]
     public void UnreviewedFormeOrSuppressionRejectsBeforeCommit(ushort ability)

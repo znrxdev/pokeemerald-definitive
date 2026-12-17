@@ -17,7 +17,7 @@ public sealed class EffectSporeReaction101Tests
     [InlineData(12452,PrimaryStatusCondition.Sleep)][InlineData(19660,PrimaryStatusCondition.Sleep)]
     [InlineData(19661,PrimaryStatusCondition.None)][InlineData(65535,PrimaryStatusCondition.None)]
     public void IndependentUnsigned16BoundariesUseOneExclusiveNativeLottery(ushort draw,PrimaryStatusCondition expected)
-        =>Assert.Equal(expected,SourceContactRules067.SporeCondition(draw));
+        =>Assert.Equal(expected,SourceContactRules.SporeCondition(draw));
 
     [Theory][InlineData(1,PrimaryStatusCondition.Poison,24,0)][InlineData(4,PrimaryStatusCondition.Paralysis,24,0)][InlineData(0,PrimaryStatusCondition.Sleep,25,3)][InlineData(2,PrimaryStatusCondition.None,24,0)]
     public void IndependentSfcVectorsResolveAllBranchesEvenWhenDefenderFaints(uint seed,PrimaryStatusCondition condition,uint counter,int sleep)

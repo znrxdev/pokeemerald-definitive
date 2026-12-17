@@ -24,8 +24,8 @@ public sealed class WallyTutorial002Tests
     public void SourceCreationFiltersMalePidBeforeIvsAndPreservesNextRandom(uint seed,uint zigPid,byte[] zigIvs,uint raltsPid,byte[] raltsIvs,ushort[] stats,Sfc32State after,uint next)
     {
         var random=new Sfc32Random(seed);
-        var zig=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Zigzagoon,7,ref random);
-        var ralts=SourceProgressionRules067.CreateMaleRandom002(SpeciesId.Ralts,5,ref random);
+        var zig=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Zigzagoon,7,ref random);
+        var ralts=SourceProgressionRules.CreateMaleRandom(SpeciesId.Ralts,5,ref random);
         Assert.Equal(zigPid,zig.Personality);Assert.Equal(zigIvs,Ivs(zig));
         Assert.Equal(raltsPid,ralts.Personality);Assert.Equal(raltsIvs,Ivs(ralts));
         Assert.True((ralts.Personality&255)>=127);
@@ -39,7 +39,7 @@ public sealed class WallyTutorial002Tests
     private static ApplicationGameState Player(uint seed=1)
     {
         var party=new PartyState();var separate=new Sfc32Random(891);
-        party.Add(SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Treecko,8,ref separate));party.SelectActive(0);
+        party.Add(SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko,8,ref separate));party.SelectActive(0);
         var bag=InventoryState.CreateSourcePockets();Assert.True(bag.TryAdd(ItemId.PokeBall,7));Assert.True(bag.TryAdd(ItemId.Potion,3));
         var owner=new ApplicationGameState(party,new Sfc32Random(seed).Capture(),new(2345),bag);
         owner.InitializeExplicitDiagnosticIdentity(0x12345678);
@@ -61,7 +61,7 @@ public sealed class WallyTutorial002Tests
         scenario.SavePlayerParty("oracle");scenario.LoadWallyZigzagoon("oracle");scenario.StartBattle("oracle");
         Assert.Equal(State(vector.GetProperty("initialOrderPreparation").GetProperty("after")),state.RandomState);
         var noDraw=new Sfc32Random();noDraw.Restore(state.RandomState);var beforeIdempotent=noDraw.Capture();
-        int prepared=scenario.Battle!.PrepareInitialActionOrder002(ref noDraw);
+        int prepared=scenario.Battle!.PrepareInitialActionOrder(ref noDraw);
         Assert.Equal(beforeIdempotent,noDraw.Capture());
         int turns=0;
         for(int tick=0;tick<1800&&turns<2;tick++)
@@ -156,7 +156,7 @@ public sealed class WallyTutorial002Tests
         Assert.Equal(0x12345678u,zig.OriginalTrainerId);Assert.Equal(MoveId.Tackle,(MoveId)Assert.Single(zig.Moves).MoveId);
         Assert.False(source.StartBattle("source"));Assert.NotSame(state.Party,source.TemporaryParty);
         Assert.True(source.Snapshot!.CatchTutorial);Assert.Equal("TRAINER_PIC_WALLY",source.Snapshot.PlayerTrainerSymbol);
-        Assert.NotNull(source.Battle!.LastEntryPhase067);
+        Assert.NotNull(source.Battle!.LastEntryPhase);
         int turns=0,recalls=0,captures=0,returns=0;bool items=false,balls=false,context=false;
         long tick=0;
         for(;tick<2500&&source.Phase!=WallyTutorialPhase.Completed;tick++)

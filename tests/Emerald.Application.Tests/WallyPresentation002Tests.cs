@@ -29,7 +29,7 @@ public sealed class WallyPresentation002Tests
     private static ApplicationGameState Owner(uint seed=1)
     {
         var random=new Sfc32Random(891);var party=new PartyState();
-        party.Add(SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Treecko,8,ref random));party.SelectActive(0);
+        party.Add(SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko,8,ref random));party.SelectActive(0);
         var bag=InventoryState.CreateSourcePockets();Assert.True(bag.TryAdd(ItemId.PokeBall,7));
         var state=new ApplicationGameState(party,new Sfc32Random(seed).Capture(),new(2345),bag);
         state.InitializeExplicitDiagnosticIdentity(0x12345678);

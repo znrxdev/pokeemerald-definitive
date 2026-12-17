@@ -6,17 +6,17 @@ public sealed class SpeedPower067Tests
     private static DamageInput Input(MoveId move,ushort user,ushort target)=>new(Mon(),Mon(),move,Randomize:false,AttackerSpeed:user,DefenderSpeed:target);
     [Theory][InlineData(0,10,40)][InlineData(9,10,40)][InlineData(10,10,60)][InlineData(19,10,60)][InlineData(20,10,80)][InlineData(29,10,80)][InlineData(30,10,120)][InlineData(39,10,120)][InlineData(40,10,150)][InlineData(500,10,150)]
     public void ElectroBallUsesIntegerSpeedQuotientAndTable(ushort user,ushort target,ushort expected)
-    {Assert.Equal(expected,SourceConditionalPower067.Intrinsic(MoveCatalog.Get(MoveId.ElectroBall),Input(MoveId.ElectroBall,user,target)).Power);}
+    {Assert.Equal(expected,SourceConditionalPower.Intrinsic(MoveCatalog.Get(MoveId.ElectroBall),Input(MoveId.ElectroBall,user,target)).Power);}
     [Theory][InlineData(0,10,1)][InlineData(100,0,1)][InlineData(100,100,26)][InlineData(100,236,60)][InlineData(100,240,61)][InlineData(1,100,150)]
     public void GyroBallUsesFloorPlusOneCapAndZeroUser(ushort user,ushort target,ushort expected)
-    {Assert.Equal(expected,SourceConditionalPower067.Intrinsic(MoveCatalog.Get(MoveId.GyroBall),Input(MoveId.GyroBall,user,target)).Power);}
+    {Assert.Equal(expected,SourceConditionalPower.Intrinsic(MoveCatalog.Get(MoveId.GyroBall),Input(MoveId.GyroBall,user,target)).Power);}
     [Theory][InlineData(100,236,90)][InlineData(100,240,61)]
     public void GyroCurrentPowerControlsTechnician(ushort user,ushort target,ushort expected)
-    {Assert.Equal(expected,SourcePowerRules067.Apply(SourceConditionalPower067.Intrinsic(MoveCatalog.Get(MoveId.GyroBall),Input(MoveId.GyroBall,user,target)),101).Power);}
+    {Assert.Equal(expected,SourcePowerRules.Apply(SourceConditionalPower.Intrinsic(MoveCatalog.Get(MoveId.GyroBall),Input(MoveId.GyroBall,user,target)),101).Power);}
     [Fact]public void ZeroSpeedIsPreservedAndDoesNotTieWithOne()
     {Assert.Equal(0,ActionOrderResolver.EffectiveSpeed(5,0,true));Assert.False(ActionOrderResolver.PlayerFirst(0,0,0,1,0));Assert.True(ActionOrderResolver.PlayerFirst(0,0,0,1,0,true));}
     [Fact]public void PureElectroBallRejectsZeroDivisorWithoutMutatingCatalog()
-    {Assert.Throws<NotSupportedException>(()=>SourceConditionalPower067.Intrinsic(MoveCatalog.Get(MoveId.ElectroBall),Input(MoveId.ElectroBall,10,0)));Assert.Equal(1,MoveCatalog.Get(MoveId.ElectroBall).Power);}
+    {Assert.Throws<NotSupportedException>(()=>SourceConditionalPower.Intrinsic(MoveCatalog.Get(MoveId.ElectroBall),Input(MoveId.ElectroBall,10,0)));Assert.Equal(1,MoveCatalog.Get(MoveId.ElectroBall).Power);}
     [Fact]public void PotentialZeroTargetIsRejectedBeforePpRngOrHpCommit()
     {var state=new BattleState(Mon(),Mon(1),[MoveId.ElectroBall],[MoveId.Withdraw]);var random=new Sfc32Random(0);var before=random.Capture();var hp=state.OpponentHp;Assert.Throws<NotSupportedException>(()=>state.ResolveTurn(MoveId.ElectroBall,ref random,MoveId.Withdraw));Assert.Equal(before,random.Capture());Assert.Equal(hp,state.OpponentHp);Assert.Equal(10,state.PlayerPp[MoveId.ElectroBall]);}
     [Fact]public void PotentialLowSpeedReserveIsRejectedBeforeDoublesCommit()

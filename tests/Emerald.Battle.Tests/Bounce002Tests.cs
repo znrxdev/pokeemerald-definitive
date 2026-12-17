@@ -26,22 +26,22 @@ public sealed class Bounce002Tests
             Member(2,40,[MoveId.AerialAce,MoveId.QuickAttack]));
         var random=new Sfc32Random(2);
         var charge=battle.ResolveTurn(MoveId.Bounce,ref random,MoveId.AerialAce);
-        Assert.Equal(new TwoTurnAction002(true),charge.Player.TwoTurn002);
+        Assert.Equal(new TwoTurnAction(true),charge.Player.TwoTurn);
         Assert.Null(charge.Player.Accuracy);Assert.Null(charge.Player.Damage);
-        Assert.True(charge.Opponent.AvoidedAirborne002);
+        Assert.True(charge.Opponent.AvoidedAirborne);
         Assert.Null(charge.Opponent.Accuracy);Assert.Null(charge.Opponent.Damage);
-        Assert.Equal(MoveId.Bounce,battle.RequiredMove(true));Assert.True(battle.PlayerAirborne002);
+        Assert.Equal(MoveId.Bounce,battle.RequiredMove(true));Assert.True(battle.PlayerAirborne);
         Assert.Equal((byte)4,battle.PlayerPp[MoveId.Bounce]);
         // Independent STREAM1 recurrence: tie, two Quick Draw preparation,
         // next tie. Charging/airborne target failure have no accuracy/crit draws.
         Assert.Equal(new Sfc32State(624650126,2128936094,3870792716,21,1),random.Capture());
-        Assert.Throws<InvalidOperationException>(()=>battle.ValidateVoluntarySwitch002());
+        Assert.Throws<InvalidOperationException>(()=>battle.ValidateVoluntarySwitch());
         var before=random.Capture();
         Assert.Throws<InvalidOperationException>(()=>battle.ResolveTurn(MoveId.FocusEnergy,ref random,MoveId.AerialAce));
         Assert.Equal(before,random.Capture());
         var strike=battle.ResolveTurn(MoveId.Bounce,ref random,MoveId.QuickAttack);
-        Assert.True(strike.Opponent.AvoidedAirborne002); // faster-priority attack comes before landing
-        Assert.Equal(new TwoTurnAction002(false),strike.Player.TwoTurn002);
+        Assert.True(strike.Opponent.AvoidedAirborne); // faster-priority attack comes before landing
+        Assert.Equal(new TwoTurnAction(false),strike.Player.TwoTurn);
         Assert.True(strike.Player.Hit);Assert.NotNull(strike.Player.Damage);
         var damage=strike.Player.Damage!.Value;
         // Source base power85, level58, Atk57, target Defense50:
@@ -49,7 +49,7 @@ public sealed class Bounce002Tests
         Assert.Equal((ushort)57,battle.Player.CalculateStats().Attack);
         Assert.Equal((ushort)50,battle.Opponent.CalculateStats().Defense);
         Assert.False(damage.IsCritical);Assert.Equal((uint)(50*damage.RollPercent/100),damage.Damage);
-        Assert.False(battle.PlayerAirborne002);Assert.Null(battle.RequiredMove(true));
+        Assert.False(battle.PlayerAirborne);Assert.Null(battle.RequiredMove(true));
         Assert.Equal((byte)4,battle.PlayerPp[MoveId.Bounce]);
     }
 
@@ -62,9 +62,9 @@ public sealed class Bounce002Tests
             Member(2,58,[MoveId.FocusEnergy]));
         var random=new Sfc32Random(2);
         var first=battle.ResolveTurn(MoveId.Bounce,ref random,MoveId.FocusEnergy);
-        Assert.Equal(consumed,first.Player.TwoTurn002!.UsedPowerHerb);
-        Assert.Equal(airborne,first.Player.TwoTurn002.Charging);
-        Assert.Equal(airborne,battle.PlayerAirborne002);
+        Assert.Equal(consumed,first.Player.TwoTurn!.UsedPowerHerb);
+        Assert.Equal(airborne,first.Player.TwoTurn.Charging);
+        Assert.Equal(airborne,battle.PlayerAirborne);
         Assert.Equal(consumed?null:ItemId.PowerHerb,battle.PlayerHeldItem);
         Assert.Equal((byte)4,battle.PlayerPp[MoveId.Bounce]);
         Assert.Equal(consumed,first.Player.Damage is not null);
@@ -77,10 +77,10 @@ public sealed class Bounce002Tests
         var battle=Singles(Member(1,58,[MoveId.Bounce]),Member(2,40,[MoveId.Protect,MoveId.FocusEnergy],ability:46));
         var random=new Sfc32Random(2);
         var first=battle.ResolveTurn(MoveId.Bounce,ref random,MoveId.FocusEnergy);
-        Assert.True(first.Player.TwoTurn002!.Charging);
+        Assert.True(first.Player.TwoTurn!.Charging);
         Assert.Equal((byte)3,battle.PlayerPp[MoveId.Bounce]);
         var second=battle.ResolveTurn(MoveId.Bounce,ref random,MoveId.Protect);
-        Assert.True(second.Player.BlockedByProtection);Assert.False(second.Player.TwoTurn002!.Charging);
+        Assert.True(second.Player.BlockedByProtection);Assert.False(second.Player.TwoTurn!.Charging);
         Assert.Null(second.Player.Damage);Assert.Null(battle.RequiredMove(true));
         Assert.Equal((byte)3,battle.PlayerPp[MoveId.Bounce]);
     }
@@ -94,7 +94,7 @@ public sealed class Bounce002Tests
         battle.PlayerVolatile.TryApplyFlinch(false);
         var cancel=battle.ResolveTurn(MoveId.Bounce,ref random,MoveId.FocusEnergy);
         Assert.True(cancel.Player.PreventedByFlinch);Assert.False(cancel.Player.Executed);
-        Assert.False(cancel.Player.TwoTurn002!.Charging);Assert.False(battle.PlayerAirborne002);
+        Assert.False(cancel.Player.TwoTurn!.Charging);Assert.False(battle.PlayerAirborne);
         Assert.Null(battle.RequiredMove(true));Assert.Equal((byte)4,battle.PlayerPp[MoveId.Bounce]);
     }
 
@@ -107,7 +107,7 @@ public sealed class Bounce002Tests
             Member(2,40,[MoveId.AerialAce],ability:user?(ushort)99:(ushort)0));
         var random=new Sfc32Random(2);
         var first=battle.ResolveTurn(MoveId.Bounce,ref random,MoveId.AerialAce);
-        Assert.False(first.Opponent.AvoidedAirborne002);
+        Assert.False(first.Opponent.AvoidedAirborne);
         Assert.True(first.Opponent.Hit);Assert.True(first.Opponent.Damage!.Value.Damage>0);
     }
 
@@ -121,8 +121,8 @@ public sealed class Bounce002Tests
         Assert.Equal((byte)0,battle.OpponentPp[MoveId.Bounce]);
         Assert.Equal(MoveId.Bounce,battle.RequiredMove(false));
         var next=battle.ResolveTurn(MoveId.FocusEnergy,ref random);
-        Assert.True(next.Opponent.Executed);Assert.False(next.Opponent.TwoTurn002!.Charging);
-        Assert.Null(battle.RequiredMove(false));Assert.False(battle.OpponentAirborne002);
+        Assert.True(next.Opponent.Executed);Assert.False(next.Opponent.TwoTurn!.Charging);
+        Assert.Null(battle.RequiredMove(false));Assert.False(battle.OpponentAirborne);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public sealed class Bounce002Tests
         battle.ResolveTurn(MoveId.FocusEnergy,ref random,MoveId.Bounce);
         var before=random.Capture();
         Assert.Throws<InvalidOperationException>(()=>battle.PrepareCaptureTurn(ItemId.PokeBall,new(0,0),random));
-        Assert.Equal(before,random.Capture());Assert.True(battle.OpponentAirborne002);
+        Assert.Equal(before,random.Capture());Assert.True(battle.OpponentAirborne);
         Assert.Equal(BattleStatus.AwaitingAction,battle.Status);
     }
 

@@ -16,8 +16,8 @@ public sealed class Nonlethal067Tests
     }
     [Fact] public void MoveSurvivalPrecedesSturdyWhileEndureHasFirstPrecedence()
     {
-        var rng=new Sfc32Random(1);var a=SourceDamagePhaseRules067.AdjustLethal(100,73,73,5,ref rng,movePreventsKo:true)!;Assert.True(a.MovePreventedKo);Assert.False(a.Sturdy);Assert.Equal(72u,a.Adjusted);
-        a=SourceDamagePhaseRules067.AdjustLethal(100,73,73,5,ref rng,endured:true,movePreventsKo:true)!;Assert.True(a.Endured);Assert.False(a.MovePreventedKo);Assert.False(a.Sturdy);
+        var rng=new Sfc32Random(1);var a=SourceDamagePhaseRules.AdjustLethal(100,73,73,5,ref rng,movePreventsKo:true)!;Assert.True(a.MovePreventedKo);Assert.False(a.Sturdy);Assert.Equal(72u,a.Adjusted);
+        a=SourceDamagePhaseRules.AdjustLethal(100,73,73,5,ref rng,endured:true,movePreventsKo:true)!;Assert.True(a.Endured);Assert.False(a.MovePreventedKo);Assert.False(a.Sturdy);
     }
     [Fact] public void ZeroHpLossStillTriggersStaminaAndProtectStopsTheMoveBeforeLethalRng()
     {

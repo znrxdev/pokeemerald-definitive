@@ -44,10 +44,10 @@ public sealed class AbilityPresentation106Tests
     public void PossessiveUsesOriginalFinalSRule(string name, string expected) =>
         Assert.Equal(expected, SourceAbilityPopup.Possessive(name));
 
-    private static EndTurnAbility106 Cure(int actor = 0)
+    private static EndTurnAbility Cure(int actor = 0)
     {
         var random = new Sfc32Random(2);
-        return new(actor, 61, SourceShedSkinRules106.Check(32, 61,
+        return new(actor, 61, SourceShedSkinRules.Check(32, 61,
             new(PrimaryStatusCondition.Poison, 0, 0), ref random)!);
     }
 
@@ -67,7 +67,7 @@ public sealed class AbilityPresentation106Tests
         playback.CompleteForTest();
         var random = new Sfc32Random(2).Capture();
         var turn = new TurnResult(new(false, false, null, null, null), new(false, false, null, null, null),
-            BattleStatus.AwaitingAction, 40, 40, (random.A, random.B, random.C, random.Counter)) { EndTurnAbilities106 = [Cure()] };
+            BattleStatus.AwaitingAction, 40, 40, (random.A, random.B, random.C, random.Counter)) { EndTurnAbilities = [Cure()] };
         playback.Commit(before, after, turn);
         var scene = Assert.IsType<AbilityCurePresentation>(playback.Sample.Event!.AbilityCure);
         Assert.Equal("SE_BALL_TRAY_ENTER", playback.Sample.Event!.Sound.Cue);
@@ -113,11 +113,11 @@ public sealed class AbilityPresentation106Tests
     public void HydrationUsesTheSharedStatusCureWithItsOwnAbilityName()
     {
         var rng = new Sfc32Random(1).Capture();
-        var cure = new EndTurnAbility106(1, BattleState.HydrationAbility067,
+        var cure = new EndTurnAbility(1, BattleState.HydrationAbility,
             new(new(PrimaryStatusCondition.Paralysis, 0, 0), default, null, true, rng, rng));
         var scene = new AbilityCurePresentation(cure, "Wingull", "Wild ", new());
         Assert.Equal("Hydration", scene.Ability);
-        Assert.Equal(SourceShedSkinRules106.CureMessage(PrimaryStatusCondition.Paralysis, "Wild Wingull"), scene.Message);
+        Assert.Equal(SourceShedSkinRules.CureMessage(PrimaryStatusCondition.Paralysis, "Wild Wingull"), scene.Message);
         Assert.Equal(scene.Message, scene.TextAt(scene.IconTick, ""));
     }
 
@@ -125,7 +125,7 @@ public sealed class AbilityPresentation106Tests
     public void FailedRollHasNoPopupAndReadingPlaybackDoesNotOwnRngOrCure()
     {
         var random = new Sfc32Random(0);
-        var result = new EndTurnAbility106(0, 61, SourceShedSkinRules106.Check(32, 61,
+        var result = new EndTurnAbility(0, 61, SourceShedSkinRules.Check(32, 61,
             new(PrimaryStatusCondition.Poison, 0, 0), ref random)!);
         Assert.False(result.Check.Cured);
         var state = random.Capture();

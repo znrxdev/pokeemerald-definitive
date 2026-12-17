@@ -317,7 +317,7 @@ public sealed class WrittenMail002Tests
     {
         const string map = "MAP_ROUTE102";
         var creation = new Sfc32Random(1);
-        var bare = CampaignBattleRules066.Create(SpeciesId.Treecko, 5, ref creation);
+        var bare = CampaignBattleRules.Create(SpeciesId.Treecko, 5, ref creation);
         var letter = new WrittenMail(ItemId.OrangeMail, (ushort)SpeciesId.Treecko, "HOENN", 21, Words);
         var carrier = (bare with { HeldItem = letter.Item, HeldMail002 = letter }).Validate();
         var expectedState = ApplicationGameState.Empty(17);

@@ -613,7 +613,7 @@ public sealed partial class BattleVisualPlayback
                 string text = attempted.Target == 0 ? departing + ", come back!" : "The foe withdrew " + departing + "!";
                 Message("PursuitWithdrawal", attempted.Target, current, text, automatic: true);
             }
-            if(resolved.PlayerItem002 is {} item)
+            if(resolved.PlayerItem is {} item)
             {
                 string used="You used "+CampaignItemServices.Describe(item.Item).Name+"!";
                 if(item.StatChange is {Stat:{} stat} change && change.After!=change.Before)
@@ -640,10 +640,10 @@ public sealed partial class BattleVisualPlayback
                         current=current with{PlayerStatus=item.StatusAfter};
                 }
             }
-            foreach(bool player in resolved.PlayerActionOrder003??new[]{true,false})
+            foreach(bool player in resolved.PlayerActionOrder??new[]{true,false})
             {
                 var action=player?resolved.Player:resolved.Opponent;int actor=player?0:1;
-                if (action.TwoTurn002 is { Charging:false })
+                if (action.TwoTurn is { Charging:false })
                     current=player?current with{PlayerAirborne=false}:current with{OpponentAirborne=false};
                 if(action.Executed&&action.Move is{} move)
                 {
@@ -671,7 +671,7 @@ public sealed partial class BattleVisualPlayback
                             Message("AquaRingFailed",actor,current,"But it failed!");
                         continue;
                     }
-                    if (action.TwoTurn002 is { } twoTurn)
+                    if (action.TwoTurn is { } twoTurn)
                     {
                         if (twoTurn.Charging || twoTurn.UsedPowerHerb)
                         {
@@ -734,7 +734,7 @@ public sealed partial class BattleVisualPlayback
                         _pending.Enqueue(new(++_nextId, BattleVisualKind.Move, actor,
                             PursuitPresentation.Duration, current, current, move)
                         { PursuitOnSwitch = action.SwitchInterception is not null });
-                    else if (action.AvoidedAirborne002 || move == MoveId.Bounce ||
+                    else if (action.AvoidedAirborne || move == MoveId.Bounce ||
                         move==MoveId.Tackle&&(!action.Hit||action.Damage is not {TypeMultiplier:>0}))
                         Add(BattleVisualKind.Outcome,actor,move==MoveId.Tackle?32:30,current);
                     else if(move==MoveId.Tackle&&!_battleScenes)
@@ -784,7 +784,7 @@ public sealed partial class BattleVisualPlayback
                     if (action.Stockpile is { Succeeded:false } stockpileFailed
                         && (move != MoveId.SpitUp || stockpileFailed.Before == 0))
                         Message("StockpileFailed",actor,current,"But it failed!");
-                    if (action.AvoidedAirborne002)
+                    if (action.AvoidedAirborne)
                         Message("AirborneAvoided",actor^1,current,Name(current,actor^1)+" avoided the attack!");
                     if(action.BlockedByProtection)Message("Protection",actor,current,Name(current,actor^1)+" protected itself!");
                     else if(action.Accuracy is {Hit:false})Message("Miss",actor,current,name+"'s attack missed!");
@@ -798,10 +798,10 @@ public sealed partial class BattleVisualPlayback
                         Add(BattleVisualKind.Recovery, recipient, 24, current, move);
                         if (move == MoveId.Swallow)
                             Message("SwallowRecovered",actor,current,name+"'s HP was restored.");
-                        else if (SourceDirectMoveCatalog067.IsTargetedHpRecovery(move))
+                        else if (SourceDirectMoveCatalog.IsTargetedHpRecovery(move))
                             Message("TargetRecovered", recipient, current, Name(current, recipient)+"'s HP was restored.");
                     }
-                    else if (action.Recovery is { Reason: "AlreadyAtFullHp" } recovery && SourceDirectMoveCatalog067.IsTargetedHpRecovery(move))
+                    else if (action.Recovery is { Reason: "AlreadyAtFullHp" } recovery && SourceDirectMoveCatalog.IsTargetedHpRecovery(move))
                         Message("TargetAtFullHp", recovery.Actor, current, Name(current, recovery.Actor)+"'s HP is full!");
                     if (action.Stockpile is { } stockpile)
                     {
@@ -883,7 +883,7 @@ public sealed partial class BattleVisualPlayback
                     }
                 }
             }
-            AddEndTurnAbilities(resolved.EndTurnAbilities106, ref current);
+            AddEndTurnAbilities(resolved.EndTurnAbilities, ref current);
             if (resolved.AquaRingRecovery is { } recoveries)
             {
                 foreach (var heal in recoveries)

@@ -53,7 +53,7 @@ public sealed class SwitchConformance002Tests
         session.Phase,
         session.LastResolvedTurn,
         session.LastTrainerDecision,
-        session.Battle.HpItemEvents097,
+        session.Battle.HpItemEvents,
     });
 
     [Fact]
@@ -62,7 +62,7 @@ public sealed class SwitchConformance002Tests
         var party = Party(Member(101), Member(202, item: ItemId.OranBerry));
         var session = Session(party, Party(Member(303, MoveId.Absorb)));
         var random = new Sfc32Random(67);
-        session.PrepareEntryEvents109(ref random);
+        session.PrepareEntryEvents(ref random);
         session.Battle.PlayerStages[Stat.Attack] = 10;
         Assert.True(session.Battle.PlayerVolatile.TryApplyConfusion(5));
         Assert.True(session.Battle.PlayerVolatile.TryApplyFocusEnergy());
@@ -87,24 +87,24 @@ public sealed class SwitchConformance002Tests
         var session = new TrainerBattleSession(party, "TRAINER_EDDIE",
             actionPolicy: new FirstAvailableDamagingMovePolicy());
         var random = new Sfc32Random(0);
-        session.PrepareEntryEvents109(ref random);
+        session.PrepareEntryEvents(ref random);
         session.SwitchPlayer(1, ref random);
-        session.PrepareEntryEvents109(ref random);
+        session.PrepareEntryEvents(ref random);
 
         for (int turn = 0; turn < 40 && session.Phase == TrainerBattlePhase.Active; turn++)
         {
             session.ResolveTurn(MoveId.WaterGun, ref random);
-            session.PrepareEntryEvents109(ref random);
+            session.PrepareEntryEvents(ref random);
         }
 
         Assert.Equal(TrainerBattlePhase.Won, session.Phase);
         // A faced foe0 before switching. B faced both foes. A was never sent
         // against foe1: source sent-in participation is reset for each enemy.
-        var pairs = session.ExperienceAwards098.Select(a => (a.TrainerSlot, a.PlayerSlot))
+        var pairs = session.ExperienceAwards.Select(a => (a.TrainerSlot, a.PlayerSlot))
             .OrderBy(p => p.TrainerSlot).ThenBy(p => p.PlayerSlot).ToArray();
         Assert.Equal(new[] { (0, 0), (0, 1), (1, 1) }, pairs);
-        Assert.All(session.ExperienceAwards098, award => Assert.True(award.Experience > 0));
-        Assert.Equal(3, session.ExperienceAwards098.Count);
+        Assert.All(session.ExperienceAwards, award => Assert.True(award.Experience > 0));
+        Assert.Equal(3, session.ExperienceAwards.Count);
         Assert.Equal((uint)101, party.Slots[0]!.Personality);
         Assert.Equal((uint)202, party.Slots[1]!.Personality);
         Assert.All(party.Slots.OfType<PartyPokemon>(), p => Assert.Equal(0x12345678u, p.OriginalTrainerId));

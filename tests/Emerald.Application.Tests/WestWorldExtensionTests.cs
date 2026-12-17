@@ -285,10 +285,10 @@ public sealed class WestWorldExtensionTests
         var owned = start.CreateState().Party;
         var random = new Sfc32Random(start.WorldSeed);
         var (projection, _) = TrainerSeedContractV1.Generate(symbol, 7, ref random);
-        var flags = SourceTrainerParties099.CampaignAiFlags(symbol);
+        var flags = SourceTrainerParties.CampaignAiFlags(symbol);
         Assert.Equal(TrainerAiFlags.BasicTrainer, flags);
         var battle = new TrainerBattleSession(owned, symbol, projection, new SourceBackedTrainerActionPolicy(flags, editionUniformBestV1: true));
-        battle.PrepareEntryEvents109(ref random);
+        battle.PrepareEntryEvents(ref random);
 
         for (int turn = 0; turn < 12 && battle.Phase == TrainerBattlePhase.Active; turn++)
         {
@@ -296,11 +296,11 @@ public sealed class WestWorldExtensionTests
             foreach (var move in battle.Battle.OpponentPp.Keys)
                 Assert.Equal(move, battle.Battle.PrepareOpponentMove(move));
             battle.ResolveTurn(MoveId.QuickAttack, ref random);
-            battle.PrepareEntryEvents109(ref random);
+            battle.PrepareEntryEvents(ref random);
         }
 
         Assert.Equal(TrainerBattlePhase.Won, battle.Phase);
-        Assert.Equal(opponents, battle.SentOutTrainerSlots112.Count);
+        Assert.Equal(opponents, battle.SentOutTrainerSlots.Count);
         Assert.Equal(opponents, battle.ExperienceAwardedByTrainerSlot.Count);
     }
 

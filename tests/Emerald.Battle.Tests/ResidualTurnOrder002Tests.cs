@@ -174,7 +174,7 @@ public sealed class ResidualTurnOrder002Tests
         Assert.Equal(1,player.ActiveSlot);Assert.Equal(1,opponent.ActiveSlot);
         Assert.Equal(2u,player.Active!.Personality);Assert.Equal(4u,opponent.Active!.Personality);
         Assert.Equal((ushort)56,session.Battle.PlayerHp);Assert.Equal((ushort)56,session.Battle.OpponentHp);
-        session.PrepareEntryEvents109(ref random);
+        session.PrepareEntryEvents(ref random);
         Assert.Equal(beforeReplacement,random.Capture());
         Assert.Equal(beforeExperience,player.Slots[1]!.Pokemon.Experience);
         Assert.Single(session.ExperienceAwardedByTrainerSlot);

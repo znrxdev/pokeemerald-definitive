@@ -12,7 +12,7 @@ public sealed class FixedStrikes067Tests
     {
         var s=Single(Mon(1,move,99),Mon(2,ability:46));var rng=new Sfc32Random(1);var t=s.ResolveTurn(move,ref rng,MoveId.Withdraw);var hits=t.Player.FixedStrikes!;
         Assert.Equal(count,hits.Applied);Assert.Equal("Completed",hits.StopReason);Assert.Equal(MoveCatalog.Get(move).Pp-2,s.PlayerPp[move]);Assert.Null(t.Player.Damage);Assert.Equal(hits.Strikes.Sum(h=>h.TargetHpBefore-h.TargetHpAfter),hits.HpDamage);
-        Assert.All(hits.Strikes,h=>Assert.NotNull(h.Result.Damage));Assert.Equal(count,SourceFixedStrikes067.Count(move));
+        Assert.All(hits.Strikes,h=>Assert.NotNull(h.Result.Damage));Assert.Equal(count,SourceFixedStrikes.Count(move));
         Assert.Equal(hits.Strikes[0].Before.Counter,t.Player.Accuracy!.Value.RandomState.Counter);
         for(int i=1;i<count;i++)Assert.Equal(hits.Strikes[i-1].After,hits.Strikes[i].Before);
     }

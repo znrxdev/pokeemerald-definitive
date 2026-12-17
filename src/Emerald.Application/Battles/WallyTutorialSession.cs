@@ -65,7 +65,7 @@ public sealed class WallyTutorialSession(ApplicationGameState state,SourceSoundS
     {
         Require(execution,WallyTutorialPhase.Saved);
         var pending=Random;var before=pending.Capture();
-        var generated=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Zigzagoon,7,ref pending);
+        var generated=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Zigzagoon,7,ref pending);
         var species=SpeciesCatalog.Get(SpeciesId.Zigzagoon);
         if(species.Abilities[1]!=82)throw new NotSupportedException("Unreviewed source Wally second ability.");
         var move=new MoveState((int)MoveId.Tackle,MoveCatalog.Get(MoveId.Tackle).Pp,MoveCatalog.Get(MoveId.Tackle).Pp);
@@ -81,15 +81,15 @@ public sealed class WallyTutorialSession(ApplicationGameState state,SourceSoundS
         if(_owner==execution&&Phase is not(WallyTutorialPhase.Borrowed or WallyTutorialPhase.Saved or WallyTutorialPhase.Idle or WallyTutorialPhase.Aborted))return false;
         Require(execution,WallyTutorialPhase.Borrowed);
         var pending=Random;var before=pending.Capture();
-        var opponent=SourceProgressionRules067.CreateMaleRandom002(SpeciesId.Ralts,5,ref pending)
+        var opponent=SourceProgressionRules.CreateMaleRandom(SpeciesId.Ralts,5,ref pending)
             with{OriginalTrainerId=state.PlayerIdentity!.OriginalTrainerId};
         var battle=new PartyBattleSession(_party!,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),
             deferVictoryRewards:true,criticalOptions:new(CatchTutorial:true));
         battle.Battle.SwitchOpponent(opponent);
         var created=pending.Capture();
-        battle.ResolveEntryEvents067(ref pending);
+        battle.ResolveEntryEvents(ref pending);
         var entered=pending.Capture();
-        battle.Battle.PrepareInitialActionOrder002(ref pending);
+        battle.Battle.PrepareInitialActionOrder(ref pending);
         _ralts=opponent;_session=battle;Random=pending;
         _trace.Add(new("CreateMaleMon:Ralts5",before,created));
         _trace.Add(new("Entry",created,entered));
@@ -189,8 +189,8 @@ public sealed class WallyTutorialSession(ApplicationGameState state,SourceSoundS
         if(Phase==WallyTutorialPhase.TurnPlayback && _session?.Phase==PartyBattlePhase.Won)
         {
             var recipient=_party!.Active!;
-            _experience=SourceProgressionRules067.Experience(_ralts!.Pokemon,recipient.Pokemon);
-            _session.Battle.AwardEffort(SourceProgressionRules067.YieldFor(_ralts.Pokemon.Species,recipient),252);
+            _experience=SourceProgressionRules.Experience(_ralts!.Pokemon,recipient.Pokemon);
+            _session.Battle.AwardEffort(SourceProgressionRules.YieldFor(_ralts.Pokemon.Species,recipient),252);
             _party.UpdateSlot(_party.ActiveSlot,member=>member with{Pokemon=member.Pokemon with{EVs=_session.Battle.Player.EVs}});
             // Cmd_getexp awards EVs to the borrowed party and emits its EXP
             // text, but Wally's CONTROLLER_EXPUPDATE is BtlController_Empty:

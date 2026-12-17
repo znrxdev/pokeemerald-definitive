@@ -26,7 +26,7 @@ public sealed class TurnOrderPreparation067Tests
     {
         // include/random.h short-circuits both 0% and 100%.
         var random=new Sfc32Random(36);var oracle=random;byte itemRoll=parameter is 0 or 100?(byte)0:(byte)(100u*oracle.Next16()>>16);byte abilityRoll=(byte)(100u*oracle.Next16()>>16);
-        var prepared=SourceTurnOrderRules067.Prepare(0,0,item,MoveId.Tackle,ref random);
+        var prepared=SourceTurnOrderRules.Prepare(0,0,item,MoveId.Tackle,ref random);
         Assert.Equal(parameter,prepared.ItemParameter);Assert.Equal(itemRoll,prepared.ItemRoll);Assert.Equal(abilityRoll,prepared.AbilityRoll);
         Assert.Equal(parameter>0&&itemRoll>=100-parameter,prepared.ItemRollPassed);Assert.Equal(abilityRoll>=70,prepared.AbilityRollPassed);
         Assert.False(prepared.QuickDrawActivated);Assert.Equal(item==ItemId.QuickClaw&&itemRoll>=80,prepared.QuickClawActivated);
@@ -35,7 +35,7 @@ public sealed class TurnOrderPreparation067Tests
     [Fact]
     public void SitrusIdentityAndEffectiveParameterMatchTheOriginalRatherThanPamtre()
     {
-        Assert.Equal(523,(ushort)ItemId.SitrusBerry);Assert.Equal(25,SourceTurnOrderRules067.Parameter(ItemId.SitrusBerry));Assert.Equal(462,(ushort)ItemId.QuickClaw);
+        Assert.Equal(523,(ushort)ItemId.SitrusBerry);Assert.Equal(25,SourceTurnOrderRules.Parameter(ItemId.SitrusBerry));Assert.Equal(462,(ushort)ItemId.QuickClaw);
     }
     [Fact]
     public void QuickDrawUsesFullHighAbilityIdAndCannotActivateOnStatusMoveButStillDraws()
@@ -43,8 +43,8 @@ public sealed class TurnOrderPreparation067Tests
         bool saw=false;
         for(uint seed=0;seed<100&&!saw;seed++)
         {
-            var a=new Sfc32Random(seed);var damage=SourceTurnOrderRules067.Prepare(0,259,null,MoveId.Tackle,ref a);
-            var b=new Sfc32Random(seed);var status=SourceTurnOrderRules067.Prepare(0,259,null,MoveId.WorkUp,ref b);
+            var a=new Sfc32Random(seed);var damage=SourceTurnOrderRules.Prepare(0,259,null,MoveId.Tackle,ref a);
+            var b=new Sfc32Random(seed);var status=SourceTurnOrderRules.Prepare(0,259,null,MoveId.WorkUp,ref b);
             Assert.Equal(a.Capture(),b.Capture());Assert.False(status.QuickDrawActivated);
             if(damage.AbilityRollPassed){saw=true;Assert.True(damage.QuickDrawActivated);Assert.True(damage.Quick);}
         }
@@ -57,7 +57,7 @@ public sealed class TurnOrderPreparation067Tests
         for(uint seed=0;seed<512&&!found;seed++)
         {
             var random=new Sfc32Random(seed);var oracle=random;oracle.Next16();oracle.Next16();
-            var result=SourceTurnOrderRules067.Prepare(0,259,ItemId.QuickClaw,MoveId.Tackle,ref random);Assert.Equal(oracle.Capture(),random.Capture());
+            var result=SourceTurnOrderRules.Prepare(0,259,ItemId.QuickClaw,MoveId.Tackle,ref random);Assert.Equal(oracle.Capture(),random.Capture());
             if(result.ItemRollPassed&&result.AbilityRollPassed){found=true;Assert.True(result.QuickDrawActivated);Assert.False(result.QuickClawActivated);}
         }
         Assert.True(found);

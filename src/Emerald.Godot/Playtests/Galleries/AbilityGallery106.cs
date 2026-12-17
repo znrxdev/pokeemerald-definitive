@@ -84,7 +84,7 @@ public partial class AbilityGallery106 : Control
             var beforeParty = _party.Slots.ToArray();
             var turn = fixture.Response ? session.ResolveOpponentResponse(MoveId.Harden, ref _random)
                 : session.ResolveTurn(MoveId.Harden, ref _random, MoveId.Harden);
-            int[] cured = (turn.EndTurnAbilities106 ?? []).Where(row => row.Check.Cured).Select(row => row.Actor).ToArray();
+            int[] cured = (turn.EndTurnAbilities ?? []).Where(row => row.Check.Cured).Select(row => row.Actor).ToArray();
             if (!cured.SequenceEqual(fixture.Cured)) continue;
             _confirmed = _random.Capture(); _after = Snapshot(2);
             _partyConfirmed = JsonSerializer.Serialize(_party.Slots);

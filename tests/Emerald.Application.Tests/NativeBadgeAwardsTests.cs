@@ -26,7 +26,7 @@ public sealed class NativeBadgeAwardsTests
         var content = NativeWorldAdapter.Adapt(project, new string('a', 64), scopeProgressToPackage: true);
         var state = ApplicationGameState.Empty(1);
         var seed = new Sfc32Random(2);
-        var lead = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Treecko, 18, ref seed);
+        var lead = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 18, ref seed);
         byte pp = MoveCatalog.Get(MoveId.QuickAttack).Pp;
         state.Party.Add(lead with { Moves = [new((int)MoveId.QuickAttack, pp, pp)] });
         state.Party.SelectActive(0);

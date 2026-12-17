@@ -28,7 +28,7 @@ public sealed class TrainerSwitchUi002Tests
         var foe=campaign.ActiveSession.TrainerParty.Active!;
         // Directed adversarial trapping context; no claim that Rick owns it.
         battle.SwitchOpponent(foe with{Pokemon=foe.Pokemon with{AbilityId=23}});
-        campaign.ActiveSession.PrepareEntryEvents109(ref session.GameState.Random);
+        campaign.ActiveSession.PrepareEntryEvents(ref session.GameState.Random);
         var menu=new TrainerBattleMenu(events);
         void Send(CampaignBattleCommand command){var s=menu.Snapshot!;Assert.True(menu.Handle(s.ExecutionId,s.Revision,command));}
         Send(CampaignBattleCommand.Down);Send(CampaignBattleCommand.Confirm);

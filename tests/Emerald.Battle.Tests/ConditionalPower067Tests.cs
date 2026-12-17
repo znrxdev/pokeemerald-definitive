@@ -14,7 +14,7 @@ public sealed class ConditionalPower067Tests
     {var input=Input(MoveId.Brine) with{DefenderHp=hp};Assert.Equal(power==130?22u:11u,DamageCalculator.Calculate(input).Damage);}
     [Theory][InlineData(MoveId.Hex,PrimaryStatusCondition.Burn,130)][InlineData(MoveId.Hex,PrimaryStatusCondition.Sleep,130)][InlineData(MoveId.Venoshock,PrimaryStatusCondition.Burn,65)][InlineData(MoveId.Venoshock,PrimaryStatusCondition.ToxicPoison,130)]
     public void TargetMasksResolveIntrinsicPowerBeforeOtherModifiers(MoveId move,PrimaryStatusCondition status,ushort power)
-    {var input=Input(move) with{DefenderStatus=status};Assert.Equal(power,SourceConditionalPower067.Intrinsic(MoveCatalog.Get(move),input).Power);}
+    {var input=Input(move) with{DefenderStatus=status};Assert.Equal(power,SourceConditionalPower.Intrinsic(MoveCatalog.Get(move),input).Power);}
     [Theory]
     [InlineData(MoveId.BarbBarrage, PrimaryStatusCondition.None, 60)]
     [InlineData(MoveId.BarbBarrage, PrimaryStatusCondition.Burn, 60)]
@@ -26,9 +26,9 @@ public sealed class ConditionalPower067Tests
     public void AdditionalStatusMovesUseTheTargetConditionBeforeTechnician(MoveId move, PrimaryStatusCondition status, ushort power)
     {
         var input = Input(move) with { DefenderStatus = status, Attacker = Mon(SpeciesId.Treecko, 101) };
-        var resolved = SourceConditionalPower067.Intrinsic(MoveCatalog.Get(move), input);
+        var resolved = SourceConditionalPower.Intrinsic(MoveCatalog.Get(move), input);
         Assert.Equal(power, resolved.Power);
-        Assert.Equal(power == 60 ? 90 : 120, SourcePowerRules067.Apply(resolved, 101).Power);
+        Assert.Equal(power == 60 ? 90 : 120, SourcePowerRules.Apply(resolved, 101).Power);
     }
 
     [Theory]
@@ -54,11 +54,11 @@ public sealed class ConditionalPower067Tests
         Assert.Empty(boostedHit.SecondaryEffects!);
     }
     [Fact] public void ComatoseIsSleepForHexButNotVenoshock()
-    {foreach(var move in new[]{MoveId.Hex,MoveId.Venoshock}){var input=Input(move) with{Defender=Mon(SpeciesId.Mudkip,213)};Assert.Equal(move==MoveId.Hex?130:65,SourceConditionalPower067.Intrinsic(MoveCatalog.Get(move),input).Power);}}
+    {foreach(var move in new[]{MoveId.Hex,MoveId.Venoshock}){var input=Input(move) with{Defender=Mon(SpeciesId.Mudkip,213)};Assert.Equal(move==MoveId.Hex?130:65,SourceConditionalPower.Intrinsic(MoveCatalog.Get(move),input).Power);}}
     [Theory][InlineData(false,110)][InlineData(true,82)]
     public void AcrobaticsItemConditionPrecedesTechnicianThreshold(bool held,ushort expectedPower)
     {
-        var input=Input(MoveId.Acrobatics) with{Attacker=Mon(SpeciesId.Treecko,101),HeldItem=held?ItemId.ProtectivePads:null};var move=SourceConditionalPower067.Intrinsic(MoveCatalog.Get(MoveId.Acrobatics),input);Assert.Equal(expectedPower,SourcePowerRules067.Apply(move,101).Power);Assert.Equal((ushort)55,MoveCatalog.Get(MoveId.Acrobatics).Power);
+        var input=Input(MoveId.Acrobatics) with{Attacker=Mon(SpeciesId.Treecko,101),HeldItem=held?ItemId.ProtectivePads:null};var move=SourceConditionalPower.Intrinsic(MoveCatalog.Get(MoveId.Acrobatics),input);Assert.Equal(expectedPower,SourcePowerRules.Apply(move,101).Power);Assert.Equal((ushort)55,MoveCatalog.Get(MoveId.Acrobatics).Power);
     }
     [Fact] public void ReviewedGutsFacadeCombinesAttackAndMoveModifiers()
     {

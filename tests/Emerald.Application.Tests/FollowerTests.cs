@@ -278,8 +278,8 @@ public sealed class FollowerTests
     {
         var random = new Sfc32Random(13);
         var party = new PartyState([
-            CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref random),
-            CampaignBattleRules066.Create(SpeciesId.Torchic, 5, ref random)
+            CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref random),
+            CampaignBattleRules.Create(SpeciesId.Torchic, 5, ref random)
         ]);
         party.SelectActive(0);
         var state = new ApplicationGameState(party, random.Capture(), inventory: InventoryState.CreateSourcePockets());

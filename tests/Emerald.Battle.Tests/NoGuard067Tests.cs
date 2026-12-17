@@ -39,6 +39,6 @@ public sealed class NoGuard067Tests
     }
     [Fact] public void SuppressionRejectsBeforePpRngOrEntryMutation()
     {
-        var s=new BattleState(new[]{Mon(1,MoveId.Tackle,99),Mon(2),Mon(3),Mon(4,ability:256)});var rng=new Sfc32Random(7);var before=rng.Capture();var json=JsonSerializer.Serialize(s.ParticipantSnapshots());Assert.Throws<NotSupportedException>(()=>s.ResolveDoublesTurn([new(0,MoveId.Tackle,1),new(1,MoveId.Withdraw,1),new(2,MoveId.Withdraw,2),new(3,MoveId.Withdraw,3)],ref rng));Assert.Equal(before,rng.Capture());Assert.Equal(json,JsonSerializer.Serialize(s.ParticipantSnapshots()));Assert.True(s.RequiresEntryEvents067);
+        var s=new BattleState(new[]{Mon(1,MoveId.Tackle,99),Mon(2),Mon(3),Mon(4,ability:256)});var rng=new Sfc32Random(7);var before=rng.Capture();var json=JsonSerializer.Serialize(s.ParticipantSnapshots());Assert.Throws<NotSupportedException>(()=>s.ResolveDoublesTurn([new(0,MoveId.Tackle,1),new(1,MoveId.Withdraw,1),new(2,MoveId.Withdraw,2),new(3,MoveId.Withdraw,3)],ref rng));Assert.Equal(before,rng.Capture());Assert.Equal(json,JsonSerializer.Serialize(s.ParticipantSnapshots()));Assert.True(s.RequiresEntryEvents);
     }
 }

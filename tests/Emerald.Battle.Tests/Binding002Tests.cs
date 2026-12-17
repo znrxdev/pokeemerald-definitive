@@ -63,11 +63,11 @@ public sealed class Binding002Tests
             Assert.Equal(16, Assert.Single(battle.ResolveTurn(MoveId.Withdraw, ref random, MoveId.Withdraw)
                 .BindingResiduals!).HpBefore - battle.OpponentHp);
 
-        Assert.Throws<InvalidOperationException>(() => battle.ValidateVoluntarySwitch002(false));
+        Assert.Throws<InvalidOperationException>(() => battle.ValidateVoluntarySwitch(false));
         var expiration = Assert.Single(battle.ResolveTurn(MoveId.Withdraw, ref random, MoveId.Withdraw).BindingResiduals!);
         Assert.True(expiration.Released);
         Assert.Equal(expiration.HpBefore, expiration.HpAfter);
-        battle.ValidateVoluntarySwitch002(false);
+        battle.ValidateVoluntarySwitch(false);
     }
 
     [Theory]
@@ -77,9 +77,9 @@ public sealed class Binding002Tests
     {
         var data = MoveCatalog.Get(move);
         Assert.Equal(accuracy, data.Accuracy);
-        Assert.True(SourceContactRules067.MoveFlags(move).MakesContact);
-        Assert.Equal(2, SourcePpRules067.Cost(move, 46));
-        Assert.Equal(22, SourcePowerRules067.Apply(data, 101).Power); // 15 × 1.5, ties round down
+        Assert.True(SourceContactRules.MoveFlags(move).MakesContact);
+        Assert.Equal(2, SourcePpRules.Cost(move, 46));
+        Assert.Equal(22, SourcePowerRules.Apply(data, 101).Power); // 15 × 1.5, ties round down
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class Binding002Tests
         Assert.Null(miss.BindingResiduals);
         Assert.Equal((byte)19, battle.PlayerPp[MoveId.Wrap]);
         Assert.Equal(new Sfc32State(2854648258, 3300063949, 2965174493, 22, 1), random.Capture());
-        battle.ValidateVoluntarySwitch002(false);
+        battle.ValidateVoluntarySwitch(false);
     }
 
     [Theory]
@@ -144,10 +144,10 @@ public sealed class Binding002Tests
             Assert.Null(next.BindingResiduals);
             Assert.Equal(first.PlayerHp, next.PlayerHp);
         }
-        Assert.Throws<InvalidOperationException>(() => battle.ValidateVoluntarySwitch002());
+        Assert.Throws<InvalidOperationException>(() => battle.ValidateVoluntarySwitch());
         var freed = Assert.Single(battle.ResolveTurn(MoveId.Withdraw, ref random, MoveId.Withdraw).BindingResiduals!);
         Assert.True(freed.Released);
-        battle.ValidateVoluntarySwitch002();
+        battle.ValidateVoluntarySwitch();
     }
 
     [Fact]
@@ -162,12 +162,12 @@ public sealed class Binding002Tests
         Assert.Equal(93 - direct - 16, tick.HpBefore);
         Assert.True(tick.HpBefore > 64);
         Assert.Equal(tick.HpBefore - 16, tick.HpAfter);
-        var berry = Assert.IsType<HpItemEvent097>(tick.Item);
-        Assert.Equal(new HpItemEvent097(1, ItemId.OranBerry, "BindingResidual", tick.HpAfter,
+        var berry = Assert.IsType<HpItemEvent>(tick.Item);
+        Assert.Equal(new HpItemEvent(1, ItemId.OranBerry, "BindingResidual", tick.HpAfter,
             (ushort)(tick.HpAfter + 10)), berry);
         Assert.Equal(berry.HpAfter, turn.OpponentHp);
         Assert.Null(battle.OpponentHeldItem);
-        Assert.Single(battle.HpItemEvents097);
+        Assert.Single(battle.HpItemEvents);
     }
 
     [Fact]
@@ -180,7 +180,7 @@ public sealed class Binding002Tests
         var spin = battle.ResolveTurn(MoveId.Withdraw, ref random, MoveId.RapidSpin);
         Assert.Equal(MoveId.Bind, spin.Opponent.BindingRemoved);
         Assert.Null(spin.BindingResiduals);
-        battle.ValidateVoluntarySwitch002(false);
+        battle.ValidateVoluntarySwitch(false);
     }
 
     [Fact]
@@ -196,7 +196,7 @@ public sealed class Binding002Tests
         Assert.Null(turn.BindingResiduals);
         Assert.Equal(128 - turn.Player.Damage!.Value.Damage, turn.OpponentHp);
         battle.SwitchPlayer(Mon(3, 40, [MoveId.Withdraw]), forced: true);
-        battle.ValidateVoluntarySwitch002(false);
+        battle.ValidateVoluntarySwitch(false);
     }
 
     [Fact]
@@ -212,8 +212,8 @@ public sealed class Binding002Tests
             [new(0, MoveId.Bind, 3), new(1, MoveId.Withdraw, 1), new(2, MoveId.Withdraw, 2), new(3, MoveId.Withdraw, 3)],
             ref random);
         Assert.Equal(3, Assert.Single(opening.BindingResiduals!).Actor);
-        Assert.False(battle.CanSelectDoublesSwitch067(3, 6));
-        Assert.True(battle.CanSelectDoublesSwitch067(1, 6));
+        Assert.False(battle.CanSelectDoublesSwitch(3, 6));
+        Assert.True(battle.CanSelectDoublesSwitch(1, 6));
         var before = random.Capture();
         Assert.Throws<ArgumentException>(() => battle.ResolveDoublesTurn(
             [new(0, MoveId.Bind, 1), new(1, MoveId.Withdraw, 1), new(2, MoveId.Withdraw, 2)], ref random, [new(3, 6)]));
@@ -224,7 +224,7 @@ public sealed class Binding002Tests
             [new(1, MoveId.Withdraw, 1), new(2, MoveId.Withdraw, 2), new(3, MoveId.Withdraw, 3)], ref random, [new(0, 5)]);
         Assert.Equal(5u, Assert.Single(switched.Switches!).Incoming.Personality);
         Assert.Null(switched.BindingResiduals);
-        Assert.True(battle.CanSelectDoublesSwitch067(3, 6));
+        Assert.True(battle.CanSelectDoublesSwitch(3, 6));
     }
 
     [Fact]

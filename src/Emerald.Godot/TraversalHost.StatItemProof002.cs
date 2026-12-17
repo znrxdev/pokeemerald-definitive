@@ -51,7 +51,7 @@ public partial class TraversalHost
         {
             var result = wild.Results[_statItemTurns002.Count];
             var expected = StatProofItems002[_statItemTurns002.Count];
-            if (!result.Accepted || result.Turn is not { PlayerItem002: { Active: true, StatChange: { Before: 6, After: 8 } } item } ||
+            if (!result.Accepted || result.Turn is not { PlayerItem: { Active: true, StatChange: { Before: 6, After: 8 } } item } ||
                 item.Item != expected || _session.GameState.Inventory.Count(expected) != 0)
                 throw new InvalidOperationException("USE did not commit the expected active stat item.");
             _statItemTurns002.Add(result);

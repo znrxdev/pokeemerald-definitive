@@ -242,7 +242,7 @@ public partial class BattleOverlay066
         {for(int i=0;i<5;i++){int age=(t-i*4+56)%24;Particle003("focus-energy",user+new Vector2((i-2)*7,16-age),16,32,Math.Min(3,age/6));}}
         else if(family=="Recovery")
         {
-            bool targeted = SourceDirectMoveCatalog067.IsTargetedHpRecovery(move);
+            bool targeted = SourceDirectMoveCatalog.IsTargetedHpRecovery(move);
             if (targeted && !e.Hit) return;
             Vector2 recipient = targeted ? target : user;
             for(int i=0;i<4;i++){int age=t-i*7;if(age is <0 or >21)continue;Particle003("heal-star",recipient+new Vector2((i-2)*10,-age),32,32,Math.Clamp(age/3,0,6));}

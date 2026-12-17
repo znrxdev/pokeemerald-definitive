@@ -12,8 +12,8 @@ public sealed class EncounterRewardContinuationTests
         var lead = BeforeLevel(SpeciesId.Ralts, 36, MoveId.Psybeam);
         var (party, battle, menu) = Encounter(lead);
         var before = party.Active!;
-        uint expectedExperience = SourceProgressionRules067.Experience(battle.Battle.Opponent, before.Pokemon);
-        var expectedEffort = SourceProgressionRules067.YieldFor(battle.Battle.Opponent.Species, before);
+        uint expectedExperience = SourceProgressionRules.Experience(battle.Battle.Opponent, before.Pokemon);
+        var expectedEffort = SourceProgressionRules.YieldFor(battle.Battle.Opponent.Species, before);
 
         Press(menu);
         Press(menu);
@@ -87,7 +87,7 @@ public sealed class EncounterRewardContinuationTests
     public void MissingRewardRulesReportTheUnawardedRewardAndReleaseTheResult()
     {
         const SpeciesId whismur = (SpeciesId)293;
-        Assert.Throws<KeyNotFoundException>(() => SourceProgressionRules067.Learnset(whismur));
+        Assert.Throws<KeyNotFoundException>(() => SourceProgressionRules.Learnset(whismur));
         var lead = Member(1, whismur, 32, [MoveId.Psybeam]);
         var (party, battle, menu) = Encounter(lead);
 

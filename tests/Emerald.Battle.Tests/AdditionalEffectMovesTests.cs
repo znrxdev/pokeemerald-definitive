@@ -117,8 +117,8 @@ public sealed class AdditionalEffectMovesTests
         var random = new Sfc32Random(0);
         var shot = battle.ResolveTurn(MoveId.FireFang, ref random, MoveId.Harden);
 
-        Assert.Equal(85, SourcePowerRules067.Apply(MoveCatalog.Get(MoveId.FireFang), player.AbilityId).Power);
-        Assert.Equal(97, SourcePowerRules067.Apply(MoveCatalog.Get(MoveId.FireFang), 173).Power);
+        Assert.Equal(85, SourcePowerRules.Apply(MoveCatalog.Get(MoveId.FireFang), player.AbilityId).Power);
+        Assert.Equal(97, SourcePowerRules.Apply(MoveCatalog.Get(MoveId.FireFang), 173).Power);
         Assert.Empty(shot.Player.SecondaryEffects!);
         Assert.Equal(shot.Player.Damage!.Value.RandomState, shot.RandomState);
     }

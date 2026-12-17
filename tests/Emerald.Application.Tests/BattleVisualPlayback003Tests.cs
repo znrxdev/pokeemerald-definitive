@@ -20,7 +20,7 @@ public sealed class BattleVisualPlayback003Tests
         var visual=Ready(before);
         var turn=Turn(NoAction,Damage(MoveId.Tackle,5),hpAfter,60,order:[false]) with
         {
-            PlayerItem002=new(ItemId.SuperPotion,active?0:1,active,10,60,
+            PlayerItem=new(ItemId.SuperPotion,active?0:1,active,10,60,
                 PrimaryStatusCondition.None,PrimaryStatusCondition.None,null)
         };
         visual.Commit(before,after,turn);
@@ -48,7 +48,7 @@ public sealed class BattleVisualPlayback003Tests
         var visual=Ready(before);
         var turn=Turn(NoAction,new(true,true,MoveId.Withdraw,null,null),60,60,order:[false]) with
         {
-            PlayerItem002=new(item,0,true,60,60,PrimaryStatusCondition.None,
+            PlayerItem=new(item,0,true,60,60,PrimaryStatusCondition.None,
                 PrimaryStatusCondition.None,new(stat,null,delta,start,end))
         };
         visual.Commit(before,before,turn);
@@ -182,8 +182,8 @@ public sealed class BattleVisualPlayback003Tests
     {
         var before=Snapshot(hp:20);
         var after=before with { PlayerHp=success && move==MoveId.Swallow?(ushort)35:(ushort)20 };
-        var effect=move==MoveId.Stockpile ? new StockpileEffect067(0,1,true,false,[])
-            : new StockpileEffect067(1,0,success,true,[]);
+        var effect=move==MoveId.Stockpile ? new StockpileEffect(0,1,true,false,[])
+            : new StockpileEffect(1,0,success,true,[]);
         var action=new ActionResult(true,success,move,null,null,Stockpile:effect,
             Recovery:move==MoveId.Swallow && success ? new(0,20,35,15,15,"Swallow") : null);
         var turn=Turn(action,NoAction,after.PlayerHp,60);
@@ -251,13 +251,13 @@ public sealed class BattleVisualPlayback003Tests
     {
         var before=Snapshot();var charged=before with { PlayerAirborne=true };
         var visual=Ready(before);
-        var charge=new ActionResult(true,true,MoveId.Bounce,null,null,TwoTurn002:new(true));
-        var avoided=new ActionResult(true,false,MoveId.AerialAce,null,null,AvoidedAirborne002:true);
+        var charge=new ActionResult(true,true,MoveId.Bounce,null,null,TwoTurn:new(true));
+        var avoided=new ActionResult(true,false,MoveId.AerialAce,null,null,AvoidedAirborne:true);
         visual.Commit(before,charged,Turn(charge,avoided,60,60));
         Assert.Contains(visual.Pending,c=>c.MessageTag=="AirborneAvoided" && c.RequiresConfirmation);
         Assert.DoesNotContain(visual.Pending,c=>c.Kind==BattleVisualKind.Move);
         visual.CompleteForTest();Assert.False(visual.Sample.PlayerVisible);Assert.True(visual.Sample.OpponentVisible);
-        var release=new ActionResult(true,false,MoveId.Bounce,null,null,TwoTurn002:new(false));
+        var release=new ActionResult(true,false,MoveId.Bounce,null,null,TwoTurn:new(false));
         visual.Commit(charged,before,Turn(release,NoAction,60,60));
         visual.CompleteForTest();Assert.True(visual.Sample.PlayerVisible);
     }
@@ -288,7 +288,7 @@ public sealed class BattleVisualPlayback003Tests
     private static TurnResult Turn(ActionResult player,ActionResult foe,ushort hp,ushort foeHp,
         BattleStatus status=BattleStatus.AwaitingAction,IReadOnlyList<bool>? order=null)
         =>new(player,foe,status,hp,foeHp,(11,22,33,44))
-        {PlayerActionOrder003=order??new[]{true,false}};
+        {PlayerActionOrder=order??new[]{true,false}};
 
     private static void FinishCurrent(BattleVisualPlayback visual)
     {
@@ -464,7 +464,7 @@ public sealed class BattleVisualPlayback003Tests
         var visual = Ready(before);
         var action = Damage(MoveId.Tackle, 20) with
         {
-            KnockoutBoost = new(0, SourceSpeciesAbilityRules110.Moxie, new(Stat.Attack, null, 1, 6, 7))
+            KnockoutBoost = new(0, SourceSpeciesAbilityRules.Moxie, new(Stat.Attack, null, 1, 6, 7))
         };
         visual.Commit(before, after, Turn(action, NoAction, 60, 0, BattleStatus.Won));
 
@@ -552,7 +552,7 @@ public sealed class BattleVisualPlayback003Tests
     {
         var before=Snapshot();var after=before with{Revision=2,OpponentHp=30};
         var action=Damage(MoveId.DoubleSlap,10);
-        Strike067[] hits=
+        Strike[] hits=
         [
             new(1,60,60,60,50,Rng,Rng,action),
             new(2,60,60,50,40,Rng,Rng,action),

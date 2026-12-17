@@ -32,17 +32,17 @@ public sealed class BideTests
         var foe = Member(2, SpeciesId.Poochyena, 25, [MoveId.Tackle], ability: 46);
         var battle = Singles(user, foe);
         var random = new Sfc32Random(19);
-        Assert.Equal(15, SourceProgressionRules067.Learnset(SpeciesId.Mudkip).Single(move => move.Move == MoveId.Bide).Level);
+        Assert.Equal(15, SourceProgressionRules.Learnset(SpeciesId.Mudkip).Single(move => move.Move == MoveId.Bide).Level);
 
         var first = battle.ResolveTurn(MoveId.Bide, ref random, MoveId.Tackle);
         Assert.Equal(new BideAction(BidePhase.Setup, 0), first.Player.Bide);
         Assert.Equal(0, battle.PlayerPp[MoveId.Bide]); // self-target initial move against Pressure
         Assert.Equal(MoveId.Bide, battle.RequiredMove(true));
-        Assert.False(battle.PlayerAirborne002);
+        Assert.False(battle.PlayerAirborne);
         Assert.Equal(new[] { MoveId.Bide }, battle.PlayerActionMoves);
         var before = random.Capture();
         Assert.Throws<InvalidOperationException>(() => battle.ResolveTurn(MoveId.Tackle, ref random, MoveId.Tackle));
-        Assert.Throws<InvalidOperationException>(() => battle.ValidateVoluntarySwitch002());
+        Assert.Throws<InvalidOperationException>(() => battle.ValidateVoluntarySwitch());
         Assert.Equal(before, random.Capture());
 
         var second = battle.ResolveTurn(MoveId.Bide, ref random, MoveId.Tackle);
@@ -184,7 +184,7 @@ public sealed class BideTests
         Assert.Equal(BidePhase.Setup, first.Actions.First().Result.Bide!.Phase);
         Assert.Equal(new[] { MoveId.Bide }, battle.LegalDoublesMoves(0));
         Assert.Equal(new[] { 0 }, battle.LegalDoublesTargets(0, MoveId.Bide));
-        Assert.False(battle.CanSelectDoublesSwitch067(0, reserve.Personality));
+        Assert.False(battle.CanSelectDoublesSwitch(0, reserve.Personality));
 
         var second = battle.ResolveDoublesTurn([new(0,MoveId.Bide,0),new(1,MoveId.Tackle,0),
             new(2,MoveId.Tackle,0),new(3,MoveId.FocusEnergy,3)], ref random);
@@ -214,7 +214,7 @@ public sealed class BideTests
         ];
         var battle = new BattleState(party);
         var random = new Sfc32Random(8);
-        DoublesMoveChoice067[] both = [new(0,MoveId.Bide,0),new(1,MoveId.FocusEnergy,1),
+        DoublesMoveChoice[] both = [new(0,MoveId.Bide,0),new(1,MoveId.FocusEnergy,1),
             new(2,MoveId.Tackle,0),new(3,MoveId.FocusEnergy,3)];
         battle.ResolveDoublesTurn(both, ref random);
         var second = battle.ResolveDoublesTurn(both, ref random);

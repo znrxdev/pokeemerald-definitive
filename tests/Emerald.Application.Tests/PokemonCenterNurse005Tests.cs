@@ -124,7 +124,7 @@ public sealed class PokemonCenterNurse005Tests
                 nurse.MovementType, entry, "", "source", nurse.Flag)]);
 
         var generator = new Sfc32Random(7);
-        var member = CampaignBattleRules066.Create(map == Petalburg ? SpeciesId.Treecko : SpeciesId.Mudkip, 5, ref generator) with
+        var member = CampaignBattleRules.Create(map == Petalburg ? SpeciesId.Treecko : SpeciesId.Mudkip, 5, ref generator) with
         {
             CurrentHp = 0,
             Status = new(PrimaryStatusCondition.Poison),
@@ -134,7 +134,7 @@ public sealed class PokemonCenterNurse005Tests
         var party = new PartyState([member]);
         if (afterRival)
         {
-            var second = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Lotad, 3, ref generator);
+            var second = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Lotad, 3, ref generator);
             party.Add(second with { CurrentHp = 1, Status = new(PrimaryStatusCondition.Paralysis) });
         }
         var owner = new ApplicationGameState(party, generator.Capture());
@@ -317,7 +317,7 @@ public sealed class PokemonCenterNurse005Tests
             Assert.Equal(source.Project.Id, maps.Find(center)!.AdaptedByPackage);
         }
         var rng = new Sfc32Random(3);
-        var starter = CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref rng);
+        var starter = CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref rng);
         var member = starter with
         {
             CurrentHp = 1,

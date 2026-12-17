@@ -375,7 +375,7 @@ public sealed class NativeWildBattleTests
     private static void AddLead(TraversalSession game, byte level, MoveId move)
     {
         var random = new Sfc32Random(27);
-        var lead = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Treecko, level, ref random);
+        var lead = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, level, ref random);
         byte pp = MoveCatalog.Get(move).Pp;
         game.Party.Add(lead with { Moves = [new((int)move, pp, pp)] });
         game.Party.SelectActive(0);

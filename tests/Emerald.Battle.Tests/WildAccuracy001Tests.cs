@@ -22,7 +22,7 @@ public sealed class WildAccuracy001Tests
  private static void AssertAtomicEntryFailure(BattleState state)
  {
   var rng=new Sfc32Random(12);var before=rng.Capture();string members=System.Text.Json.JsonSerializer.Serialize(state.ParticipantSnapshots());
-  Assert.Throws<NotSupportedException>(()=>state.ResolveEntryEvents067(ref rng));Assert.Equal(before,rng.Capture());Assert.Equal(members,System.Text.Json.JsonSerializer.Serialize(state.ParticipantSnapshots()));Assert.True(state.RequiresEntryEvents067);Assert.Null(state.LastEntryPhase067);
+  Assert.Throws<NotSupportedException>(()=>state.ResolveEntryEvents(ref rng));Assert.Equal(before,rng.Capture());Assert.Equal(members,System.Text.Json.JsonSerializer.Serialize(state.ParticipantSnapshots()));Assert.True(state.RequiresEntryEvents);Assert.Null(state.LastEntryPhase);
  }
  [Fact]public void SourceEvasionItemMultipliesAfterRawStageCalculationBeforeClamp()
  {

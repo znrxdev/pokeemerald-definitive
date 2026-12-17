@@ -5,7 +5,7 @@ public sealed class DoublesReserves067Tests
 {
     private static PartyPokemon Mon(uint id,MoveId move=MoveId.WorkUp,byte level=30,ushort? hp=null)
         =>PartyPokemon.Create(id,new(SpeciesId.Mudkip,level,ExperienceTables.MediumSlow(level),NatureId.Hardy,IndividualValues.Max,new(),0),[new((int)move,MoveCatalog.Get(move).Pp,MoveCatalog.Get(move).Pp)],currentHp:hp);
-    private static DoublesMoveChoice067[] Choices(MoveId move=MoveId.DazzlingGleam)=>[new(0,move,1),new(1,MoveId.WorkUp,1),new(2,MoveId.WorkUp,2),new(3,MoveId.WorkUp,3)];
+    private static DoublesMoveChoice[] Choices(MoveId move=MoveId.DazzlingGleam)=>[new(0,move,1),new(1,MoveId.WorkUp,1),new(2,MoveId.WorkUp,2),new(3,MoveId.WorkUp,3)];
     private static BattleState BattleWithKoFoes(PartyPokemon[] reserves)=>new(new[]{Mon(1,MoveId.DazzlingGleam,100),Mon(2,hp:1),Mon(3),Mon(4,hp:1)},opponentReserves:reserves);
     [Fact]
     public void TwoActiveKoDoNotWinWhileReservesExistAndRemainingAllyCompletesItsOwnAction()
@@ -54,7 +54,7 @@ public sealed class DoublesReserves067Tests
     {
         var poisoned=Enumerable.Range(0,4).Select(id=>Mon((uint)(id+1),hp:1) with{Status=new(PrimaryStatusCondition.Poison)}).ToArray();
         var battle=new BattleState(poisoned,playerReserves:playerReserve?[Mon(5)]:[],opponentReserves:foeReserve?[Mon(6)]:[]);var random=new Sfc32Random(40);
-        var turn=battle.ResolveDoublesTurn(Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice067(id,MoveId.WorkUp,id)).ToArray(),ref random);
+        var turn=battle.ResolveDoublesTurn(Enumerable.Range(0,4).Select(id=>new DoublesMoveChoice(id,MoveId.WorkUp,id)).ToArray(),ref random);
         Assert.Equal(expected,turn.Status);
         if(playerReserve&&foeReserve){Assert.All(turn.Participants,p=>Assert.True(p.Member.IsFainted));Assert.Equal(new[]{0,1},battle.PendingDoublesReplacementActors());battle.ReplaceDoublesFainted([new(0,5),new(1,6)]);Assert.False(battle.RequiresDoublesReplacements);}
         else Assert.False(battle.RequiresDoublesReplacements);

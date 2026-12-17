@@ -79,7 +79,7 @@ public sealed class HpDrainEffectsTests
     [InlineData(true)]
     public void RunAwayDoesNotBlockDamageOrHealingFromDrain(bool userHasAbility)
     {
-        ushort ability=BattleConfiguration067.Ability("ABILITY_RUN_AWAY");
+        ushort ability=BattleConfiguration.Ability("ABILITY_RUN_AWAY");
         var random=new Sfc32Random(67);
         var controlRandom=new Sfc32Random(67);
         var user=userHasAbility?SpeciesId.Poochyena:SpeciesId.Treecko;

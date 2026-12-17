@@ -126,7 +126,7 @@ public sealed partial class EncounterBattleSession
         CaptureAllowed=captureAllowed && allowBag;RunAllowed=runAllowed;_sourcePokerusExit=sourcePokerusExit;
         Session=new(party,opponent.Pokemon,opponent.Moves.Select(m=>(MoveId)m.MoveId),deferVictoryRewards:true,
             criticalOptions: new(FirstBattle: firstBattle));
-        Battle.SwitchOpponent(opponent);Session.ResolveEntryEvents067(ref _random);Pokedex.RegisterSeen(opponent.Pokemon.Species);_participants.Add(party.ActiveSlot);
+        Battle.SwitchOpponent(opponent);Session.ResolveEntryEvents(ref _random);Pokedex.RegisterSeen(opponent.Pokemon.Species);_participants.Add(party.ActiveSlot);
     }
 
     public PostBattlePokerusResult? CompleteNormalReturn()
@@ -188,7 +188,7 @@ public sealed partial class EncounterBattleSession
         if(Outcome==EncounterOutcome.AwaitingForcedSwitch)
         {
             if(action.Kind!=EncounterActionKind.ForcedSwitch||!Party.IsSelectable(action.Slot)||action.Slot==Party.ActiveSlot)return Reject("Forced replacement is required");
-            Session.ForceSwitch(action.Slot);Session.ResolveEntryEvents067(ref _random);_participants.Add(action.Slot);Revision++;return new(true,"Forced replacement",Revision,Outcome);
+            Session.ForceSwitch(action.Slot);Session.ResolveEntryEvents(ref _random);_participants.Add(action.Slot);Revision++;return new(true,"Forced replacement",Revision,Outcome);
         }
         if(Outcome!=EncounterOutcome.Active)return Reject("Encounter is terminal");
         if (Battle.RequiredMove(true) is not null && action.Kind is not(EncounterActionKind.Move or EncounterActionKind.Interrupt))
@@ -203,7 +203,7 @@ public sealed partial class EncounterBattleSession
                 var form = action.ActivateForm ? _state.AvailableBattleForm(Battle) : null;
                 if (action.ActivateForm && form is null) return Reject("Mega Evolution is unavailable.");
                 if (_fleeOnLowPlayerHp && (uint)Battle.PlayerHp * 100 / Battle.Player.CalculateStats().Hp
-                    <= CampaignBattleRules066.FleeThreshold)
+                    <= CampaignBattleRules.FleeThreshold)
                 {
                     Session.OpponentFlee();
                     reason = Battle.LastMessage;
@@ -221,7 +221,7 @@ public sealed partial class EncounterBattleSession
             case EncounterActionKind.Switch:
                 if (!PartySwitchAllowed) return Reject("Switching is not allowed in this battle.");
                 if(action.Slot==Party.ActiveSlot||!Party.IsSelectable(action.Slot))return Reject("Illegal switch target");
-                try { Battle.ValidateVoluntarySwitch002(); }
+                try { Battle.ValidateVoluntarySwitch(); }
                 catch (InvalidOperationException ex) { return Reject(ex.Message); }
                 turn=Session.SwitchActive(action.Slot,ref _random);_participants.Add(action.Slot);reason="Switched";break;
             case EncounterActionKind.Item:
@@ -232,7 +232,7 @@ public sealed partial class EncounterBattleSession
                     if(!CaptureAllowed)return Reject(_state.CampaignServices?.Acquisition?.Pokedex is null
                         ? "This legacy save has no recorded Pokédex history; capture cannot use an invented caught count."
                         : "Capture prohibited by encounter");
-                    if (Battle.OpponentAirborne002) return Reject("Cannot throw a ball! There's no Pokémon in sight!");
+                    if (Battle.OpponentAirborne) return Reject("Cannot throw a ball! There's no Pokémon in sight!");
                     if(Party.Count>=PartyState.MaxPartySize&&!Storage.TryFindFree(out _))return Reject("Party and PC storage are full");
                     if(Party.Slots.Any(member=>member?.Personality==_opponent.Personality))return Reject("Encounter identity already exists");
                     if(Storage.Contains(_opponent.Personality))return Reject("Encounter identity already exists in PC storage");
@@ -280,7 +280,7 @@ public sealed partial class EncounterBattleSession
                     var committed=BattleItemEffects.CommitPlayerItem(action.Item,action.Slot,action.MoveSlot,Party,Inventory,
                         Battle,()=>Battle.PrepareOpponentMove(),_regionMapSection);
                     if(!committed.Applied)return Reject(committed.Reason);
-                    turn=Session.ResolveOpponentResponse(committed.OpponentMove!.Value,ref _random) with {PlayerItem002=committed.Presentation};
+                    turn=Session.ResolveOpponentResponse(committed.OpponentMove!.Value,ref _random) with {PlayerItem=committed.Presentation};
                     reason=committed.Reason;
                 }
                 break;
@@ -318,13 +318,13 @@ public sealed partial class EncounterBattleSession
         var unavailable = new List<UnavailableEncounterMove>();
         try
         {
-            foreach(int slot in SourceProgressionRules067.Recipients(Party,_participants))
+            foreach(int slot in SourceProgressionRules.Recipients(Party,_participants))
             {
                 var member = Party.Slots[slot]!;
-                var moves = SourceProgressionRules067.Learnset(member.Pokemon.Species)
+                var moves = SourceProgressionRules.Learnset(member.Pokemon.Species)
                     .ToLookup(move => BattleState.HasPrimaryHandler(move.Move));
                 var executable = moves[true].ToArray();
-                var preview = SourceProgressionRules067.Preview(member, Battle.Opponent, executable,
+                var preview = SourceProgressionRules.Preview(member, Battle.Opponent, executable,
                     sharedOnly: !_participants.Contains(slot));
                 planned.Add((slot, preview, executable));
                 string name = member.Nickname ?? SpeciesCatalog.Get(member.Pokemon.Species).Name;
@@ -345,7 +345,7 @@ public sealed partial class EncounterBattleSession
         {
             if(slot==Party.ActiveSlot)
             {
-                Battle.AwardEffort(SourceProgressionRules067.YieldFor(Battle.Opponent.Species,Party.Slots[slot]!),252);
+                Battle.AwardEffort(SourceProgressionRules.YieldFor(Battle.Opponent.Species,Party.Slots[slot]!),252);
                 var owned = Party.Slots[slot]!.Pokemon;
                 Battle.AwardExperience(preview.Member.Pokemon.Experience-owned.Experience,learnset);
                 Session.Snapshot();

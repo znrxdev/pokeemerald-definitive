@@ -14,7 +14,7 @@ public sealed class AdultEvolutionAbility110Tests
     [InlineData(1u, null, 40)]
     public void RivalryUsesKnownGenderAtThePowerBoundary(uint attacker, uint? target, ushort power)
     {
-        var input = new DamageInput(Mon((SpeciesId)267, SourceSpeciesAbilityRules110.Rivalry), Mon(SpeciesId.Zigzagoon),
+        var input = new DamageInput(Mon((SpeciesId)267, SourceSpeciesAbilityRules.Rivalry), Mon(SpeciesId.Zigzagoon),
             MoveId.Gust, Randomize: false, AttackerPersonality: attacker, DefenderPersonality: target);
         var baseline = input with { Attacker = input.Attacker with { AbilityId = 0 }, PowerOverride = power };
         Assert.Equal(DamageCalculator.Calculate(baseline), DamageCalculator.Calculate(input));
@@ -23,13 +23,13 @@ public sealed class AdultEvolutionAbility110Tests
     [Fact]
     public void SwarmActivatesAtOneThirdHpForBugMovesOnly()
     {
-        var mon = Mon((SpeciesId)267, SourceSpeciesAbilityRules110.Swarm);
+        var mon = Mon((SpeciesId)267, SourceSpeciesAbilityRules.Swarm);
         var input = new DamageInput(mon, Mon(SpeciesId.Zigzagoon), MoveId.Gust, CurrentHp: (ushort)(mon.CalculateStats().Hp / 3));
         var flying = MoveCatalog.Get(MoveId.Gust);
         var bug = flying with { Type = PokemonType.Bug };
-        Assert.Equal((ushort)60, SourceAttackModifiers067.Apply(40, bug, input));
-        Assert.Equal((ushort)40, SourceAttackModifiers067.Apply(40, bug, input with { CurrentHp = (ushort)(input.CurrentHp!.Value + 1) }));
-        Assert.Equal((ushort)40, SourceAttackModifiers067.Apply(40, flying, input));
+        Assert.Equal((ushort)60, SourceAttackModifiers.Apply(40, bug, input));
+        Assert.Equal((ushort)40, SourceAttackModifiers.Apply(40, bug, input with { CurrentHp = (ushort)(input.CurrentHp!.Value + 1) }));
+        Assert.Equal((ushort)40, SourceAttackModifiers.Apply(40, flying, input));
     }
 
     [Theory]

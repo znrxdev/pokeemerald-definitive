@@ -76,7 +76,7 @@ public partial class TackleGallery104 : Control
             var none=new ActionResult(false,false,null,null,null);
             _after=_before with{Revision=2,OpponentHp=(ushort)(_before.OpponentHp-damage)};
             turn=new(c.Actor==0?action:none,c.Actor==1?action:none,BattleStatus.AwaitingAction,
-                _after.PlayerHp,_after.OpponentHp,(11,22,33,44)){PlayerActionOrder003=[c.Actor==0]};
+                _after.PlayerHp,_after.OpponentHp,(11,22,33,44)){PlayerActionOrder=[c.Actor==0]};
         }
         _confirmed=_random.Capture();_playback.Commit(_before,_after,turn);
         _results.Add(new {Case=_name,c.Actor,c.Scenes,Fixture=c.Branch==0?"REAL_BATTLE_RULE_RESULT":"LITERAL_RULE_RESULT_FOR_PRESENTATION",

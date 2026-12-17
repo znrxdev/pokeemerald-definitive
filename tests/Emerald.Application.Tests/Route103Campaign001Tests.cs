@@ -226,7 +226,7 @@ public sealed class Route103Campaign001Tests
         foreach (string gender in new[] { "MAY", "BRENDAN" })
         {
             string id = "TRAINER_" + gender + "_ROUTE_103_" + player;
-            var team = SourceTrainerParties099.GenerateFromVerifiedLocalState(id, new Sfc32Random(0).Capture());
+            var team = SourceTrainerParties.GenerateFromVerifiedLocalState(id, new Sfc32Random(0).Capture());
             var member = team.Party.Active!;
             Assert.Single(team.Party.Slots.OfType<PartyPokemon>());
             Assert.Equal(species, (int)member.Pokemon.Species);
@@ -234,7 +234,7 @@ public sealed class Route103Campaign001Tests
             Assert.Equal(NatureId.Hardy, member.Pokemon.Nature);
             Assert.Equal(new IndividualValues(0, 0, 0, 0, 0, 0), member.Pokemon.IVs);
             Assert.Null(member.HeldItem);
-            Assert.Equal(gender == "BRENDAN" && player == "TREECKO" ? (TrainerAiFlags)11 : TrainerAiFlags.BasicTrainer, SourceTrainerParties099.CampaignAiFlags(id));
+            Assert.Equal(gender == "BRENDAN" && player == "TREECKO" ? (TrainerAiFlags)11 : TrainerAiFlags.BasicTrainer, SourceTrainerParties.CampaignAiFlags(id));
         }
     }
     [Fact]

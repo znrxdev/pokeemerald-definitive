@@ -28,7 +28,7 @@ public sealed partial class CampaignMenuSession
     public static IReadOnlyList<MoveId> EligibleReminders(PartyPokemon member)
     {
         var known=member.Moves.Select(m=>(MoveId)m.MoveId).ToHashSet();
-        var moves=SourceProgressionRules067.Learnset(member.Pokemon.Species)
+        var moves=SourceProgressionRules.Learnset(member.Pokemon.Species)
             .Where(m=>m.Level<=member.Pokemon.Level&&!known.Contains(m.Move)).Select(m=>m.Move).Distinct().ToArray();
         foreach(var move in moves)_=CampaignPokemonSummary.MoveView(move);
         return Array.AsReadOnly(moves);

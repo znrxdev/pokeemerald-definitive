@@ -1,3 +1,4 @@
+using Emerald.BattleImport;
 using Emerald.Core;
 namespace Emerald.Battle.Tests;
 
@@ -43,10 +44,10 @@ public sealed class ComposedRecoil067Tests
         var t=s.ResolveDoublesTurn([new(0,MoveId.HeatWave,1),new(1,MoveId.Withdraw,1),new(2,MoveId.Withdraw,2),new(3,MoveId.Withdraw,3)],ref r);var a=t.Actions.Single(x=>x.Actor==0).Result;
         Assert.Equal(new[]{1},a.ThawedTargets);Assert.True(a.SpreadTargets!.Single(h=>h.Target==1).Accuracy!.Value.Hit);Assert.False(a.SpreadTargets!.Single(h=>h.Target==3).Accuracy!.Value.Hit);Assert.Equal(PrimaryStatusCondition.None,t.Participants[1].Member.Status.Condition);
     }
-    private static SourceDirectMoves067.Result Import(string argument,bool optIn=true,string extra="")
+    private static DirectMoveImporter.Result Import(string argument,bool optIn=true,string extra="")
     {
         string text="[MOVE_TEST] = {\n.name = COMPOUND_STRING(\"Test\"),\n.effect = EFFECT_RECOIL,\n.power = 120,\n.type = TYPE_FIRE,\n.accuracy = 100,\n.pp = 15,\n.target = TARGET_SELECTED,\n.priority = 0,\n.category = DAMAGE_CATEGORY_PHYSICAL,\n.argument = {"+argument+"},\n.thawsUser = TRUE,\n.makesContact = TRUE,\n.additionalEffects = ADDITIONAL_EFFECTS({\n.moveEffect = MOVE_EFFECT_BURN,\n.chance = 10,\n}),\n"+extra+"\n},";
-        return SourceDirectMoves067.Import(text,"MOVE_TEST = 123,","#define B_UPDATED_MOVE_DATA GEN_LATEST\n#define B_UPDATED_MOVE_TYPES GEN_LATEST\n#define B_UPDATED_MOVE_FLAGS GEN_LATEST\n#define B_USE_FROSTBITE FALSE",new Dictionary<string,long>{{"GEN_LATEST",9},{"GEN_4",4},{"TRUE",1},{"FALSE",0}},composed:true,recoilEffects:optIn);
+        return DirectMoveImporter.Import(text,"MOVE_TEST = 123,","#define B_UPDATED_MOVE_DATA GEN_LATEST\n#define B_UPDATED_MOVE_TYPES GEN_LATEST\n#define B_UPDATED_MOVE_FLAGS GEN_LATEST\n#define B_USE_FROSTBITE FALSE",new Dictionary<string,long>{{"GEN_LATEST",9},{"GEN_4",4},{"TRUE",1},{"FALSE",0}},composed:true,recoilEffects:optIn);
     }
     [Fact] public void ImportRequiresExplicitRecoilFamilyAndSingleReviewedPercentage()
     {

@@ -20,7 +20,7 @@ public sealed class BattleFormTests
         var random = new Sfc32Random(34);
         Assert.True(battle.Player.CalculateStats().Speed < battle.Opponent.CalculateStats().Speed);
         Assert.Null(battle.TryActivateBattleForm(0, [FastForm]));
-        battle.ResolveEntryEvents067(ref random);
+        battle.ResolveEntryEvents(ref random);
         battle.PlayerAccuracyStages[AccuracyStat.Evasion] = 8;
 
         var form = Assert.IsType<BattleFormChange>(battle.TryActivateBattleForm(0, [FastForm]));
@@ -36,7 +36,7 @@ public sealed class BattleFormTests
         Assert.Equal(SpeciesId.Taillow, battle.ParticipantSnapshots()[0].FormSpecies);
 
         var turn = session.ResolveTurn(MoveId.Harden, ref random, MoveId.Harden);
-        Assert.Equal(new[] { true, false }, turn.PlayerActionOrder003);
+        Assert.Equal(new[] { true, false }, turn.PlayerActionOrder);
         Assert.Equal(baseMember.Pokemon, party.Slots[0]!.Pokemon);
         Assert.Equal(baseMember.Personality, party.Slots[0]!.Personality);
         Assert.Equal(baseMember.Nickname, party.Slots[0]!.Nickname);
@@ -55,7 +55,7 @@ public sealed class BattleFormTests
         var session = new PartyBattleSession(party, foe.Pokemon, [MoveId.Harden]);
         var battle = session.Battle;
         var random = new Sfc32Random(3);
-        battle.ResolveEntryEvents067(ref random);
+        battle.ResolveEntryEvents(ref random);
         Assert.NotNull(battle.TryActivateBattleForm(0, [FastForm]));
         Assert.Null(battle.TryActivateBattleForm(0, [FastForm]));
 
@@ -68,7 +68,7 @@ public sealed class BattleFormTests
         Assert.All(party.Slots.Where(member => member is not null), member => Assert.Equal(SpeciesId.Treecko, member!.Pokemon.Species));
         var anotherBattle = new PartyBattleSession(party, foe.Pokemon, [MoveId.Harden]);
         Assert.Equal(SpeciesId.Treecko, anotherBattle.Battle.Player.Species);
-        anotherBattle.Battle.ResolveEntryEvents067(ref random);
+        anotherBattle.Battle.ResolveEntryEvents(ref random);
         Assert.NotNull(anotherBattle.Battle.TryActivateBattleForm(0, [FastForm]));
     }
 
@@ -79,10 +79,10 @@ public sealed class BattleFormTests
         var foe = Member(2, SpeciesId.Mudkip, 25);
         var battle = new BattleState(player.Pokemon, foe.Pokemon, [MoveId.Harden], [MoveId.Harden]);
         var random = new Sfc32Random(3);
-        battle.ResolveEntryEvents067(ref random);
+        battle.ResolveEntryEvents(ref random);
         Assert.Null(battle.TryActivateBattleForm(0, [FastForm]));
         battle.SwitchPlayer(player);
-        battle.ResolveEntryEvents067(ref random);
+        battle.ResolveEntryEvents(ref random);
 
         Assert.Throws<ArgumentException>(() => battle.TryActivateBattleForm(0, [FastForm with { FormSpecies = SpeciesId.Mudkip }]));
         Assert.Equal(SpeciesId.Treecko, battle.Player.Species);
@@ -98,7 +98,7 @@ public sealed class BattleFormTests
             Member(3, SpeciesId.Treecko, 25, ItemId.MysticWater), Member(4, SpeciesId.Wingull, 25),
         ]);
         var random = new Sfc32Random(12);
-        battle.ResolveEntryEvents067(ref random);
+        battle.ResolveEntryEvents(ref random);
 
         var form = Assert.IsType<BattleFormChange>(battle.TryActivateBattleForm(0, [IntimidatingForm]));
         var targets = form.AbilityEvent!.Targets;
@@ -123,7 +123,7 @@ public sealed class BattleFormTests
         var session = new PartyBattleSession(party, foe.Pokemon, [MoveId.Harden]);
         session.Battle.SwitchOpponent(foe);
         var random = new Sfc32Random(31);
-        session.ResolveEntryEvents067(ref random);
+        session.ResolveEntryEvents(ref random);
         var prior = random.Capture();
 
         Assert.Throws<BattleFormTurnRejected>(() => session.ResolveTurn(MoveId.Bide, ref random, MoveId.Harden, rule));
@@ -158,7 +158,7 @@ public sealed class BattleFormTests
         {
             if (actor == 0) battle.SwitchPlayer(member);
             else battle.SwitchOpponent(member);
-            battle.ResolveEntryEvents067(ref random);
+            battle.ResolveEntryEvents(ref random);
         }
 
         Switch(megaActor, manectric);
@@ -168,10 +168,10 @@ public sealed class BattleFormTests
 
         var rejected = Assert.Throws<NotSupportedException>(() => megaActor == 0
             ? battle.PrepareOpponentMove(MoveId.Pursuit, manectric)
-            : battle.PreparePlayerResponse002(MoveId.Pursuit, manectric));
+            : battle.PreparePlayerResponse(MoveId.Pursuit, manectric));
         Assert.Contains("Intimidate entry", rejected.Message);
         Assert.Equal(reserve.Personality, battle.ParticipantSnapshots()[megaActor].Member.Personality);
-        Assert.False(battle.RequiresEntryEvents067);
+        Assert.False(battle.RequiresEntryEvents);
     }
 
     private static PartyPokemon Member(uint identity, SpeciesId species, byte level, ItemId? held = null,

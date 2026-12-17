@@ -33,11 +33,11 @@ public sealed class EarlyFamilyBattle111Tests
         Assert.Equal((byte)95, move.Accuracy);
         Assert.Equal((byte)15, move.Pp);
         Assert.True(move.SoundBased);
-        Assert.False(SourceContactRules067.MoveFlags(move.Id).MakesContact);
+        Assert.False(SourceContactRules.MoveFlags(move.Id).MakesContact);
         Assert.Equal("TARGET_BOTH", BattleSourceRules.Target(move.Id));
         Assert.Equal((sbyte)0, BattleSourceRules.Priority(move.Id));
         Assert.Equal(0, SourceCriticalRules.Move(move.Id).Stage);
-        Assert.Equal((byte)2, SourcePpRules067.Cost(move.Id, 46));
+        Assert.Equal((byte)2, SourcePpRules.Cost(move.Id, 46));
         Assert.True(BattleState.HasPrimaryHandler(move.Id));
     }
 
@@ -103,10 +103,10 @@ public sealed class EarlyFamilyBattle111Tests
         Assert.True(user.Pokemon.CalculateStats().Speed < foe.Pokemon.CalculateStats().Speed);
         var battle = Duel(user, foe, MoveId.Harden, MoveId.Harden);
         var random = new Sfc32Random(35);
-        var entry = battle.ResolveEntryEvents067(ref random);
+        var entry = battle.ResolveEntryEvents(ref random);
         Assert.NotNull(entry);
         Assert.Equal(faster ? 0 : 1, entry.SpeedOrder[0]);
         var turn = battle.ResolveTurn(MoveId.Harden, ref random, MoveId.Harden);
-        Assert.Equal(faster, turn.PlayerActionOrder003![0]);
+        Assert.Equal(faster, turn.PlayerActionOrder![0]);
     }
 }

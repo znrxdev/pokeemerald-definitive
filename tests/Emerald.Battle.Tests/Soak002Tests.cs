@@ -28,8 +28,8 @@ public sealed class Soak002Tests
         Assert.Equal((byte)20,move.Pp);Assert.Equal(PokemonType.Water,move.Type);
         Assert.Equal(MoveCategory.Status,move.Category);
         Assert.Equal("TARGET_SELECTED",BattleSourceRules.Target(move.Id));
-        Assert.Equal(2,SourcePpRules067.Cost(move.Id,46));
-        Assert.False(SourceContactRules067.MoveFlags(move.Id).MakesContact);
+        Assert.Equal(2,SourcePpRules.Cost(move.Id,46));
+        Assert.False(SourceContactRules.MoveFlags(move.Id).MakesContact);
     }
 
     [Theory]
@@ -165,7 +165,7 @@ public sealed class Soak002Tests
         var bound=battle.ResolveTurn(MoveId.Bind,ref random,MoveId.FocusEnergy);
         Assert.Equal(1.0,bound.Player.Damage!.Value.TypeMultiplier);
         Assert.True(Assert.Single(bound.Player.SecondaryEffects!).Applied);
-        Assert.Throws<InvalidOperationException>(()=>battle.ValidateVoluntarySwitch002(false));
+        Assert.Throws<InvalidOperationException>(()=>battle.ValidateVoluntarySwitch(false));
     }
 
     [Fact]
@@ -226,7 +226,7 @@ public sealed class Soak002Tests
     {
         var members=Enumerable.Range(1,4).Select(i=>Member((uint)i,58,[MoveId.Soak])).ToArray();
         var battle=new BattleState(members);var random=new Sfc32Random(2);
-        DoublesMoveChoice067[] moves=[new(0,MoveId.Soak,1),new(1,MoveId.Soak,2),
+        DoublesMoveChoice[] moves=[new(0,MoveId.Soak,1),new(1,MoveId.Soak,2),
             new(2,MoveId.Soak,3),new(3,MoveId.Soak,0)];
         var turn=battle.ResolveDoublesTurn(moves,ref random);
         Assert.All(turn.Actions,a=>Assert.True(a.Result.SoakApplied));

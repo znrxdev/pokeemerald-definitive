@@ -27,7 +27,7 @@ public sealed class FieldMenuSelection101Tests
     private static CampaignMenuSession WithParty(ApplicationGameState state, Func<string, bool>? flags = null)
     {
         var random = new Sfc32Random(42);
-        state.Party.Add(CampaignBattleRules066.Create(SpeciesId.Mudkip, 5, ref random)
+        state.Party.Add(CampaignBattleRules.Create(SpeciesId.Mudkip, 5, ref random)
             with { OriginalTrainerId = 123, Nickname = "MUDDY" });
         state.Party.SelectActive(0);
         return new(state, () => true, hasFlag: flags);

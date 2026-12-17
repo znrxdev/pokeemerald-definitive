@@ -50,12 +50,12 @@ public sealed class BattleMenuGrid001Tests
     public void RealWildMenuDownSelectsThirdMoveWithoutTouchingPartyPpOrRng()
     {
         var random=new Sfc32Random(17);
-        var mon=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref random) with
+        var mon=CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref random) with
         {
             Moves=new[]{MoveId.Tackle,MoveId.Growl,MoveId.WaterGun,MoveId.RockSmash}.Select(id=>new MoveState((int)id,MoveCatalog.Get(id).Pp,MoveCatalog.Get(id).Pp)).ToArray()
         };
         var state=new ApplicationGameState(new([mon]),random.Capture());state.Party.SelectActive(0);
-        var foe=CampaignBattleRules066.Create(SpeciesId.Zigzagoon,2,ref random);
+        var foe=CampaignBattleRules.Create(SpeciesId.Zigzagoon,2,ref random);
         var encounter=new EncounterBattleSession("grid-input",state,foe,new(0,0));var menu=new EncounterBattleMenu(encounter);
         string before=JsonSerializer.Serialize(state.Party.Snapshot());var rng=state.RandomState;
         void Press(CampaignBattleCommand c){var v=menu.Snapshot;Assert.True(menu.Handle(v.ExecutionId,v.Revision,c));}

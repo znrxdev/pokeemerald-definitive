@@ -82,11 +82,11 @@ public sealed class BattlePartyMenu005Tests
     public void WildMenuSubmitsOneRealSwitchOnlyAfterTheNativeActionIsConfirmed()
     {
         var random=new Sfc32Random(17);
-        var lead=CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref random);
-        var reserve=CampaignBattleRules066.Create(SpeciesId.Treecko,5,ref random);
+        var lead=CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref random);
+        var reserve=CampaignBattleRules.Create(SpeciesId.Treecko,5,ref random);
         var party=new PartyState();party.Add(lead);party.Add(reserve);party.SelectActive(0);
         var state=new ApplicationGameState(party,new Sfc32Random(12).Capture());
-        var enemy=SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Wurmple,2,ref random);
+        var enemy=SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Wurmple,2,ref random);
         var battle=new EncounterBattleSession("native-party",state,enemy,new(0,0));
         var menu=new EncounterBattleMenu(battle);
         void Press(CampaignBattleCommand command)=>Assert.True(menu.Handle(menu.Snapshot.ExecutionId,menu.Snapshot.Revision,command));

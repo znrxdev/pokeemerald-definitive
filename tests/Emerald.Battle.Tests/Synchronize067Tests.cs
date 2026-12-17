@@ -69,7 +69,7 @@ public sealed class Synchronize067Tests
             var s=Single(Mon(1,MoveId.SleepPowder),Mon(2,ability:28,species:SpeciesId.Mudkip));var rng=new Sfc32Random(seed);var t=s.ResolveTurn(MoveId.SleepPowder,ref rng,MoveId.Withdraw);if(t.Player.StatusEffect?.Applied!=true)continue;Assert.Null(t.Player.SynchronizeReactions);Assert.Equal(PrimaryStatusCondition.None,s.PlayerStatus.Condition);Assert.Equal(PrimaryStatusCondition.Sleep,s.OpponentStatus.Condition);asleep=true;break;
         }
         Assert.True(asleep);
-        var field=Single(Mon(1,MoveId.ToxicSpikes),Mon(2,species:SpeciesId.Mudkip));var random=new Sfc32Random(40);field.ResolveTurn(MoveId.ToxicSpikes,ref random,MoveId.Withdraw);field.SwitchOpponent(Mon(3,ability:28,species:SpeciesId.Mudkip));var before=random.Capture();field.ResolveEntryEvents067(ref random);Assert.Equal(PrimaryStatusCondition.Poison,field.OpponentStatus.Condition);Assert.Equal(PrimaryStatusCondition.None,field.PlayerStatus.Condition);Assert.Equal(before,random.Capture());
+        var field=Single(Mon(1,MoveId.ToxicSpikes),Mon(2,species:SpeciesId.Mudkip));var random=new Sfc32Random(40);field.ResolveTurn(MoveId.ToxicSpikes,ref random,MoveId.Withdraw);field.SwitchOpponent(Mon(3,ability:28,species:SpeciesId.Mudkip));var before=random.Capture();field.ResolveEntryEvents(ref random);Assert.Equal(PrimaryStatusCondition.Poison,field.OpponentStatus.Condition);Assert.Equal(PrimaryStatusCondition.None,field.PlayerStatus.Condition);Assert.Equal(before,random.Capture());
     }
     [Fact] public void ProtectivePadsPreventContactApplicationAndThereforeReflection()
     {

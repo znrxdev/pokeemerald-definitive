@@ -65,7 +65,7 @@ public sealed class SourceBouncePresentation002Tests
             {PlayerIdentity=1,OpponentIdentity=2,PlayerName="Mudkip",OpponentName="Treecko"};
         var after=before with{OpponentHp=69};
         var turn=new TurnResult(new(true,true,MoveId.Bounce,new(10,100,false,1,(1,2,3,4)),null,
-            TwoTurn002:new(false,true)),new(false,false,null,null,null),BattleStatus.AwaitingAction,79,69,(1,2,3,4));
+            TwoTurn:new(false,true)),new(false,false,null,null,null),BattleStatus.AwaitingAction,79,69,(1,2,3,4));
         var visual=new BattleVisualPlayback();visual.Observe(before,false);visual.CompleteForTest();
         visual.Commit(before,after,turn);
         var kinds=visual.Pending.Select(c=>c.Kind).ToArray();

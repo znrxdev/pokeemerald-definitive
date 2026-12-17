@@ -31,8 +31,8 @@ public sealed class WaterPulse002Tests
         Assert.Equal(PokemonType.Water, move.Type);
         Assert.Equal(MoveCategory.Special, move.Category);
         Assert.False(move.SoundBased);
-        Assert.False(SourceContactRules067.MoveFlags(move.Id).MakesContact);
-        Assert.Equal((byte)2, SourcePpRules067.Cost(move.Id, 46));
+        Assert.False(SourceContactRules.MoveFlags(move.Id).MakesContact);
+        Assert.Equal((byte)2, SourcePpRules.Cost(move.Id, 46));
         Assert.Equal("TARGET_SELECTED", BattleSourceRules.Target(move.Id));
         Assert.Equal(0, BattleSourceRules.Priority(move.Id));
         var effect = Assert.Single(move.SecondaryEffects!);
@@ -57,7 +57,7 @@ public sealed class WaterPulse002Tests
         Assert.Equal((ushort)(51 - damage), turn.OpponentHp);
         Assert.Equal((byte)19, battle.PlayerPp[MoveId.WaterPulse]);
         Assert.Equal((byte)39, battle.OpponentPp[MoveId.Withdraw]);
-        Assert.Equal(new[] { false, true }, turn.PlayerActionOrder003);
+        Assert.Equal(new[] { false, true }, turn.PlayerActionOrder);
         var effect = Assert.Single(turn.Player.SecondaryEffects!);
         Assert.Equal(bucket, effect.Roll);
         Assert.Equal(duration > 0, effect.Applied);
@@ -113,7 +113,7 @@ public sealed class WaterPulse002Tests
     [InlineData(MoveId.OriginPulse, 165)]
     [InlineData(MoveId.WaterGun, 40)]
     public void MegaLauncherUsesExistingPulseFlagsAndRoundsHalfDown(MoveId move, ushort power) =>
-        Assert.Equal(power, SourcePowerRules067.Apply(MoveCatalog.Get(move), 178).Power);
+        Assert.Equal(power, SourcePowerRules.Apply(MoveCatalog.Get(move), 178).Power);
 
     [Fact]
     public void UnreviewedSheerForceCompositionRejectsBeforeTurnCommit()

@@ -53,7 +53,7 @@ public sealed class ActiveCapture067Tests
     [Fact]
     public void RunAwayAndForbiddenEscapeHaveNoRandomDraws()
     {
-        var battle=new BattleState(Mon(SpeciesId.Nosepass,5,(byte)BattleConfiguration067.Ability("ABILITY_RUN_AWAY")),Mon(SpeciesId.Zigzagoon,100),[MoveId.Tackle]);
+        var battle=new BattleState(Mon(SpeciesId.Nosepass,5,(byte)BattleConfiguration.Ability("ABILITY_RUN_AWAY")),Mon(SpeciesId.Zigzagoon,100),[MoveId.Tackle]);
         var rng=new Sfc32Random(67);var before=rng.Capture();
         var prohibited=EscapeMechanics.Attempt(battle,0,false,ref rng);Assert.False(prohibited.Success);Assert.False(prohibited.ConsumedTurn);
         var allowed=EscapeMechanics.Attempt(battle,0,true,ref rng);Assert.True(allowed.Success);Assert.Equal(0,allowed.Attempts);Assert.Equal(before,rng.Capture());

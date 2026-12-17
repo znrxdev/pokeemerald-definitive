@@ -39,7 +39,7 @@ public partial class TraversalHost
             {
                 var identity = _session.GameState.PlayerIdentity!;
                 var fixtureRandom = new Sfc32Random(984);
-                var member = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Zigzagoon, 4, ref fixtureRandom) with
+                var member = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Zigzagoon, 4, ref fixtureRandom) with
                 {
                     OriginalTrainerId = identity.OriginalTrainerId,
                     Origin005 = _session.Party.Active!.Origin005! with { MetLevel = 4, ShinyModifier = false }

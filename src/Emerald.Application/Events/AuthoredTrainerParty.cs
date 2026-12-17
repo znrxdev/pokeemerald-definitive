@@ -27,7 +27,7 @@ internal static class AuthoredTrainerParty
         var data = SpeciesCatalog.Get(species);
         ushort ability = member.Ability ?? checked((ushort)data.Abilities[0]);
         var moves = member.Moves is { } selected ? selected.Select(move => (MoveId)move) :
-            SourceProgressionRules067.InitialMoves(species, member.Level);
+            SourceProgressionRules.InitialMoves(species, member.Level);
         var pokemon = new PersistentPokemon(species, member.Level, ExperienceTables.For(data.GrowthRate, member.Level),
             NatureId.Hardy, new(), new(), ability);
         return PartyPokemon.Create((uint)((slot + 1) * 25), pokemon, moves.Select(move =>

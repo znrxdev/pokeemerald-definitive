@@ -4,7 +4,7 @@ public sealed class RecklessPower067Tests
 {
     private static PersistentPokemon Mon(SpeciesId species,ushort ability)=>new(species,30,ExperienceTables.For(SpeciesCatalog.Get(species).GrowthRate,30),NatureId.Hardy,IndividualValues.Max,new(),ability);
     [Theory][InlineData(11,13)][InlineData(13,16)][InlineData(90,108)][InlineData(130,156)]
-    public void NativeFixedPointPowerUsesNearestHalfDown(ushort power,ushort expected)=>Assert.Equal(expected,SourcePowerRules067.BoostPower(power));
+    public void NativeFixedPointPowerUsesNearestHalfDown(ushort power,ushort expected)=>Assert.Equal(expected,SourcePowerRules.BoostPower(power));
     [Fact] public void UnrelatedEffectAndItsCatalogPowerAreUnchangedInBothDamageEntryPoints()
     {
         var defender=Mon(SpeciesId.Mudkip,0);var original=new DamageInput(Mon(SpeciesId.Treecko,0),defender,MoveId.Tackle,Randomize:false);var reckless=original with{Attacker=Mon(SpeciesId.Treecko,120)};

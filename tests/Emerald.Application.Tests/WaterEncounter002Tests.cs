@@ -21,7 +21,7 @@ public sealed class WaterEncounter002Tests
     private static PartyPokemon Lead()
     {
         var random=new Sfc32Random(1);
-        return CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref random);
+        return CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref random);
     }
     public static IEnumerable<object[]> Vectors()
     {
@@ -102,15 +102,15 @@ public sealed class WaterEncounter002Tests
         {
             var random=new Sfc32Random((uint)(species*100+level));
             var before=random.Capture();
-            var moves=SourceProgressionRules067.Learnset((SpeciesId)species).Where(m=>m.Level<=level)
+            var moves=SourceProgressionRules.Learnset((SpeciesId)species).Where(m=>m.Level<=level)
                 .Select(m=>(int)m.Move).Distinct().TakeLast(4).ToArray();
             if(moves.Any(PendingMechanics.Contains))
             {
-                Assert.Throws<NotSupportedException>(()=>SourceProgressionRules067.CreateOrdinaryWild((SpeciesId)species,level,ref random));
+                Assert.Throws<NotSupportedException>(()=>SourceProgressionRules.CreateOrdinaryWild((SpeciesId)species,level,ref random));
                 Assert.Equal(before,random.Capture());
                 continue;
             }
-            var member=SourceProgressionRules067.CreateOrdinaryWild((SpeciesId)species,level,ref random);
+            var member=SourceProgressionRules.CreateOrdinaryWild((SpeciesId)species,level,ref random);
             Assert.InRange(member.Moves.Count,1,4);
             var owner=ApplicationGameState.Empty(20);
             owner.Party.SetSlot(0,Lead());owner.Party.SelectActive(0);

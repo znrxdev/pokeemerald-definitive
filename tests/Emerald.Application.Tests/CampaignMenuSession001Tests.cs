@@ -10,7 +10,7 @@ public sealed class CampaignMenuSession001Tests
     private static ApplicationGameState State(bool mon=true)
     {
         var r=new Sfc32Random(1);var party=new PartyState();
-        if(mon){party.Add(CampaignBattleRules066.Create(SpeciesId.Mudkip,5,ref r) with{OriginalTrainerId=123,Nickname="MUDDY"});party.SelectActive(0);}
+        if(mon){party.Add(CampaignBattleRules.Create(SpeciesId.Mudkip,5,ref r) with{OriginalTrainerId=123,Nickname="MUDDY"});party.SelectActive(0);}
         return new(party,r.Capture(),new(3000),InventoryState.CreateSourcePockets());
     }
     private static void Press(CampaignMenuSession m,CampaignMenuCommand key)=>Assert.True(m.Handle(m.Snapshot.Revision,key));
@@ -141,7 +141,7 @@ public sealed class CampaignMenuSession001Tests
         Assert.Equal(before, state.RandomState);
 
         state.Party.UpdateSlot(1, _ => injured);
-        var opponent = SourceProgressionRules067.CreateOrdinaryWild(SpeciesId.Wurmple, 2, ref random);
+        var opponent = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Wurmple, 2, ref random);
         var battle = new EncounterBattleSession("oldale-medicine", state, opponent, new(0,0));
         var wild = new EncounterBattleMenu(battle);
         void Command(CampaignBattleCommand command) => Assert.True(wild.Handle(battle.Id, wild.Snapshot.Revision, command));
@@ -271,7 +271,7 @@ public sealed class CampaignMenuSession001Tests
     {
         var state = State();
         var rng = new Sfc32Random(2);
-        var other = CampaignBattleRules066.Create(SpeciesId.Treecko, 5, ref rng);
+        var other = CampaignBattleRules.Create(SpeciesId.Treecko, 5, ref rng);
         state.Party.Add(other);
         Assert.True(state.Inventory.TryAdd(ItemId.Potion, 1));
         Assert.True(state.Inventory.TryAdd(ItemId.Antidote, 1));

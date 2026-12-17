@@ -60,7 +60,7 @@ public sealed class SwitchAbilities002Tests
         battle.PlayerVolatile,
         battle.OpponentVolatile,
         battle.Status,
-        battle.HpItemEvents097,
+        battle.HpItemEvents,
     });
 
     public static IEnumerable<object[]> TrappingCases()
@@ -96,8 +96,8 @@ public sealed class SwitchAbilities002Tests
         var subject = Member(101, ability, species, item: rawItem == 0 ? null : (ItemId)rawItem);
         var battle = Battle(subject, Member(202, foeAbility), player);
         var before = State(battle);
-        if (trapped) Assert.Throws<InvalidOperationException>(() => battle.ValidateVoluntarySwitch002(player));
-        else battle.ValidateVoluntarySwitch002(player);
+        if (trapped) Assert.Throws<InvalidOperationException>(() => battle.ValidateVoluntarySwitch(player));
+        else battle.ValidateVoluntarySwitch(player);
         Assert.Equal(before, State(battle));
     }
 
@@ -109,9 +109,9 @@ public sealed class SwitchAbilities002Tests
         var battle = Battle(Member(101, 30, hp: 20, condition: PrimaryStatusCondition.Burn),
             Member(202, 256), player);
         var before = State(battle);
-        Assert.Throws<NotSupportedException>(() => battle.ValidateVoluntarySwitch002(player));
+        Assert.Throws<NotSupportedException>(() => battle.ValidateVoluntarySwitch(player));
         Assert.Equal(before, State(battle));
-        Assert.Throws<NotSupportedException>(() => battle.ApplySwitchOut002(player));
+        Assert.Throws<NotSupportedException>(() => battle.ApplySwitchOut(player));
         Assert.Equal(before, State(battle));
     }
 
@@ -126,7 +126,7 @@ public sealed class SwitchAbilities002Tests
     {
         var battle = Battle(Member(101, item: (ItemId)item), Member(202, 71), player);
         string before = State(battle);
-        Assert.Throws<NotSupportedException>(() => battle.ValidateVoluntarySwitch002(player));
+        Assert.Throws<NotSupportedException>(() => battle.ValidateVoluntarySwitch(player));
         Assert.Equal(before, State(battle));
     }
 
@@ -144,7 +144,7 @@ public sealed class SwitchAbilities002Tests
             var random = new Sfc32Random(19);
             var randomBefore = random.Capture();
 
-            battle.ApplySwitchOut002(player);
+            battle.ApplySwitchOut(player);
 
             var actual = battle.ParticipantSnapshots()[player ? 0 : 1].Member;
             Assert.Equal(PersistentStatus.Healthy, actual.Status);
@@ -172,13 +172,13 @@ public sealed class SwitchAbilities002Tests
             if (trainer)
             {
                 var session = Trainer(party, Member(303));
-                session.PrepareEntryEvents109(ref random);
+                session.PrepareEntryEvents(ref random);
                 session.SwitchPlayer(1, ref random);
             }
             else
             {
                 var session = new PartyBattleSession(party, Member(303).Pokemon, [MoveId.Withdraw]);
-                session.ResolveEntryEvents067(ref random);
+                session.ResolveEntryEvents(ref random);
                 session.SwitchActive(1, ref random);
             }
             Assert.Equal(PersistentStatus.Healthy, party.Slots[0]!.Status);
@@ -209,13 +209,13 @@ public sealed class SwitchAbilities002Tests
         if (trainer)
         {
             var session = Trainer(party, Member(303));
-            session.PrepareEntryEvents109(ref random);
+            session.PrepareEntryEvents(ref random);
             session.SwitchPlayer(1, ref random);
         }
         else
         {
             var session = new PartyBattleSession(party, Member(303).Pokemon, [MoveId.Withdraw]);
-            session.ResolveEntryEvents067(ref random);
+            session.ResolveEntryEvents(ref random);
             session.SwitchActive(1, ref random);
         }
         Assert.Equal(expected, party.Slots[0]!.CurrentHp);
@@ -237,7 +237,7 @@ public sealed class SwitchAbilities002Tests
         if (trainer)
         {
             var session = Trainer(party, foe);
-            session.PrepareEntryEvents109(ref random);
+            session.PrepareEntryEvents(ref random);
             session.ResolveTurn(MoveId.Withdraw, ref random);
             Assert.Equal(TrainerBattlePhase.AwaitingForcedPlayerSwitch, session.Phase);
             session.ForceSwitchPlayer(1);
@@ -245,7 +245,7 @@ public sealed class SwitchAbilities002Tests
         else
         {
             var session = new PartyBattleSession(party, foe.Pokemon, [MoveId.QuickAttack]);
-            session.ResolveEntryEvents067(ref random);
+            session.ResolveEntryEvents(ref random);
             session.ResolveTurn(MoveId.Withdraw, ref random, MoveId.QuickAttack);
             Assert.Equal(PartyBattlePhase.AwaitingForcedSwitch, session.Phase);
             session.ForceSwitch(1);

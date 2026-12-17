@@ -7,7 +7,7 @@ public sealed class SimultaneousTrainer067Tests
     private static TrainerBattleSession Setup(bool playerReserve,bool trainerReserve)
     {
         var party=new PartyState(playerReserve?[Mon(1),Mon(2)]:[Mon(1)]);party.SelectActive(0);
-        var projection=SourceTrainerRick067.GenerateFromVerifiedLocalState(new Sfc32Random(0x6728).Capture());
+        var projection=SourceTrainerRick.GenerateFromVerifiedLocalState(new Sfc32Random(0x6728).Capture());
         if(!trainerReserve)projection.Party.UpdateSlot(1,m=>m with{CurrentHp=0});
         var session=new TrainerBattleSession(party,projection,new FirstAvailableDamagingMovePolicy());
         session.Battle.SwitchPlayer(party.Active! with{CurrentHp=1,Moves=[new((int)MoveId.Tackle,0,35)]});
@@ -35,7 +35,7 @@ public sealed class SimultaneousTrainer067Tests
         var after=random.Capture();var pp=session.PlayerParty.Slots[1]!.Moves[0].CurrentPp;
         Assert.Throws<InvalidOperationException>(()=>session.ForceSwitchPlayer(0));Assert.Equal(0,session.TrainerActiveSlot);
         session.ForceSwitchPlayer(1);
-        Assert.Equal(new[]{0,1},session.SentOutTrainerSlots112);
+        Assert.Equal(new[]{0,1},session.SentOutTrainerSlots);
         Assert.Equal(TrainerBattlePhase.Active,session.Phase);Assert.Equal(BattleStatus.AwaitingAction,session.Battle.Status);
         Assert.Equal(1,session.PlayerActiveSlot);Assert.Equal(1,session.TrainerActiveSlot);Assert.Equal(after,random.Capture());
         Assert.Equal(pp,session.Battle.PlayerPp[MoveId.Tackle]);Assert.True(session.PlayerParty.Slots[0]!.IsFainted);Assert.True(session.TrainerParty.Slots[0]!.IsFainted);

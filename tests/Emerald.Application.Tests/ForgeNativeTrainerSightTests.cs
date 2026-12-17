@@ -119,7 +119,7 @@ public sealed class ForgeNativeTrainerSightTests
         {
             Assert.Equal(SpeciesId.Nincada, member.Pokemon.Species);
             Assert.Equal(6, member.Pokemon.Level);
-            Assert.Equal(SourceSpeciesAbilityRules110.CompoundEyes, member.Pokemon.AbilityId);
+            Assert.Equal(SourceSpeciesAbilityRules.CompoundEyes, member.Pokemon.AbilityId);
             Assert.Equal(new[] { MoveId.SandAttack, MoveId.Scratch, MoveId.Harden },
                 member.Moves.Select(move => (MoveId)move.MoveId));
         });
@@ -130,7 +130,7 @@ public sealed class ForgeNativeTrainerSightTests
             Assert.NotNull(events.SubmitTrainerMove(events.Snapshot.ExecutionId!, MoveId.Ember));
 
         Assert.Equal(TrainerCampaignPhase.DefeatText, events.TrainerBattles!.Phase);
-        Assert.Equal(new[] { 0, 1 }, battle.SentOutTrainerSlots112);
+        Assert.Equal(new[] { 0, 1 }, battle.SentOutTrainerSlots);
         Assert.Equal(2, battle.ExperienceAwardedByTrainerSlot.Count);
         Assert.Equal(2, session.Party.Active!.Pokemon.EVs.Defense);
         FinishMessage(session);

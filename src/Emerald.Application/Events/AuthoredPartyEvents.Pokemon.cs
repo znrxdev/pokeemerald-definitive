@@ -64,7 +64,7 @@ internal static class PartyAcquisition
         PartyPokemon member;
         do
         {
-            member = SourceProgressionRules067.CreateOrdinaryWild(species, level, ref random);
+            member = SourceProgressionRules.CreateOrdinaryWild(species, level, ref random);
         }
         while (state.Party.Slots.Any(other => other?.Personality == member.Personality) ||
             storage?.Contains(member.Personality) == true);

@@ -7,7 +7,7 @@ Abre [PokemonEmeraldDefinitive.slnx](../../PokemonEmeraldDefinitive.slnx) en Vis
 | Controles, ventana, cámara y animación | `Emerald.Godot` |
 | Quién tiene el control durante un paso, una conversación o un combate | [Emerald.Application](application-audit.md) |
 | Si se puede ocupar una casilla y qué hace un evento | [Emerald.World](world-audit.md) |
-| En qué orden se ejecutan las acciones de combate y qué efecto tienen | `Emerald.Battle` |
+| En qué orden se ejecutan las acciones de combate y qué efecto tienen | [Emerald.Battle y determinismo](battle-audit.md) |
 | Reglas de Pokémon, equipo, objetos y RNG | [Emerald.Core](core-audit.md) y [recursos de datos](core-data.md) |
 | Cómo se describe y valida contenido nativo | `Emerald.Content` |
 | Edición de proyectos y construcción de paquetes | `Emerald.Forge.Core`, `Emerald.Forge.Studio` y `tools/Emerald.Forge.Cli` |

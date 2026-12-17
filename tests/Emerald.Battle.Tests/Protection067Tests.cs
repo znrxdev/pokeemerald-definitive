@@ -23,7 +23,7 @@ public sealed class Protection067Tests
         var s=Single(Mon(1,MoveId.Protect),Mon(2,MoveId.Detect,species:SpeciesId.Treecko));var r=new Sfc32Random(1);var t=s.ResolveTurn(MoveId.Protect,ref r,MoveId.Detect);Assert.True(t.Opponent.Protection!.Success);Assert.False(t.Player.Protection!.Success);Assert.Equal("LastToMove",t.Player.Protection.Reason);Assert.Null(t.Player.Protection.Sample);Assert.Equal(9,s.PlayerPp[MoveId.Protect]);Assert.Equal(0,s.PlayerVolatile.ConsecutiveProtectUses);
     }
     [Fact] public void ChanceDenominatorsClampAfterThirdConsecutiveSuccess()
-    {Assert.Equal(new[]{1,3,9,27,27},new byte[]{0,1,2,3,255}.Select(SourceProtectionRules067.Denominator));}
+    {Assert.Equal(new[]{1,3,9,27,27},new byte[]{0,1,2,3,255}.Select(SourceProtectionRules.Denominator));}
     [Fact] public void ProtectionExpiresAndNewEnemyAttackUsesTheNormalDamagePath()
     {
         var s=Single(Mon(1,MoveId.Protect,species:SpeciesId.Treecko,second:MoveId.Withdraw),Mon(2,MoveId.Tackle));var r=new Sfc32Random(1);s.ResolveTurn(MoveId.Protect,ref r,MoveId.Tackle);var t=s.ResolveTurn(MoveId.Withdraw,ref r,MoveId.Tackle);Assert.False(t.Opponent.BlockedByProtection);Assert.NotNull(t.Opponent.Damage);Assert.True(s.PlayerHp<73);Assert.Equal(0,s.PlayerVolatile.ConsecutiveProtectUses);
@@ -43,7 +43,7 @@ public sealed class Protection067Tests
     }
     [Fact] public void ProtectionStopsOnlyOneGroupStatTargetAndIgnoreFlagRetainsItsSourceMeaning()
     {
-        var s=new BattleState(new[]{Mon(1,MoveId.Protect,species:SpeciesId.Treecko),Mon(2,MoveId.Growl),Mon(3),Mon(4)});var r=new Sfc32Random(1);var t=s.ResolveDoublesTurn([new(0,MoveId.Protect,0),new(1,MoveId.Growl,0),new(2,MoveId.Withdraw,2),new(3,MoveId.Withdraw,3)],ref r);var a=t.Actions.Single(a=>a.Actor==1).Result;Assert.True(a.PrimaryStatTargets!.Single(h=>h.Target==0).Protected);Assert.Equal(6,t.Participants[0].Stages[Stat.Attack]);Assert.Equal(5,t.Participants[2].Stages[Stat.Attack]);Assert.True(SourceProtectionRules067.Ignores(MoveId.Howl));
+        var s=new BattleState(new[]{Mon(1,MoveId.Protect,species:SpeciesId.Treecko),Mon(2,MoveId.Growl),Mon(3),Mon(4)});var r=new Sfc32Random(1);var t=s.ResolveDoublesTurn([new(0,MoveId.Protect,0),new(1,MoveId.Growl,0),new(2,MoveId.Withdraw,2),new(3,MoveId.Withdraw,3)],ref r);var a=t.Actions.Single(a=>a.Actor==1).Result;Assert.True(a.PrimaryStatTargets!.Single(h=>h.Target==0).Protected);Assert.Equal(6,t.Participants[0].Stages[Stat.Attack]);Assert.Equal(5,t.Participants[2].Stages[Stat.Attack]);Assert.True(SourceProtectionRules.Ignores(MoveId.Howl));
     }
     [Theory][InlineData(MoveId.Growl)][InlineData(MoveId.Swift)]
     public void BothProtectedRecipientsExposeFailedGroupActionWithoutInventingAccuracy(MoveId move)

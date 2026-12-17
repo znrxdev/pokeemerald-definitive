@@ -156,7 +156,7 @@ public partial class TraversalHost
 
         var candidate = source.LatestTurn;
         TurnResult? turn = Nullable.Equals(previousTurn, candidate) ? null : candidate;
-        bool statItem = turn?.PlayerItem002?.StatChange is not null;
+        bool statItem = turn?.PlayerItem?.StatChange is not null;
         bool resolved = random != _session.GameState.RandomState || statItem || turn?.PlayerFormChange is not null;
         if (before.BattleBag is { Page: "BattleBagAction" } && statItem)
             _sourceSounds005?.PlayCaptureCue006("SE_SELECT");

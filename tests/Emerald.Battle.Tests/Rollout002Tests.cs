@@ -55,7 +55,7 @@ public sealed class Rollout002Tests
         for (int i=0; i<powers.Length; i++)
         {
             var turn = battle.ResolveTurn(MoveId.Rollout, ref random, MoveId.FocusEnergy);
-            Assert.Equal(new RolloutAction067((byte)(i+1), powers[i], i<4), turn.Player.Rollout);
+            Assert.Equal(new RolloutAction((byte)(i+1), powers[i], i<4), turn.Player.Rollout);
             Assert.Equal(damage[i], turn.Player.Damage!.Value.Damage);
             opponentHp -= (ushort)damage[i];
             Assert.Equal(opponentHp, turn.OpponentHp);
@@ -79,14 +79,14 @@ public sealed class Rollout002Tests
         Assert.Equal(SecondaryEffectFailure.StageAtLimit, Assert.Single(curl.Player.SecondaryEffects!).Failure);
         Assert.Equal((byte)39, battle.PlayerPp[MoveId.DefenseCurl]);
         var opening = battle.ResolveTurn(MoveId.Rollout, ref random, MoveId.FocusEnergy);
-        Assert.Equal(new RolloutAction067(1,60,true), opening.Player.Rollout);
+        Assert.Equal(new RolloutAction(1,60,true), opening.Player.Rollout);
         var blocked = battle.ResolveTurn(MoveId.Rollout, ref random, MoveId.Protect);
         Assert.True(blocked.Player.BlockedByProtection);
-        Assert.Equal(new RolloutAction067(2,120,false), blocked.Player.Rollout);
+        Assert.Equal(new RolloutAction(2,120,false), blocked.Player.Rollout);
         Assert.Equal((byte)19, battle.PlayerPp[MoveId.Rollout]);
 
         battle.SwitchPlayer(Member(3, SpeciesId.Zigzagoon, 12, [MoveId.Rollout], ability:99));
-        Assert.Equal(new RolloutAction067(1,30,true),
+        Assert.Equal(new RolloutAction(1,30,true),
             battle.ResolveTurn(MoveId.Rollout, ref random, MoveId.FocusEnergy).Player.Rollout);
     }
 
@@ -103,7 +103,7 @@ public sealed class Rollout002Tests
         Assert.False(battle.CanSelectMove(MoveId.Tackle, false));
         var continued = battle.ResolveTurn(MoveId.FocusEnergy, ref random);
         Assert.Equal(MoveId.Rollout, continued.Opponent.Move);
-        Assert.Equal(new RolloutAction067(2,60,true), continued.Opponent.Rollout);
+        Assert.Equal(new RolloutAction(2,60,true), continued.Opponent.Rollout);
         Assert.Equal((byte)0, battle.OpponentPp[MoveId.Rollout]);
     }
 
@@ -126,7 +126,7 @@ public sealed class Rollout002Tests
         Assert.False(EscapeMechanics.Attempt(battle, 0, true, ref random).ConsumedTurn);
         Assert.Equal(before, random.Capture());
         Assert.Equal(next.MaxHp, battle.OpponentHp);
-        Assert.Equal(new RolloutAction067(2,60,true),
+        Assert.Equal(new RolloutAction(2,60,true),
             battle.ResolveTurn(MoveId.Rollout, ref random, MoveId.FocusEnergy).Player.Rollout);
     }
 
@@ -139,7 +139,7 @@ public sealed class Rollout002Tests
         var random = new Sfc32Random(25);
         var turn = battle.ResolveTurn(MoveId.Rollout, ref random, MoveId.FocusEnergy);
         Assert.False(turn.Player.Hit);
-        Assert.Equal(new RolloutAction067(1,30,false), turn.Player.Rollout);
+        Assert.Equal(new RolloutAction(1,30,false), turn.Player.Rollout);
         Assert.Equal((byte)19, battle.PlayerPp[MoveId.Rollout]);
         Assert.Null(battle.RequiredMove(true));
         Assert.Equal(new Sfc32State(2854648258,3300063949,2965174493,22,1),random.Capture());

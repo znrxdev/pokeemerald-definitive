@@ -17,7 +17,7 @@ public sealed class Recovery067Tests
     }
     [Fact] public void RecoveryDoesNotCurePoisonAndResidualFollowsHealing()
     {
-        Assert.Equal((ushort)1,SourceRecoveryRules067.Amount(1));
+        Assert.Equal((ushort)1,SourceRecoveryRules.Amount(1));
         var user=Mon(1,MoveId.Recover,1) with{Status=new(PrimaryStatusCondition.Poison)};var s=Single(user,Mon(2));var rng=new Sfc32Random(1);s.UseMove(MoveId.Recover,rng);Assert.Equal(28,s.PlayerHp);Assert.Equal(PrimaryStatusCondition.Poison,s.PlayerStatus.Condition);Assert.Equal(4,s.PlayerPp[MoveId.Recover]);
     }
 
@@ -46,7 +46,7 @@ public sealed class Recovery067Tests
         var turn = battle.ResolveTurn(MoveId.HealPulse, ref random, MoveId.Withdraw);
         Assert.Equal(before < after, turn.Player.Hit);
         Assert.Null(turn.Player.Accuracy);
-        Assert.Equal(new MoveRecovery067(1, before, after, requested, (ushort)(after - before),
+        Assert.Equal(new MoveRecovery(1, before, after, requested, (ushort)(after - before),
             before == after ? "AlreadyAtFullHp" : "Recovered"), turn.Player.Recovery);
     }
 
@@ -74,7 +74,7 @@ public sealed class Recovery067Tests
         if (protect)
             Assert.Null(action.Recovery);
         else
-            Assert.Equal(new MoveRecovery067(target, 1, 38, 37, 37, "Recovered"), action.Recovery);
+            Assert.Equal(new MoveRecovery(target, 1, 38, 37, 37, "Recovered"), action.Recovery);
     }
 
     [Fact]
@@ -101,8 +101,8 @@ public sealed class Recovery067Tests
         var wetRng = new Sfc32Random(17);
         var suppressedRng = new Sfc32Random(17);
 
-        Assert.True(wet.ResolveEntryEvents067(ref wetRng)!.Events.Single().RainStarted);
-        Assert.True(protectedFromWeather.ResolveEntryEvents067(ref suppressedRng)!.Events.Single().RainStarted);
+        Assert.True(wet.ResolveEntryEvents(ref wetRng)!.Events.Single().RainStarted);
+        Assert.True(protectedFromWeather.ResolveEntryEvents(ref suppressedRng)!.Events.Single().RainStarted);
         dry.UseMove(move, dryRng);
         wet.UseMove(move, wetRng);
         protectedFromWeather.UseMove(move, suppressedRng);
@@ -114,7 +114,7 @@ public sealed class Recovery067Tests
     }
     [Fact] public void DoublesRecoveryOwnsItsSelectedSelfAndReportsActualDelta()
     {
-        var s=new BattleState(new[]{Mon(1),Mon(2),Mon(3,MoveId.Recover,1),Mon(4)});Assert.Equal(new[]{2},s.LegalDoublesTargets(2,MoveId.Recover));var rng=new Sfc32Random(1);var t=s.ResolveDoublesTurn([new(0,MoveId.Withdraw,0),new(1,MoveId.Withdraw,1),new(2,MoveId.Recover,2),new(3,MoveId.Withdraw,3)],ref rng);var action=t.Actions.Single(a=>a.Actor==2).Result;Assert.Equal(new MoveRecovery067(2,1,37,36,36,"Recovered"),action.Recovery);Assert.Equal(37,t.Participants[2].Member.CurrentHp);Assert.Equal(73,t.Participants[0].Member.CurrentHp);Assert.Equal(4,t.Participants[2].Member.Moves[0].CurrentPp);
+        var s=new BattleState(new[]{Mon(1),Mon(2),Mon(3,MoveId.Recover,1),Mon(4)});Assert.Equal(new[]{2},s.LegalDoublesTargets(2,MoveId.Recover));var rng=new Sfc32Random(1);var t=s.ResolveDoublesTurn([new(0,MoveId.Withdraw,0),new(1,MoveId.Withdraw,1),new(2,MoveId.Recover,2),new(3,MoveId.Withdraw,3)],ref rng);var action=t.Actions.Single(a=>a.Actor==2).Result;Assert.Equal(new MoveRecovery(2,1,37,36,36,"Recovered"),action.Recovery);Assert.Equal(37,t.Participants[2].Member.CurrentHp);Assert.Equal(73,t.Participants[0].Member.CurrentHp);Assert.Equal(4,t.Participants[2].Member.Moves[0].CurrentPp);
     }
     [Fact] public void TauntReceivedAfterCommitCancelsRecoveryWithoutSpendingPp()
     {

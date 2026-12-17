@@ -74,7 +74,7 @@ public partial class BattleAnimationGallery003 : Control
         battle.SwitchPlayer(member);
         CampaignBattleSnapshot Snapshot()=>new("gallery:"+move,1,"Actions",0,true,0,0,"Choose an action.",mon.Species,foe.Species,mon.Level,foe.Level,battle.PlayerHp,mon.CalculateStats().Hp,battle.OpponentHp,foe.CalculateStats().Hp,[new(playerMove,MoveCatalog.Get(playerMove).Name,battle.PlayerPp[playerMove],MoveCatalog.Get(playerMove).Pp)],null,_rng.Capture())
             {PlayerIdentity=100,OpponentIdentity=200,PlayerName="MUDKIP",OpponentName="TREECKO",
-                PlayerAirborne=battle.PlayerAirborne002,OpponentAirborne=battle.OpponentAirborne002,
+                PlayerAirborne=battle.PlayerAirborne,OpponentAirborne=battle.OpponentAirborne,
                 Terrain=WaterMechanics002?move==MoveId.Soak?CampaignBattleTerrain.Pond:CampaignBattleTerrain.Water:CampaignBattleTerrain.Grass};
         _rng=new(3);var before=Snapshot();_playback.Observe(before,false);
         if(WaterMechanics002)
@@ -107,7 +107,7 @@ public partial class BattleAnimationGallery003 : Control
         var before=_after;
         var turn=battle.ResolveTurn(MoveId.Bounce,ref _rng,MoveId.Withdraw);
         _after=before with{Revision=before.Revision+1,PlayerHp=battle.PlayerHp,OpponentHp=battle.OpponentHp,
-            PlayerAirborne=battle.PlayerAirborne002,OpponentAirborne=battle.OpponentAirborne002,
+            PlayerAirborne=battle.PlayerAirborne,OpponentAirborne=battle.OpponentAirborne,
             PlayerStatus=battle.PlayerStatus.Condition,OpponentStatus=battle.OpponentStatus.Condition,RandomState=_rng.Capture(),
             Moves=[new(MoveId.Bounce,"Bounce",battle.PlayerPp[MoveId.Bounce],5)]};
         if(_after.PlayerAirborne||battle.PlayerPp[MoveId.Bounce]!=4)
@@ -127,7 +127,7 @@ public partial class BattleAnimationGallery003 : Control
         const string trainer="TRAINER_BRENDAN_ROUTE_103_TREECKO";
         var (projection,trace)=TrainerSeedContractV1.Generate(trainer,0x12345678,ref _rng);
         var session=new TrainerBattleSession(party,trainer,projection,new SourceBackedTrainerActionPolicy(TrainerAiFlags.CheckBadMove|TrainerAiFlags.TryToFaint|TrainerAiFlags.ForceSetupFirstTurn,sourceTryToFaintV3:true));
-        session.PrepareEntryEvents109(ref _rng);var b=session.Battle;
+        session.PrepareEntryEvents(ref _rng);var b=session.Battle;
         CampaignBattleSnapshot Snapshot()=>new("source-ai003",1,"Actions",0,true,0,0,"Source Torchic team.",b.Player.Species,b.Opponent.Species,b.Player.Level,b.Opponent.Level,b.PlayerHp,b.Player.CalculateStats().Hp,b.OpponentHp,b.Opponent.CalculateStats().Hp,[new(MoveId.Leer,"Leer",b.PlayerPp[MoveId.Leer],30)],null,_rng.Capture()){PlayerIdentity=123,OpponentIdentity=session.TrainerParty.Active!.Personality,PlayerName="TREECKO",OpponentName="TORCHIC"};
         var before=Snapshot();_playback.Observe(before,true,trainer);_playback.CompleteForTest();
         var turn=session.ResolveTurn(MoveId.Leer,ref _rng);_after=Snapshot()with{Revision=2};_confirmed=_rng.Capture();
