@@ -119,7 +119,7 @@ def generated_files(report):
         if entry.get("layout"):
             for file in ("manifest.json", "map.json", "atlas.png"):
                 yield f"catalogue/Imported/{name}/{file}"
-        for stage in ("callbacks", "events"):
+        for stage in ("callbacks", "events", "partial"):
             if entry.get(stage):
                 yield f"events/{name}/{stage}.json"
     for key in report.get("projects", {}):

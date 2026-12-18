@@ -1,5 +1,31 @@
 # Hito 02 · Medalla Puño
 
+## Reimportación privada y recorrido de prueba
+
+El ZIP aportado contiene 397 fuentes y resultados previos. El informe inicial se generó con más dependencias disponibles. La repetición solo usa el directorio de fuentes del ZIP y, para mensajes compartidos de objetos, los catálogos integrados identificados por SHA-256. Los documentos anteriores se conservan separados. Los dos recuentos reflejan corpus distintos.
+
+| Etapa | Informe aportado | Repetición |
+| --- | ---: | ---: |
+| Geometría | 34 | 46, incluidas 11 con gráficos base |
+| Callbacks completos | 43 | 38 |
+| Mapas con todos los eventos admitidos | 11 | 7 |
+| Diagnósticos agrupados | 50 | 60 |
+
+La repetición informa de 11 animaciones incompletas, 8 tablas o referencias de callbacks, 39 grupos de eventos, una conexión de buceo y un destino de puerta fuera de límites. Cada evento parcial queda separado del resultado estricto. La matriz privada por mapa y el desglose por operación acompañan al informe local. Las clases principales se interpretan así.
+
+1. **Traducción existente.** Los árboles temporales con el guion conocido se convierten en ocho actores y eventos editables de Corte en Bosque Petalia y rutas 104 y 116. Los dos sótanos de Cueva Granito usan iluminación con Destello. Las entregas literales compatibles usan el inventario de campaña, la comprobación de espacio, el resultado y los textos compartidos. Se conservan los dos recibos históricos.
+2. **Ampliación.** El parser admite índice local o directo y desplazamiento absoluto o relativo al banco secundario. El tile 791 de la escuela pertenece al relleno transparente de la última fila. Solo se admite con banco estático, fila presente y todo el sufijo a cero. Quedan pendientes la progresión y animación de la luz del gimnasio, gritos sin recurso integrado y objetos sin identidad ejecutable.
+3. **Ausente.** Siguen pendientes servicios como la rotura de rocas y determinadas operaciones temporales. El importador conserva los errores.
+4. **Dependencia de fuente.** Faltan los fotogramas 0 a 3 de las carpetas de bandera, lava y globos, movimientos comunes, diálogos de entrenadores, scripts compartidos y las definiciones de dirección, menú y preparación de combates. El puerto de Portual apunta a (40,7), fuera del plano aportado. Se conserva su geometría sin renumerar las puertas.
+5. **Fuera de la ruta inmediata.** Buceo de Ruta 105, servicios del club de cable, intercambios y revanchas opcionales quedan separados.
+
+El proyecto combinado contiene los 45 mapas restantes. Los siete grupos estrictos son Route116_TunnelersRestHouse, RustboroCity_CuttersHouse, RustboroCity_DevonCorp_1F, RustboroCity_Flat1_1F, RustboroCity_Flat2_3F, RustboroCity_House2 y SlateportCity_SternsShipyard_2F. La exportación de eventos sigue separada de la composición de mapas. Una compilación válida no instala esos eventos.
+
+Se verificaron las cinco entradas del robo con estado inicial 1 en TraversalSession, con diálogo, movimientos, bandera de robo, estado 2 y liberación del evento. En el proyecto privado de prueba se adaptó la interacción directa del Sr. Arenque. Studio cargó los seis actores de Ruta 116. Godot arrancó por BootHost en escritorio privado, permitió hablar con él, confirmó el valor local 2 y entró a pie al Túnel Fervergal en (4,10). La prueba usa una variable de Forge independiente. Siguen pendientes la activación automática desde la primera medalla, el rescate, Devon y el trayecto posterior. La distribución personal permanece intacta.
+
+Las regresiones cubren la gramática de las animaciones y sus límites, los píxeles del atlas, los objetos y el flujo de entrega, Corte, posición de actores y paquetes parciales. La DLL instalada de Emerald.Battle conserva el SHA-256 `7403DA33BF747A5241F485B64A5B6A7EBA26DB9F58341464D89FCB0376371111`. Los recursos y las pruebas con datos privados quedan fuera del repositorio.
+
+
 ## Continuidad desde a8d483919
 
 La [preparación local](knuckle-resources.md#preparación-local-para-material-propio-o-autorizado) valida las entradas desde una raíz explícita. Se comprobaron 359 entradas de los 46 mapas del inventario. La prueba sintética recorrió los tres ejecutables, generó el proyecto y el paquete y detectó un callback inválido sin perder la geometría editable. La campaña comercial completa no se ha generado ni instalado.

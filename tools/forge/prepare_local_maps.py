@@ -125,7 +125,7 @@ def prepare(source, output, maps, tiles, check_only, inventory_path=INVENTORY):
     catalog = output / "catalogue"
     (catalog / "Imported").mkdir(parents=True)
     report = {"inventory": sha(inventory_path), "inputs": hashes, "maps": {}, "errors": {},
-              "scope": "Editable layout and internal links. Event documents are separate. No campaign installation."}
+              "scope": "Editable terrain, horizontal links, cut trees and field lighting. Event documents are separate. No campaign installation."}
 
     def stage(key, action):
         try:
@@ -137,7 +137,14 @@ def prepare(source, output, maps, tiles, check_only, inventory_path=INVENTORY):
 
     def import_layout(name):
         directory = catalog / "Imported" / name
-        run("dotnet", tools["map"], source, name, directory, "--timed-source-animations")
+        try:
+            run("dotnet", tools["map"], source, name, directory, "--timed-source-animations")
+        except ValueError as error:
+            if not str(error).startswith("Map import failed: Missing animation frames: "):
+                raise
+            report["errors"][name + "/animations"] = str(error)
+            report["maps"][name]["animationMode"] = "base-tiles-only"
+            run("dotnet", tools["map"], source, name, directory, "--base-tiles-only")
         manifest = read(directory / "manifest.json")
         files = {f["path"]: f["sha256"].lower() for f in manifest["files"]}
         if (manifest["map"] != name or set(files) != {"map.json", "atlas.png"} or
@@ -160,7 +167,24 @@ def prepare(source, output, maps, tiles, check_only, inventory_path=INVENTORY):
         args = (["map-callbacks", source, name, path] if callbacks else
                 [source, path, name, "--timed-movement", "--trainer-battles", "--source-objects",
                  "--scene-services", "--require-executable"])
-        summary = run("dotnet", tools["events"], *args)
+        if not callbacks:
+            for key in ("oldale-employee008", "post-rival-lab-006-r2"):
+                shared = ROOT / "src/Emerald.Godot/Events" / (key + ".json")
+                if shared.is_file():
+                    args.insert(-1, f"--shared-dialogue={shared}")
+                    report.setdefault("sharedDialogue", {})[key] = sha(shared)
+        try:
+            summary = run("dotnet", tools["events"], *args)
+        except ValueError:
+            if not callbacks:
+                partial = directory / "partial.json"
+                args[1] = partial
+                try:
+                    diagnostic = run("dotnet", tools["events"], *args[:-1])
+                    report["maps"][name]["partial"] = {"sha256": sha(partial), "validation": diagnostic.strip()}
+                except ValueError as error:
+                    report["errors"][name + "/partial"] = str(error)
+            raise
         if not read(path):
             raise ValueError("Empty event document")
         return {"sha256": sha(path), "validation": summary.strip()}
@@ -171,7 +195,16 @@ def prepare(source, output, maps, tiles, check_only, inventory_path=INVENTORY):
         entry = report["maps"][name] = {}
         entry["layout"] = stage(name + "/layout", lambda: import_layout(name))
         if entry["layout"]:
-            valid.append(name)
+            data = read(catalog / "Imported" / name / "map.json")
+            invalid = [(warp["x"], warp["y"]) for warp in data["Header"].get("warp_events") or []
+                       if not (0 <= warp["x"] < data["Width"] and 0 <= warp["y"] < data["Height"])]
+            if invalid:
+                report["errors"][name + "/forge"] = f"Warp coordinates outside layout: {invalid}"
+            else:
+                valid.append(name)
+            for link in data["Header"].get("connections") or []:
+                if link["direction"] in ("dive", "emerge"):
+                    report["errors"][name + "/vertical-links"] = "Unsupported vertical connection to " + link["map"]
         for kind in ("callbacks", "events"):
             entry[kind] = stage(name + "/" + kind, lambda: compile_events(name, kind == "callbacks"))
         write(output / "report.json", report)
