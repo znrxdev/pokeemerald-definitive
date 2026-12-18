@@ -81,6 +81,12 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
             maps[from.Id] = AddPortal(from, entrance, to.Id, to.Warps.Count, condition);
             maps[to.Id] = AddPortal(to, exit, from.Id, from.Warps.Count, condition);
         }
+        foreach (var room in installation.Manifest.Interiors)
+        {
+            if (room is null) throw new InvalidDataException("Missing interior replacement.");
+            var (original, replacement) = Resolve(room.From, room.To);
+            RelocateInterior(maps, original, replacement, room);
+        }
         var components = NativeLayout.Place(NativeConnectedLayouts(maps));
         return new(new(maps.Values), events, components);
 
@@ -93,6 +99,58 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
                 throw new InvalidDataException($"A new campaign link must join at least one native map: '{source}', '{destination}'.");
             return (from, to);
         }
+    }
+
+    private static void RelocateInterior(Dictionary<string, WorldMap> maps, WorldMap original,
+        WorldMap replacement, NativeInteriorReplacement room)
+    {
+        // Retain warp indices in both rooms. Only the exterior door changes destination.
+        if (original.AdaptedByPackage is null || replacement.AuthoredPackageId is null ||
+            original.Connections.Count != 0 || replacement.Connections.Count != 0 ||
+            original.Warps.Count == 0 || replacement.Warps.Count != 0 ||
+            room.Exits?.Length != original.Warps.Count || room.Actors?.Count != original.Objects.Count ||
+            maps.Values.Any(map => map.Warps.Any(w => w.DestinationMap == replacement.Id)))
+            throw new InvalidDataException($"Invalid interior replacement for {original.Id}.");
+
+        var occupied = new HashSet<NativePoint>();
+        WorldCell Reserve(NativePoint at)
+        {
+            if (replacement.Cell(at.X, at.Y) is not { Collision: 0, Behavior: 0 } cell ||
+                Occupies(replacement, cell) || !occupied.Add(at))
+                throw new InvalidDataException($"Invalid interior placement in {replacement.Id} at {at}.");
+            return cell;
+        }
+
+        var actors = replacement.Objects.ToList();
+        foreach (var actor in original.Objects)
+        {
+            if (!room.Actors.TryGetValue(actor.LocalId, out var at) ||
+                actors.Any(a => a.LocalId == actor.LocalId) || actor.AuthoredScript is null)
+                throw new InvalidDataException($"Invalid relocated actor {actor.LocalId}.");
+            var cell = Reserve(at);
+            actors.Add(actor with { X = checked((ushort)at.X), Y = checked((ushort)at.Y), Elevation = cell.Elevation });
+        }
+
+        var cells = replacement.Cells.ToArray();
+        var exits = new List<WorldWarp>();
+        foreach (var warp in original.Warps)
+        {
+            var at = room.Exits[exits.Count];
+            var cell = Reserve(at);
+            var source = original.Cell(warp.X, warp.Y)!;
+            if (source.Elevation != cell.Elevation || !maps.TryGetValue(warp.DestinationMap, out var outside) ||
+                warp.DestinationWarpId < 0 || warp.DestinationWarpId >= outside.Warps.Count)
+                throw new InvalidDataException($"Invalid exit in {replacement.Id}.");
+            var doors = outside.Warps.ToArray();
+            var door = doors[warp.DestinationWarpId];
+            if (door.DestinationMap != original.Id && door.DestinationMap != replacement.Id)
+                throw new InvalidDataException($"Expected a return door to {original.Id}.");
+            doors[warp.DestinationWarpId] = door with { DestinationMap = replacement.Id };
+            maps[outside.Id] = outside with { Warps = doors };
+            cells[at.Y * replacement.Width + at.X] = source with { X = at.X, Y = at.Y };
+            exits.Add(warp with { X = at.X, Y = at.Y, AuthoredElevation = cell.Elevation });
+        }
+        maps[replacement.Id] = replacement with { Cells = cells, Warps = exits, Objects = actors };
     }
 
     private static void ValidateConnection(NativeCampaignConnection link)

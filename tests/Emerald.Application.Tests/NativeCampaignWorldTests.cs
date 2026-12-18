@@ -10,6 +10,42 @@ public sealed class NativeCampaignWorldTests
     private const string LegacyMapId = "MAP_LEGACY_FIXTURE";
     private const string NativeMapId = "MAP_NATIVE_FIXTURE";
 
+    [Theory]
+    [InlineData(2, 4, true)]
+    [InlineData(1, 2, false)] // existing native actor
+    [InlineData(2, 3, false)] // entry tile
+    [InlineData(6, 4, false)] // beyond the wall
+    public void NewInteriorKeepsTheOldExitAndActorIdentity(int x, int y, bool valid)
+    {
+        using var files = new Installation();
+        var package = files.Add("room", NativeMapId);
+        var original = LegacyMap() with
+        {
+            AdaptedByPackage = "previous",
+            Objects = [new WorldObject("host", "person", 3, 4, 3, "FACE_DOWN", "0", "{}") { AuthoredScript = "host-talk" }],
+            Warps = [new(2, 5, "MAP_CITY", 0, "{}")]
+        };
+        var town = LegacyMap() with { Id = "MAP_CITY", Warps = [new(1, 1, LegacyMapId, 0, "{}")] };
+        var installed = files.Install(new(1, [package])
+        {
+            Interiors = [new(LegacyMapId, NativeMapId, [new(2, 3)], new() { ["host"] = new(x, y) })]
+        });
+        NativeCampaignWorld Mount() => NativeCampaignWorld.Mount(new([original, town]), Events(), installed);
+        if (!valid)
+        {
+            Assert.Throws<InvalidDataException>(Mount);
+            return;
+        }
+        var maps = Mount().Maps;
+        Assert.Equal(NativeMapId, Assert.Single(maps.Find("MAP_CITY")!.Warps).DestinationMap);
+        Assert.Equal(original, maps.Find(LegacyMapId));
+        var room = maps.Find(NativeMapId)!;
+        Assert.Equal("MAP_CITY", Assert.Single(room.Warps).DestinationMap);
+        var host = Assert.Single(room.Objects, actor => actor.LocalId == "host");
+        Assert.Equal("host-talk", host.AuthoredScript);
+        Assert.Equal((x, y), ((int)host.X, (int)host.Y));
+    }
+
     [Fact]
     public void InstalledCampaignConnectsNormalSaveAndKeepsProgressFromEachPackage()
     {

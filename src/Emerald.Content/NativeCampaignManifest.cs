@@ -12,10 +12,16 @@ public sealed record NativeCampaignWarp(NativeCampaignPortal From, NativeCampaig
     public NativeCampaignVariableCondition? Condition { get; init; }
 }
 
+// Reuse an existing interior's exits and actor scripts in a separately identified layout.
+// Saves inside the original room continue to resolve against its original geometry.
+public sealed record NativeInteriorReplacement(string From, string To, NativePoint[] Exits,
+    Dictionary<string, NativePoint> Actors);
+
 public sealed record NativeCampaignManifest(int SchemaVersion, NativeCampaignPackageReference[] Packages)
 {
     public NativeCampaignConnection[] ReplacedConnections { get; init; } = [];
     public NativeCampaignConnection[] Connections { get; init; } = [];
+    public NativeInteriorReplacement[] Interiors { get; init; } = [];
     public NativeCampaignWarp[] Warps { get; init; } = [];
 }
 
@@ -67,7 +73,7 @@ public sealed class InstalledNativeCampaign
         var manifest = NativeContentFiles.Parse<NativeCampaignManifest>(
             NativeContentFiles.ReadBounded(read, ManifestName, NativeContentValidation.MaxDocumentBytes));
         if (manifest.SchemaVersion != 1 || manifest.Packages is not { Length: > 0 } ||
-            manifest.ReplacedConnections is null || manifest.Connections is null || manifest.Warps is null)
+            manifest.ReplacedConnections is null || manifest.Connections is null || manifest.Warps is null || manifest.Interiors is null)
             throw new InvalidDataException("Expected a version 1 native campaign deployment and its package list.");
 
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

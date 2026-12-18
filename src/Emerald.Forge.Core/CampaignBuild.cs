@@ -8,6 +8,7 @@ public static class CampaignBuild
     {
         public NativeCampaignConnection[] ReplacedConnections { get; init; } = [];
         public NativeCampaignConnection[] Connections { get; init; } = [];
+        public NativeInteriorReplacement[] Interiors { get; init; } = [];
         public NativeCampaignWarp[] Warps { get; init; } = [];
     }
 
@@ -105,6 +106,7 @@ public static class CampaignBuild
         {
             ReplacedConnections = recipe.ReplacedConnections,
             Connections = recipe.Connections,
+            Interiors = recipe.Interiors,
             Warps = recipe.Warps
         };
         NativeContentFiles.ReplaceFile(Path.Combine(output, InstalledNativeCampaign.ManifestName),

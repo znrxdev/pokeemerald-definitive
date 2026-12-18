@@ -113,14 +113,14 @@ public partial class TraversalHost
             }
             if (changed is not null)
                 continue;
-            foreach (var actor in map.Actors)
+            foreach (var actor in _session.Catalogue.Find(map.Id)!.Objects)
             {
                 var sprite = new Sprite2D
                 {
-                    Position = new(position.X + actor.At.X * cell + cell / 2, position.Y + actor.At.Y * cell + cell),
+                    Position = new(position.X + actor.X * cell + cell / 2, position.Y + actor.Y * cell + cell),
                     Offset = new(0, -cell / 2), TextureFilter = TextureFilterEnum.Nearest
                 };
-                if (actor.CampaignGraphics is null && actor.Tile is { } tileId)
+                if (actor.AuthoredStillTile is { } tileId)
                 {
                     var tile = art.Tiles[tileId];
                     sprite.Texture = art.Texture;
@@ -129,7 +129,7 @@ public partial class TraversalHost
                     _forgeStillActors.Add(sprite);
                 }
                 _actorLayer.AddChild(sprite);
-                _npcs.Add($"{map.Id}:{actor.Id}", sprite);
+                _npcs.Add($"{map.Id}:{actor.LocalId}", sprite);
             }
         }
     }
