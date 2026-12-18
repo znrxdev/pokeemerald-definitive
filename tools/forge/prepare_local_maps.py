@@ -46,7 +46,7 @@ def inventory(path):
     return maps, tiles
 
 
-def validate(source, maps, tiles):
+def required_inputs(maps, tiles):
     required = set(COMMON)
     for name, (_, layout, pair) in maps.items():
         required.update(f"data/maps/{name}/{f}" for f in ("map.json", "scripts.inc"))
@@ -56,6 +56,11 @@ def validate(source, maps, tiles):
             folder = "data/tilesets/" + tiles[symbol]
             required.update(f"{folder}/{f}" for f in ("tiles.png", "metatiles.bin", "metatile_attributes.bin"))
             required.update(f"{folder}/palettes/{i:02}.pal" for i in banks)
+    return required
+
+
+def validate(source, maps, tiles):
+    required = required_inputs(maps, tiles)
     errors = []
     hashes = {}
     for rel in sorted(required):
@@ -99,13 +104,17 @@ def build_tools():
     return tools
 
 
-def prepare(source, output, maps, tiles, check_only):
+def check_paths(source, output):
     if not source.is_dir():
         raise ValueError("Supply the root containing data, include, asm and src")
     if any(output.is_relative_to(p) or p.is_relative_to(output) for p in (ROOT, source)):
         raise ValueError("Use a new external output separate from source and checkout")
     if output.exists() or any((p / ".git").exists() for p in output.parents):
         raise ValueError("Output must be new and outside Git worktrees")
+
+
+def prepare(source, output, maps, tiles, check_only, inventory_path=INVENTORY):
+    check_paths(source, output)
     hashes = validate(source, maps, tiles)
     if check_only:
         print(f"Checked {len(hashes)} inputs for {len(maps)} maps")
@@ -115,7 +124,7 @@ def prepare(source, output, maps, tiles, check_only):
     (output / ".gitignore").write_text("*\n", encoding="ascii")
     catalog = output / "catalogue"
     (catalog / "Imported").mkdir(parents=True)
-    report = {"inventory": sha(INVENTORY), "inputs": hashes, "maps": {}, "errors": {},
+    report = {"inventory": sha(inventory_path), "inputs": hashes, "maps": {}, "errors": {},
               "scope": "Editable layout and internal links. Event documents are separate. No campaign installation."}
 
     def stage(key, action):
@@ -208,15 +217,16 @@ def main():
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--map", action="append", dest="selection", help="Inventory name. Repeat to select multiple maps.")
+    parser.add_argument("--inventory", type=Path, default=INVENTORY)
     parser.add_argument("--check", action="store_true", help="Validate source inputs only")
     args = parser.parse_args()
-    maps, tiles = inventory(INVENTORY)
+    maps, tiles = inventory(args.inventory)
     if args.selection:
         unknown = set(args.selection) - maps.keys()
         if unknown:
             raise ValueError("Outside inventory: " + ", ".join(sorted(unknown)))
         maps = {name: maps[name] for name in args.selection}
-    return prepare(args.source.resolve(), args.output.resolve(), maps, tiles, args.check)
+    return prepare(args.source.resolve(), args.output.resolve(), maps, tiles, args.check, args.inventory)
 
 
 if __name__ == "__main__":

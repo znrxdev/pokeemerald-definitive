@@ -87,6 +87,24 @@ Cada carpeta bajo `data/tilesets/` aporta `tiles.png`, `metatiles.bin`, `metatil
 | PokemonSchool | secondary/pokemon_school | tiles.png, metatiles.bin, metatile_attributes.bin, palettes/06.pal, palettes/07.pal, palettes/08.pal, palettes/09.pal, palettes/10.pal, palettes/11.pal, palettes/12.pal |
 | RusturfTunnel | secondary/rusturf_tunnel | tiles.png, metatiles.bin, metatile_attributes.bin, palettes/06.pal, palettes/07.pal, palettes/08.pal, palettes/09.pal, palettes/10.pal, palettes/11.pal, palettes/12.pal |
 
+## Paquetes ZIP privados del propietario
+
+Ejecutar desde la raíz del checkout con Python 3.10 o superior y el SDK de .NET de la guía. Usa una carpeta de destino nueva, separada de la fuente, del repositorio y de la distribución. El proceso es local y no envía archivos. Revisa los permisos de los materiales y la lista de archivos de `manifest.json` antes de compartir las partes.
+
+```powershell
+$Source = Read-Host 'Raíz del material autorizado'
+$Output = Join-Path $env:LOCALAPPDATA 'EmeraldForge\Milestone02'
+python -B tools/forge/package_local_maps.py --source "$Source" --inventory docs/development/knuckle-resources.md --output "$Output" --include-sources --include-intermediates --max-mib 64
+```
+
+- `--include-sources` incluye las entradas de los mapas seleccionados y las dependencias registradas por los importadores durante esta ejecución. `--include-intermediates` ejecuta la preparación y añade las etapas validadas. Se puede elegir una opción o ambas. Los productos intermedios también pueden contener material sujeto a permisos.
+- `--map NOMBRE` se puede repetir. Sin filtros se usan todas las filas. Para otra selección de proyecto usa `--inventory` con las mismas dos tablas de mapas y tilesets. `--revision ETIQUETA` permite indicar una revisión de origen externa. Por defecto se registra el HEAD local cuando existe, o `unversioned`. Las huellas reflejan los bytes reales incluidos, incluso si hay cambios locales.
+- Con fuentes activadas, repite `--extra RUTA_RELATIVA` para dependencias adicionales, por ejemplo un archivo de entrenadores, una tabla de encuentros, un diálogo compartido, una animación o una carpeta de música autorizada. La selección de una carpeta incluye los archivos de formatos admitidos de sus subdirectorios. Evita elegir directorios amplios. Los recursos que los importadores no registren requieren selección expresa. Se excluyen rutas ocultas y se rechazan enlaces y rutas externas.
+- La carpeta `zip` contiene las únicas partes que se adjuntan, desde `forge-001.zip` hasta la última. Cada una es un ZIP independiente. Se comprueba el tamaño final y el CRC de las entradas. `--max-mib` permite de 1 a 1024 MiB. Si una entrada necesita fragmentarse, concatena sus fragmentos binarios siguiendo `parts` en el manifiesto y verifica el SHA-256 del archivo reconstruido. El propio índice está en el último ZIP o, si excede el límite, en `_chunks/manifest.json.NNNNN` por orden numérico.
+- En la raíz quedan las copias de `manifest.json` y `report.json`, las huellas de los ZIP en `SHA256SUMS` y, si se importó, el directorio `work`. El manifiesto cubre cada archivo de carga, incluidos sus fragmentos. El informe también queda dentro de los ZIP. No adjuntes `work` ni `pending`.
+- El código 0 indica preparación completa para las opciones elegidas. Con código 1 y carpeta `zip` hay resultados parciales y diagnósticos. Sin carpeta `zip` no se completó el empaquetado. Usa otro destino nuevo al reintentar. La validación del paquete no acredita que la historia esté enlazada en el juego.
+- Prueba independiente con Pillow instalado y las herramientas del proyecto mediante `python -B -m unittest discover -s tools/forge -p "test_*local_maps.py" -v`.
+
 ## Preparación local para material propio o autorizado
 
 Desde la raíz del checkout, proporciona el directorio que contiene `data`, `src`, `include` y `asm`. Requiere Python 3.10 o superior y el SDK de .NET indicado en la guía. Elige una salida nueva fuera de Git y de la fuente. Las rutas con espacios se pasan como argumentos independientes.
