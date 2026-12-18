@@ -40,7 +40,7 @@ public static partial class MapImporter
 
     public static ImportResult Import(SourceBundle source, string mapName, bool allowSourceGaps = false,
         IReadOnlyList<int>? extraMetatiles = null, bool timedSourceAnimations = false,
-        IReadOnlySet<string>? timedAnimationTracks = null)
+        IReadOnlySet<string>? timedAnimationTracks = null, bool baseTilesOnly = false)
     {
         if (string.IsNullOrWhiteSpace(mapName) || mapName is "." or ".." || mapName.IndexOfAny(['/', '\\', ':']) >= 0)
             throw new ArgumentException("Expected a map directory name.", nameof(mapName));
@@ -63,9 +63,11 @@ public static partial class MapImporter
 
         VerifyFieldLayout(source);
         var (primary, secondary) = ReadTilesets(source, layout);
+        if (baseTilesOnly && (allowSourceGaps || timedSourceAnimations || timedAnimationTracks is { Count: > 0 }))
+            throw new ArgumentException("Base tiles only requires complete artwork and no timed animation options.");
         bool timed = timedSourceAnimations || secondary.Info.Callback == "InitTilesetAnim_Rustboro";
-        string animationSource = source.Text("src/tileset_anims.c");
-        var tracks = ReadAnimations(source, animationSource, primary.Info.Callback, timed, timedAnimationTracks)
+        string animationSource = baseTilesOnly ? "" : source.Text("src/tileset_anims.c");
+        AnimationTrack[] tracks = baseTilesOnly ? [] : ReadAnimations(source, animationSource, primary.Info.Callback, timed, timedAnimationTracks)
             .Concat(ReadAnimations(source, animationSource, secondary.Info.Callback, timed, timedAnimationTracks)).ToArray();
         if (timedAnimationTracks?.Except(tracks.Select(track => track.Name)).ToArray() is { Length: > 0 } missingTracks)
             throw new InvalidDataException("Unknown animation tracks: " + string.Join(", ", missingTracks));
@@ -84,7 +86,9 @@ public static partial class MapImporter
             .Select(id => ReadMetatile(id, primary, secondary)).ToArray();
         var artwork = BuildAtlas(source, primary, secondary, cells, metatiles, extras, tracks, palettes, allowSourceGaps);
         var border = Words(source.Bytes(layout.GetProperty("border_filepath").GetString()!));
-        string animationPolicy = timed ? "Source base tiles at load; counter starts at zero; increment then queued indexed uploads at fixed 60 Hz; reset on map load."
+        string animationPolicy = baseTilesOnly
+            ? $"Base tiles only. Animation callbacks omitted: {primary.Info.Callback}, {secondary.Info.Callback}."
+            : timed ? "Source base tiles at load; counter starts at zero; increment then queued indexed uploads at fixed 60 Hz; reset on map load."
             : timedAnimationTracks is { Count: > 0 } ? "Selected tracks play source indexed uploads at fixed 60 Hz; remaining tracks retain the first declared frame."
             : "Static first declared frame per imported animation track; frame order and timing retained, not played.";
         var map = new ImportedMap(1, mapName, width, height, "emerald", PrimaryTiles, PrimaryMetatiles,

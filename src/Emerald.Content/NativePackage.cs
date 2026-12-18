@@ -111,7 +111,7 @@ public sealed class NativePackage
     {
         var document = NativeContentFiles.Parse<NativePackageManifest>(bytes);
         if (document.SchemaVersion != NativeContentJson.SchemaVersion ||
-            document.Project is null || document.Assets is not { Count: <= 32 })
+            document.Project is null || document.Assets is not { Count: <= NativeContentValidation.MaxTilesets })
             throw new InvalidDataException($"Expected a version {NativeContentJson.SchemaVersion} Forge package.");
         return document;
     }

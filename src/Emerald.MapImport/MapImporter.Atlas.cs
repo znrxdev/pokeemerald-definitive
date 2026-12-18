@@ -20,6 +20,24 @@ public static partial class MapImporter
         }
     }
 
+    // -num_tiles can trim the transparent end of the final PNG row. Keep the declared
+    // upload count and only read that padding if every omitted pixel is actually zero.
+    private static bool IsTransparentPadding(TilesetData data, int local)
+    {
+        var image = data.Image;
+        int first = data.Info.TileCount;
+        int columns = image.Width / 8;
+        if (data.Info.Callback != "NULL" || local >= image.TileCount ||
+            (first - 1) / columns != (image.TileCount - 1) / columns)
+            return false;
+
+        for (int tile = first; tile < image.TileCount; tile++)
+        for (int y = 0; y < 8; y++)
+        for (int x = 0; x < 8; x++)
+            if (image.TilePixel(tile, x, y) != 0) return false;
+        return true;
+    }
+
     private static Artwork BuildAtlas(SourceBundle source, TilesetData primary, TilesetData secondary,
         MapCell[] cells, Metatile[] metatiles, HashSet<int> extras, AnimationTrack[] tracks,
         ushort[][] palettes, bool allowSourceGaps)
@@ -63,7 +81,7 @@ public static partial class MapImporter
             }
 
             bool missingPalette = (uint)entry.Palette >= palettes.Length;
-            bool missingTile = !animated && (uint)local >= data.Info.TileCount;
+            bool missingTile = !animated && (uint)local >= data.Info.TileCount && !IsTransparentPadding(data, local);
             if (missingPalette || missingTile)
             {
                 string reason = $"SOURCE_REFERENCE_UNSUPPORTED: tile={entry.TileId}, palette={entry.Palette}; missingTile={missingTile}, missingPalette={missingPalette}.";

@@ -6,6 +6,7 @@ public sealed record ContentDiagnostic(string Code, string Location, string Mess
 
 public static partial class NativeContentValidation
 {
+    public const int MaxTilesets = 64;
     public const int MaxMapExtent = 128;
     public const int MaxAssetBytes = 16 * 1024 * 1024;
     public const int MaxDocumentBytes = 16 * 1024 * 1024;
@@ -20,8 +21,8 @@ public static partial class NativeContentValidation
             Error("project-identity", "project", "Provide a stable project ID and a display name.");
         if (project.Maps is not { Length: > 0 and <= 64 })
             Error("map-count", "project", "Provide 1 to 64 maps.");
-        if (project.Tilesets is not { Length: > 0 and <= 32 })
-            Error("tileset-count", "project", "Provide 1 to 32 tilesets.");
+        if (project.Tilesets is not { Length: > 0 and <= MaxTilesets })
+            Error("tileset-count", "project", $"Provide 1 to {MaxTilesets} tilesets.");
         if (errors.Count > 0) return errors;
 
         var tilesets = Index(project.Tilesets, x => x.Id, "tilesets", Error);
@@ -375,7 +376,7 @@ public static partial class NativeContentValidation
             if (connection.Map is null || !maps.TryGetValue(connection.Map, out var target) || map.Id == target.Id)
                 error("missing-connection-map", location, "Choose a different, existing connection map.");
             else if (!EdgesMeet(map, target, connection))
-                error("unwalkable-connection", location, "Align at least one walkable cell on the connected edges.");
+                error("unwalkable-connection", location, "Align walkable cells or a navigable water channel on the connected edges.");
             else if (!connection.OneWay && !HasReturn(map, target, connection))
                 error("connection-return", location, "The destination needs the opposite edge and offset, or this link must be explicitly one-way.");
         }
@@ -387,6 +388,10 @@ public static partial class NativeContentValidation
         return target.Connections?.Any(x => x is not null && x.Map == map.Id && x.Direction == opposite &&
             (long)x.Offset == -(long)connection.Offset) == true;
     }
+
+    private static bool IsWater(NativeMap map, NativePoint point) =>
+        TryReadCell(map, point, out var terrain, out _) &&
+        terrain is NativeTerrain.Water or NativeTerrain.OceanWater or NativeTerrain.DeepWater;
 
     public static bool EdgesMeet(NativeMap source, NativeMap target, NativeConnection connection)
     {
@@ -403,7 +408,8 @@ public static partial class NativeContentValidation
             if (projected < 0 || projected >= targetExtent) continue;
             var sourcePoint = horizontal ? new NativePoint(from, position) : new(position, from);
             var targetPoint = horizontal ? new NativePoint(to, (int)projected) : new((int)projected, to);
-            if (!IsWalkable(source, sourcePoint) || !IsWalkable(target, targetPoint)) continue;
+            if (!(IsWalkable(source, sourcePoint) && IsWalkable(target, targetPoint)) &&
+                !(IsWater(source, sourcePoint) && IsWater(target, targetPoint))) continue;
             if (source.Actors?.Any(actor => actor?.At == sourcePoint) == true ||
                 target.Actors?.Any(actor => actor?.At == targetPoint) == true) continue;
             int a = source.ElevationAt(source.Index(sourcePoint)), b = target.ElevationAt(target.Index(targetPoint));

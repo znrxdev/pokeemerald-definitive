@@ -26,14 +26,11 @@ public static partial class MapImporter
         foreach (Match request in requests)
         {
             string queue = request.Groups[3].Value;
-            var upload = Match(Body(queue), @"AppendTilesetAnimToBuffer\((\w+)\[[^\]]+\],\s*\(u16\s*\*\)\(BG_VRAM\s*\+\s*TILE_OFFSET_4BPP\((\d+)\)\),\s*(\d+)\s*\*\s*TILE_SIZE_4BPP\)");
-            string array = upload.Groups[1].Value;
+            var (array, destination, count) = ParseUpload(queue, Body(queue));
             string arrayBody = Match(text, @"\b" + Regex.Escape(array) + @"\[\]\s*=\s*\{(.*?)\};").Groups[1].Value;
             string[] frames = Regex.Matches(arrayBody, @"\b\w+\b").Select(m => Match(text, @"\b" + Regex.Escape(m.Value) + """\[\]\s*=\s*INCGFX_U16\("([^"]+)"\s*,""").Groups[1].Value).ToArray();
             if (frames.Length == 0)
                 throw new InvalidDataException("Empty animation.");
-            int destination = int.Parse(upload.Groups[2].Value);
-            int count = int.Parse(upload.Groups[3].Value);
             int period = int.Parse(request.Groups[4].Value);
             int phase = int.Parse(request.Groups[2].Value);
             if (period == 0 || period != int.Parse(request.Groups[1].Value) || phase >= period ||
@@ -56,19 +53,56 @@ public static partial class MapImporter
             else
             {
                 // The frozen atlas still records the provenance of every declared frame.
-                foreach (string frame in frames)
-                    source.Bytes(frame);
+                ReadFrames(source, frames);
             }
             tracks.Add(track);
         }
         return tracks.ToArray();
     }
 
+    private static (string Array, int Destination, int Count) ParseUpload(string queue, string body)
+    {
+        // Only a single transfer indexed by the callback timer has this schedule.
+        // Staggered tables and multiple transfers require different timing rules.
+        const string pattern = """
+            ^\s*
+            (?:(?:u8|u16)\s+(?<index>\w+)\s*=\s*timer\s*%\s*ARRAY_COUNT\(\s*(?<table>\w+)\s*\)\s*;\s*)?
+            AppendTilesetAnimToBuffer\s*\(\s*(?<array>\w+)\s*\[\s*
+            (?(index)\k<index>|timer\s*%\s*ARRAY_COUNT\(\s*\k<array>\s*\))
+            \s*\]\s*,\s*\(\s*u16\s*\*\s*\)\s*\(\s*BG_VRAM\s*\+\s*TILE_OFFSET_4BPP\(\s*
+            (?<secondary>NUM_TILES_IN_PRIMARY\s*\+\s*)?(?<offset>\d+)\s*\)\s*\)\s*,\s*
+            (?<count>\d+)\s*\*\s*TILE_SIZE_4BPP\s*\)\s*;\s*$
+            """;
+        var groups = Regex.Match(body, pattern, RegexOptions.IgnorePatternWhitespace).Groups;
+        if (!groups[0].Success || groups["table"].Success && groups["table"].Value != groups["array"].Value ||
+            !int.TryParse(groups["offset"].Value, out int offset) || offset > 1023 ||
+            !int.TryParse(groups["count"].Value, out int count))
+            throw new InvalidDataException($"Unsupported animation transfer in {queue}.");
+        return (groups["array"].Value, offset + (groups["secondary"].Success ? PrimaryTiles : 0), count);
+    }
+
+    private static byte[][] ReadFrames(SourceBundle source, string[] frames)
+    {
+        var missing = new List<string>();
+        var data = new byte[frames.Length][];
+        for (int i = 0; i < frames.Length; i++)
+        {
+            try { data[i] = source.Bytes(frames[i]); }
+            catch (IOException ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+            {
+                missing.Add(frames[i]);
+            }
+        }
+        if (missing.Count > 0)
+            throw new InvalidDataException("Missing animation frames: " + string.Join(", ", missing.Distinct()));
+        return data;
+    }
+
     private static AnimationProgram BuildProgram(SourceBundle source, string[] frames, int count, AnimationUpload[] uploads)
     {
-        var pixels = frames.Select(path =>
+        var pixels = ReadFrames(source, frames).Select(frame =>
         {
-            var image = PngCodec.ReadIndexed(source.Bytes(path));
+            var image = PngCodec.ReadIndexed(frame);
             if (image.TileCount != count)
                 throw new InvalidDataException("Animation frame does not match the source transfer length.");
             return Enumerable.Range(0, count * 64).Select(i => image.TilePixel(i / 64, i % 8, i % 64 / 8)).ToArray();

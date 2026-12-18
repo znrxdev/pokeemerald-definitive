@@ -51,7 +51,17 @@ internal static class AnimationPrograms
              program.Uploads.Length != 32 || program.Uploads.Any(upload => upload.DestinationTile != 496 ||
                  upload.Tick % 8 != 0 || upload.Frame != upload.Tick / 8 % track.Frames.Length)))
             throw new InvalidDataException("Building TV does not match the source upload program.");
-        if (track.Callback is not ("TilesetAnim_General" or "TilesetAnim_Rustboro" or "TilesetAnim_Building"))
-            throw new InvalidDataException("Unsupported executable animation callback.");
+        if (track.Callback is "TilesetAnim_General" or "TilesetAnim_Rustboro" or "TilesetAnim_Building")
+            return;
+
+        // A simple periodic transfer must reproduce every tick, not merely stay within bounds.
+        if (!track.Callback.StartsWith("TilesetAnim_", StringComparison.Ordinal) ||
+            !track.Name.StartsWith("QueueAnimTiles_", StringComparison.Ordinal) ||
+            track.PeriodTicks is <= 0 or > Cycle || track.PhaseTick < 0 || track.PhaseTick >= track.PeriodTicks ||
+            !program.Uploads.SequenceEqual(Enumerable.Range(0, Cycle)
+                .Where(tick => tick % track.PeriodTicks == track.PhaseTick)
+                .Select(tick => new AnimationUpload(tick, tick / track.PeriodTicks % track.Frames.Length,
+                    track.DestinationTile))))
+            throw new InvalidDataException("Unsupported executable animation callback or schedule.");
     }
 }

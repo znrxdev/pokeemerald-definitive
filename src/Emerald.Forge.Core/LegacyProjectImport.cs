@@ -133,6 +133,24 @@ public static partial class LegacyWorkspace
             NativeWorldAdapter.Adapt(project, new string('0', 64), sourceMaps.Select(source => source.World), campaign);
         }
 
+        else
+        {
+            foreach (var source in sourceMaps)
+            {
+                if (!source.Contract.Header.TryGetProperty("object_events", out var objects) ||
+                    objects.ValueKind != System.Text.Json.JsonValueKind.Array) continue;
+                foreach (var obj in objects.EnumerateArray())
+                {
+                    if (!obj.TryGetProperty("graphics_id", out var graphic) || graphic.ToString() != "OBJ_EVENT_GFX_CUTTABLE_TREE" ||
+                        !obj.TryGetProperty("script", out var script) || script.ToString() != "EventScript_CutTree" ||
+                        !obj.TryGetProperty("flag", out var flag) || !flag.ToString().StartsWith("FLAG_TEMP_", StringComparison.Ordinal))
+                        continue;
+                    int x = obj.GetProperty("x").GetInt32(), y = obj.GetProperty("y").GetInt32();
+                    project = ForgeWorkspace.PlaceCutTree(project, source.Id, $"tree-{x}-{y}", new(x, y));
+                }
+            }
+        }
+
         bool createdDirectory = !Directory.Exists(directory);
         if (createdDirectory) Directory.CreateDirectory(directory);
         else if (Directory.EnumerateFileSystemEntries(directory).Any())
@@ -155,8 +173,9 @@ public static partial class LegacyWorkspace
                 warps[source.Id].Count,
                 warps[source.Id].Count(warp => warp.OneWay),
                 source.World.Warps.Count - warps[source.Id].Count,
-                source.World.Connections.Count - connections[source.Id].Count,
-                campaign is null ? source.World.Objects.Count : 0,
+                (source.Contract.Header.TryGetProperty("connections", out var links) &&
+                    links.ValueKind == System.Text.Json.JsonValueKind.Array ? links.GetArrayLength() : 0) - connections[source.Id].Count,
+                campaign is null ? source.World.Objects.Count - project.Maps.Single(map => map.Id == source.Id).Actors.Length : 0,
                 source.World.CoordEvents.Count,
                 BackgroundEventCount(source))).ToArray();
             return new(file, summaries);
@@ -234,6 +253,8 @@ public static partial class LegacyWorkspace
         {
             Elevations = elevations,
             CampaignMusic = music,
+            Lighting = source.Contract.Header.TryGetProperty("requires_flash", out var flash) &&
+                flash.ValueKind == System.Text.Json.JsonValueKind.True ? new NativeLighting(32) : null,
             Warps = [.. warps],
             Connections = [.. connections]
         };

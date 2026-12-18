@@ -72,8 +72,13 @@ public partial class TraversalHost
         if (_forgeLaunch is { } forge)
         {
             var package = forge.Package;
+            // Standalone previews own their terrain and callbacks. Campaign overlays still need their base map.
+            var standalone = package.Project.Maps.Where(map => map.CampaignBase is null)
+                .Select(map => map.Id).ToHashSet(StringComparer.Ordinal);
+            foreach (string id in standalone) _maps.Remove(id);
+            scripts = scripts.Where(script => !standalone.Contains(script.Map)).ToArray();
             var native = NativeWorldAdapter.Adapt(package.Project, package.Fingerprint,
-                maps.Maps, events, NativeDialogueFormatter());
+                maps.Maps.Where(map => !standalone.Contains(map.Id)), events, NativeDialogueFormatter());
             maps = native.Maps;
             events = native.Events;
             _nativePackages = [package];

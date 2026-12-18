@@ -43,18 +43,22 @@ static void ImportMap(string[] args)
 {
     if (args.Length < 3 || args.Take(3).Any(value => value.StartsWith("--", StringComparison.Ordinal)))
         throw new ArgumentException("Usage: source-bundle map-name new-output [--allow-source-gaps] " +
-            "[--extra-metatiles=ids] [--timed-source-animations | --timed-track=name ...]");
+            "[--extra-metatiles=ids] [--timed-source-animations | --timed-track=name ... | --base-tiles-only]");
 
     const string extraPrefix = "--extra-metatiles=";
     const string trackPrefix = "--timed-track=";
     bool allowGaps = false;
     bool timed = false;
+    bool baseTilesOnly = false;
     int[]? extras = null;
     var tracks = new HashSet<string>(StringComparer.Ordinal);
     foreach (string option in args.Skip(3))
     {
         switch (option)
         {
+            case "--base-tiles-only" when !baseTilesOnly:
+                baseTilesOnly = true;
+                break;
             case "--allow-source-gaps" when !allowGaps:
                 allowGaps = true;
                 break;
@@ -80,9 +84,10 @@ static void ImportMap(string[] args)
     if (Path.Exists(output))
         throw new IOException("Use a new map output directory.");
 
-    var result = MapImporter.Import(source, args[1], allowGaps, extras, timed, tracks);
+    var result = MapImporter.Import(source, args[1], allowGaps, extras, timed, tracks, baseTilesOnly);
     MapImporter.Write(result, output);
     var map = result.Map;
+    if (baseTilesOnly) Console.Error.WriteLine(map.AnimationPolicy);
     Console.WriteLine($"IMPORTED {map.Name} {map.Width}x{map.Height}; cells={map.Cells.Length}; " +
         $"draw-cells={map.DrawCells.Length}; atlas={map.Atlas.Length}; animations={map.Animations.Length}; " +
         $"unresolved={map.SourceGaps.Length}; extra={extras?.Length ?? 0}");

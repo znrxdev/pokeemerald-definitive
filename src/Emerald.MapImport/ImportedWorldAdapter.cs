@@ -8,7 +8,7 @@ namespace Emerald.MapImport;
 /// <summary>Projects an imported document into a map. World resolves travel and occupancy at runtime.</summary>
 public static class ImportedWorldAdapter
 {
-    public static WorldMap Adapt(ImportedMap map)
+    public static WorldMap Adapt(ImportedMap map, bool horizontalLinksOnly = false)
     {
         ArgumentNullException.ThrowIfNull(map);
         if (map.ContractVersion != 1 || map.Width <= 0 || map.Height <= 0 ||
@@ -25,7 +25,7 @@ public static class ImportedWorldAdapter
         var cells = DecodeCells(map, metatiles);
         var header = map.Header;
         return new WorldMap(Text(header, "id"), map.Name, map.Width, map.Height,
-            Array.AsReadOnly(cells), Array.AsReadOnly(Connections(header)), Array.AsReadOnly(Objects(map)),
+            Array.AsReadOnly(cells), Array.AsReadOnly(Connections(header, horizontalLinksOnly)), Array.AsReadOnly(Objects(map)),
             Array.AsReadOnly(Warps(map)), Array.AsReadOnly(CoordinateEvents(map)),
             header.GetRawText(), map.Layout.GetRawText(), JsonSerializer.Serialize(map.Sources), metatiles);
     }
@@ -67,12 +67,14 @@ public static class ImportedWorldAdapter
         return cells;
     }
 
-    private static WorldConnection[] Connections(JsonElement header)
+    private static WorldConnection[] Connections(JsonElement header, bool horizontalLinksOnly)
     {
         var connections = new List<WorldConnection>();
         foreach (var row in Items(header, "connections"))
         {
-            var direction = TerrainRules.ParseDirection(Text(row, "direction"));
+            var name = Text(row, "direction");
+            if (horizontalLinksOnly && name is "dive" or "emerge") continue;
+            var direction = TerrainRules.ParseDirection(name);
             if (connections.Any(connection => connection.Direction == direction))
                 throw new InvalidDataException($"Ambiguous connections toward {direction}.");
             connections.Add(new WorldConnection(Text(row, "map"), direction, Integer(row, "offset")));
