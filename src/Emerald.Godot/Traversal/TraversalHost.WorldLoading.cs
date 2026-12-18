@@ -102,7 +102,12 @@ public partial class TraversalHost
         if (nativePlacements.Count > 0)
             AddNativePlacements(nativePlacements, placements);
         foreach (var map in maps.Maps)
-            placements.TryAdd(map.Id, new(map.Id, 0, 0));
+        {
+            if (placements.ContainsKey(map.Id)) continue;
+            // A warp-only branch may itself consist of several connected maps.
+            foreach (var pair in ConnectedMapLayout.Place(maps, map.Id))
+                placements.TryAdd(pair.Key, pair.Value);
+        }
 
         _placements = placements;
     }

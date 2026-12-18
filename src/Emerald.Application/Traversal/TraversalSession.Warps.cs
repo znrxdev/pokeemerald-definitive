@@ -39,14 +39,26 @@ public sealed partial class TraversalSession
     private void WarpSignal(string kind, string detail) =>
         _signals.Add(new(_tick, _step, kind, _world.CurrentMap, _world.Position.X, _world.Position.Y, detail));
 
+    private EventCommandResult BeginSecondaryAccess(MapPosition target)
+    {
+        var resolution = WorldWarpResolver.ResolveScripted(Catalogue, _world.Position,
+            target.Map, target.X, target.Y, allowDoorExit: false);
+        if (!resolution.Accepted) return new(false, resolution.Reason);
+        _warpRollback = _world.Position;
+        PrepareWarp(resolution);
+        return new(true, "SecondaryAccess");
+    }
+
     private void BeginWarp()
     {
         if (_warpTicks > 0 || Events?.IsActive == true)
             return;
         var resolution = _world.ResolveWarp();
-        if (resolution.BlockedByProgression)
-            return;
+        if (!resolution.BlockedByProgression) PrepareWarp(resolution);
+    }
 
+    private void PrepareWarp(WarpResolution resolution)
+    {
         ClearFollowerTrail();
         _pendingWarp = resolution.Warp;
         _warpSequence++;

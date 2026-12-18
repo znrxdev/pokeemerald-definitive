@@ -102,7 +102,8 @@
       "Direction": "up",
       "Destination": "MAP_RUSTBORO_QUARRY_RIDGE",
       "Offset": 13,
-      "Replaces": "MAP_ROUTE115"
+      "Replaces": "MAP_ROUTE115",
+      "SecondaryAt": 20
     },
     {
       "Source": "MAP_RUSTBORO_QUARRY_RIDGE",
@@ -118,7 +119,8 @@
       "Direction": "right",
       "Destination": "MAP_RUSTBORO_SURVEY_TRAIL",
       "Offset": 3,
-      "Replaces": "MAP_ROUTE116"
+      "Replaces": "MAP_ROUTE116",
+      "SecondaryAt": 11
     },
     {
       "Source": "MAP_RUSTBORO_SURVEY_TRAIL",

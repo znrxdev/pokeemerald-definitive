@@ -293,6 +293,10 @@ public sealed partial class TraversalSession : IEventWarpService
         if (TryTrainerSight())
             return new(true, "TrainerSight");
         bool blocked = FieldInputBlocked();
+        if (!blocked && Events?.IsActive != true && _warpResources is not null &&
+            Catalogue.Find(_world.CurrentMap)?.SecondaryAccesses.FirstOrDefault(access =>
+                access.X == _world.Position.X && access.Y == _world.Position.Y && access.Facing == _world.Facing) is { } side)
+            return BeginSecondaryAccess(side.Destination);
         var result = Events?.Interact(blocked, IsAmbientActorWalking) ?? new(false, "NarrativeDisabledRegressionProfile");
         if (!blocked && (Events is null || result.Reason == "NoEventInFront") && TryReactWithFollower())
             return new(true, "FollowerReacted");

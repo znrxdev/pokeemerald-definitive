@@ -40,6 +40,71 @@ public sealed class WestWorldExtensionTests
         Assert.Throws<InvalidDataException>(() => wrong.Apply(imported));
     }
 
+    [Fact]
+    public void MountedOriginalsKeepTheirExitsAndConfirmOpensSeparateBranches()
+    {
+        var maps = ImportedMaps();
+        const string ridge = "MAP_RUSTBORO_QUARRY_RIDGE";
+        const string survey = "MAP_RUSTBORO_SURVEY_TRAIL";
+        const string hall = "MAP_RUSTBORO_SURVEY_HALL";
+        const string devon = "MAP_RUSTBORO_CITY_DEVON_CORP_1F";
+        // Independent stand-ins exercise mounting and return paths without any reference artwork.
+        WorldMap StandIn(string template, string id, Facing? reverse = null)
+        {
+            var map = maps.Single(m => m.Id == template);
+            var original = maps.Single(m => m.Id == Rustboro).Connections.SingleOrDefault(c => c.DestinationMap == id);
+            if (reverse.HasValue)
+            {
+                const int size = 24;
+                map = map with { Width = size, Height = size,
+                    Cells = Enumerable.Range(0, size * size).Select(i =>
+                        new WorldCell(i % size, i / size, 0x3000, 0, 0, 3, 0, 0)).ToArray() };
+            }
+            return map with { Id = id, Name = "Fixture" + id, Objects = [],
+                Connections = reverse is { } direction ? [new(Rustboro, direction, -original!.Offset)] : [] };
+        }
+        var graph = ExtensionManifest().Apply([.. maps, StandIn(ridge, "MAP_ROUTE115", Facing.Down),
+            StandIn(survey, "MAP_ROUTE116", Facing.Left), StandIn(hall, devon)]);
+        var city = graph.Find(Rustboro)!;
+        Assert.Contains(city.Connections, link => link.Direction == Facing.Up && link.DestinationMap == "MAP_ROUTE115");
+        Assert.Contains(city.Connections, link => link.Direction == Facing.Right && link.DestinationMap == "MAP_ROUTE116");
+        Assert.Equal(2, city.Warps.Count(w => w.DestinationMap == devon));
+        Assert.Equal(4, city.SecondaryAccesses.Count);
+        var north = new TraversalSession(graph, Rustboro, 20, 0, Facing.Up);
+        Step(north, Facing.Up);
+        Assert.Equal("MAP_ROUTE115", north.WorldSnapshot.Position.Map);
+        Step(north, Facing.Down);
+        Assert.Equal(Rustboro, north.WorldSnapshot.Position.Map);
+        var east = new TraversalSession(graph, Rustboro, 39, 11, Facing.Right);
+        Step(east, Facing.Right);
+        Assert.Equal("MAP_ROUTE116", east.WorldSnapshot.Position.Map);
+        Step(east, Facing.Left);
+        Assert.Equal(Rustboro, east.WorldSnapshot.Position.Map);
+        foreach (var access in city.SecondaryAccesses)
+        {
+            var game = new TraversalSession(graph, Rustboro, (ushort)access.X, (ushort)access.Y, access.Facing,
+                warpResources: _ => WarpResourceStatus.Available);
+            Assert.Equal("SecondaryAccess", game.Interact().Reason);
+            for (int n = 0; n < 80; n++) game.Tick(null);
+            Assert.Equal(access.Destination, game.WorldSnapshot.Position);
+            if (access.Destination.Map == hall)
+            {
+                var back = WorldWarpResolver.Resolve(graph, access.Destination, 3, Facing.Down);
+                Assert.Equal(new MapPosition(Rustboro, (ushort)access.X, (ushort)access.Y), back.Warp!.ArrivalPosition);
+            }
+            else
+            {
+                var back = Assert.Single(graph.Find(access.Destination.Map)!.SecondaryAccesses);
+                Assert.Equal(new MapPosition(Rustboro, (ushort)access.X, (ushort)access.Y), back.Destination);
+                game.Tick(back.Facing);
+                for (int n = 0; n < 24; n++) game.Tick(null);
+                Assert.Equal("SecondaryAccess", game.Interact().Reason);
+                for (int n = 0; n < 80; n++) game.Tick(null);
+                Assert.Equal(back.Destination, game.WorldSnapshot.Position);
+            }
+        }
+    }
+
     private static void Step(TraversalSession session, Facing direction)
     {
         var prior = session.Snapshot.CompletedSteps;

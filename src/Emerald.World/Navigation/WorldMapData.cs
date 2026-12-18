@@ -5,6 +5,7 @@ using Emerald.Core;
 namespace Emerald.World;
 
 public sealed record WorldCell(int X, int Y, ushort Raw, int MetatileId, byte Collision, byte Elevation, int Behavior, ushort RawAttributes);
+public sealed record SecondaryAccess(int X, int Y, Facing Facing, MapPosition Destination);
 public sealed record WorldConnection(string DestinationMap, Facing Direction, int Offset);
 public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, ushort Y, byte Elevation, string MovementType, string Flag, string RawJson)
 {
@@ -32,6 +33,7 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
     IReadOnlyList<WorldCell> Cells,IReadOnlyList<WorldConnection> Connections,IReadOnlyList<WorldObject> Objects,
     IReadOnlyList<WorldWarp> Warps,IReadOnlyList<WorldCoordEvent> CoordEvents,string OriginalHeaderJson,string OriginalLayoutJson,string ProvenanceJson,IReadOnlyDictionary<int,WorldMetatile>? Metatiles=null)
 {
+    public IReadOnlyList<SecondaryAccess> SecondaryAccesses { get; init; } = [];
     public string? AuthoredPackageId { get; init; }
     // Continúa usando las reglas de puertas, guiones y guardado del mapa importado.
     public string? AdaptedByPackage { get; init; }

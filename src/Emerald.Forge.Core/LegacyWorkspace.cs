@@ -99,9 +99,13 @@ public static partial class LegacyWorkspace
         var map = ReadContract(catalogue.HostDirectory, name);
         var world = ImportedWorldAdapter.Adapt(map);
         var extensions = catalogue.Extensions;
-        if (extensions is not null && extensions.Links.Any(link => link.Source == world.Id))
+        if (extensions is not null && (extensions.Links.Any(link => link.Source == world.Id) || extensions.Maps.Any(m => m.Id == world.Id)))
         {
+            var originals = extensions.Links.Where(link => link.SecondaryAt.HasValue).Select(link => link.Replaces)
+                .Concat(extensions.Maps.Select(m => m.ReplacesInterior)).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            var mounted = catalogue.Names.Where(candidate => originals.Contains(ReadSummary(catalogue.HostDirectory, candidate).Id));
             var otherNames = extensions.Maps.Select(entry => entry.Name).Concat(extensions.Links.Select(link => link.SourceName))
+                .Concat(mounted)
                 .Where(other => other != name).Distinct(StringComparer.Ordinal);
             var others = otherNames.Select(other => ImportedWorldAdapter.Adapt(ReadContract(catalogue.HostDirectory, other)));
             world = extensions.Apply(others.Append(world)).Find(world.Id) ?? throw new InvalidDataException($"Integrated map '{world.Id}' is unavailable.");
