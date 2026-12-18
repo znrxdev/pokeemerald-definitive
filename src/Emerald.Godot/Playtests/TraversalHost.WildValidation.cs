@@ -249,7 +249,17 @@ public partial class TraversalHost
             Directory.CreateDirectory(_evidence!);
             using (var image = _viewport.GetTexture().GetImage())
                 image.SavePng(Path.Combine(_evidence!, "wild-final.png"));
-            var (campaign, clock) = CapturePlaytestCampaign(_session);
+            var timeline = _session.CaptureCampaignTimeline();
+            var clock = timeline.Clock;
+            // Keep the verifier's local clock reading alongside the full indexed scene.
+            var campaign = new
+            {
+                timeline.RngContract,
+                timeline.Scene,
+                Clock = new LocalClockReading(clock.Configured, (int)((clock.AbsoluteSeconds % 86400 + 86400) % 86400 / 60)),
+                timeline.PcItems,
+                timeline.PartyOriginalTrainerIds
+            };
             File.WriteAllText(Path.Combine(_evidence!, "wild-result.json"), JsonSerializer.Serialize(new
             {
                 status = "PASS",

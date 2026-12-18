@@ -78,7 +78,8 @@ public partial class TraversalHost
     private static string CampaignFingerprint(TraversalSession session)
     {
         var save = session.CaptureGameSave();
-        var (campaign, clock) = CapturePlaytestCampaign(session);
+        var campaign = session.CaptureCampaignTimeline();
+        var clock = campaign.Clock;
         var payload = new
         {
             save.World,
