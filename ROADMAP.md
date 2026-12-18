@@ -2,6 +2,10 @@
 
 La recuperación usa como base la versión existente de Pokémon Esmeralda Edición Definitiva y su entrada `BootHost.tscn`. Conserva el recorrido aceptado hasta Scott en Petalburg y las extensiones del Sendero del Estuario, Férrica, Survey Trail y Survey Camp. [Commit de referencia](https://github.com/znrxdev/pokeemerald-definitive/commit/4909f2599851fcdfd382c232ae1a6cc70e5e42cf) · [Continuidad](docs/continuity/2026-11-28/README.md)
 
+## Segunda medalla · en curso
+
+La [entrega de Corte](docs/development/milestone-knuckle-badge.md) conecta el taller de Férrica, la enseñanza en la mochila y dos obstáculos del Bosque Petalia. Falta la continuidad narrativa desde la salida del gimnasio, resolver los accesos de las extensiones de rutas 115 y 116 y completar la travesía a Azuliza y la Medalla Puño.
+
 ## Primera medalla · recorrido verificado
 
 El [recorrido hasta la primera medalla](docs/development/milestone-first-badge.md) está integrado en la distribución de Windows. Una misma partida desde New Game llegó a Rustboro, venció a Timo e Iria, recibió la MT39 y recargó tras salir del gimnasio. La puerta de Rustboro conduce al gimnasio de roca. Las partidas que quedaron en la sala anterior pueden salir por su puerta. Queda pendiente enseñar el movimiento mediante la MT.
