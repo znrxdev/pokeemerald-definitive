@@ -87,7 +87,25 @@ Cada carpeta bajo `data/tilesets/` aporta `tiles.png`, `metatiles.bin`, `metatil
 | PokemonSchool | secondary/pokemon_school | tiles.png, metatiles.bin, metatile_attributes.bin, palettes/06.pal, palettes/07.pal, palettes/08.pal, palettes/09.pal, palettes/10.pal, palettes/11.pal, palettes/12.pal |
 | RusturfTunnel | secondary/rusturf_tunnel | tiles.png, metatiles.bin, metatile_attributes.bin, palettes/06.pal, palettes/07.pal, palettes/08.pal, palettes/09.pal, palettes/10.pal, palettes/11.pal, palettes/12.pal |
 
-## Procedimiento para un material autorizado
+## Preparación local para material propio o autorizado
+
+Desde la raíz del checkout, proporciona el directorio que contiene `data`, `src`, `include` y `asm`. Requiere Python 3.10 o superior y el SDK de .NET indicado en la guía. Elige una salida nueva fuera de Git y de la fuente. Las rutas con espacios se pasan como argumentos independientes.
+
+```powershell
+$Source = Read-Host 'Directorio de material autorizado'
+$Output = Join-Path $env:LOCALAPPDATA ("EmeraldForge/Local/" + [guid]::NewGuid().ToString("N"))
+python -B tools/forge/prepare_local_maps.py --source "$Source" --output "$Output" --check
+if ($LASTEXITCODE) { throw 'Revisa las rutas indicadas' }
+python -B tools/forge/prepare_local_maps.py --source "$Source" --output "$Output"
+```
+
+La selección predeterminada usa ambas tablas de este documento. Se puede repetir `--map NOMBRE` en las dos invocaciones para limitar el trabajo. Mantén nombres, tamaños y rutas de las tablas sincronizados con la revisión elegida. El comando de comprobación revisa las entradas estáticas, identidad, tamaño de plano y pares de tilesets. Los importadores comprueban las dependencias adicionales durante la conversión.
+
+La ejecución completa compila las tres CLI en Release. Escribe el catálogo independiente en `catalogue`, los documentos de eventos y callbacks bajo `events/<nombre>`, el proyecto editable en `projects/combined/project.json` y el paquete en `packages/combined/forge-package.json`. Abre el proyecto en Studio. Si la conversión conjunta falla, se intentan proyectos individuales y se mantiene el estado de fallo. Los proyectos individuales pierden las conexiones externas. El informe `report.json` identifica cada fallo por etapa y conserva las huellas. Cada salida contiene una exclusión local de Git.
+
+Un código de salida cero certifica la preparación del conjunto seleccionado. La conversión de Forge conserva geometría, terreno, colisiones y enlaces internos admitidos. Los documentos de eventos son independientes. Su validación estática no los enlaza a la campaña ni instala actores, audio, transportes o recompensas. La distribución y la partida quedan al margen. Antes de integrar hay que autorizar los recursos, completar los enlaces y probar las escenas en el juego. Para probar los importadores sin recursos comerciales, ejecutar `python -B tools/forge/test_prepare_local_maps.py` con Pillow disponible.
+
+## Diagnóstico manual de una etapa
 
 1. Usar una raíz externa sin mezclar revisiones. Conservar `data/layouts/layouts.json`, `src/data/tilesets/{headers,graphics,metatiles}.h`, `src/graphics.c`, `src/tileset_anims.c`, `include/fieldmap.h`, `include/global.fieldmap.h` e `include/constants/metatile_behaviors.h`. Mantener las imágenes de animación referenciadas, las macros de `asm/macros/event.inc`, los guiones comunes en `data/scripts/` y las constantes compartidas. Verificar los archivos por mapa y tileset anteriores. La raíz recortada de un incremento anterior puede necesitar la tabla de layouts completa.
 2. Desde el checkout, con `$Source` apuntando a la raíz autorizada y `$Map` al nombre de la primera columna, crear una salida aislada por ejecución. Estas herramientas ya existen.
