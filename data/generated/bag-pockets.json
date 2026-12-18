@@ -4057,6 +4057,11 @@
       "Id": 514,
       "Symbol": "ITEM_CHERI_BERRY",
       "Pocket": "POCKET_BERRIES"
+    },
+    {
+      "Id": 620,
+      "Symbol": "ITEM_TM39",
+      "Pocket": "POCKET_TM_HM"
     }
   ],
   "BlockedItems": [

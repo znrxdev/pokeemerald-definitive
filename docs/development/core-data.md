@@ -31,7 +31,7 @@ Los nombres de ambas columnas omiten la extensión `.json`. Cada fila correspond
 
 | Entradas en la base | Resultado | Esquema, procedencia y cobertura | Lectura directa, consumidores y decisión |
 | --- | --- | --- | --- |
-| bag-pockets-133, bag-pockets-campaign-002, bag-berry-alias-002 | bag-pockets | 1 + 1 + 1 → 2. Constantes, configuración y tablas de objetos. 809 filas, cinco capacidades, ocho fuentes | BagPocketRules → InventoryState, PcItemStorage y validación de guardado. Absorbe las tres adiciones en orden. |
+| bag-pockets-133, bag-pockets-campaign-002, bag-berry-alias-002 | bag-pockets | 1 + 1 + 1 → 2. Constantes, configuración y tablas de objetos. 810 filas, cinco capacidades, ocho fuentes | BagPocketRules → InventoryState, PcItemStorage y validación de guardado. Absorbe las tres adiciones en orden. |
 | berry-rules-002 | berry-rules | 1. Reglas agrícolas de tercera generación, 67 bayas, 89 parcelas identificadas de 128 posiciones | BerryCatalog → crecimiento y mundo. La referencia al perfil original documenta la extracción. La fila 514 ya pertenece al catálogo vigente. |
 | berry-items-002 | berry-items | 1. Tabla de objetos y gráficos. 68 filas con regadera, atlas de ocho columnas | BerryItemCatalog → mochila, regalos, contenido e interfaz. Nombres, plurales y precios complementan las reglas agrícolas. Conserva la huella del catálogo de bayas. |
 | campaign-shop-catalog | campaign-shop-catalog | 1. Inventarios por etiqueta, sección y condiciones de tres tiendas de Hoenn | SourceShopCatalog → tiendas, televisión y contenido. `tools/forge/project_maps.py` lo lee al proyectar mapas. Se mantiene la ruta contractual. |
@@ -52,15 +52,18 @@ Los nombres de ambas columnas omiten la extensión `.json`. Cada fila correspond
 
 ## Partidas y compatibilidad
 
-Los identificadores siguientes se calcularon con los bytes originales de Git. Son identificadores del formato de guardado. La reserialización del recurso consolidado no los redefine.
+Los tres primeros identificadores se calcularon con los bytes originales de Git. Son identificadores del formato de guardado. La reserialización del recurso consolidado no los redefine.
 
 | SHA-256 guardado | Filas admisibles de la lista ordenada | Contrato original |
 | --- | ---: | --- |
 | `54079739468A444165C0C949067B0680740845415B7CABAE98D609AAB404AB80` | 806 | Perfil base |
 | `33CF600538A9D865733998345C912BDE9CCB30E8A06C9CCA814C95E4A5CCA030` | 808 | Bytes de la base seguidos por la extensión de campaña con 120 y 199 |
 | `CB73C9E35D6C77F34502BEF306622C78479AE7317FB38855007517A50130C58E` | 809 | Concatenación anterior seguida de la incorporación de 514 |
+| `7277FBFB60877E01DB97C954D8147278053C380CFBE216CD6BCAF16BAE94A688` | 810 | SHA-256 de los pares ID:bolsillo con LF, incluida la MT39 (620) |
 
-`BagPocketRules.Accepts` busca la posición del ID de cada total y cada pila física. Las posiciones son índices de catálogo, no intervalos de valores numéricos. Un perfil desconocido o un objeto de un perfil posterior falla antes de publicar la mochila. Las mochilas antiguas sin perfil conservan su ruta anterior. Al capturar de nuevo una mochila con bolsillos se usa la tercera huella. La firma de pares ID/bolsillo y las pruebas independientes de los tres prefijos protegen el orden frente a cambios accidentales.
+`BagPocketRules.Accepts` busca la posición del ID de cada total y cada pila física. Las posiciones son índices de catálogo, no intervalos de valores numéricos. Un perfil desconocido o un objeto de un perfil posterior falla antes de publicar la mochila. Las mochilas antiguas sin perfil conservan su ruta anterior. Al capturar de nuevo una mochila con bolsillos se conserva la tercera huella salvo que un objeto requiera la cuarta. La firma de pares ID/bolsillo y las pruebas independientes de los cuatro prefijos protegen el orden frente a cambios accidentales.
+
+Forge ya ofrece `giveItem` e `ifFull`, pero el perfil anterior rechazaba el ID 620 y la extracción de metadatos lo omitía. La nueva fila permite guardar y restaurar la pila en cualquier entrega de campaña. `CampaignItemServices.Describe` aporta la ficha para el menú sin habilitar venta, transferencia ni aprendizaje. `BagProfileTests` comprueba los límites de cada perfil y `CampaignBagStacks008Tests` cubre el rechazo por pila llena, el reintento y la lectura desde el menú al recargar.
 
 Los límites son 30 plazas de objetos, 30 de claves, 16 de bolas, 64 de máquinas y 46 de bayas, con cantidades de hasta 999. Máquinas y bayas admiten una sola pila por objeto. La cuerda de huida se retira de la lista de entradas bloqueadas al quedar clasificada por la extensión. El reparto entre pilas y la restauración siguen a cargo de InventoryState.
 

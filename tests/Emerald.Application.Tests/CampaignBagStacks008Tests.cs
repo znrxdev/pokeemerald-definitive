@@ -16,6 +16,40 @@ public sealed class CampaignBagStacks008Tests
     }
 
     [Fact]
+    public void TmPocketRestoresCampaignRewardWithItsSingleStackLimitAndMenuLabel()
+    {
+        var session = Session();
+        var bag = session.GameState.Inventory;
+        const ItemId item = ItemId.RockTombTm;
+        Assert.Equal(620, (int)item);
+        Assert.True(bag.TryAdd(item, 999));
+        Assert.False(bag.TryAdd(item, 1));
+        Assert.True(bag.TryRemove(item, 999));
+        Assert.True(bag.TryAdd(item, 1));
+        var directory = Directory.CreateTempSubdirectory();
+        try
+        {
+            var store = new GameSaveStore(directory.FullName);
+            var save = store.Save("reward.json", session);
+            Assert.True(save.Success, save.Reason);
+            var load = store.Load("reward.json", Session());
+            Assert.True(load.Success, load.Reason);
+            var menu = new CampaignMenuSession(load.Candidate!.GameState, () => true);
+            menu.OpenField();
+            foreach (var command in new[] { CampaignMenuCommand.Confirm, CampaignMenuCommand.Right, CampaignMenuCommand.Right })
+                Assert.True(menu.Handle(menu.Snapshot.Revision, command));
+            var row = Assert.Single(menu.Snapshot.Items);
+            Assert.Equal(item, row.Id);
+            Assert.Equal(1, row.Quantity);
+            Assert.Equal("TM39 Rock Tomb", row.Name);
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
+    [Fact]
     public void V5PreservesExactPhysicalPilesAndExistingIdentityHistoryAcrossDiskLoad()
     {
         var session = Session();

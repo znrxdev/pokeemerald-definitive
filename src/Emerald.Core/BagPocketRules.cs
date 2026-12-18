@@ -11,15 +11,21 @@ internal static class BagPocketRules
     private sealed record Profile(int Schema, ushort Maximum, Dictionary<string, int> Capacities,
         string[] SingleStackPockets, Row[] Items, Dictionary<string, string> SourceHashes);
 
-    // Wire identifiers are the SHA-256 sums of the original bytes, not the new JSON.
+    // Historical wire identifiers used original bytes. New profiles hash ordered ID/pocket pairs.
     // Each profile added rows without changing existing pockets, capacities or limits.
     private const string BaseFingerprint = "54079739468A444165C0C949067B0680740845415B7CABAE98D609AAB404AB80";
     private const string CampaignFingerprint = "33CF600538A9D865733998345C912BDE9CCB30E8A06C9CCA814C95E4A5CCA030";
-    public const string Fingerprint = "CB73C9E35D6C77F34502BEF306622C78479AE7317FB38855007517A50130C58E";
+    private const string ExtendedFingerprint = "7277FBFB60877E01DB97C954D8147278053C380CFBE216CD6BCAF16BAE94A688";
+    private const int BerryCount = 809;
+    private const string BerryFingerprint = "CB73C9E35D6C77F34502BEF306622C78479AE7317FB38855007517A50130C58E";
 
     private static readonly Profile Data = Load();
     private static readonly Dictionary<ushort, int> Positions = Data.Items
         .Select((row, index) => (row.Id, index)).ToDictionary(pair => pair.Id, pair => pair.index);
+
+    // Keep saves readable by the previous build while every item fits its profile.
+    public static string Fingerprint(IEnumerable<ItemId> items) =>
+        items.Any(item => Positions[(ushort)item] >= BerryCount) ? ExtendedFingerprint : BerryFingerprint;
 
     public static bool Accepts(InventoryCheckpoint checkpoint)
     {
@@ -27,7 +33,8 @@ internal static class BagPocketRules
         {
             BaseFingerprint => 806,
             CampaignFingerprint => 808,
-            Fingerprint => 809,
+            BerryFingerprint => BerryCount,
+            ExtendedFingerprint => Data.Items.Length,
             _ => 0
         };
         bool Allowed(ItemId id) => Positions.TryGetValue((ushort)id, out int index) && index < limit;
@@ -57,7 +64,7 @@ internal static class BagPocketRules
         // Freeze the original identity ranges independently of formatting or provenance edits.
         string rows = string.Concat(p.Items.Select(row => FormattableString.Invariant($"{row.Id}:{row.Pocket}\n")));
         if (Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rows))) !=
-            "A60C4870E0D39F0C100E03BF320243D7E71337B4E2A7376B4C529B20D6B72841")
+            ExtendedFingerprint)
             throw new InvalidDataException("Bag identities changed without a new save profile.");
         return p;
     }

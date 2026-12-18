@@ -112,7 +112,7 @@ public sealed class InventoryState
 
     public InventoryCheckpoint CaptureCheckpoint() => new(DistinctItemCapacity, new(Snapshot()))
     {
-        SourcePocketProfile133 = UsesSourcePockets ? BagPocketRules.Fingerprint : null,
+        SourcePocketProfile133 = UsesSourcePockets ? BagPocketRules.Fingerprint(_counts.Keys) : null,
         SourceStacks008 = RequiresStackSave ? StackSnapshot().ToArray() : null
     };
     public static InventoryState FromCheckpoint(InventoryCheckpoint checkpoint)

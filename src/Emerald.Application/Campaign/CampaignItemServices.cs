@@ -52,6 +52,9 @@ public sealed partial class CampaignItemServices(ApplicationGameState state)
         if (item == ItemId.PremierBall)
             return new(item, "Premier Ball", 20, "POCKET_POKE_BALLS",
                 "A rare Ball made\nin commemoration\nof some event.", true, "src/data/items.h:119; I_PRICE=GEN9");
+        if (item == ItemId.RockTombTm)
+            return new(item, "TM39 Rock Tomb", 0, "POCKET_TM_HM", "Rock Tomb lowers\nthe target's Speed.",
+                false, "include/constants/items.h:ITEM_TM39");
         if (item == ItemId.RareCandy)
             return new(item, "Rare Candy", 0, "POCKET_ITEMS", "A candy for raising\na Pokémon's level.",
                 false, "ITEM_RARE_CANDY");
