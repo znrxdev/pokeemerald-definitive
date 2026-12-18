@@ -194,6 +194,11 @@ public partial class BootHost
                 break;
 
             case StartupStep.SetWindowFrame:
+                if (_session.ActiveOptionTab != OptionsTab.Text)
+                {
+                    ProofAction(GameAction.Select);
+                    return;
+                }
                 if (_session.OptionSelection != WindowFrameOption)
                     ProofAction(GameAction.Down);
                 else if (_session.Options.WindowFrame != TestWindowFrame)
@@ -203,6 +208,11 @@ public partial class BootHost
                 break;
 
             case StartupStep.OpenControls:
+                if (_session.ActiveOptionTab != OptionsTab.Controls)
+                {
+                    ProofAction(GameAction.Select);
+                    return;
+                }
                 if (_session.OptionSelection != FrontendSession.ControlsOptionIndex)
                 {
                     ProofAction(GameAction.Down);

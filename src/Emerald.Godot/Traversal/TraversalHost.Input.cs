@@ -8,7 +8,16 @@ public partial class TraversalHost : Control
 {
     public override void _Input(InputEvent input)
     {
-        if (!_ready || _finishing || input is not InputEventKey key)
+        if (!_ready || _finishing)
+            return;
+        if (input is InputEventJoypadButton && _fieldOptions is not null)
+        {
+            GetViewport().SetInputAsHandled();
+            if (_fieldCodeDialog is not { Visible: true } && OptionsController.Translate(input, _fieldBindings, _fieldCapture) is { } menuKey)
+                HandleFieldOptions(menuKey, menuKey.PhysicalKeycode);
+            return;
+        }
+        if (input is not InputEventKey key)
             return;
         if (_fieldCodeDialog is { Visible: true } dialog)
         {

@@ -94,18 +94,34 @@ public partial class FrontendCanvas : Control
         names = [.. names, DeveloperText.EnterCode];
         values = [.. values, ""];
         hints = [.. hints, DeveloperText.EnterCodePrompt];
-        names = [.. names, "SAVE & BACK"];
-        values = [.. values, "SAVE"];
-        hints = [.. hints, "SAVE OPTIONS AND RETURN"];
-        const int rowHeight = 16;
-        const int visibleRows = 9;
-        int start = Math.Clamp(Session.OptionSelection - visibleRows + 1, 0, names.Length - visibleRows);
-        for(int i=start;i<Math.Min(names.Length,start+visibleRows);i++)
+        names = [.. names, "SAVE & BACK", "RESET CONTROLS"];
+        values = [.. values, "SAVE", "DEFAULTS"];
+        hints = [.. hints, "SAVE OPTIONS AND RETURN", "RESET ONLY CONTROLS"];
+        string[] tabs = ["BATTLE", "SOUND", "CONTROLS", "TEXT"];
+        for (int tab = 0; tab < tabs.Length; tab++)
         {
-            int y=29+(i-start)*rowHeight;if(i==Session.OptionSelection){DrawRect(new(7,y,306,rowHeight-1),new Color("d0e2e4"));Pointer(10,y);}
+            bool active = (int)Session.ActiveOptionTab == tab;
+            DrawRect(new(7 + tab * 77, 29, 75, 19), new Color(active ? "263e43" : "c6d2cf"));
+            Text(tabs[tab], 12 + tab * 77, 30, 69, active);
+        }
+
+        const int rowHeight = 18;
+        int row = 0;
+        foreach (int i in FrontendSession.RowsFor(Session.ActiveOptionTab))
+        {
+            int y=54+row++*rowHeight;if(i==Session.OptionSelection){DrawRect(new(7,y,306,rowHeight-1),new Color("d0e2e4"));Pointer(10,y);}
             Text(names[i],22,y,138);Text(values[i],177,y,124);DrawRect(new(22,y+rowHeight-1,279,1),new Color("c6d2cf"));
         }
+        Text(Bindings.Select.ToUpperInvariant() + " / LB: TAB", 12, 158, 296);
         Footer(Notice.Length>0?Notice:hints[Session.OptionSelection]);
+        if (Session.ControlResetPending)
+        {
+            DrawRect(new(0,0,320,200), new Color(0,0,0,.55f));
+            DrawRect(new(24,55,272,94), new Color("263e43"));
+            Text("RESET CONTROLS?", 36, 65, 249, true);
+            Text("KEY MAPPING AND BUTTON MODE", 36, 89, 249, true);
+            Text(Bindings.A.ToUpperInvariant() + ": RESET   " + Bindings.B.ToUpperInvariant() + ": CANCEL", 36, 115, 249, true);
+        }
     }
     private void ControlsMenu()
     {

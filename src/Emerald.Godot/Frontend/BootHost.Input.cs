@@ -10,7 +10,16 @@ public partial class BootHost
 
     public override void _Input(InputEvent input)
     {
-        if (!_ready || _finishing || input is not InputEventKey key)
+        if (!_ready || _finishing)
+            return;
+        if (input is InputEventJoypadButton && _session.Snapshot.Phase == FrontendPhase.Options)
+        {
+            GetViewport().SetInputAsHandled();
+            if (_codeDialog is not { Visible: true } && OptionsController.Translate(input, _bindings, _bindingCapture) is { } menuKey)
+                _Input(menuKey);
+            return;
+        }
+        if (input is not InputEventKey key)
             return;
 
         if (ProductControls.HandleWindowShortcut(key))
@@ -155,13 +164,33 @@ public partial class BootHost
 
     private void HandleOptions(GameAction? action)
     {
+        if (_session.ControlResetPending)
+        {
+            if (action is GameAction.A or GameAction.Start)
+            {
+                _bindings = _session.FinishControlReset(true, _bindings);
+                _notice = "CONTROLS RESET";
+            }
+            else if (action == GameAction.B)
+            {
+                _bindings = _session.FinishControlReset(false, _bindings);
+                _notice = "RESET CANCELLED";
+            }
+            return;
+        }
+
+        _notice = "";
+
         switch (action)
         {
+            case GameAction.Select:
+                _session.MoveOptionTab();
+                break;
             case GameAction.Up:
-                _session.MoveOption(-1);
+                _session.MoveOptionRow(-1);
                 break;
             case GameAction.Down:
-                _session.MoveOption(1);
+                _session.MoveOptionRow(1);
                 break;
             case GameAction.Left:
                 _session.ChangeOption(-1);
@@ -187,6 +216,9 @@ public partial class BootHost
                 _controls = true;
                 _controlSelection = 0;
                 _notice = "";
+                break;
+            case FrontendSession.ResetControlsOptionIndex:
+                _session.BeginControlReset();
                 break;
             case FrontendSession.EnterCodeOptionIndex:
                 OpenDeveloperCode();
