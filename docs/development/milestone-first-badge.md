@@ -1,40 +1,50 @@
-# Primera medalla · integración aprobada en verificación
+# Primera medalla Ã‚Â· integraciÃƒÂ³n aprobada en verificaciÃƒÂ³n
 
-La campaña aprobada se genera con
+La campaÃƒÂ±a aprobada se genera con
 `forge campaign build --project content/authored/hoenn.json --legacy . --output <destino>/NativeCampaign --json`.
-Para ejecutar en el editor, situar los catálogos locales de actores, música y sprites junto a project.godot. En Windows van junto al ejecutable. Los atlas de desarrollo se conservan fuera de Git.
+Para ejecutar en el editor, situar los catÃƒÂ¡logos locales de actores, mÃƒÂºsica y sprites junto a project.godot. En Windows van junto al ejecutable. Los atlas de desarrollo se conservan fuera de Git.
 
-## Integración
+## IntegraciÃƒÂ³n
 
-Se reutilizan OldaleCampaign, PetalburgServices, RustboroServices y NorthRoutes. Route104Campaign incorpora la ruta, sus dos interiores y el bosque, con sus encuentros y entrenadores. QuarryCampaign adapta el gimnasio existente y añade la entrega de la recompensa por el guía. Los seis paquetes conservan los identificadores del manifiesto. Forge transmite las sustituciones, conexiones y portales de la receta al contrato de campaña existente.
+Se reutilizan OldaleCampaign, PetalburgServices, RustboroServices y NorthRoutes. Route104Campaign incorpora la ruta, sus dos interiores y el bosque, con sus encuentros y entrenadores. QuarryCampaign adapta el gimnasio existente y aÃƒÂ±ade la entrega de la recompensa por el guÃƒÂ­a. Los seis paquetes conservan los identificadores del manifiesto. Forge transmite las sustituciones, conexiones y portales de la receta al contrato de campaÃƒÂ±a existente.
 
-La [topología aprobada](../route104-topology.md) une el oeste de Petalburg con el sur de Ruta 104 y el norte con Rustboro. El acceso sur del Estuario queda abierto. El norte se abre al alcanzar VAR_PETALBURG_WOODS_STATE = 1 en legacy-route104. Ganar a woods-aqua-grunt desbloquea el paso aunque falte espacio para la Great Ball. El empleado espera para entregarla una sola vez.
+La [topologÃƒÂ­a aprobada](../route104-topology.md) une el oeste de Petalburg con el sur de Ruta 104 y el norte con Rustboro. El acceso sur del Estuario queda abierto. El norte se abre al alcanzar VAR_PETALBURG_WOODS_STATE = 1 en legacy-route104. Ganar a woods-aqua-grunt desbloquea el paso aunque falte espacio para la Great Ball. El empleado espera para entregarla una sola vez.
 
-Timo precede a Iria. Los combates conservan los perfiles de campaña y las banderas FLAG_PROJECT_TRAINER_QUARRY_TIMO y FLAG_PROJECT_TRAINER_QUARRY_IRIA. El guía comprueba la victoria, FLAG_BADGE01_GET y FLAG_DEFEATED_RUSTBORO_GYM antes de ofrecer la MT 620. La pesca, el ferry, las revanchas y los combates dobles quedan fuera del hito.
+Timo precede a Iria. Los combates conservan los perfiles de campaÃƒÂ±a y las banderas FLAG_PROJECT_TRAINER_QUARRY_TIMO y FLAG_PROJECT_TRAINER_QUARRY_IRIA. El guÃƒÂ­a comprueba la victoria, FLAG_BADGE01_GET y FLAG_DEFEATED_RUSTBORO_GYM antes de ofrecer la MT39 (ID 620). La pesca, el ferry, las revanchas y los combates dobles quedan fuera del hito.
 
-## Comprobaciones en curso
+## Pruebas de integraciÃ³n
 
-El arnés de integración verificó la navegación en ambos sentidos, siete partidas anteriores, el puente y sus elevaciones, las condiciones de los portales y la recompensa de Aqua desde ambas entradas con y sin espacio, incluida la recarga. La prueba gráfica usa partida y preferencias temporales en escritorio privado. El propietario aprobó la conexión y el gimnasio.
+El arnÃƒÂ©s de integraciÃƒÂ³n verificÃƒÂ³ la navegaciÃƒÂ³n en ambos sentidos, siete partidas anteriores, el puente y sus elevaciones, las condiciones de los portales y la recompensa de Aqua desde ambas entradas con y sin espacio, incluida la recarga. La prueba grÃƒÂ¡fica usa partida y preferencias temporales en escritorio privado. El propietario aprobÃƒÂ³ la conexiÃƒÂ³n y el gimnasio.
 
 ## Partida anterior y compatibilidad
 
-En Godot Debug, una copia de una partida V18 con Mudkip salió de Petalburg, venció a Cindy y Lyle, resolvió Aqua, guardó sobre el puente en (27,15) y volvió a cargar allí. Llegó al Centro Pokémon de Rustboro, recuperó los PS, venció a Timo e Iria y cobró una MT39 tras dos consultas al guía. Guardó en (27,20) al salir. Release comprobó Continue y F9 en otro proceso. Una tercera ejecución leyó las banderas y el inventario, visitó al guía y a Iria de nuevo, salió y caminó hasta (27,21).
+En Godot Debug, una copia de una partida V18 con Mudkip saliÃƒÂ³ de Petalburg, venciÃƒÂ³ a Cindy y Lyle, resolviÃƒÂ³ Aqua, guardÃƒÂ³ sobre el puente en (27,15) y volviÃƒÂ³ a cargar allÃƒÂ­. LlegÃƒÂ³ al Centro PokÃƒÂ©mon de Rustboro, recuperÃƒÂ³ los PS, venciÃƒÂ³ a Timo e Iria y cobrÃƒÂ³ una MT39 tras dos consultas al guÃƒÂ­a. GuardÃƒÂ³ en (27,20) al salir. Release comprobÃƒÂ³ Continue y F9 en otro proceso. Una tercera ejecuciÃƒÂ³n leyÃƒÂ³ las banderas y el inventario, visitÃƒÂ³ al guÃƒÂ­a y a Iria de nuevo, saliÃƒÂ³ y caminÃƒÂ³ hasta (27,21).
 
-El perfil anterior de mochila no incluía el ID 620. El perfil ampliado solo se escribe cuando hay una pila que lo exige. La ficha permite identificar la MT en el bolsillo correspondiente. Enseñar el movimiento queda pendiente. La comprobación de recarga de Godot usa la escena indexada de CampaignTimeline porque la proyección de árboles iniciales pierde el estado de los cultivos en crecimiento.
+El perfil anterior de mochila no incluÃƒÂ­a el ID 620. El perfil ampliado solo se escribe cuando hay una pila que lo exige. La ficha permite identificar la MT en el bolsillo correspondiente. EnseÃƒÂ±ar el movimiento queda pendiente. La comprobaciÃƒÂ³n de recarga de Godot usa la escena indexada de CampaignTimeline porque la proyecciÃƒÂ³n de ÃƒÂ¡rboles iniciales pierde el estado de los cultivos en crecimiento.
 
 ## Ensamblados de Windows
 
-SHA-256 del juego instalado y de la candidata. Se conservaron los binarios de Battle, World, Content y MapImport tras comparar firmas y cuerpos de los métodos. Cambian Core y Application por la mochila, y Application y Godot por las opciones de volumen. Godot incluye también la corrección del verificador. La transmisión de enlaces pertenece a Forge.Core, externo al juego.
+SHA-256 de la instalaciÃ³n anterior y de la exportaciÃ³n final. Se conservaron los binarios de Battle, World, Content y MapImport tras comparar firmas y cuerpos de los mÃƒÂ©todos. Cambian Core y Application por la mochila, y Application y Godot por el volumen y las pestaÃ±as de Opciones. Godot incluye tambiÃƒÂ©n la correcciÃƒÂ³n del verificador. La transmisiÃƒÂ³n de enlaces pertenece a Forge.Core, externo al juego.
 
-| Ensamblado | Instalado | Candidata |
+| Ensamblado | VersiÃ³n previa | VersiÃ³n aprobada |
 | --- | --- | --- |
-| Emerald.Application.dll | ED5BFA5B149E31979D272D1DE3DF9BE5D8ACBDC5181C9DE80BE816F533FE1FD5 | 9022529E92C4F7915AE3B0E78254F5486B13AD3BFF060690A78D080714808F05 |
-| Emerald.Battle.dll | 7403DA33BF747A5241F485B64A5B6A7EBA26DB9F58341464D89FCB0376371111 | Idéntico |
-| Emerald.Content.dll | 8AB0BE3BEF2FC1C56112A3D1A57FB4F047F7C01D05CA1F42693B4DD8A817430F | Idéntico |
-| Emerald.Core.dll | 958206E058A8977EB0535F314E5F5E8F2F2B0FF699F42B572A4B9EEE23E54106 | 648E07CA438A980D6881C5963E56D76509A05BC4AB0DA24E72A69A37873B240D |
-| Emerald.Godot.dll | 036F260DDF05DF32DAAD7CEDDE875F5A5B9B679516DEBDEDF94773B582B275D1 | 2607758A3D6E4DFC4906E0E76FEFCF65ED2991DDEBCC4E38128A117857AEAB9C |
-| Emerald.MapImport.dll | 344985350BF9C5FB2E2BCA605FE655E2455D7D85F8A6F9AFF92272EC9A16D3E2 | Idéntico |
-| Emerald.World.dll | 20F700DBFE988F7A51020A8994CCA2F21E818A9E89631C7D64AE9D0436F7D5C0 | Idéntico |
-## Continuidad
+| Emerald.Application.dll | ED5BFA5B149E31979D272D1DE3DF9BE5D8ACBDC5181C9DE80BE816F533FE1FD5 | 4893CEC8E16C71035B1A03102651E68C353209BEF81A97EF3857BAA70CE1BED5 |
+| Emerald.Battle.dll | 7403DA33BF747A5241F485B64A5B6A7EBA26DB9F58341464D89FCB0376371111 | IdÃƒÂ©ntico |
+| Emerald.Content.dll | 8AB0BE3BEF2FC1C56112A3D1A57FB4F047F7C01D05CA1F42693B4DD8A817430F | IdÃƒÂ©ntico |
+| Emerald.Core.dll | 958206E058A8977EB0535F314E5F5E8F2F2B0FF699F42B572A4B9EEE23E54106 | 1DC6AD29926DBC31CA93A25A732A0ACED514897443335283CC45BB65DCAB0F77 |
+| Emerald.Godot.dll | 036F260DDF05DF32DAAD7CEDDE875F5A5B9B679516DEBDEDF94773B582B275D1 | 87517727DC5A392FE0886DF409CD9A0C51A0F038EE704CB45A560AF5E7936F4C |
+| Emerald.MapImport.dll | 344985350BF9C5FB2E2BCA605FE655E2455D7D85F8A6F9AFF92272EC9A16D3E2 | IdÃƒÂ©ntico |
+| Emerald.World.dll | 20F700DBFE988F7A51020A8994CCA2F21E818A9E89631C7D64AE9D0436F7D5C0 | IdÃƒÂ©ntico |
+## AutorÃ­a y distribuciÃ³n
 
-El tramo Petalburg–medalla está verificado con una partida previa. Sigue en curso la comprobación desde New Game sin saltos. Los hitos de guardado y sus huellas se escriben localmente en `.artifacts/badge-firstpath/phases.log`. El directorio de trabajo `.artifacts/pipeline/m1` contiene la copia de los ocho archivos de reanudación, el proyecto aislado de Godot, las rutas de entrada de prueba y la candidata de Windows. El lanzador local Probar-primera-medalla.cmd usa una copia previa en Petalburg, guardados y preferencias independientes. La receta habitual produjo paquetes idénticos a la candidata. Se preservan los archivos locales de ForgeStudioSmokeTest y la rama de opciones por pestañas.
+Studio abriÃ³ los dos proyectos y el editor de eventos mediante una prueba instrumental en escritorio privado. Los manifiestos que generÃ³ coincidieron byte por byte con los de la CLI. La verificaciÃ³n de servicios de Studio edita una copia del inventario de Oldale y abre el acompaÃ±amiento del empleado desde Eventos. Se comprobÃ³ su ediciÃ³n, guardado y empaquetado.
+
+Las compilaciones Debug y Release de la soluciÃ³n terminaron sin avisos. Las suites xUnit de Core, Battle y Application pasaron en ambas configuraciones, con la omisiÃ³n preexistente del vector histÃ³rico de crÃ­ticos. Pasaron tambiÃ©n los seis arneses de consola en Release. La comprobaciÃ³n de pestaÃ±as con Godot leyÃ³ en el campo los volÃºmenes establecidos en el tÃ­tulo y conservÃ³ los cambios del campo tras reiniciar. Se usaron entradas simuladas y audio Dummy.
+
+## Recorrido continuo desde New Game
+
+Se mantuvo una misma partida temporal sin Developer Mode. Las entradas dirigidas de Release cubrieron la creación del jugador, el rescate, Treecko con el apodo HOJA, el primer combate, el entrenamiento, Oldale, el rival de Ruta 103 y el regreso al laboratorio. Se comprobaron la Pokédex y cinco Poké Balls. En Debug continuaron las deportivas, Ruta 102, los servicios de Petalburg, Norman, la captura de Wally y Scott.
+
+Desde la salida oeste, el ensayo gráfico de Debug con los seis paquetes cruzó el bosque y ganó a Aqua. Se guardó sobre el puente, se volvió a entrar por Continue y se llegó a Rustboro. Tras curarse en el centro, HOJA ganó a Timo y a Iria. El guía entregó la MT39. Se verificó una sola unidad después de repetir la consulta. El jugador salió y guardó frente a la puerta. Otro proceso Release cargó el archivo. En Debug se comprobaron las banderas, la nueva visita al guía y a Iria y la devolución del movimiento al salir. La huella del guardado se mantuvo. El ejecutable Release instalado confirmó de nuevo Continue y F9 con la misma partida. La prueba combinó procesos Debug y Release, con audio Dummy y escritorios Win32 privados.
+
+La evidencia local de las etapas reside en `.artifacts/badge-firstpath/phases.log`. Las capturas de la ruta, la victoria, las entregas y la recarga están en `.artifacts/pipeline/m1/production/evidence`. La distribución habitual del juego y la de Studio se actualizaron después de la aprobación. El lanzador local `Probar-primera-medalla.cmd` conserva una partida separada previa a Ruta 104 para repetir el tramo.
