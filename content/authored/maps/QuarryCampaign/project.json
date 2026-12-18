@@ -6,7 +6,7 @@
     {
       "id": "legacy-building-petalburggym-55d0227b9f60",
       "image": "legacy-building-petalburggym-55d0227b9f60.png",
-      "provenance": "MAP_RUSTBORO_CITY_GYM \u00B7 Imported/PetalburgCity_Gym/atlas.png \u00B7 SHA-256 00cbecd49fa7548af02d74e1bd126b3989abc9c1152c0ec161aa2dd462c73848. Local development copy. See game asset provenance.",
+      "provenance": "MAP_RUSTBORO_QUARRY_GYM \u00B7 Imported/PetalburgCity_Gym/atlas.png \u00B7 SHA-256 00cbecd49fa7548af02d74e1bd126b3989abc9c1152c0ec161aa2dd462c73848. Local development copy. See game asset provenance.",
       "tiles": [
         {
           "id": "metatile-0000",
@@ -145,7 +145,7 @@
   ],
   "maps": [
     {
-      "id": "MAP_RUSTBORO_CITY_GYM",
+      "id": "MAP_RUSTBORO_QUARRY_GYM",
       "name": "Rustboro Quarry Gym",
       "width": 15,
       "height": 17,

@@ -688,6 +688,20 @@ def validate_region(bundle, manifest, maps, authored):
         maps[map_id] = data
     if any(link["Destination"] not in maps for link in manifest["Links"]):
         raise ForgeError("An authored connection points to an unregistered destination.")
+    for entry in manifest["Maps"]:
+        original = entry.get("ReplacesInterior")
+        if original is None:
+            continue
+        interior = entry["Id"]
+        doors = {(warp["dest_map"], int(warp["dest_warp_id"]))
+                 for warp in maps[interior]["Header"].get("warp_events", [])}
+        if not doors or interior == original:
+            raise ForgeError("Invalid extension interior: " + interior)
+        for exterior, index in doors:
+            entries = maps[exterior]["Header"]["warp_events"]
+            if not 0 <= index < len(entries) or entries[index]["dest_map"] != original:
+                raise ForgeError("Unexpected exterior door for " + interior)
+            entries[index]["dest_map"] = interior
     return validate_connections(manifest, maps, authored), validate_warps(maps, authored)
 
 

@@ -95,7 +95,7 @@ public sealed class CampaignSceneTests
                 Path.Combine(Root, "src", "Emerald.Godot", "Imported", name, "map.json")))!));
         var content = NativeWorldAdapter.Adapt(project.Project, project.Fingerprint, maps, Events, scopeProgressToPackage: true);
         var state = new ApplicationGameState(new(), new Sfc32Random(1).Capture(), inventory: new InventoryState(1));
-        var session = new TraversalSession(content.Maps, "MAP_RUSTBORO_CITY_CUTTERS_HOUSE", 5, 4, Facing.Up,
+        var session = new TraversalSession(content.Maps, "MAP_RUSTBORO_TOOL_WORKSHOP", 5, 4, Facing.Up,
             eventContent: content.Events, gameState: state);
         for (int tick = 0; tick < 8; tick++) session.Tick(null);
         if (full)

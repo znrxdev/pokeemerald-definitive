@@ -14,7 +14,7 @@ public sealed class NativeShopTests
     [Theory]
     [InlineData(Oldale)]
     [InlineData("MAP_PETALBURG_CITY_MART")]
-    [InlineData("MAP_RUSTBORO_CITY_MART")]
+    [InlineData("MAP_RUSTBORO_SUPPLY_COOP")]
     public void ConversionKeepsOrderAndUsesTheOriginalProgressFlags(string mapId)
     {
         var shop = Assert.IsType<NativeShop>(NativeShop.FromCampaign(mapId));

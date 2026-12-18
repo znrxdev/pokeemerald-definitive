@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_RUSTBORO_CITY_CUTTERS_HOUSE",
+    "id": "MAP_RUSTBORO_TOOL_WORKSHOP",
     "name": "RustboroToolWorkshop",
     "display_name": "Stoneworker's Workshop",
-    "layout": "LAYOUT_RUSTBORO_CITY_CUTTERS_HOUSE",
+    "layout": "LAYOUT_RUSTBORO_TOOL_WORKSHOP",
     "music": "MUS_RUSTBORO",
     "map_type": "MAP_TYPE_INDOOR",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -57,7 +57,7 @@
     "project_atlas_map": "PetalburgCity_House1"
   },
   "Layout": {
-    "id": "LAYOUT_RUSTBORO_CITY_CUTTERS_HOUSE",
+    "id": "LAYOUT_RUSTBORO_TOOL_WORKSHOP",
     "width": 15,
     "height": 10,
     "layout_version": "authored"
@@ -19635,8 +19635,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroToolWorkshop/map.json",
-      "Sha256": "ec818d7f718a6e8d8c0d89611907bc4b15aca7690e27f6e4e03fa2610dddc417",
-      "Bytes": 3252
+      "Sha256": "dc7958708a670c83bdd98b6d6aedbad2a26e3ee122df51270147abb1f8434812",
+      "Bytes": 3247
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity_House1/atlas.png",

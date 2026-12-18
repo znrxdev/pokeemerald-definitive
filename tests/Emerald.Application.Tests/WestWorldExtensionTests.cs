@@ -13,7 +13,7 @@ public sealed class WestWorldExtensionTests
     private const string Petalburg = "MAP_PETALBURG_CITY";
     private const string Trail = "MAP_ESTUARY_TRAIL";
     private const string Rustboro = "MAP_RUSTBORO_CITY";
-    private const string SupplyCoop = "MAP_RUSTBORO_CITY_MART";
+    private const string SupplyCoop = "MAP_RUSTBORO_SUPPLY_COOP";
     private static string Read(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "WestWorld", name));
     private static ImportedMap Imported(string name) => JsonSerializer.Deserialize<ImportedMap>(Read(name + ".json"))!;
     private static ProjectWorldExtensions ExtensionManifest() => ProjectWorldExtensions.Read(Read("WorldExtensions.json"));
@@ -22,6 +22,23 @@ public sealed class WestWorldExtensionTests
         .Select(name => ImportedWorldAdapter.Adapt(Imported(name))).ToArray();
 
     private static WorldMapCatalogue Catalogue() => ExtensionManifest().Apply(ImportedMaps());
+
+    [Fact]
+    public void OriginalRouteAndInteriorIdsRemainFreeAndDoorChangesFailClosed()
+    {
+        var manifest = ExtensionManifest();
+        var originals = manifest.Maps.Select(m => m.ReplacesInterior).OfType<string>()
+            .Concat(["MAP_ROUTE115", "MAP_ROUTE116"]).ToHashSet();
+        Assert.DoesNotContain(manifest.Maps, m => originals.Contains(m.Id));
+        var imported = ImportedMaps();
+        var city = imported.Single(m => m.Id == Rustboro);
+        var graph = manifest.Apply(imported);
+        Assert.Contains(city.Warps, w => w.DestinationMap == "MAP_RUSTBORO_CITY_DEVON_CORP_1F");
+        Assert.DoesNotContain(graph.Find(Rustboro)!.Warps, w => originals.Contains(w.DestinationMap));
+        var wrong = manifest with { Maps = manifest.Maps.Select(m => m.Id == SupplyCoop
+            ? m with { ReplacesInterior = "MAP_RUSTBORO_CITY_GYM" } : m).ToArray() };
+        Assert.Throws<InvalidDataException>(() => wrong.Apply(imported));
+    }
 
     private static void Step(TraversalSession session, Facing direction)
     {
@@ -111,19 +128,19 @@ public sealed class WestWorldExtensionTests
     }
 
     [Theory]
-    [InlineData(27, 19, "GYM", 7, 16)]
-    [InlineData(27, 34, "POKEMON_SCHOOL", 7, 9)]
-    [InlineData(11, 15, "DEVON_CORP_1F", 7, 9)]
-    [InlineData(12, 15, "DEVON_CORP_1F", 8, 9)]
-    [InlineData(33, 19, "HOUSE1", 7, 9)]
-    [InlineData(9, 38, "CUTTERS_HOUSE", 7, 9)]
-    [InlineData(30, 28, "HOUSE2", 7, 9)]
-    [InlineData(5, 51, "FLAT2_1F", 7, 10)]
-    [InlineData(26, 46, "HOUSE3", 7, 9)]
+    [InlineData(27, 19, "MAP_RUSTBORO_QUARRY_GYM", 7, 16)]
+    [InlineData(27, 34, "MAP_RUSTBORO_STONEWORK_SCHOOL", 7, 9)]
+    [InlineData(11, 15, "MAP_RUSTBORO_SURVEY_HALL", 7, 9)]
+    [InlineData(12, 15, "MAP_RUSTBORO_SURVEY_HALL", 8, 9)]
+    [InlineData(33, 19, "MAP_RUSTBORO_TRAILKEEPER_HOUSE", 7, 9)]
+    [InlineData(9, 38, "MAP_RUSTBORO_TOOL_WORKSHOP", 7, 9)]
+    [InlineData(30, 28, "MAP_RUSTBORO_CANAL_HOUSE", 7, 9)]
+    [InlineData(5, 51, "MAP_RUSTBORO_ARCHIVE_FLATS", 7, 10)]
+    [InlineData(26, 46, "MAP_RUSTBORO_GARDEN_HOME", 7, 9)]
     public void RustboroDoorReturnsToItsOwnExteriorLanding(ushort x, ushort y, string building, ushort innerX, ushort innerY)
     {
         var graph = Catalogue();
-        var inner = new MapPosition(Rustboro + "_" + building, innerX, innerY);
+        var inner = new MapPosition(building, innerX, innerY);
         var entry = WorldWarpResolver.Resolve(graph, new(Rustboro, x, y), 3, Facing.Up);
         Assert.True(entry.Accepted, entry.Reason);
         Assert.Equal(inner, entry.Warp!.ArrivalPosition);
@@ -134,8 +151,8 @@ public sealed class WestWorldExtensionTests
     }
 
     [Theory]
-    [InlineData(20, 0, Facing.Up, "MAP_ROUTE115", 7, 17, Facing.Down)]
-    [InlineData(39, 11, Facing.Right, "MAP_ROUTE116", 0, 8, Facing.Left)]
+    [InlineData(20, 0, Facing.Up, "MAP_RUSTBORO_QUARRY_RIDGE", 7, 17, Facing.Down)]
+    [InlineData(39, 11, Facing.Right, "MAP_RUSTBORO_SURVEY_TRAIL", 0, 8, Facing.Left)]
     public void RustboroRouteSeamCanBeWalkedInBothDirections(ushort x, ushort y, Facing outbound, string route,
         ushort routeX, ushort routeY, Facing inbound)
     {
@@ -151,7 +168,7 @@ public sealed class WestWorldExtensionTests
     {
         var raw = JsonSerializer.Deserialize<SourceEventBundle>(Read("project-world.json"), EventContentCatalog.JsonOptions)!;
         var content = new EventContentCatalog(raw, sceneServicesEnabled: true, trainerBattlesEnabled: true, sourceObjectsEnabled: true);
-        var gym = Catalogue().Find(Rustboro + "_GYM")!;
+        var gym = Catalogue().Find("MAP_RUSTBORO_QUARRY_GYM")!;
         var leader = gym.Objects.Single(actor => actor.LocalId == "LOCALID_PROJECT_IRIA");
         var operations = content.GetExecutable(TraversalSession.ScriptFor(leader)).Operations;
         var gate = Assert.Single(operations, op => op.Code == EventOpCode.BranchIfFlagSet
@@ -171,7 +188,7 @@ public sealed class WestWorldExtensionTests
     [InlineData(11)]
     public void SurveyCampKeepsBothTrailLanesWalkableAndReversible(ushort y)
     {
-        const string surveyTrail = "MAP_ROUTE116";
+        const string surveyTrail = "MAP_RUSTBORO_SURVEY_TRAIL";
         const string surveyCamp = "MAP_SURVEY_CAMP";
         var session = new TraversalSession(Catalogue(), surveyTrail, 17, y, Facing.Right);
         Step(session, Facing.Right);

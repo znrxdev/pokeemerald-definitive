@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_RUSTBORO_CITY_HOUSE2",
+    "id": "MAP_RUSTBORO_CANAL_HOUSE",
     "name": "RustboroCanalHouse",
     "display_name": "Canal House",
-    "layout": "LAYOUT_RUSTBORO_CITY_HOUSE2",
+    "layout": "LAYOUT_RUSTBORO_CANAL_HOUSE",
     "music": "MUS_RUSTBORO",
     "map_type": "MAP_TYPE_INDOOR",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -57,7 +57,7 @@
     "project_atlas_map": "PetalburgCity_House2"
   },
   "Layout": {
-    "id": "LAYOUT_RUSTBORO_CITY_HOUSE2",
+    "id": "LAYOUT_RUSTBORO_CANAL_HOUSE",
     "width": 15,
     "height": 10,
     "layout_version": "authored"
@@ -19180,7 +19180,7 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroCanalHouse/map.json",
-      "Sha256": "96b56b58ea54cb57c2a6f642da3575e8928b166f00804ff83647f3cf38b92121",
+      "Sha256": "dbb594767c6681a8144ba77f0521beaa5375854665e954e63b95c42becb91596",
       "Bytes": 2529
     },
     {

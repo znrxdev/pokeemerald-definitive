@@ -12,6 +12,10 @@ Durante el desarrollo activo, las partidas son datos de prueba. La compatibilida
 
 GameSave V18 y sus lectores históricos se mantienen mientras sean útiles. En la misma versión comprueba posición válida, equipo, inventario, variables, banderas, recompensas, historia y entrenadores al guardar y recargar. Conserva pruebas históricas útiles y documenta los cambios de expectativas por sustituciones legítimas. Si el contenido invalida un guardado, crea otro temporal. Nunca modifiques ni elimines partidas personales sin autorización explícita.
 
+## Identificadores de contenido
+
+Reserva los identificadores originales para sus mapas y recursos correspondientes. Asigna identificadores semánticos propios a las extensiones personalizadas. Declara los desvíos de conexiones y puertas en el manifiesto de integración, conserva la procedencia y verifica ambos sentidos sin modificar la identidad de la fuente.
+
 ## Original Game as Content Reference
 
 Pokémon Emerald es la referencia principal visual, espacial, narrativa y funcional de la campaña. Usa los materiales originales disponibles y autorizados. Respeta dimensiones, geometría, metatiles, capas, elevaciones, edificios, interiores, conexiones, posiciones de actores y entrenadores, eventos, condiciones, diálogos, recompensas, ambientación y música. No improvises sustitutos de contenido recuperable. Documenta limitaciones técnicas. Las desviaciones deben responder a decisiones de diseño deliberadas. Conserva las extensiones personalizadas aprobadas. En caso de conflicto entre fidelidad y guardados de desarrollo prevalece el diseño.

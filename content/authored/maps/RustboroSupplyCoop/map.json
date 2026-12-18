@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroSupplyCoop",
-  "id": "MAP_RUSTBORO_CITY_MART",
+  "id": "MAP_RUSTBORO_SUPPLY_COOP",
   "title": "Rustboro Supply Co-op",
   "music": "MUS_POKE_MART",
   "kind": "interior",

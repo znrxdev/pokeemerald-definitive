@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroTrailkeeperHouse",
-  "id": "MAP_RUSTBORO_CITY_HOUSE1",
+  "id": "MAP_RUSTBORO_TRAILKEEPER_HOUSE",
   "title": "Trailkeeper's Home",
   "music": "MUS_RUSTBORO",
   "kind": "interior",

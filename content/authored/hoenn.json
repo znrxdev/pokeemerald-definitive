@@ -20,7 +20,7 @@
   ],
   "interiors": [
     {
-      "from": "MAP_RUSTBORO_CITY_GYM",
+      "from": "MAP_RUSTBORO_QUARRY_GYM",
       "to": "MAP_RUSTBORO_STONE_GYM",
       "exits": [{ "x": 5, "y": 19 }, { "x": 6, "y": 19 }],
       "actors": {

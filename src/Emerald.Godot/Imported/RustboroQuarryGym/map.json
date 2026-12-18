@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_RUSTBORO_CITY_GYM",
+    "id": "MAP_RUSTBORO_QUARRY_GYM",
     "name": "RustboroQuarryGym",
     "display_name": "Rustboro Quarry Gym",
-    "layout": "LAYOUT_RUSTBORO_CITY_GYM",
+    "layout": "LAYOUT_RUSTBORO_QUARRY_GYM",
     "music": "MUS_GYM",
     "map_type": "MAP_TYPE_INDOOR",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -85,7 +85,7 @@
     "project_atlas_map": "PetalburgCity_Gym"
   },
   "Layout": {
-    "id": "LAYOUT_RUSTBORO_CITY_GYM",
+    "id": "LAYOUT_RUSTBORO_QUARRY_GYM",
     "width": 15,
     "height": 17,
     "layout_version": "authored"
@@ -32000,8 +32000,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroQuarryGym/map.json",
-      "Sha256": "72a904b288c5e6eaf08a513f064c984113986ceafc3d4523aa054af8303cd5ce",
-      "Bytes": 4575
+      "Sha256": "219c944ceb325799c1a85128007d7713ff1222f2313a1a348c2fd9afc9a38133",
+      "Bytes": 4577
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity_Gym/atlas.png",

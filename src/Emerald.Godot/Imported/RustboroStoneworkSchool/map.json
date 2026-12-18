@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_RUSTBORO_CITY_POKEMON_SCHOOL",
+    "id": "MAP_RUSTBORO_STONEWORK_SCHOOL",
     "name": "RustboroStoneworkSchool",
     "display_name": "Stonework School",
-    "layout": "LAYOUT_RUSTBORO_CITY_POKEMON_SCHOOL",
+    "layout": "LAYOUT_RUSTBORO_STONEWORK_SCHOOL",
     "music": "MUS_RUSTBORO",
     "map_type": "MAP_TYPE_INDOOR",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -71,7 +71,7 @@
     "project_atlas_map": "PetalburgCity_House2"
   },
   "Layout": {
-    "id": "LAYOUT_RUSTBORO_CITY_POKEMON_SCHOOL",
+    "id": "LAYOUT_RUSTBORO_STONEWORK_SCHOOL",
     "width": 15,
     "height": 10,
     "layout_version": "authored"
@@ -18934,8 +18934,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroStoneworkSchool/map.json",
-      "Sha256": "5c0e3f2df216f38e34048eb8712d1f974d82336217c280cf86b898169821b3c2",
-      "Bytes": 2388
+      "Sha256": "40b7f1ec185d49072c79dccb49d4fa866cd30787d91d5c24c2090e976be41729",
+      "Bytes": 2385
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity_House2/atlas.png",

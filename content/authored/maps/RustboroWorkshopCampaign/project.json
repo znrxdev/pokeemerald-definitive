@@ -6,7 +6,7 @@
     {
       "id": "legacy-building-genericbuilding-6669574765b9",
       "image": "legacy-building-genericbuilding-6669574765b9.png",
-      "provenance": "MAP_RUSTBORO_CITY_CUTTERS_HOUSE \u00B7 Imported/PetalburgCity_House1/atlas.png \u00B7 SHA-256 e268646a629c51e62c5d6d8406073b03f5381dbc6d3ede772b0c2e12c0d1190c. Local development copy. See game asset provenance.",
+      "provenance": "MAP_RUSTBORO_TOOL_WORKSHOP \u00B7 Imported/PetalburgCity_House1/atlas.png \u00B7 SHA-256 e268646a629c51e62c5d6d8406073b03f5381dbc6d3ede772b0c2e12c0d1190c. Local development copy. See game asset provenance.",
       "tiles": [
         {
           "id": "metatile-0000",
@@ -169,7 +169,7 @@
   ],
   "maps": [
     {
-      "id": "MAP_RUSTBORO_CITY_CUTTERS_HOUSE",
+      "id": "MAP_RUSTBORO_TOOL_WORKSHOP",
       "name": "Stoneworker\u0027s Workshop",
       "width": 15,
       "height": 10,

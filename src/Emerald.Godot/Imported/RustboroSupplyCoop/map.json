@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_RUSTBORO_CITY_MART",
+    "id": "MAP_RUSTBORO_SUPPLY_COOP",
     "name": "RustboroSupplyCoop",
     "display_name": "Rustboro Supply Co-op",
-    "layout": "LAYOUT_RUSTBORO_CITY_MART",
+    "layout": "LAYOUT_RUSTBORO_SUPPLY_COOP",
     "music": "MUS_POKE_MART",
     "map_type": "MAP_TYPE_INDOOR",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -58,7 +58,7 @@
     "project_atlas_map": "PetalburgCity_Mart"
   },
   "Layout": {
-    "id": "LAYOUT_RUSTBORO_CITY_MART",
+    "id": "LAYOUT_RUSTBORO_SUPPLY_COOP",
     "width": 15,
     "height": 10,
     "layout_version": "authored"
@@ -20085,8 +20085,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroSupplyCoop/map.json",
-      "Sha256": "0f17a62d05aa1139ebd6f63a0fc780fd9a5eacc953fe28dd83810d7f5d0f6ad1",
-      "Bytes": 3666
+      "Sha256": "c5d05af25e02433f732d79c6a70958bd4d8549025fd74e24d08cd3cbbecadf2b",
+      "Bytes": 3668
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity_Mart/atlas.png",

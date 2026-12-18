@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroStoneworkSchool",
-  "id": "MAP_RUSTBORO_CITY_POKEMON_SCHOOL",
+  "id": "MAP_RUSTBORO_STONEWORK_SCHOOL",
   "title": "Stonework School",
   "music": "MUS_RUSTBORO",
   "kind": "interior",

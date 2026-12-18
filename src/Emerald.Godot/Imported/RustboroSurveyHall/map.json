@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_RUSTBORO_CITY_DEVON_CORP_1F",
+    "id": "MAP_RUSTBORO_SURVEY_HALL",
     "name": "RustboroSurveyHall",
     "display_name": "Survey Hall",
-    "layout": "LAYOUT_RUSTBORO_CITY_DEVON_CORP_1F",
+    "layout": "LAYOUT_RUSTBORO_SURVEY_HALL",
     "music": "MUS_RUSTBORO",
     "map_type": "MAP_TYPE_INDOOR",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -71,7 +71,7 @@
     "project_atlas_map": "PetalburgCity_House2"
   },
   "Layout": {
-    "id": "LAYOUT_RUSTBORO_CITY_DEVON_CORP_1F",
+    "id": "LAYOUT_RUSTBORO_SURVEY_HALL",
     "width": 15,
     "height": 10,
     "layout_version": "authored"
@@ -19194,8 +19194,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroSurveyHall/map.json",
-      "Sha256": "2664388e45a2c543f169d5b77a4ea39e17ad1f8d9e3d8002835c5f9f8dcbd30d",
-      "Bytes": 2780
+      "Sha256": "99c4c2aeab1481ae430a12982f74273d6c1222aaa0ab5e96129a33608aefb397",
+      "Bytes": 2773
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity_House2/atlas.png",

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroQuarryGym",
-  "id": "MAP_RUSTBORO_CITY_GYM",
+  "id": "MAP_RUSTBORO_QUARRY_GYM",
   "title": "Rustboro Quarry Gym",
   "music": "MUS_GYM",
   "kind": "interior",

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroSurveyTrail",
-  "id": "MAP_ROUTE116",
+  "id": "MAP_RUSTBORO_SURVEY_TRAIL",
   "title": "Survey Trail",
   "music": "MUS_ROUTE101",
   "kind": "route",

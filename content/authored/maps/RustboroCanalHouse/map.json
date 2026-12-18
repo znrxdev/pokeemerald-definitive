@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroCanalHouse",
-  "id": "MAP_RUSTBORO_CITY_HOUSE2",
+  "id": "MAP_RUSTBORO_CANAL_HOUSE",
   "title": "Canal House",
   "music": "MUS_RUSTBORO",
   "kind": "interior",

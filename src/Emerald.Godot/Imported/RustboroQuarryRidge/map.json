@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_ROUTE115",
+    "id": "MAP_RUSTBORO_QUARRY_RIDGE",
     "name": "RustboroQuarryRidge",
     "display_name": "Quarry Ridge",
-    "layout": "LAYOUT_ROUTE115",
+    "layout": "LAYOUT_RUSTBORO_QUARRY_RIDGE",
     "music": "MUS_ROUTE101",
     "map_type": "MAP_TYPE_ROUTE",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -59,7 +59,7 @@
     "project_atlas_map": "PetalburgCity"
   },
   "Layout": {
-    "id": "LAYOUT_ROUTE115",
+    "id": "LAYOUT_RUSTBORO_QUARRY_RIDGE",
     "width": 17,
     "height": 18,
     "layout_version": "authored"
@@ -38494,8 +38494,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroQuarryRidge/map.json",
-      "Sha256": "fde162c9c083100fbedea950bd14c3597f62961f94fd0cbcf3294d3e48a00750",
-      "Bytes": 3330
+      "Sha256": "5ebf1ef72d43639005ceb8f42b8c8db892181aaba7133acde2ab7afb9d972671",
+      "Bytes": 3343
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity/atlas.png",

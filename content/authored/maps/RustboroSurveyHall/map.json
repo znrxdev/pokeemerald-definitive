@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroSurveyHall",
-  "id": "MAP_RUSTBORO_CITY_DEVON_CORP_1F",
+  "id": "MAP_RUSTBORO_SURVEY_HALL",
   "title": "Survey Hall",
   "music": "MUS_RUSTBORO",
   "kind": "interior",

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroToolWorkshop",
-  "id": "MAP_RUSTBORO_CITY_CUTTERS_HOUSE",
+  "id": "MAP_RUSTBORO_TOOL_WORKSHOP",
   "title": "Stoneworker's Workshop",
   "music": "MUS_RUSTBORO",
   "kind": "interior",

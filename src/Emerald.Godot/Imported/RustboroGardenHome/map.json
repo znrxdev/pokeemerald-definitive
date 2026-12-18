@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_RUSTBORO_CITY_HOUSE3",
+    "id": "MAP_RUSTBORO_GARDEN_HOME",
     "name": "RustboroGardenHome",
     "display_name": "Garden Home",
-    "layout": "LAYOUT_RUSTBORO_CITY_HOUSE3",
+    "layout": "LAYOUT_RUSTBORO_GARDEN_HOME",
     "music": "MUS_RUSTBORO",
     "map_type": "MAP_TYPE_INDOOR",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -57,7 +57,7 @@
     "project_atlas_map": "PetalburgCity_House1"
   },
   "Layout": {
-    "id": "LAYOUT_RUSTBORO_CITY_HOUSE3",
+    "id": "LAYOUT_RUSTBORO_GARDEN_HOME",
     "width": 15,
     "height": 10,
     "layout_version": "authored"
@@ -19570,7 +19570,7 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroGardenHome/map.json",
-      "Sha256": "d26d7445d3e25352308bf74fa7521d76710427b6dde6d3c7142eb4c557dd7645",
+      "Sha256": "c03ab6f5a8e0d8ce17577180cfa945ed6dd8c0306ddc9d1365571a3b1dd2884b",
       "Bytes": 3128
     },
     {

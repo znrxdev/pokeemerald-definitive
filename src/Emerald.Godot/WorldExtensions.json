@@ -7,47 +7,56 @@
     },
     {
       "Name": "RustboroSupplyCoop",
-      "Id": "MAP_RUSTBORO_CITY_MART"
+      "Id": "MAP_RUSTBORO_SUPPLY_COOP",
+      "ReplacesInterior": "MAP_RUSTBORO_CITY_MART"
     },
     {
       "Name": "RustboroQuarryGym",
-      "Id": "MAP_RUSTBORO_CITY_GYM"
+      "Id": "MAP_RUSTBORO_QUARRY_GYM",
+      "ReplacesInterior": "MAP_RUSTBORO_CITY_GYM"
     },
     {
       "Name": "RustboroStoneworkSchool",
-      "Id": "MAP_RUSTBORO_CITY_POKEMON_SCHOOL"
+      "Id": "MAP_RUSTBORO_STONEWORK_SCHOOL",
+      "ReplacesInterior": "MAP_RUSTBORO_CITY_POKEMON_SCHOOL"
     },
     {
       "Name": "RustboroSurveyHall",
-      "Id": "MAP_RUSTBORO_CITY_DEVON_CORP_1F"
+      "Id": "MAP_RUSTBORO_SURVEY_HALL",
+      "ReplacesInterior": "MAP_RUSTBORO_CITY_DEVON_CORP_1F"
     },
     {
       "Name": "RustboroTrailkeeperHouse",
-      "Id": "MAP_RUSTBORO_CITY_HOUSE1"
+      "Id": "MAP_RUSTBORO_TRAILKEEPER_HOUSE",
+      "ReplacesInterior": "MAP_RUSTBORO_CITY_HOUSE1"
     },
     {
       "Name": "RustboroToolWorkshop",
-      "Id": "MAP_RUSTBORO_CITY_CUTTERS_HOUSE"
+      "Id": "MAP_RUSTBORO_TOOL_WORKSHOP",
+      "ReplacesInterior": "MAP_RUSTBORO_CITY_CUTTERS_HOUSE"
     },
     {
       "Name": "RustboroCanalHouse",
-      "Id": "MAP_RUSTBORO_CITY_HOUSE2"
+      "Id": "MAP_RUSTBORO_CANAL_HOUSE",
+      "ReplacesInterior": "MAP_RUSTBORO_CITY_HOUSE2"
     },
     {
       "Name": "RustboroArchiveFlats",
-      "Id": "MAP_RUSTBORO_CITY_FLAT2_1F"
+      "Id": "MAP_RUSTBORO_ARCHIVE_FLATS",
+      "ReplacesInterior": "MAP_RUSTBORO_CITY_FLAT2_1F"
     },
     {
       "Name": "RustboroGardenHome",
-      "Id": "MAP_RUSTBORO_CITY_HOUSE3"
+      "Id": "MAP_RUSTBORO_GARDEN_HOME",
+      "ReplacesInterior": "MAP_RUSTBORO_CITY_HOUSE3"
     },
     {
       "Name": "RustboroQuarryRidge",
-      "Id": "MAP_ROUTE115"
+      "Id": "MAP_RUSTBORO_QUARRY_RIDGE"
     },
     {
       "Name": "RustboroSurveyTrail",
-      "Id": "MAP_ROUTE116"
+      "Id": "MAP_RUSTBORO_SURVEY_TRAIL"
     },
     {
       "Name": "SurveyCamp",
@@ -91,12 +100,12 @@
       "Source": "MAP_RUSTBORO_CITY",
       "SourceName": "RustboroCity",
       "Direction": "up",
-      "Destination": "MAP_ROUTE115",
+      "Destination": "MAP_RUSTBORO_QUARRY_RIDGE",
       "Offset": 13,
       "Replaces": "MAP_ROUTE115"
     },
     {
-      "Source": "MAP_ROUTE115",
+      "Source": "MAP_RUSTBORO_QUARRY_RIDGE",
       "SourceName": "RustboroQuarryRidge",
       "Direction": "down",
       "Destination": "MAP_RUSTBORO_CITY",
@@ -107,12 +116,12 @@
       "Source": "MAP_RUSTBORO_CITY",
       "SourceName": "RustboroCity",
       "Direction": "right",
-      "Destination": "MAP_ROUTE116",
+      "Destination": "MAP_RUSTBORO_SURVEY_TRAIL",
       "Offset": 3,
       "Replaces": "MAP_ROUTE116"
     },
     {
-      "Source": "MAP_ROUTE116",
+      "Source": "MAP_RUSTBORO_SURVEY_TRAIL",
       "SourceName": "RustboroSurveyTrail",
       "Direction": "left",
       "Destination": "MAP_RUSTBORO_CITY",
@@ -120,7 +129,7 @@
       "Replaces": null
     },
     {
-      "Source": "MAP_ROUTE116",
+      "Source": "MAP_RUSTBORO_SURVEY_TRAIL",
       "SourceName": "RustboroSurveyTrail",
       "Direction": "right",
       "Destination": "MAP_SURVEY_CAMP",
@@ -131,7 +140,7 @@
       "Source": "MAP_SURVEY_CAMP",
       "SourceName": "SurveyCamp",
       "Direction": "left",
-      "Destination": "MAP_ROUTE116",
+      "Destination": "MAP_RUSTBORO_SURVEY_TRAIL",
       "Offset": 0,
       "Replaces": null
     }

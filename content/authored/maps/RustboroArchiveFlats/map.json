@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroArchiveFlats",
-  "id": "MAP_RUSTBORO_CITY_FLAT2_1F",
+  "id": "MAP_RUSTBORO_ARCHIVE_FLATS",
   "title": "Archive Flats",
   "music": "MUS_RUSTBORO",
   "kind": "interior",

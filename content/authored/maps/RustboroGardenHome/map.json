@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "RustboroGardenHome",
-  "id": "MAP_RUSTBORO_CITY_HOUSE3",
+  "id": "MAP_RUSTBORO_GARDEN_HOME",
   "title": "Garden Home",
   "music": "MUS_RUSTBORO",
   "kind": "interior",

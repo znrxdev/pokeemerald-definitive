@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_RUSTBORO_CITY_FLAT2_1F",
+    "id": "MAP_RUSTBORO_ARCHIVE_FLATS",
     "name": "RustboroArchiveFlats",
     "display_name": "Archive Flats",
-    "layout": "LAYOUT_RUSTBORO_CITY_FLAT2_1F",
+    "layout": "LAYOUT_RUSTBORO_ARCHIVE_FLATS",
     "music": "MUS_RUSTBORO",
     "map_type": "MAP_TYPE_INDOOR",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -57,7 +57,7 @@
     "project_atlas_map": "RustboroCity_Flat1_1F"
   },
   "Layout": {
-    "id": "LAYOUT_RUSTBORO_CITY_FLAT2_1F",
+    "id": "LAYOUT_RUSTBORO_ARCHIVE_FLATS",
     "width": 15,
     "height": 11,
     "layout_version": "authored"
@@ -21380,7 +21380,7 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroArchiveFlats/map.json",
-      "Sha256": "a59f37966a4fa76c2ce55a499097f43d62cfa9cc31a78bf5f2c5109c98d9dcfa",
+      "Sha256": "d277f31e5a0028e00f2a76a4d641f373d2c776ce27fd7f4d6f1d5d935acd471f",
       "Bytes": 3166
     },
     {

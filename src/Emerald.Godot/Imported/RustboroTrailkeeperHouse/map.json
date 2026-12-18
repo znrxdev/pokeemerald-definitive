@@ -8,10 +8,10 @@
   "PrimaryMetatileCount": 512,
   "PrimaryPaletteCount": 6,
   "Header": {
-    "id": "MAP_RUSTBORO_CITY_HOUSE1",
+    "id": "MAP_RUSTBORO_TRAILKEEPER_HOUSE",
     "name": "RustboroTrailkeeperHouse",
     "display_name": "Trailkeeper's Home",
-    "layout": "LAYOUT_RUSTBORO_CITY_HOUSE1",
+    "layout": "LAYOUT_RUSTBORO_TRAILKEEPER_HOUSE",
     "music": "MUS_RUSTBORO",
     "map_type": "MAP_TYPE_INDOOR",
     "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
@@ -57,7 +57,7 @@
     "project_atlas_map": "PetalburgCity_House1"
   },
   "Layout": {
-    "id": "LAYOUT_RUSTBORO_CITY_HOUSE1",
+    "id": "LAYOUT_RUSTBORO_TRAILKEEPER_HOUSE",
     "width": 15,
     "height": 10,
     "layout_version": "authored"
@@ -19635,8 +19635,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroTrailkeeperHouse/map.json",
-      "Sha256": "ef0d3cd43a7980cc5491b3e6872b858ad76ac2495ce5987e58e66dbd90dce3f2",
-      "Bytes": 3248
+      "Sha256": "cee6e8a4d3148b38309c8a21cbe2e9fceede5a4ec5d049e705e721dc8ffa9f9f",
+      "Bytes": 3254
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity_House1/atlas.png",
