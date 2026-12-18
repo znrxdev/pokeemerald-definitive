@@ -88,7 +88,7 @@ public sealed partial class CampaignMenuSession
     }
 
     internal Func<bool>? PokedexNaturalLight { get; init; }
-    internal Func<PokedexHabitatMarker>? PokedexPlayerMarker { get; init; }
+    internal Func<PokedexHabitatMarker?>? PokedexPlayerMarker { get; init; }
     private PokedexFieldPhase? _pokedexFieldPhase;
     private SourcePaletteFade? _pokedexFieldFade;
     private int _pokedexFieldTick, _pokedexFieldLoadStart;

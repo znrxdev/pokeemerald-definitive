@@ -10,6 +10,8 @@ public sealed record PokedexHabitatView(IReadOnlyList<PokedexHabitatCell> Cells,
 /// original encounter membership, with progress gates for named landmarks.</summary>
 public static class PokedexHabitat
 {
+    internal static bool HasSection(string section) => Original.Value.Sections.ContainsKey(section);
+
     public static PokedexHabitatMarker PlayerMarker(string section, int x, int y, int mapWidth, int mapHeight,
         bool indoor = false)
     {

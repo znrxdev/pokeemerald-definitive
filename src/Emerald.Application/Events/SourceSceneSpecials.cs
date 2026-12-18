@@ -16,16 +16,19 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         PokedexNaturalLight = () =>
         {
             using var header = System.Text.Json.JsonDocument.Parse(world.Maps.Find(world.CurrentMap)!.OriginalHeaderJson);
-            return header.RootElement.GetProperty("map_type").GetString() is
+            return header.RootElement.TryGetProperty("map_type", out var type) && type.GetString() is
                 "MAP_TYPE_TOWN" or "MAP_TYPE_CITY" or "MAP_TYPE_ROUTE" or "MAP_TYPE_OCEAN_ROUTE";
         },
         PokedexPlayerMarker = () =>
         {
             var map = world.Maps.Find(world.CurrentMap)!;
             using var header = System.Text.Json.JsonDocument.Parse(map.OriginalHeaderJson);
-            return PokedexHabitat.PlayerMarker(header.RootElement.GetProperty("region_map_section").GetString()!,
+            if (!header.RootElement.TryGetProperty("region_map_section", out var region) ||
+                region.GetString() is not { } section || !PokedexHabitat.HasSection(section))
+                return null;
+            return PokedexHabitat.PlayerMarker(section,
                 world.Position.X, world.Position.Y, map.Width, map.Height,
-                header.RootElement.GetProperty("map_type").GetString() == "MAP_TYPE_INDOOR");
+                header.RootElement.TryGetProperty("map_type", out var type) && type.GetString() == "MAP_TYPE_INDOOR");
         }
     };
     private readonly SourcePcScreen _pcScreen=new(world);
