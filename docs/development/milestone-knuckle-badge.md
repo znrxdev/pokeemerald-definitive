@@ -1,5 +1,15 @@
 # Hito 02 · Medalla Puño
 
+## Continuidad desde a8d483919
+
+La [preparación local](knuckle-resources.md#preparación-local-para-material-propio-o-autorizado) valida las entradas desde una raíz explícita. Se comprobaron 359 entradas de los 46 mapas del inventario. La prueba sintética recorrió los tres ejecutables, generó el proyecto y el paquete y detectó un callback inválido sin perder la geometría editable. La campaña comercial completa no se ha generado ni instalado.
+
+Cuando el catálogo de mapas importados contiene los destinos originales de las rutas 115 y 116, caminar hacia el norte o el este conserva la conexión original. En el borde de Férrica, confirmar hacia fuera en (20,0) abre Quarry Ridge y en (39,11) abre Survey Trail. Para volver, confirmar en sentido inverso en (7,17) y (0,8) respectivamente. La llegada a Survey Camp se conserva. Con el interior original cargado, caminar por su puerta lo mantiene accesible. Confirmar mirando a la puerta desde la casilla inferior da acceso a la extensión. Se verificaron ambas puertas de Devon y las dos rutas con destinos sintéticos. Sin esos mapas en el catálogo se conserva el funcionamiento previo de las extensiones. Las pruebas de montaje no constituyen un recorrido de la historia.
+
+El panel **Light…** de Studio y `forge map lighting MAP LIGHTING.json` comparten la operación de edición. El archivo admite `{"radius":34,"allowFlash":true,"pixelsPerVictory":0}`. Se usa `clear` para volver a la luz normal. El radio admite de 8 a 112 píxeles y el incremento por entrenador de vista derrotado de 0 a 64. Cada identidad local cuenta una vez. FLASH desde el equipo requiere la segunda medalla, un integrante que conozca el movimiento y un mapa compatible. El efecto se conserva al recargar y al pasar entre zonas compatibles. Salir a una zona normal lo limpia. No se modificó la iluminación del bosque en la campaña.
+
+Pasaron las pruebas de Application en Release. Se comprobó la recarga del gimnasio en el ejecutable instalado y la edición de luz en Studio instalado. La CLI instalada reconstruyó el mismo manifiesto de campaña. La DLL distribuida de Battle conserva su huella. Se construyó una campaña privada con la CLI para la prueba de campo. Godot Debug en escritorio aislado verificó la oscuridad y la activación por menú con medalla y movimiento preparados solo en la sesión de prueba. Capturas locales en `.artifacts/m2/field/0056.png` y `0154.png`. No se obtuvo la segunda medalla mediante la historia. Siguen pendientes el trayecto narrativo desde Férrica, el rescate, Devon, barco, pesca, Azuliza, la cueva, el gimnasio, las recompensas y el recorrido integral. La siguiente dependencia es una selección de contenido autorizado integrada con sus eventos y destinos.
+
 ## Continuidad desde 31f4458
 
 El hito sigue abierto. La siguiente dependencia narrativa es la salida del gimnasio y el acceso a Ruta 116. El [inventario local](knuckle-resources.md) detalla por mapa las fuentes disponibles, los recursos pendientes de integrar y los comandos de importación. No se han incorporado mapas sustitutivos ni se ha concedido progreso.

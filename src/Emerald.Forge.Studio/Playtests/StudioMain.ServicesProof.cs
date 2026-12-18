@@ -41,6 +41,24 @@ public sealed partial class StudioMain
             center.Hide();
             LoadNative(copy, "MAP_OLDALE_TOWN");
             await NextFrame();
+            if (args.Contains("--edit-lighting"))
+            {
+                EditLighting();
+                await NextFrame();
+                var form = _lightingDialog!.GetChildren().OfType<VBoxContainer>().Single();
+                form.GetChildren().OfType<CheckButton>().First().ButtonPressed = true;
+                form.GetChildren().OfType<SpinBox>().First().Value = 36;
+                await NextFrame();
+                await Capture(Path.Combine(evidence, "lighting.png"));
+                _lightingDialog.GetOkButton().EmitSignal(BaseButton.SignalName.Pressed);
+                await NextFrame();
+                Require(Dirty, "Could not set map lighting.");
+                await Click(_save.GetGlobalRect().GetCenter());
+                LoadNative(copy, "MAP_OLDALE_TOWN");
+                await NextFrame();
+                Require(ActiveMap!.Lighting is { Radius: 36, AllowFlash: true }, "Lighting did not survive save.");
+                GD.Print("STUDIO_LIGHTING PASS");
+            }
             if (args.Contains("--place-cut-tree"))
             {
                 _inspected = new NativePoint(11, 12);

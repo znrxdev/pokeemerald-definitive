@@ -30,6 +30,7 @@ internal static class ForgeCli
           map inspect MAP
           map cell MAP X Y
           map create MAP --size WIDTHxHEIGHT [--name NAME] [--tileset ID]
+          map lighting MAP LIGHTING.json|clear
           map music MAP MUS_ID|clear
           map shop MAP [SHOP.json]
           map encounters MAP land|water TABLE.json|clear
@@ -159,6 +160,8 @@ internal static class ForgeCli
                 ?? throw new ArgumentException($"maps/{map}/shop: no native shop configured."),
             ["map", "shop", var map, var file] => Write(fields, source,
                 ForgeWorkspace.SetShop(source.Project, map, Read<NativeShop>(file)), [map]),
+            ["map", "lighting", var map, var settings] => Write(fields, source,
+                ForgeWorkspace.SetLighting(source.Project, map, settings == "clear" ? null : Read<NativeLighting>(settings)), [map]),
             ["map", "music", var map, var track] => Write(fields, source,
                 ForgeWorkspace.SetCampaignMusic(source.Project, map, track == "clear" ? null : track), [map]),
             ["map", "encounters", var map, var method, var table] => SetEncounterTable(fields, source, map, method, table),
@@ -512,7 +515,7 @@ internal static class ForgeCli
                 ["project", "from-legacy" or "import-legacy" or "adapt-campaign", ..] or
                     ["campaign", "build"] or ["demo", "create" or "ranger-trial"] => ["output"],
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
-                ["map", "music" or "encounters" or "shop", ..] => ["dry-run", "expected-hash"],
+                ["map", "lighting" or "music" or "encounters" or "shop", ..] => ["dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
                 ["map", "place-cut-tree" or "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
                 ["map", "replace-prefab" or "remove-prefab" or "override" or "unlink-warps", ..] or ["prefab", "add", ..] => ["dry-run", "expected-hash"],

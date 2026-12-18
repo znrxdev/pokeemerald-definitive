@@ -643,6 +643,7 @@ public sealed partial class StudioMain : Control
         _trainerSightOverlay.Disabled = !map;
         _actorMovementOverlay.Disabled = !native;
         if (_editMusic is not null) _editMusic.Disabled = !native;
+        if (_lightingButton is not null) _lightingButton.Disabled = !native;
         RefreshWorkspaceControls(native, map);
         _welcome.Visible = !map;
         _dirtyLabel.Text = _source is null ? "" : Dirty ? Tr("Unsaved changes") : Tr("Saved");

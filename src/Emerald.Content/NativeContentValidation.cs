@@ -146,6 +146,8 @@ public static partial class NativeContentValidation
                     }
                 }
             }
+            if (map.Lighting is { IsValid: false })
+                Error("lighting", at + "/lighting", "Use a radius of 8–112 pixels and 0–64 extra pixels per trainer.");
             ValidateEncounters(map, at, Error);
             ValidateLocal(map, tiles, trainers, at, Error, project.Maps);
         }

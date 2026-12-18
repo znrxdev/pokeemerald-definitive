@@ -31,6 +31,8 @@ public static partial class NativeWorldAdapter
                 integrated[map.Id] = AdaptCampaignMap(source, map, authored,
                     campaign, revisions, maps) with
                 {
+                    Lighting = authored.Lighting,
+                    LightingTrainerFlags = authored.LightingTrainerFlags,
                     AuthoredLifecycle = CompileLifecycle(map, project.Id, packageFingerprint)
                 };
                 if (map.OnTransition is { } entryRules)
@@ -180,6 +182,11 @@ public static partial class NativeWorldAdapter
             Array.AsReadOnly(objects), Array.AsReadOnly(warps), Array.AsReadOnly(triggers), JsonSerializer.Serialize(header),
             "{}", JsonSerializer.Serialize(new { package = project.Id }))
         {
+            Lighting = map.Lighting,
+            LightingTrainerFlags = map.Lighting is { PixelsPerVictory: > 0 }
+                ? map.Actors.Where(actor => actor.TrainerSight != null)
+                    .Select(actor => TrainerDefeatFlag(project.Id, actor.TrainerSight!.Trainer)).Distinct().ToArray()
+                : [],
             AuthoredPackageId = project.Id, AuthoredMusic = map.CampaignMusic,
             LandEncounters = WorldEncounterTable.For(map, NativeEncounterMethod.Land),
             WaterEncounters = WorldEncounterTable.For(map, NativeEncounterMethod.Water)

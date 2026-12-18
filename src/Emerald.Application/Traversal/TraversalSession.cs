@@ -148,7 +148,10 @@ public sealed partial class TraversalSession : IEventWarpService
         Events?.BindBerryVisuals(IsBerrySparkling, MarkBerryPicked);
         Events?.BindSurf(StartSurf, () => SourceSurfEligibility.Inspect(_world, Party));
         if (Events?.Menus is { } fieldMenu)
+        {
+            fieldMenu.FlashRequest = TryFlash;
             fieldMenu.CutRequest = user => !FieldInputBlocked() && Events.TryCut(user, IsAmbientActorWalking);
+        }
         if (mapScripts is not null)
         {
             _lifecycle = new(_world, Events ?? throw new InvalidOperationException("Callbacks require event content."), mapScripts, eventContent?.SceneServicesEnabled == true);
@@ -171,7 +174,11 @@ public sealed partial class TraversalSession : IEventWarpService
     {
         // Connected walks and native packages without source scripts also leave the current map.
         if (_objects.CurrentMap is { } previous && previous != _world.CurrentMap)
+        {
             _world.ClearMapVisitFlags();
+            if (Catalogue.Find(_world.CurrentMap)?.Lighting is not { AllowFlash: true })
+                _world.ClearFlag(FlashFlag);
+        }
         // LoadMap/LoadMapFromCameraTransition clear savedMusic before running
         // MAP_SCRIPT_ON_TRANSITION. A restored stable save keeps its explicit
         // value; merely refreshing an actor pose never changes music state.
@@ -288,6 +295,30 @@ public sealed partial class TraversalSession : IEventWarpService
         _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true ||
         Events?.Menus?.IsOpen == true;
     private bool TryTrainerSight() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight(IsAmbientActorWalking) == true;
+    private const string FlashFlag = "FLAG_SYS_USE_FLASH";
+
+    public int? FieldLightRadius
+    {
+        get
+        {
+            var map = Catalogue.Find(_world.CurrentMap)!;
+            if (map.Lighting is not { } light || light.AllowFlash && _world.HasFlag(FlashFlag))
+                return null;
+            int radius = light.Radius + light.PixelsPerVictory * map.LightingTrainerFlags.Count(_world.HasFlag);
+            return radius >= 144 ? null : radius;
+        }
+    }
+
+    private bool TryFlash(Emerald.Core.PartyPokemon member)
+    {
+        if (FieldInputBlocked() || Events?.IsActive == true || !_world.HasFlag("FLAG_BADGE02_GET") ||
+            Catalogue.Find(_world.CurrentMap)?.Lighting is not { AllowFlash: true } || FieldLightRadius is null ||
+            member.Origin005?.IsEgg == true || !Party.Slots.Contains(member) ||
+            !member.Moves.Any(move => move.MoveId == (int)Emerald.Battle.MoveId.Flash)) return false;
+        _world.SetFlag(FlashFlag);
+        return true;
+    }
+
     public EventCommandResult Interact()
     {
         if (TryTrainerSight())

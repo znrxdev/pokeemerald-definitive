@@ -87,6 +87,12 @@ public static partial class ForgeWorkspace
         return ReplaceMap(project, map with { Shop = shop });
     }
 
+    public static NativeProject SetLighting(NativeProject project, string mapId, NativeLighting? lighting)
+    {
+        if (lighting is { IsValid: false }) throw new ArgumentException("Invalid light radius or victory increment.");
+        return ReplaceMap(project, Map(project, mapId) with { Lighting = lighting });
+    }
+
     public static NativeProject SetCampaignMusic(NativeProject project, string mapId, string? campaignMusic)
     {
         if (campaignMusic is not null &&

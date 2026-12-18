@@ -4,7 +4,7 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Segunda medalla · en curso
 
-La [entrega de Corte](docs/development/milestone-knuckle-badge.md) conecta el taller de Férrica, la mochila, la opción CUT del equipo y dos obstáculos del Bosque Petalia. Las extensiones ya tienen identificadores propios. Falta integrar la salida narrativa del gimnasio, las rutas y sus nuevos accesos, la travesía a Azuliza y la Medalla Puño. El [inventario local](docs/development/knuckle-resources.md) detalla los recursos por mapa.
+La [entrega de Corte](docs/development/milestone-knuckle-badge.md) conecta el taller de Férrica, la mochila, la opción CUT del equipo y dos obstáculos del Bosque Petalia. Las extensiones ya tienen identificadores propios y accesos secundarios al montar destinos originales. Forge permite preparar proyectos locales y configurar iluminación por mapa. Destello está probado con una partida aislada. Falta integrar la salida narrativa del gimnasio, las rutas y sus nuevos accesos, la travesía a Azuliza y la Medalla Puño. El [inventario local](docs/development/knuckle-resources.md) detalla los recursos por mapa.
 
 ## Primera medalla · recorrido verificado
 

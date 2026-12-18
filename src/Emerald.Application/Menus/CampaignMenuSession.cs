@@ -55,6 +55,7 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
     private TvPurchase[] _tvPurchases=[new(0,0),new(0,0),new(0,0)];
     internal SourceFieldItemUse? FieldItems {get;init;}
     internal Func<int,SurfEligibility>? SurfPermission {get;set;}
+    internal Func<PartyPokemon, bool>? FlashRequest { get; set; }
     internal Func<PartyPokemon, bool>? CutRequest { get; set; }
     internal Action<int>? SurfRequest {get;set;}
     internal Func<PartyPokemon, string?>? FollowerAction { get; set; }
@@ -226,6 +227,10 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
             state.Party.Slots[_partySlot] is { } user && user.Origin005?.IsEgg != true &&
             user.Moves.Any(move => move.MoveId == (int)MoveId.Cut))
             actions.Add("CUT");
+        if (_eventOwner is null && FlashRequest is not null &&
+            state.Party.Slots[_partySlot] is { } lightUser && lightUser.Origin005?.IsEgg != true &&
+            lightUser.Moves.Any(move => move.MoveId == (int)MoveId.Flash))
+            actions.Add("FLASH");
         if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==(int)MoveId.RockSmash))actions.Add("ROCK SMASH");
         if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==Emerald.World.SourceSurfRules.Move))actions.Add("SURF");
         if(state.Party.Count>1)actions.Add("SWITCH");
@@ -441,6 +446,13 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
             case "Party":_partySlot=Slots[_selected];Set("PartyAction");break;
             case "PartyAction":
                 if(label=="SUMMARY"){_summaryPage=0;_summarySelectedMove=_summarySwapFrom=null;Set("Summary");}
+                else if (label == "FLASH")
+                {
+                    var user = state.Party.Slots[_partySlot]!;
+                    Close();
+                    if (FlashRequest?.Invoke(user) != true)
+                        Notice("You can't use FLASH here.", "Party");
+                }
                 else if (label == "CUT")
                 {
                     var user = state.Party.Slots[_partySlot]!;

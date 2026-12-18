@@ -33,6 +33,8 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
     IReadOnlyList<WorldCell> Cells,IReadOnlyList<WorldConnection> Connections,IReadOnlyList<WorldObject> Objects,
     IReadOnlyList<WorldWarp> Warps,IReadOnlyList<WorldCoordEvent> CoordEvents,string OriginalHeaderJson,string OriginalLayoutJson,string ProvenanceJson,IReadOnlyDictionary<int,WorldMetatile>? Metatiles=null)
 {
+    public NativeLighting? Lighting { get; init; }
+    public IReadOnlyList<string> LightingTrainerFlags { get; init; } = [];
     public IReadOnlyList<SecondaryAccess> SecondaryAccesses { get; init; } = [];
     public string? AuthoredPackageId { get; init; }
     // Continúa usando las reglas de puertas, guiones y guardado del mapa importado.

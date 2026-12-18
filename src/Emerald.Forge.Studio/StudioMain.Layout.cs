@@ -149,6 +149,7 @@ public sealed partial class StudioMain : Control
         _linkSection.AddChild(commands);
         _editLinks = Command(commands, "Links…", ShowLinks, "Pair map edges or place and link two door cells.");
         BuildMusicCommands(commands);
+        _lightingButton = Command(commands, "Light…", EditLighting, "Set ambient darkness, Flash and growth per sight trainer.");
     }
 
     private void BuildCanvas(HBoxContainer workbench)

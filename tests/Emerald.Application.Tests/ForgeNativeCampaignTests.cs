@@ -625,6 +625,78 @@ public sealed class ForgeNativeCampaignTests
         Assert.Contains(NativeWorldAdapter.FlagKey("reward"), game.WorldSnapshot.Flags);
     }
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void FlashRequiresBadgeAndMapPermissionAndClearsOnExit(bool badge, bool allow)
+    {
+        var dark = new NativeMap("MAP_DARK", "Dark", 5, 5, "garden", new(0, 0), new NativeTerrain[25], [])
+            { Connections = [new(NativeFacing.Down, "MAP_DAY")] };
+        var day = new NativeMap("MAP_DAY", "Day", 5, 5, "garden", new(0, 0), new NativeTerrain[25], [])
+            { Connections = [new(NativeFacing.Up, dark.Id)] };
+        var project = new NativeProject(1, "light", "Light", [], [dark, day]);
+        Assert.Throws<ArgumentException>(() => Forge.Core.ForgeWorkspace.SetLighting(project, dark.Id, new(-1)));
+        var edit = Forge.Core.ForgeWorkspace.SetLighting(project, dark.Id, new(28, allow));
+        var reopened = NativeContentFiles.Parse<NativeProject>(NativeContentFiles.Encode(edit));
+        var source = LegalNewGameTests.Content();
+        var content = NativeWorldAdapter.Adapt(reopened, new string('a', 64), source.Maps.Maps, source.Events);
+        var state = ApplicationGameState.Empty(1);
+        var seed = new Sfc32Random(2);
+        state.Party.Add(SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 18, ref seed)
+            with { Moves = [BattleMove(MoveId.Flash)] });
+        state.Party.SelectActive(0);
+        var game = new TraversalSession(content.Maps, dark.Id, 2, 4, Facing.Down,
+            startup: new(0, badge ? ["FLAG_BADGE02_GET"] : [], "test", []), eventContent: content.Events, gameState: state);
+        Assert.Equal(28, game.FieldLightRadius);
+        var menu = game.Events!.Menus!;
+        void Press(CampaignMenuCommand cmd) => Assert.True(menu.Handle(menu.Snapshot.Revision, cmd));
+        void Choose(string label)
+        {
+            for (int i = 0; i < 12 && menu.Snapshot.Entries[menu.Snapshot.Selection] != label; i++)
+                Press(CampaignMenuCommand.Down);
+            Assert.Equal(label, menu.Snapshot.Entries[menu.Snapshot.Selection]);
+            Press(CampaignMenuCommand.Confirm);
+        }
+        menu.OpenField();
+        Choose("POKéMON");
+        Press(CampaignMenuCommand.Confirm);
+        Choose("FLASH");
+        if (!badge || !allow)
+        {
+            Assert.Equal(28, game.FieldLightRadius);
+            Assert.True(menu.IsOpen);
+            return;
+        }
+        Assert.Null(game.FieldLightRadius);
+        Assert.False(menu.IsOpen);
+        var restored = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
+        Assert.Null(restored.FieldLightRadius);
+        Wait(restored, () => restored.Snapshot.Map == day.Id && restored.Snapshot.Phase == "Idle", () => restored.Tick(Facing.Down));
+        Wait(restored, () => restored.Snapshot.Map == dark.Id && restored.Snapshot.Phase == "Idle", () => restored.Tick(Facing.Up));
+        Assert.Equal(28, restored.FieldLightRadius);
+    }
+
+    [Fact]
+    public void DarknessCountsEachLocalSightTrainerOnce()
+    {
+        var project = Project();
+        var map = project.Maps[0];
+        var trainer = Assert.Single(project.Trainers!);
+        var sight = new NativeTrainerSight(trainer.Id, 2, "Well played.");
+        project.Maps[0] = map with
+        {
+            Lighting = new(24, false, 12),
+            Actors = map.Actors.Select(a => a with { TrainerSight = sight }).ToArray()
+        };
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
+        var flag = Assert.Single(content.Maps.Find(map.Id)!.LightingTrainerFlags);
+        Assert.Equal(24, Start(project, 3).FieldLightRadius);
+        var game = new TraversalSession(content.Maps, map.Id, 3, 5, Facing.Up,
+            startup: new(0, [flag], "test", []), eventContent: content.Events, gameState: ApplicationGameState.Empty(1));
+        Assert.Equal(36, game.FieldLightRadius);
+    }
+
     private static TraversalSession Start(NativeProject project, ushort x)
     {
         var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
