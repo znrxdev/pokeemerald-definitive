@@ -7,6 +7,7 @@ from ctypes import wintypes
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -65,6 +66,7 @@ def test_session(previous):
     root = temp / f"{TEST_PREFIX}{token}"
     if previous is None:
         root.mkdir()
+        (root / ".private-session").write_text(token, encoding="ascii")
     elif not root.is_dir() or root.resolve() != root:
         raise ValueError("No existe esa sesión temporal de pruebas.")
 
@@ -99,11 +101,28 @@ def report_observation(samples, private_name):
         raise RuntimeError("El escritorio de prueba se observó como escritorio de entrada.")
 
 
+def finish_session(token, paths):
+    # Keep run-*/evidence and logs. Never infer ownership from the folder name alone.
+    root = Path(tempfile.gettempdir()).resolve() / f"{TEST_PREFIX}{token}"
+    marker = root / ".private-session"
+    if (root.resolve() != root or not marker.is_file() or marker.resolve() != marker or
+            marker.read_text(encoding="ascii") != token):
+        raise ValueError("Sesión sin marca de propiedad. Se conserva completa.")
+    targets = [root / name for name in ("saves", "preferences", "appdata", "localappdata", "temp")]
+    if set(paths.values()) != set(targets) or any(p.resolve() != p or not p.is_dir() for p in targets):
+        raise ValueError("Las rutas de la sesión cambiaron. Se conserva completa.")
+    for target in targets:
+        shutil.rmtree(target)
+    marker.unlink()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--executable", type=Path, required=True, help="Exportación o ejecutable de Godot .NET")
     parser.add_argument("--project", type=Path, help="Directorio con project.godot al usar el ejecutable del editor")
     parser.add_argument("--timeout", type=int, default=120, help="Límite en segundos (120 por defecto)")
+    parser.add_argument("--finish-session", action="store_true",
+                        help="Tras el último paso correcto elimina datos temporales y conserva las evidencias.")
     parser.add_argument("--session", help="Reutiliza una sesión temporal para probar la recarga")
     parser.add_argument("game_args", nargs=argparse.REMAINDER, help="Argumentos del juego después de --")
     options = parser.parse_args()
@@ -126,6 +145,19 @@ def main():
 
     try:
         token, paths, run = test_session(options.session)
+        lock = run.parent / ".running"
+        lock.touch(exist_ok=False)
+        try:
+            return play(options, exe, project, args, token, paths, run)
+        finally:
+            lock.unlink()
+    except (OSError, ValueError) as error:
+        print(f"Sesión privada no disponible: {error}", file=sys.stderr)
+        return 1
+
+
+def play(options, exe, project, args, token, paths, run):
+    try:
         evidence = run / "evidence"
         env = os.environ.copy()
         env.update(APPDATA=str(paths["appdata"]), LOCALAPPDATA=str(paths["localappdata"]),
@@ -154,6 +186,8 @@ def main():
         report_observation(samples, completed.desktop)
         if completed.returncode:
             print(f"Godot terminó con código {completed.returncode}. Consulta la salida de la prueba.", file=sys.stderr)
+        elif options.finish_session:
+            finish_session(token, paths)
         return completed.returncode
     except subprocess.TimeoutExpired:
         print("La prueba agotó su tiempo en el escritorio privado. Consulta la salida de la prueba.", file=sys.stderr)

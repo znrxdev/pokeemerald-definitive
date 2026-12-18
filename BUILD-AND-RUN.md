@@ -24,7 +24,7 @@ Para depurar el código fuente con Visual Studio, configura el perfil con sus pr
 Ejecuta los recorridos gráficos mediante el lanzador privado desde la raíz. Este ejemplo prueba una partida nueva en la distribución Windows. Los argumentos después de `--` seleccionan el recorrido que ejecuta el propio juego.
 
 ```powershell
-python -B tools/run_private_godot.py --executable build/windows-x64/PokemonEmeraldDefinitive.exe -- --new-game-validation=opening --player-identity-seed=1
+python -B tools/run_private_godot.py --executable build/windows-x64/PokemonEmeraldDefinitive.exe --finish-session -- --new-game-validation=opening --player-identity-seed=1
 ```
 
 Para probar desde el proyecto, pasa el ejecutable principal de Godot .NET y añade `--project src/Emerald.Godot` antes de `--`. El lanzador incorpora `--audio-driver Dummy`, abre el proceso en un escritorio Win32 propio y mantiene activa la sesión del usuario. Las pulsaciones se simulan dentro de Godot y las imágenes que produce el recorrido proceden de su viewport.
@@ -58,6 +58,14 @@ En el ejecutable habitual, **OPTION → Enter Code** acepta `DEVMODE` durante el
 **Scenarios** permite abrir un escenario de forma explícita y conserva en memoria la campaña activa. Cada escenario usa su propia ranura en `user://developer/saves` y sus preferencias en `user://developer/config`. Si se pasan directorios explícitos, crea allí un subdirectorio `developer`. El lanzador `Jugar-desarrollo.cmd` inicia el selector con `--developer-mode`. Los recorridos automáticos usan los directorios temporales del lanzador privado.
 
 Usa `.artifacts/` para herramientas, logs y pruebas de componentes. Revisa el permiso de redistribución de forma independiente del arranque local. [Continuidad](docs/continuity/2026-11-28/README.md) · [Procedencia](docs/licenses/ASSET-PROVENANCE.md) · [Exportación por terminal](https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html)
+
+### Cierre de entregas
+
+Los instaladores locales dejan la distribución desplazada en `.artifacts/pending-distributions/game` o `studio`. Studio incluye `cli`. Una entrega pendiente bloquea la siguiente. Conserva la versión anterior hasta validar los ejecutables instalados. Si falla la prueba, recupera la distribución desplazada y guarda el diagnóstico.
+
+Después de validar y cerrar todos los procesos, ejecuta `./tools/windows/Complete-ValidatedDeployment.ps1 -WhatIf` y después `./tools/windows/Complete-ValidatedDeployment.ps1`. Solo rota los productos presentes hacia `.artifacts/rollback`. Verifica la huella del respaldo anterior y se detiene si encuentra cambios, enlaces, partidas o proyectos. Elimina al cerrar la tarea los directorios de exportación y compilaciones privadas que creaste y ya no se usan. Comprueba el presupuesto de 2 GiB en reposo.
+
+Usa `--finish-session` antes del separador `--` de `tools/run_private_godot.py` en el último recorrido, también para pruebas de un solo paso. En una recarga conserva el identificador con `--session`. Un cierre satisfactorio retira los datos temporales de esa sesión y deja sus informes y capturas para seleccionar la evidencia pertinente. Un fallo conserva el diagnóstico y los datos para reproducirlo.
 
 ### Paquete local de sprites de combate
 

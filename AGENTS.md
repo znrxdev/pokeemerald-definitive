@@ -56,6 +56,13 @@ Pokémon Emerald es la referencia principal visual, espacial, narrativa y funcio
 - Prueba cada edición representativa de Forge entre CLI, Studio y juego. Carga los paquetes en la presentación habitual, con guardados propios. Reutiliza recursos de juego integrados para las demostraciones y usa fixtures sintéticos para pruebas acotadas.
 - Ejecuta toda prueba gráfica automatizada en un escritorio Win32 privado e inactivo o en un entorno gráfico aislado equivalente. Usa audio Dummy, entradas dentro del motor, capturas del viewport y guardado y preferencias de prueba. Mantén el foco, el cursor, el teclado, el escritorio activo, el audio y las aplicaciones del propietario fuera de la automatización. La prueba headless cubre lógica y arranque. Si el entorno aislado no renderiza, registra qué aspecto visual queda pendiente.
 
+## Retención de artefactos
+
+- Limita los temporales a la tarea que los genera. Al validar, elimina exportaciones intermedias, compilaciones privadas y partidas de prueba tras su última recarga. Conserva las evidencias gráficas que documenten un resultado relevante o difícil de reproducir.
+- Mantén las distribuciones actuales y como máximo un respaldo anterior por producto si hace falta. Studio incluye la CLI. Usa una sola zona de despliegue pendiente y rota el respaldo al validar. Evita crear directorios sucesivos `previous-distributions-*`.
+- Protege las partidas personales, los proyectos de autoría, los recursos fuente no regenerables y las dependencias de trabajo abiertas. Comprueba procesos, rutas reales y enlaces antes de limpiar. Si un proceso usa los artefactos, aplaza su eliminación hasta que termine.
+- El objetivo en reposo para `.artifacts` es **2 GiB**. Si se supera, documenta el motivo, tamaño y condición para retirarlo. El presupuesto nunca justifica borrar contenido de procedencia incierta. Sigue el [cierre de entregas](BUILD-AND-RUN.md#cierre-de-entregas).
+
 ## Auditorías de arquitectura
 
 - En cada proyecto revisa juntos archivos C#, tipos, métodos, JSON, recursos embebidos, catálogos, perfiles, configuraciones y contratos serializados. Rastrea generadores, importadores, consumidores y dependencias. Comprueba la compatibilidad histórica antes de retirar datos o código.
