@@ -43,6 +43,28 @@ public sealed class ConnectedMovementTests
     }
 
     [Fact]
+    public void ConnectedWalkAnimatesTheGrassUnderBothActorsOnTheDestinationMap()
+    {
+        var session = Session();
+        var grass = new GrassFieldEffect();
+        Assert.True(session.Events!.RunMapCallback(City, "ConnectedTest").Accepted);
+        var frames = new List<GrassFieldPose>();
+        for (int tick = 0; tick < 550; tick++)
+        {
+            session.Tick(null);
+            frames.AddRange(grass.Sample(session).Where(pose => pose.Position.Map == Route));
+        }
+
+        foreach (string actor in new[] { "PLAYER", City + ":" + Wally })
+        {
+            var patch = frames.Where(p => p.ActorId == actor && p.Position.Y == 5).ToArray();
+            Assert.Contains(patch, p => p.Frame == 1);
+            Assert.Contains(patch, p => p.Frame == 2);
+            Assert.Contains(patch, p => p.AnimationEnded);
+        }
+    }
+
+    [Fact]
     public void SourcePlayerAndNpcKeepTheirProgramsIdentityAndHomeFrameAcrossTheEdge()
     {
         var session=Session();var random=session.GameState.RandomState;

@@ -24,6 +24,44 @@ public sealed class GrassFieldEffect
     private static readonly (int Frame, int Duration)[] Tall = [(1, 10), (2, 10), (3, 10), (4, 10), (0, 10)];
     private static readonly (int Frame, int Duration)[] Long = [(1, 3), (2, 3), (0, 4), (3, 4), (0, 4), (3, 4), (0, 4)];
 
+    public IReadOnlyList<GrassFieldPose> Sample(TraversalSession session)
+    {
+        var world = session.Snapshot;
+        var events = session.Events;
+        var samples = new List<GrassActorSample>();
+        var player = events?.MovementPoses.FirstOrDefault(p => p.ObjectId == "PLAYER");
+        Add("PLAYER", new(world.Map, world.X, world.Y), player, !session.IsPlayerHidden,
+            world.Phase is "Walking" or "Transition");
+
+        // Active actors include those retained by a script across a connected edge.
+        // Their identities stay in the home map even when their feet are on another map.
+        foreach (var actor in session.Actors)
+        {
+            var pose = events?.MovementPoses.FirstOrDefault(p => p.ObjectId == actor.LocalId);
+            if (pose is null && events?.IsActive != true)
+                pose = session.AmbientActorPose(actor.LocalId);
+            Add(actor.Map + ":" + actor.LocalId, new(actor.Map, actor.X, actor.Y), pose, !actor.IsInvisible);
+        }
+
+        return Sample(world.Tick, samples, position =>
+        {
+            var change = session.MetatileChanges.FirstOrDefault(c => c.Position == position);
+            var map = session.Catalogue.Find(position.Map);
+            return change is null ? map?.Cell(position.X, position.Y)?.Behavior
+                : map?.Metatiles?.GetValueOrDefault(change.MetatileId)?.Behavior;
+        });
+
+        void Add(string id, MapFramePoint standing, TimedMovementPose? pose, bool visible, bool walking = false)
+        {
+            if (!visible) return;
+            var point = pose?.To ?? standing;
+            if (WorldConnectionCoordinates.Resolve(session.Catalogue, point.Map, point.X, point.Y) is not { } cell)
+                return;
+            samples.Add(new(id, cell.ToPersistentCoordinates(),
+                Walking: walking || pose?.Command.StartsWith("walk", StringComparison.Ordinal) == true));
+        }
+    }
+
     public IReadOnlyList<GrassFieldPose> Sample(long tick, IReadOnlyList<GrassActorSample> samples,
         Func<MapPosition, int?> behaviorAt)
     {
