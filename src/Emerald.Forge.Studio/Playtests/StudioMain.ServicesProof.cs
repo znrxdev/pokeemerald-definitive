@@ -41,11 +41,11 @@ public sealed partial class StudioMain
             center.Hide();
             LoadNative(copy, "MAP_OLDALE_TOWN");
             await NextFrame();
-            await SelectWorkspaceProof(Workspace.Services);
-            await Click(_servicesButton.GetGlobalRect().GetCenter());
+            await SelectWorkspaceProof(Workspace.Events);
+            ShowEvent(EscortScript);
             await NextFrame();
+            Require(_eventOriginal?.Story is not null && !_eventAddAction.Disabled, "The escort is not editable.");
             await Capture(Path.Combine(evidence, "oldale-scenes.png"));
-            _servicesDialog!.Hide();
             if (args.Contains("--edit-escort"))
                 await EditEscortProof(evidence);
             var saved = ForgeWorkspace.Open(copy);
@@ -80,12 +80,6 @@ public sealed partial class StudioMain
 
     private async Task EditEscortProof(string evidence)
     {
-        await NextFrame();
-        await SelectWorkspaceProof(Workspace.Events);
-        ShowEvent(EscortScript);
-        await NextFrame();
-        Require(_eventOriginal?.Story is not null && !_eventAddAction.Disabled, "The escort is not editable.");
-
         void SelectAction(int index)
         {
             Require(index >= 0, "Missing escort action.");
