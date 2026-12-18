@@ -37,7 +37,7 @@ public sealed class SourceTextPlayback
         if(PauseRemaining>0)return;
         while(_nextControl<_controls.Count)
         {
-            var control=_controls[_nextControl];VisibleCharacters=control.Position;
+            var control=_controls[_nextControl];VisibleCharacters=Math.Max(VisibleCharacters,control.Position);
             if(control.Sound is {} sound){_playSound!(sound);_nextControl++;}
             else{PauseRemaining=control.Ticks;_nextControl++;return;}
         }
@@ -45,6 +45,7 @@ public sealed class SourceTextPlayback
     }
     public void Tick(GameOptions options)
     {
+        if (options.TextSpeed == TextSpeed.Instant) VisibleCharacters = Text.Length;
         if(PauseRemaining>0){PauseRemaining--;return;}
         while(_nextControl<_controls.Count&&VisibleCharacters>=_controls[_nextControl].Position)
         {

@@ -3,6 +3,7 @@ namespace Emerald.Application;
 
 public enum PlayerAvatar : byte { Brendan, May }
 public enum FrontendPhase { Title, MainMenu, Options, Dialogue, Gender, NameEntry, NameConfirmation, ReadyForTruck, ContinueRequested, Opening, DeveloperScenarios }
+public enum OptionsTab { Battle, Sound, Controls, Text }
 public enum TextSpeed : byte { Slow, Mid, Fast, Instant }
 public sealed record GameOptions(TextSpeed TextSpeed=TextSpeed.Mid,int WindowFrame=0,bool MonoSound=true,bool ShiftBattleStyle=true,bool BattleScenes=true,ButtonMode ButtonMode=ButtonMode.Normal, int MusicVolume=100, int SoundEffectsVolume=100)
 {
@@ -36,6 +37,38 @@ public sealed class FrontendSession
     public const int ControlsOptionIndex = 8;
     public const int EnterCodeOptionIndex = 9;
     public const int SaveOptionIndex = EnterCodeOptionIndex + 1;
+    public const int ResetControlsOptionIndex = 11;
+    public OptionsTab ActiveOptionTab { get; private set; } = OptionsTab.Text;
+    public bool ControlResetPending { get; private set; }
+    public static IReadOnlyList<int> RowsFor(OptionsTab tab) => tab switch
+    {
+        OptionsTab.Battle => [1, 2, SaveOptionIndex],
+        OptionsTab.Sound => [3, MusicVolumeOptionIndex, SoundEffectsVolumeOptionIndex, SaveOptionIndex],
+        OptionsTab.Controls => [4, ControlsOptionIndex, ResetControlsOptionIndex, EnterCodeOptionIndex, SaveOptionIndex],
+        _ => [0, 5, SaveOptionIndex]
+    };
+    public void MoveOptionTab()
+    {
+        ActiveOptionTab = (OptionsTab)(((int)ActiveOptionTab + 1) % 4);
+        OptionSelection = RowsFor(ActiveOptionTab)[0];
+    }
+    public void MoveOptionRow(int direction)
+    {
+        int[] rows = [.. RowsFor(ActiveOptionTab)];
+        int row = Array.IndexOf(rows, OptionSelection);
+        OptionSelection = rows[(Math.Max(row, 0) + direction % rows.Length + rows.Length) % rows.Length];
+    }
+    public void BeginControlReset() => ControlResetPending = true;
+    public GameKeyBindings FinishControlReset(bool confirm, GameKeyBindings current)
+    {
+        if (!ControlResetPending)
+            return current;
+        ControlResetPending = false;
+        if (!confirm)
+            return current;
+        Options = Options with { ButtonMode = ButtonMode.Normal };
+        return new();
+    }
     public bool EnterCodeSelected => OptionSelection == EnterCodeOptionIndex;
     public int OptionSelection {get;private set;}
     public void MoveOption(int direction)
@@ -48,7 +81,7 @@ public sealed class FrontendSession
         if(direction is not(-1 or 1))throw new ArgumentOutOfRangeException(nameof(direction));
         Options=OptionSelection switch
         {
-            0=>Options with{TextSpeed=(TextSpeed)(((int)Options.TextSpeed+direction+3)%3)},
+            0=>Options with{TextSpeed=(TextSpeed)(((int)Options.TextSpeed+direction+4)%4)},
             1=>Options with{BattleScenes=!Options.BattleScenes},2=>Options with{ShiftBattleStyle=!Options.ShiftBattleStyle},
             3=>Options with{MonoSound=!Options.MonoSound},4=>Options with{ButtonMode=(ButtonMode)(((int)Options.ButtonMode+direction+3)%3)},
             5=>Options with{WindowFrame=(Options.WindowFrame+direction+20)%20},

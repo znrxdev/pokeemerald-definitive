@@ -65,6 +65,21 @@ public partial class TraversalHost
         if(action is GameAction.Up or GameAction.Down or GameAction.Left or GameAction.Right
             or GameAction.A or GameAction.B or GameAction.Start)
             _sourceSounds?.PlayUiCue("SE_SELECT");
+        if (editor.ControlResetPending)
+        {
+            if (action is GameAction.A or GameAction.Start)
+            {
+                _fieldBindings = editor.FinishControlReset(true, _fieldBindings);
+                canvas.Notice = "CONTROLS RESET";
+            }
+            else if (action == GameAction.B)
+            {
+                _fieldBindings = editor.FinishControlReset(false, _fieldBindings);
+                canvas.Notice = "RESET CANCELLED";
+            }
+            RenderFieldOptions();
+            return true;
+        }
         if(_fieldControls)
         {
             if(action==GameAction.Up)_fieldControlSelection=(_fieldControlSelection+9)%10;
@@ -74,13 +89,16 @@ public partial class TraversalHost
         }
         else
         {
-            if(action==GameAction.Up)editor.MoveOption(-1);
-            else if(action==GameAction.Down)editor.MoveOption(1);
+            canvas.Notice = "";
+            if(action==GameAction.Select)editor.MoveOptionTab();
+            else if(action==GameAction.Up)editor.MoveOptionRow(-1);
+            else if(action==GameAction.Down)editor.MoveOptionRow(1);
             else if(action==GameAction.Left)editor.ChangeOption(-1);
             else if(action==GameAction.Right)editor.ChangeOption(1);
             else if(action is GameAction.A or GameAction.Start)
             {
                 if(editor.OptionSelection==FrontendSession.ControlsOptionIndex){_fieldControls=true;_fieldControlSelection=0;}
+                else if(editor.OptionSelection==FrontendSession.ResetControlsOptionIndex)editor.BeginControlReset();
                 else if(editor.EnterCodeSelected)OpenFieldDeveloperCode();
                 else if(editor.OptionSelection==FrontendSession.SaveOptionIndex){CloseFieldOptions();return true;}
                 else editor.ChangeOption(1);
