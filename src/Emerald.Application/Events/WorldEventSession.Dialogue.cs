@@ -142,7 +142,7 @@ public sealed partial class WorldEventSession
         Result(false, IsActive ? "CancellationNotAllowedByMessageScript" : "NoActiveEvent");
 }
 
-internal sealed class EventDialogueService(EventContentCatalog content, WorldState world, GameOptions options) : IDialogueService
+internal sealed class EventDialogueService(EventContentCatalog content, WorldState world, GameOptions options, ApplicationGameState? game = null) : IDialogueService
 {
     internal void ApplyOptions(GameOptions value)
     {
@@ -212,6 +212,8 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
         AutoPrinting = autoPrint;
         string text = content.SceneServicesEnabled && !autoPrint && !content.IsAuthoredDialogue(entry.Id)
             ? SourceTextVariables.Expand(entry.DisplayText, world.TextVariables) : entry.DisplayText;
+        if (game is not null && content.IsAuthoredDialogue(entry.Id) && text.Contains("{CUT_USER}", StringComparison.Ordinal))
+            text = text.Replace("{CUT_USER}", AuthoredPartyEvents.FindUser(game, Emerald.Content.FieldMove.Cut) ?? "A Pokémon");
         LastText = text;
         _pages = content.SceneServicesEnabled
             ? SourcePages(text)

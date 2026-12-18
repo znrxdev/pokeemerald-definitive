@@ -95,6 +95,7 @@ public interface IAuthoredPartyEvents
 {
     ushort CountItem(ushort item);
     int Count { get; }
+    string? FieldMoveUser(Emerald.Content.FieldMove move);
     bool HasSpecies(ushort species);
     uint? ReceivedPokemon(string receipt);
     void BufferSpecies(EventSpeciesBinding binding);

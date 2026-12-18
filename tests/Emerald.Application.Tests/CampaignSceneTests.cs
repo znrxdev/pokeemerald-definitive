@@ -1,5 +1,7 @@
 using Emerald.Core;
 using Emerald.Forge.Core;
+using Emerald.MapImport;
+using System.Text.Json;
 using Emerald.World;
 using Xunit;
 
@@ -80,6 +82,40 @@ public sealed class CampaignSceneTests
         Assert.False(events.Snapshot.LastResult.StartsWith("EventFailed"), events.Snapshot.LastResult);
         for (int tick = 0; tick < 4; tick++) session.Tick(null);
         return messages.ToArray();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WorkshopGivesCutOnceWithoutBadgeAndAllowsRetry(bool full)
+    {
+        var project = ForgeWorkspace.Open(Path.Combine(Root, "content", "authored", "maps", "RustboroWorkshopCampaign", "project.json"));
+        var maps = new[] { "RustboroCity", "RustboroToolWorkshop" }.Select(name =>
+            ImportedWorldAdapter.Adapt(JsonSerializer.Deserialize<ImportedMap>(File.ReadAllText(
+                Path.Combine(Root, "src", "Emerald.Godot", "Imported", name, "map.json")))!));
+        var content = NativeWorldAdapter.Adapt(project.Project, project.Fingerprint, maps, Events, scopeProgressToPackage: true);
+        var state = new ApplicationGameState(new(), new Sfc32Random(1).Capture(), inventory: new InventoryState(1));
+        var session = new TraversalSession(content.Maps, "MAP_RUSTBORO_CITY_CUTTERS_HOUSE", 5, 4, Facing.Up,
+            eventContent: content.Events, gameState: state);
+        for (int tick = 0; tick < 8; tick++) session.Tick(null);
+        if (full)
+        {
+            Assert.True(state.Inventory.TryAdd(ItemId.RockTombTm, 1));
+            Assert.Contains("gText_TooBadBagIsFull", Talk(session));
+            Assert.DoesNotContain("FLAG_RECEIVED_HM_CUT", session.WorldSnapshot.Flags);
+            Assert.Empty(session.CaptureGameSave().World.ItemLedger);
+            Assert.True(state.Inventory.TryRemove(ItemId.RockTombTm, 1));
+        }
+
+        Assert.Contains("gText_ObtainedTheItem", Talk(session));
+        Assert.Equal(1, state.Inventory.Count(MachineCatalog.CutHm));
+        Assert.Contains("FLAG_RECEIVED_HM_CUT", session.WorldSnapshot.Flags);
+        Assert.DoesNotContain("FLAG_BADGE01_GET", session.WorldSnapshot.Flags);
+        var save = GameSaveSerializer.Decode(GameSaveSerializer.Encode(session));
+        var restored = session.CreateGameSaveCandidate(save, advanceBerryTime: false);
+        Assert.Single(Talk(restored));
+        Assert.Equal(1, restored.GameState.Inventory.Count(MachineCatalog.CutHm));
+        Assert.Equal("story:rustboro-workshop-hm01", Assert.Single(restored.CaptureGameSave().World.ItemLedger));
     }
 
     [Theory]

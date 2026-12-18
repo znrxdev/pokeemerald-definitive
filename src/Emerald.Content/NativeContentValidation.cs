@@ -187,6 +187,9 @@ public static partial class NativeContentValidation
         foreach (var actor in actors.Values)
         {
             string location = $"{at}/actors/{actor.Id}";
+            if (actor.VisibleWhen is { } rule && actors.Values.Any(a =>
+                a.VisibleWhen is { } other && rule.Flag == other.Flag && rule.ResetOnExit != other.ResetOnExit))
+                error("actor-visibility-scope", location, "Use the same reset policy for actors sharing a visibility flag.");
             if (actor.VisibleWhen is { } visibility && !IsId(visibility.Flag))
                 error("actor-visibility", location, "Use a stable flag ID in the actor's visibility condition.");
             if (actor.Id.Equals("PLAYER", StringComparison.OrdinalIgnoreCase) || !Enum.IsDefined(actor.Facing))
@@ -579,7 +582,7 @@ public static partial class NativeContentValidation
                         ValidateActions(missing, location + "/ifUnavailable", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
                 case RemoveItemAction removal:
-                    if (removal.Item == 0 || !Enum.IsDefined((ItemId)removal.Item) || removal.Quantity == 0)
+                    if (removal.Item == 0 || !ItemCatalog.IsDefined((ItemId)removal.Item) || removal.Quantity == 0)
                         error("remove-item", location, "Choose a valid item and a positive quantity.");
                     if (removal.IfInsufficient is { } failed)
                         ValidateActions(failed, location + "/ifInsufficient", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
@@ -692,7 +695,7 @@ public static partial class NativeContentValidation
                     if (branch.Otherwise is { } fallback)
                         ValidateActions(fallback, $"{location}/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
-                case GiveItemAction gift when gift.Item != 0 && gift.Quantity > 0 && Enum.IsDefined((ItemId)gift.Item):
+                case GiveItemAction gift when gift.Item != 0 && gift.Quantity > 0 && ItemCatalog.IsDefined((ItemId)gift.Item):
                     if (gift.Receipt is not null && (!story || !IsId(gift.Receipt) ||
                         gift.Quantity > 1 && GiftItemNames.Plural((ItemId)gift.Item, "") is null))
                         error("receipt", location, "Use a campaign receipt ID and an item with a supported name for this quantity.");

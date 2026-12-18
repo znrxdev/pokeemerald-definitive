@@ -473,6 +473,89 @@ public sealed class ForgeNativeCampaignTests
     private static IReadOnlyList<ContentDiagnostic> Validate(NativeProject project) =>
         NativeContentValidation.Validate(project, image => NativeContentFiles.ReadImage(Fixture, image));
 
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void CutTreeRequiresBadgeAndUserAndOnlyClearsAfterConfirmation(bool badge, bool knows)
+    {
+        var project = Project();
+        var id = project.Maps[0].Id;
+        project.Maps[0] = project.Maps[0] with { StepTriggers = [] };
+        var edit = Forge.Core.ForgeWorkspace.PlaceCutTree(project, id, "sapling", new(3, 4));
+        var reopened = NativeContentFiles.Parse<NativeProject>(NativeContentFiles.Encode(edit));
+        Assert.Empty(Validate(reopened));
+        var content = NativeWorldAdapter.Adapt(reopened, new string('a', 64));
+        var state = ApplicationGameState.Empty(1);
+        var seed = new Sfc32Random(2);
+        var user = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 18, ref seed);
+        var move = knows ? MoveId.Cut : MoveId.QuickAttack;
+        state.Party.Add(user with { Nickname = "Fern", CurrentHp = 0, Moves = [new((int)move, 0, MoveCatalog.Get(move).Pp)] });
+        state.Party.Add(SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 18, ref seed) with
+            { Moves = [BattleMove(move)] });
+        state.Party.SelectActive(1);
+        var game = new TraversalSession(content.Maps, id, 3, 5, Facing.Up,
+            startup: new(0, badge ? ["FLAG_BADGE01_GET"] : [], "test", []), eventContent: content.Events, gameState: state);
+        var events = game.Events!;
+        for (int i = 0; i < 8; i++) game.Tick(null);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        if (!badge || !knows)
+        {
+            Assert.Null(events.AuthoredChoice);
+            Confirm(game);
+            Wait(game, () => !events.IsActive);
+            Assert.Contains(game.Actors, a => a.LocalId == "sapling");
+            return;
+        }
+        if (events.CanConfirmDialogue) Confirm(game);
+        Wait(game, () => events.AuthoredChoice is not null);
+        var prompt = events.AuthoredChoice!;
+        Assert.True(events.SelectAuthoredChoice(prompt.ExecutionId, prompt.Revision, cancel: true).Accepted);
+        Wait(game, () => !events.IsActive);
+        Assert.Contains(game.Actors, a => a.LocalId == "sapling");
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        if (events.CanConfirmDialogue) Confirm(game);
+        Wait(game, () => events.AuthoredChoice is not null);
+        prompt = events.AuthoredChoice!;
+        Assert.True(events.SelectAuthoredChoice(prompt.ExecutionId, prompt.Revision).Accepted);
+        Wait(game, () => events.CanConfirmDialogue);
+        Assert.Contains("Fern", events.Snapshot.Dialogue!.Text);
+        Confirm(game);
+        Wait(game, () => !events.IsActive);
+        Assert.DoesNotContain(game.Actors, a => a.LocalId == "sapling");
+        game.Tick(null);
+        for (int i = 0; i < 35 && game.WorldSnapshot.Position.Y != 4; i++) game.Tick(Facing.Up);
+        Assert.True(game.WorldSnapshot.Position.Y == 4, game.Snapshot.ToString());
+        Wait(game, () => game.SaveBlockedReason == null);
+        var restored = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
+        Assert.DoesNotContain(restored.Actors, a => a.LocalId == "sapling");
+    }
+
+    [Fact]
+    public void ChangingMapsRestoresVisitFlagsOnly()
+    {
+        var north = new NativeMap("MAP_NORTH", "North", 5, 5, "garden", new(0, 0), new NativeTerrain[25], [])
+        {
+            Connections = [new(NativeFacing.Down, "MAP_SOUTH")],
+            Actors = [new("switch", new(2, 3), NativeFacing.Down, "guide", "toggle"),
+                new NativeActor("gate", new(1, 3), NativeFacing.Down, "guide", "toggle")
+                    { VisibleWhen = new("open", false) { ResetOnExit = true } }],
+            Events = [new("toggle", [new SetFlagAction("open"), new SetFlagAction("reward")])]
+        };
+        var south = new NativeMap("MAP_SOUTH", "South", 5, 5, "garden", new(0, 0), new NativeTerrain[25], [])
+            { Connections = [new(NativeFacing.Up, north.Id)] };
+        var content = NativeWorldAdapter.Adapt(new(1, "crossing", "Crossing", [], [north, south]), new string('a', 64));
+        var game = new TraversalSession(content.Maps, north.Id, 2, 4, Facing.Up,
+            eventContent: content.Events, gameState: ApplicationGameState.Empty(1));
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        game.Tick(null);
+        Assert.DoesNotContain(game.Actors, a => a.LocalId == "gate");
+        Wait(game, () => game.Snapshot.Map == south.Id && game.Snapshot.Phase == "Idle", () => game.Tick(Facing.Down));
+        Wait(game, () => game.Snapshot.Map == north.Id && game.Snapshot.Phase == "Idle", () => game.Tick(Facing.Up));
+        Assert.Contains(game.Actors, a => a.LocalId == "gate");
+        Assert.Contains(NativeWorldAdapter.FlagKey("reward"), game.WorldSnapshot.Flags);
+    }
+
     private static TraversalSession Start(NativeProject project, ushort x)
     {
         var content = NativeWorldAdapter.Adapt(project, new string('a', 64));

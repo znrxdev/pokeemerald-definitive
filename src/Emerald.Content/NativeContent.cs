@@ -31,7 +31,11 @@ public sealed record NativeActor(string Id, NativePoint At, NativeFacing Facing,
 }
 // Un actor heredado sigue perteneciendo al mapa de campaña. Se verifica su guion al montar.
 public sealed record InheritedCampaignActor(string Id, string Script, string Reason);
-public sealed record NativeActorVisibility(string Flag, bool Value = true);
+public sealed record NativeActorVisibility(string Flag, bool Value = true)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ResetOnExit { get; init; }
+}
 public sealed record NativeConnection(NativeFacing Direction, string Map, int Offset = 0, bool OneWay = false);
 public sealed record NativeWarp(string Id, NativePoint At, string Map, string Destination, bool OneWay = false);
 public sealed record NativeEvent(string Id, NativeAction[] Actions)

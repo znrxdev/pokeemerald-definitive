@@ -1,3 +1,4 @@
+using Emerald.Content;
 using Emerald.Core;
 using Emerald.World;
 
@@ -5,10 +6,20 @@ namespace Emerald.Application;
 
 internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, WorldState world, EventPokemonNicknameSession naming) : IAuthoredPartyEvents
 {
+    // Field use takes the first non-egg in party order, even at zero HP or PP.
+    public string? FieldMoveUser(FieldMove move) => FindUser(state, move);
+
+    internal static string? FindUser(ApplicationGameState game, FieldMove move)
+    {
+        var user = game.Party.Slots.OfType<PartyPokemon>().FirstOrDefault(member =>
+            member.Origin005?.IsEgg != true && member.Moves.Any(slot => slot.MoveId == (int)move));
+        return user is null ? null : user.Nickname ?? SpeciesCatalog.Get(user.Pokemon.Species).Name;
+    }
+
     public ushort CountItem(ushort item) => state.Inventory.Count((ItemId)item);
 
     public bool TryRemoveItem(ushort item, ushort quantity) =>
-        item != 0 && Enum.IsDefined((ItemId)item) && quantity > 0 && state.Inventory.TryRemove((ItemId)item, quantity);
+        item != 0 && ItemCatalog.IsDefined((ItemId)item) && quantity > 0 && state.Inventory.TryRemove((ItemId)item, quantity);
 
     public bool TryGiveItem(ushort item, ushort quantity, string? receipt = null) =>
         CampaignRewards.TryGiveItem(state, world, item, quantity, receipt);
@@ -31,6 +42,7 @@ internal static class CampaignRewards
             "POCKET_ITEMS" => "ITEMS",
             "POCKET_POKE_BALLS" => "POKé BALLS",
             "POCKET_BERRIES" => "BERRIES",
+            "POCKET_TM_HM" => "TMs & HMs",
             _ => throw new InvalidDataException("Unsupported story gift pocket.")
         };
         world.SetTextVariable("STR_VAR_1", quantity.ToString(System.Globalization.CultureInfo.InvariantCulture));

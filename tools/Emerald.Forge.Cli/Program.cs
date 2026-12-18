@@ -45,6 +45,7 @@ internal static class ForgeCli
           map disconnect MAP DIRECTION
           map link-warps MAP WARP TARGET TARGET_WARP --at X,Y --to X,Y
           map unlink-warps MAP WARP
+          map place-cut-tree MAP ACTOR --at X,Y
           map put-actor MAP ACTOR.json [--previous ID]
           map remove-actor MAP ACTOR
           map event MAP EVENT                 # Inspect one complete event, including nested actions
@@ -163,6 +164,8 @@ internal static class ForgeCli
             ["map", "encounters", var map, var method, var table] => SetEncounterTable(fields, source, map, method, table),
             ["map", "apply", var map, var patch] =>
                 Write(fields, source, ForgeWorkspace.Apply(source.Project, map, Read<ForgeChanges>(patch)), [map]),
+            ["map", "place-cut-tree", var map, var actor] => Write(fields, source,
+                ForgeWorkspace.PlaceCutTree(source.Project, map, actor, Point(fields.Require("at"))), [map]),
             ["map", "place-prefab", var map, var prefab, var instance] => Write(fields, source,
                 ForgeWorkspace.PlacePrefab(source.Project, map, prefab, instance, Point(fields.Require("at"))), [map]),
             ["map", "move-prefab", var map, var instance] => Write(fields, source,
@@ -511,7 +514,7 @@ internal static class ForgeCli
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
                 ["map", "music" or "encounters" or "shop", ..] => ["dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
-                ["map", "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
+                ["map", "place-cut-tree" or "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
                 ["map", "replace-prefab" or "remove-prefab" or "override" or "unlink-warps", ..] or ["prefab", "add", ..] => ["dry-run", "expected-hash"],
                 ["map", "paint-terrain", ..] => ["region", "erase", "dry-run", "expected-hash"],
                 ["map", "connect", ..] => ["offset", "dry-run", "expected-hash"],

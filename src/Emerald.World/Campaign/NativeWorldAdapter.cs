@@ -101,6 +101,12 @@ public static partial class NativeWorldAdapter
         }
     }
 
+    internal const string VisitFlagPrefix = "FLAG_FORGE_@visit:";
+    private static string MapFlag(NativeMap map, string prefix, string id) =>
+        map.Actors.Any(a => a.VisibleWhen is { ResetOnExit: true } visibility && visibility.Flag == id)
+            ? VisitFlagPrefix + prefix + map.Id + ":" + id
+            : FlagKey(prefix + id);
+
     public static string FlagKey(string id) => "FLAG_FORGE_" + id;
     private static string PokemonGiftKey(string package, string receipt) =>
         receipt.Contains(':') ? $"forge:pokemon:{receipt}" : $"forge:pokemon:{package}:{receipt}";
@@ -137,7 +143,7 @@ public static partial class NativeWorldAdapter
             AuthoredFacing = ToFacing(actor.Facing),
             AuthoredScript = actor.TrainerSight is null ? EventKey(map.Id, actor.Event) : TrainerSightEventKey(map.Id, actor.Id),
             AuthoredStillTile = actor.CampaignGraphics is null ? actor.Tile : null,
-            AuthoredVisibility = actor.VisibleWhen is { } visibility ? new(FlagKey(progressPrefix + visibility.Flag), visibility.Value) : null,
+            AuthoredVisibility = actor.VisibleWhen is { } visibility ? new(MapFlag(map, progressPrefix, visibility.Flag), visibility.Value) : null,
             MovementRangeX = checked((byte)(actor.Movement?.RangeX ?? 0)),
             MovementRangeY = checked((byte)(actor.Movement?.RangeY ?? 0)),
             NormalTrainerSightRange = actor.TrainerSight?.Range ?? 0,
@@ -207,7 +213,7 @@ public static partial class NativeWorldAdapter
         StoryBindings? story = null, Dictionary<string, string>? revisions = null, IReadOnlyDictionary<string, NativeMap>? projectMaps = null)
     {
         string Variable(string id) => story?.Variables?.Contains(id) == true ? id : VariableKey(progressPrefix + id);
-        string Flag(string id) => story?.Flags.Contains(id) == true ? id : FlagKey(progressPrefix + id);
+        string Flag(string id) => story?.Flags.Contains(id) == true ? id : MapFlag(map, progressPrefix, id);
         string origin = location;
         for (int index = 0; index < actions.Length; index++)
         {
@@ -267,7 +273,7 @@ public static partial class NativeWorldAdapter
                     LowerPokemonAction(new(EventOpCode.AuthoredNicknamePokemon, PokemonGiftKey(package, nickname.Receipt)),
                         nickname.IfUnavailable);
                     break;
-                case RemoveItemAction remove when remove.Item != 0 && Enum.IsDefined((ItemId)remove.Item) && remove.Quantity > 0:
+                case RemoveItemAction remove when remove.Item != 0 && ItemCatalog.IsDefined((ItemId)remove.Item) && remove.Quantity > 0:
                     int attempt = operations.Count;
                     operations.Add(new(EventOpCode.AuthoredRemoveItem, Value: remove.Item, Value2: remove.Quantity));
                     Lower(remove.IfInsufficient ?? [], operations, dialogues, package, eventKey, origin + "/ifInsufficient",
@@ -399,7 +405,7 @@ public static partial class NativeWorldAdapter
                     operations.Add(new(EventOpCode.BranchIfFlagSet, badgeFlag, Target: afterAward));
                     operations.Add(new(EventOpCode.SetFlag, badgeFlag));
                     break;
-                case GiveItemAction item when item.Item != 0 && Enum.IsDefined((ItemId)item.Item) && item.Quantity != 0:
+                case GiveItemAction item when item.Item != 0 && ItemCatalog.IsDefined((ItemId)item.Item) && item.Quantity != 0:
                     int give = operations.Count;
                     operations.Add(new(EventOpCode.AuthoredGiveItem, item.Receipt is null ? "" : "story:" + item.Receipt,
                         Value: item.Item, Value2: item.Quantity));

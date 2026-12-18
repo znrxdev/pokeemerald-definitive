@@ -7,7 +7,7 @@ namespace Emerald.Forge.Studio;
 
 public sealed partial class StudioMain
 {
-    private enum Requirement { Inventory, BadgeCount, Badge, Flag, Variable, Trainer, PartyCount, Species, PokemonReceipt, All, Any, Not }
+    private enum Requirement { Inventory, BadgeCount, Badge, Flag, Variable, Trainer, PartyCount, Species, FieldMove, PokemonReceipt, All, Any, Not }
 
     private static readonly string[] BadgeNames =
         ["Stone Badge", "Knuckle Badge", "Dynamo Badge", "Heat Badge", "Balance Badge", "Feather Badge", "Mind Badge", "Rain Badge"];
@@ -32,6 +32,7 @@ public sealed partial class StudioMain
         Requirement.Variable => new VariableCondition("", NativeComparison.Equal, 0),
         Requirement.Trainer => new TrainerDefeatedCondition(_source?.Project.Trainers?.FirstOrDefault()?.Id ?? ""),
         Requirement.PartyCount => new PartyCountCondition(NativeComparison.GreaterThanOrEqual, 1),
+        Requirement.FieldMove => new FieldMoveCondition(FieldMove.Cut),
         Requirement.Species => new HasSpeciesCondition((ushort)SpeciesId.Treecko),
         Requirement.PokemonReceipt => new HasReceivedPokemonCondition(""),
         Requirement.All => new AllCondition([NewRequirement(Requirement.Inventory)]),
@@ -48,6 +49,7 @@ public sealed partial class StudioMain
         VariableCondition c => $"{c.Variable} {ComparisonSign(c.Operator)} {c.Value}",
         TrainerDefeatedCondition c => Tr("Defeated · {0}").FormatWith(c.Trainer),
         PartyCountCondition c => Tr("Party count · {0} {1}").FormatWith(ComparisonSign(c.Operator), c.Value),
+        FieldMoveCondition c => Tr("Party knows · {0}").FormatWith(c.Move.ToString()),
         HasSpeciesCondition c => Tr("Party has · {0}").FormatWith(EventSpeciesName(c.Species)),
         HasReceivedPokemonCondition c => Tr("Received Pokémon · {0}").FormatWith(c.Receipt),
         AllCondition c => Tr("All conditions · {0}").FormatWith(c.Conditions.Length),
@@ -115,6 +117,7 @@ public sealed partial class StudioMain
             HasBadgeCondition => Requirement.Badge, FlagCondition => Requirement.Flag,
             VariableCondition => Requirement.Variable, TrainerDefeatedCondition => Requirement.Trainer,
             PartyCountCondition => Requirement.PartyCount, HasSpeciesCondition => Requirement.Species,
+            FieldMoveCondition => Requirement.FieldMove,
             HasReceivedPokemonCondition => Requirement.PokemonReceipt,
             AllCondition => Requirement.All, AnyCondition => Requirement.Any, _ => Requirement.Not
         };
@@ -124,6 +127,7 @@ public sealed partial class StudioMain
             (Requirement.Badge, Tr("Has badge")), (Requirement.Flag, Tr("Flag set")),
             (Requirement.Variable, Tr("Variable")), (Requirement.Trainer, Tr("Trainer defeated")),
             (Requirement.PartyCount, Tr("Party count")), (Requirement.Species, Tr("Species in party")),
+            (Requirement.FieldMove, Tr("Party knows a field move")),
             (Requirement.PokemonReceipt, Tr("Pokémon gift received")),
             (Requirement.All, Tr("All conditions")), (Requirement.Any, Tr("Any condition")),
             (Requirement.Not, Tr("Not"))
@@ -167,6 +171,10 @@ public sealed partial class StudioMain
             case PartyCountCondition count:
                 Compare(count.Operator, op => Edit(((PartyCountCondition)current) with { Operator = op }));
                 EventInteger("Party size", count.Value, 0, 6, value => Edit(((PartyCountCondition)current) with { Value = value }));
+                break;
+            case FieldMoveCondition move:
+                EventChoice("Field move", Enum.GetValues<FieldMove>().Select(m => (m, m.ToString())).ToArray(),
+                    move.Move, value => Edit(new FieldMoveCondition(value)));
                 break;
             case HasSpeciesCondition species:
                 EventSpecies(species.Species, id => Edit(new HasSpeciesCondition(id)));

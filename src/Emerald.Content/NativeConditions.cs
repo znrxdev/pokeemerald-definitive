@@ -8,6 +8,7 @@ public enum NativeComparison { Equal, NotEqual, LessThan, LessThanOrEqual, Great
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(ItemCountCondition), "itemCount")]
 [JsonDerivedType(typeof(PartyCountCondition), "partyCount")]
+[JsonDerivedType(typeof(FieldMoveCondition), "fieldMove")]
 [JsonDerivedType(typeof(HasSpeciesCondition), "hasSpecies")]
 [JsonDerivedType(typeof(HasReceivedPokemonCondition), "hasReceivedPokemon")]
 [JsonDerivedType(typeof(BadgeCountCondition), "badgeCount")]
@@ -21,6 +22,8 @@ public enum NativeComparison { Equal, NotEqual, LessThan, LessThanOrEqual, Great
 public abstract record NativeCondition;
 public sealed record ItemCountCondition(ushort Item, [property: JsonRequired] NativeComparison Operator, [property: JsonRequired] ushort Value) : NativeCondition;
 public sealed record BadgeCountCondition([property: JsonRequired] NativeComparison Operator, [property: JsonRequired] ushort Value) : NativeCondition;
+public enum FieldMove { Cut = 15 }
+public sealed record FieldMoveCondition(FieldMove Move) : NativeCondition;
 public sealed record HasBadgeCondition(ushort Badge) : NativeCondition;
 public sealed record FlagCondition(string Flag) : NativeCondition;
 public sealed record VariableCondition(string Variable, [property: JsonRequired] NativeComparison Operator, [property: JsonRequired] ushort Value) : NativeCondition;
@@ -54,8 +57,9 @@ public static partial class NativeContentValidation
                 case AllCondition all: Group(all.Conditions, at, depth); break;
                 case AnyCondition any: Group(any.Conditions, at, depth); break;
                 case NotCondition not: Visit(not.Condition, at + "/condition", depth + 1); break;
-                case ItemCountCondition item when item.Item != 0 && Enum.IsDefined((ItemId)item.Item) && Enum.IsDefined(item.Operator):
+                case ItemCountCondition item when item.Item != 0 && ItemCatalog.IsDefined((ItemId)item.Item) && Enum.IsDefined(item.Operator):
                 case PartyCountCondition partyCount when partyCount.Value is >= 0 and <= PartyState.MaxPartySize && Enum.IsDefined(partyCount.Operator):
+                case FieldMoveCondition move when Enum.IsDefined(move.Move):
                 case HasSpeciesCondition species when SpeciesCatalog.TryGetMetadata(species.Species, out _):
                 case HasReceivedPokemonCondition gift when IsPokemonReceipt(gift.Receipt):
                 case HasBadgeCondition { Badge: >= 1 and <= 8 }:

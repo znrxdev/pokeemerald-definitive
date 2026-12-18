@@ -41,6 +41,27 @@ public sealed partial class StudioMain
             center.Hide();
             LoadNative(copy, "MAP_OLDALE_TOWN");
             await NextFrame();
+            if (args.Contains("--place-cut-tree"))
+            {
+                _inspected = new NativePoint(11, 12);
+                ShowActor();
+                await NextFrame();
+                _actorId.Text = "proof-tree";
+                Require(_placeTree.Visible, "The tree prefab is missing from the empty tile.");
+                _placeTree.EmitSignal(BaseButton.SignalName.Pressed);
+                await NextFrame();
+                Require(Dirty && !_actorDialog.Visible, "Could not apply the tree prefab. " + _actorError.Text);
+                await Capture(Path.Combine(evidence, "cut-tree.png"));
+                await Click(_save.GetGlobalRect().GetCenter());
+                LoadNative(copy, "MAP_OLDALE_TOWN");
+                await NextFrame();
+                var tree = ActiveMap!.Actors.Single(a => a.Id == "proof-tree");
+                Require(tree.VisibleWhen is { ResetOnExit: true } &&
+                    ActiveMap.Events.Single(e => e.Id == tree.Event).Actions is
+                    [IfAction { Condition: AllCondition { Conditions: [HasBadgeCondition, FieldMoveCondition] } }],
+                    "The saved tree lost its visibility or requirements.");
+                GD.Print("STUDIO_CUT_TREE PASS");
+            }
             await SelectWorkspaceProof(Workspace.Events);
             ShowEvent(EscortScript);
             await NextFrame();

@@ -87,7 +87,7 @@ public sealed partial class WorldEventSession
         _objects = objects;
         _effects = new(world, objects);
         _content = content;
-        _dialogue = new(content, world, options);
+        _dialogue = new(content, world, options, state);
         _movement = new(world, objects);
         _camera = new(world, objects, _movement);
         _movement.SourceExitInputLocked = () => _host.InputLocked;

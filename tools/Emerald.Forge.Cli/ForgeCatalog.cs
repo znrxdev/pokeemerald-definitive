@@ -124,7 +124,7 @@ internal static class ForgeCatalog
 
     private static object Items(string query) => new
     {
-        items = Enum.GetValues<ItemId>().Distinct().Where(id => id != 0).Select(value =>
+        items = ItemCatalog.DefinedItems.Distinct().Where(id => id != 0).Select(value =>
         {
             ushort id = (ushort)value;
             ItemCatalog.TryGet(id, out var metadata);

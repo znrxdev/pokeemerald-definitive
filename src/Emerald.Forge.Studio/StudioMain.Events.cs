@@ -817,7 +817,7 @@ public sealed partial class StudioMain
         try
         {
             return Emerald.Application.CampaignItemServices.Describe(item).Pocket is
-                "POCKET_ITEMS" or "POCKET_POKE_BALLS" or "POCKET_BERRIES";
+                "POCKET_ITEMS" or "POCKET_POKE_BALLS" or "POCKET_BERRIES" or "POCKET_TM_HM";
         }
         catch (KeyNotFoundException) { return false; }
     }
@@ -826,7 +826,7 @@ public sealed partial class StudioMain
     {
         var search = new LineEdit { PlaceholderText = Tr("Filter by item name or ID"), ClearButtonEnabled = true };
         var picker = new OptionButton { FitToLongestItem = false };
-        var items = Enum.GetValues<ItemId>().Distinct().Where(item => item != 0)
+        var items = ItemCatalog.DefinedItems.Distinct().Where(item => item != 0)
             .Where(item => !storyGift || HasGiftPresentation(item))
             .Select(item => (Id: (ushort)item, Name: ItemName((ushort)item), Identifier: item.ToString()))
             .OrderBy(item => item.Name, StringComparer.Ordinal).ToArray();

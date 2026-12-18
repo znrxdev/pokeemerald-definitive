@@ -167,6 +167,9 @@ public sealed partial class TraversalSession : IEventWarpService
     }).ToArray();
     private void EnterMap(bool restoreStable = false, bool preserveSourceMovement = false)
     {
+        // Connected walks and native packages without source scripts also leave the current map.
+        if (_objects.CurrentMap is { } previous && previous != _world.CurrentMap)
+            _world.ClearMapVisitFlags();
         // LoadMap/LoadMapFromCameraTransition clear savedMusic before running
         // MAP_SCRIPT_ON_TRANSITION. A restored stable save keeps its explicit
         // value; merely refreshing an actor pose never changes music state.

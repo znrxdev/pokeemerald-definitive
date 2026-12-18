@@ -7,6 +7,9 @@ public sealed partial class WorldState
     internal bool PlayerLandingEffectDisabled {get;set;}
     public void ResetTransientActorFlags()=>PlayerLandingEffectDisabled=false;
 
+    public void ClearMapVisitFlags() =>
+        _flags.RemoveWhere(flag => flag.StartsWith(NativeWorldAdapter.VisitFlagPrefix, StringComparison.Ordinal));
+
     /// <summary>The effective ClearTempFieldEventData boundary on a real map
     /// load/camera connection. Restoring a settled GameSave is a separate path.</summary>
     public void ClearTemporaryFieldEventData()

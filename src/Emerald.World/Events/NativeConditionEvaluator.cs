@@ -29,6 +29,8 @@ internal static class NativeConditionEvaluator
             case PartyCountCondition partyCount:
                 int members = Party().Count;
                 return Compare(members, partyCount.Operator, partyCount.Value);
+            case FieldMoveCondition move:
+                return Party().FieldMoveUser(move.Move) is not null;
             case HasSpeciesCondition species:
                 return Party().HasSpecies(species.Species);
             case HasReceivedPokemonCondition gift:

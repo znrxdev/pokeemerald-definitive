@@ -25030,7 +25030,12 @@
           "facing": "down",
           "tile": null,
           "event": "woods-cuttable-tree-one",
-          "campaignGraphics": "OBJ_EVENT_GFX_CUTTABLE_TREE"
+          "campaignGraphics": "OBJ_EVENT_GFX_CUTTABLE_TREE",
+          "visibleWhen": {
+            "flag": "woods-cuttable-tree-one",
+            "value": false,
+            "resetOnExit": true
+          }
         },
         {
           "id": "woods-cuttable-tree-west-two",
@@ -25041,7 +25046,12 @@
           "facing": "down",
           "tile": null,
           "event": "woods-cuttable-tree-two",
-          "campaignGraphics": "OBJ_EVENT_GFX_CUTTABLE_TREE"
+          "campaignGraphics": "OBJ_EVENT_GFX_CUTTABLE_TREE",
+          "visibleWhen": {
+            "flag": "woods-cuttable-tree-two",
+            "value": false,
+            "resetOnExit": true
+          }
         },
         {
           "id": "woods-lyle",
@@ -25213,8 +25223,76 @@
           "id": "woods-cuttable-tree-one",
           "actions": [
             {
-              "action": "say",
-              "text": "A narrow tree blocks the way."
+              "action": "if",
+              "condition": {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "hasBadge",
+                    "badge": 1
+                  },
+                  {
+                    "type": "fieldMove",
+                    "move": "cut"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "action": "choice",
+                  "prompt": "Cut down this tree?",
+                  "options": [
+                    {
+                      "id": "cut",
+                      "text": "Yes",
+                      "actions": [
+                        {
+                          "action": "say",
+                          "text": "{CUT_USER} used CUT!"
+                        },
+                        {
+                          "action": "closeDialogue"
+                        },
+                        {
+                          "action": "setActorVisible",
+                          "actor": "woods-cuttable-tree-west-one",
+                          "visible": false
+                        },
+                        {
+                          "action": "wait",
+                          "ticks": 5
+                        },
+                        {
+                          "action": "setActorVisible",
+                          "actor": "woods-cuttable-tree-west-one",
+                          "visible": true
+                        },
+                        {
+                          "action": "wait",
+                          "ticks": 5
+                        },
+                        {
+                          "action": "setFlag",
+                          "flag": "woods-cuttable-tree-one",
+                          "value": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "leave",
+                      "text": "No",
+                      "actions": []
+                    }
+                  ],
+                  "cancelOption": "leave"
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "A small tree blocks the path. It can be cut down."
+                }
+              ]
             }
           ]
         },
@@ -25222,8 +25300,76 @@
           "id": "woods-cuttable-tree-two",
           "actions": [
             {
-              "action": "say",
-              "text": "A narrow tree blocks the way."
+              "action": "if",
+              "condition": {
+                "type": "all",
+                "conditions": [
+                  {
+                    "type": "hasBadge",
+                    "badge": 1
+                  },
+                  {
+                    "type": "fieldMove",
+                    "move": "cut"
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "action": "choice",
+                  "prompt": "Cut down this tree?",
+                  "options": [
+                    {
+                      "id": "cut",
+                      "text": "Yes",
+                      "actions": [
+                        {
+                          "action": "say",
+                          "text": "{CUT_USER} used CUT!"
+                        },
+                        {
+                          "action": "closeDialogue"
+                        },
+                        {
+                          "action": "setActorVisible",
+                          "actor": "woods-cuttable-tree-west-two",
+                          "visible": false
+                        },
+                        {
+                          "action": "wait",
+                          "ticks": 5
+                        },
+                        {
+                          "action": "setActorVisible",
+                          "actor": "woods-cuttable-tree-west-two",
+                          "visible": true
+                        },
+                        {
+                          "action": "wait",
+                          "ticks": 5
+                        },
+                        {
+                          "action": "setFlag",
+                          "flag": "woods-cuttable-tree-two",
+                          "value": true
+                        }
+                      ]
+                    },
+                    {
+                      "id": "leave",
+                      "text": "No",
+                      "actions": []
+                    }
+                  ],
+                  "cancelOption": "leave"
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "A small tree blocks the path. It can be cut down."
+                }
+              ]
             }
           ]
         },

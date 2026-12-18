@@ -7,6 +7,8 @@ namespace Emerald.Forge.Studio;
 
 public sealed partial class StudioMain : Control
 {
+    private Button _placeTree = null!;
+    private CheckButton _resetVisibility = null!;
     private Button _editActor = null!;
     private Button _editEvents = null!;
     private ConfirmationDialog _actorDialog = null!;
@@ -73,6 +75,7 @@ public sealed partial class StudioMain : Control
         {
             _actorVisibilityFlag.Visible = visible;
             _actorVisibilityValue.Visible = visible;
+            _resetVisibility.Visible = visible;
         };
         form.AddChild(_actorHasVisibility);
         var visibility = Row(6);
@@ -80,6 +83,8 @@ public sealed partial class StudioMain : Control
         visibility.AddChild(_actorVisibilityFlag);
         _actorVisibilityValue = new CheckButton { Text = Tr("Flag set"), ButtonPressed = true };
         visibility.AddChild(_actorVisibilityValue);
+        _resetVisibility = new CheckButton { Text = Tr("Reset on map exit") };
+        visibility.AddChild(_resetVisibility);
         form.AddChild(visibility);
         _actorHasTrainerSight = new CheckButton { Text = Tr("Enable trainer sight") };
         _actorHasTrainerSight.Toggled += visible => SetTrainerSightFieldsVisible(visible);
@@ -131,8 +136,15 @@ public sealed partial class StudioMain : Control
         _actorError = FormError(body);
         _actorDialog.GetOkButton().Pressed += () => ApplyObjectForm(_actorDialog, _actorError, SaveActor);
         _actorDialog.AddButton(Tr("Remove NPC"), true, "remove");
+        _placeTree = _actorDialog.AddButton(Tr("Place Cut tree"), true, "cut-tree");
         _actorDialog.CustomAction += action =>
         {
+            if (action == "cut-tree" && _editedActor is null && ActiveMap is { } current)
+            {
+                ApplyObjectForm(_actorDialog, _actorError, () => CommitObject(ForgeWorkspace.PlaceCutTree(
+                    _source!.Project, current.Id, _actorId.Text.Trim(), new((int)_actorX.Value, (int)_actorY.Value))));
+                return;
+            }
             if (action != "remove" || _editedActor is not { } actor || ActiveMap is not { } map) return;
             ApplyObjectForm(_actorDialog, _actorError, () => CommitObject(ForgeWorkspace.RemoveActor(_source!.Project, map.Id, actor.Id)));
         };
@@ -175,6 +187,9 @@ public sealed partial class StudioMain : Control
         _actorVisibilityValue.SetPressedNoSignal(_editedActor?.VisibleWhen?.Value ?? true);
         _actorVisibilityFlag.Visible = _actorHasVisibility.ButtonPressed;
         _actorVisibilityValue.Visible = _actorHasVisibility.ButtonPressed;
+        _resetVisibility.Visible = _actorHasVisibility.ButtonPressed;
+        _resetVisibility.SetPressedNoSignal(_editedActor?.VisibleWhen?.ResetOnExit ?? false);
+        _placeTree.Visible = _editedActor is null;
         _actorHasTrainerSight.SetPressedNoSignal(_editedActor?.TrainerSight is not null);
         _actorSightTrainer.Clear();
         foreach (NativeTrainerDefinition trainer in _source?.Project.Trainers ?? [])
@@ -437,6 +452,7 @@ public sealed partial class StudioMain : Control
             Movement = ReadActorMovement(),
             VisibleWhen = _actorHasVisibility.ButtonPressed
                 ? new NativeActorVisibility(_actorVisibilityFlag.Text.Trim(), _actorVisibilityValue.ButtonPressed)
+                    { ResetOnExit = _resetVisibility.ButtonPressed }
                 : null
         };
         CommitObject(ForgeWorkspace.PutActor(edit, map.Id, actor, _editedActor?.Id));
