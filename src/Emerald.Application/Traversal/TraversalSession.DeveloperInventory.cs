@@ -6,7 +6,7 @@ public sealed partial class TraversalSession
 {
     private static readonly ItemId[] DeveloperKeyItems = [ItemId.MegaRing, ItemId.WailmerPail, ItemId.EscapeRope];
 
-    public IReadOnlyList<CampaignItemDefinition> DeveloperBagItems() => Enum.GetValues<ItemId>()
+    public IReadOnlyList<CampaignItemDefinition> DeveloperBagItems() => ItemCatalog.DefinedItems
         .Where(IsDeveloperBagItem).Select(CampaignItemServices.Describe)
         .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToArray();
 
@@ -23,7 +23,7 @@ public sealed partial class TraversalSession
 
     private bool IsDeveloperBagItem(ItemId item)
     {
-        if (!Enum.IsDefined(item)) return false;
+        if (!ItemCatalog.IsDefined(item)) return false;
         try
         {
             var definition = CampaignItemServices.Describe(item);

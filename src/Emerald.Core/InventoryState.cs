@@ -123,7 +123,7 @@ public sealed class InventoryState
             throw new InvalidDataException("Invalid checkpoint inventory capacity/stacks.");
         var inventory = new InventoryState(checkpoint.DistinctItemCapacity);
         foreach (var (item, count) in checkpoint.Items)
-            if (!Enum.IsDefined(item) || count == 0 || !inventory.TryAdd(item, count))
+            if (!ItemCatalog.IsDefined(item) || count == 0 || !inventory.TryAdd(item, count))
                 throw new InvalidDataException("Invalid checkpoint inventory stack/capacity.");
         return inventory;
     }

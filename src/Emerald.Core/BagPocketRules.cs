@@ -16,6 +16,8 @@ internal static class BagPocketRules
     private const string BaseFingerprint = "54079739468A444165C0C949067B0680740845415B7CABAE98D609AAB404AB80";
     private const string CampaignFingerprint = "33CF600538A9D865733998345C912BDE9CCB30E8A06C9CCA814C95E4A5CCA030";
     private const string ExtendedFingerprint = "7277FBFB60877E01DB97C954D8147278053C380CFBE216CD6BCAF16BAE94A688";
+    private const int ExtendedCount = 810;
+    private const string MachineFingerprint = "1BE712D9E77D02F24E8E8B3A79F226BF8309F501184A72168ED0EFB5A937597A";
     private const int BerryCount = 809;
     private const string BerryFingerprint = "CB73C9E35D6C77F34502BEF306622C78479AE7317FB38855007517A50130C58E";
 
@@ -25,7 +27,12 @@ internal static class BagPocketRules
 
     // Keep saves readable by the previous build while every item fits its profile.
     public static string Fingerprint(IEnumerable<ItemId> items) =>
-        items.Any(item => Positions[(ushort)item] >= BerryCount) ? ExtendedFingerprint : BerryFingerprint;
+        items.Select(item => Positions[(ushort)item]).DefaultIfEmpty(-1).Max() switch
+        {
+            >= ExtendedCount => MachineFingerprint,
+            >= BerryCount => ExtendedFingerprint,
+            _ => BerryFingerprint
+        };
 
     public static bool Accepts(InventoryCheckpoint checkpoint)
     {
@@ -34,7 +41,8 @@ internal static class BagPocketRules
             BaseFingerprint => 806,
             CampaignFingerprint => 808,
             BerryFingerprint => BerryCount,
-            ExtendedFingerprint => Data.Items.Length,
+            ExtendedFingerprint => ExtendedCount,
+            MachineFingerprint => Data.Items.Length,
             _ => 0
         };
         bool Allowed(ItemId id) => Positions.TryGetValue((ushort)id, out int index) && index < limit;
@@ -64,7 +72,7 @@ internal static class BagPocketRules
         // Freeze the original identity ranges independently of formatting or provenance edits.
         string rows = string.Concat(p.Items.Select(row => FormattableString.Invariant($"{row.Id}:{row.Pocket}\n")));
         if (Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rows))) !=
-            ExtendedFingerprint)
+            MachineFingerprint)
             throw new InvalidDataException("Bag identities changed without a new save profile.");
         return p;
     }

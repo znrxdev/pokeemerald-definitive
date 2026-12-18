@@ -96,6 +96,16 @@ public sealed record ValidatedItemMetadata(
 /// production item-use services and are not inferred from imported metadata.</summary>
 public static class ItemCatalog
 {
+    private static readonly Dictionary<string, ItemId> CampaignMachines = new(StringComparer.Ordinal)
+    {
+        ["HM01"] = MachineCatalog.CutHm,
+        ["HM05"] = MachineCatalog.FlashHm
+    };
+    public static IReadOnlyList<ItemId> DefinedItems { get; } =
+        Array.AsReadOnly(Enum.GetValues<ItemId>().Concat(CampaignMachines.Values).Order().ToArray());
+
+    public static bool IsDefined(ItemId item) => Enum.IsDefined(item) || CampaignMachines.ContainsValue(item);
+
     private const string ResourceName = "Emerald.Core.Data.items-metadata.json";
     private static readonly IReadOnlyDictionary<ushort, ValidatedItemMetadata> Entries = Load();
     public static IReadOnlyDictionary<ushort, ValidatedItemMetadata> ValidatedMetadata => Entries;
@@ -117,6 +127,7 @@ public static class ItemCatalog
         if (string.IsNullOrWhiteSpace(identifier)) return false;
 
         var normalized = NormalizeIdentifier(identifier);
+        if (CampaignMachines.TryGetValue(normalized, out item)) return true;
         foreach (var candidate in Enum.GetValues<ItemId>())
         {
             if (NormalizeIdentifier(candidate.ToString()) != normalized) continue;

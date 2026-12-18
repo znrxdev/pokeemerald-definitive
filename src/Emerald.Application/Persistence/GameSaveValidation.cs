@@ -153,7 +153,7 @@ internal static class GameSaveValidation
         var map = maps.Find(key[..separator]) ?? throw new InvalidDataException("Unknown source object map.");
         return (map, map.Objects.SingleOrDefault(o => o.LocalId == key[(separator + 1)..]) ?? throw new InvalidDataException("Unknown source object."));
     }
-    private static bool KnownItem(ushort id) => id != 0 && (Enum.IsDefined((ItemId)id) || ItemCatalog.TryGet(id, out _));
+    private static bool KnownItem(ushort id) => id != 0 && (ItemCatalog.IsDefined((ItemId)id) || ItemCatalog.TryGet(id, out _));
     private static bool ValidKey(string key) => !string.IsNullOrWhiteSpace(key) && key.Length <= 512 && !key.Any(char.IsControl);
     private static void ValidateKeys(string[] keys)
     {

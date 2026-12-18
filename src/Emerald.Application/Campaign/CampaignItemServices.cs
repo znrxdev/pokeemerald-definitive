@@ -52,6 +52,12 @@ public sealed partial class CampaignItemServices(ApplicationGameState state)
         if (item == ItemId.PremierBall)
             return new(item, "Premier Ball", 20, "POCKET_POKE_BALLS",
                 "A rare Ball made\nin commemoration\nof some event.", true, "src/data/items.h:119; I_PRICE=GEN9");
+        if (item == MachineCatalog.CutHm)
+            return new(item, "HM01 Cut", 0, "POCKET_TM_HM", "Teaches Cut to a\ncompatible Pokémon.",
+                false, "include/constants/items.h:ITEM_HM01") { Important = true };
+        if (item == MachineCatalog.FlashHm)
+            return new(item, "HM05 Flash", 0, "POCKET_TM_HM", "Teaches Flash to a\ncompatible Pokémon.",
+                false, "include/constants/items.h:ITEM_HM05") { Important = true };
         if (item == ItemId.RockTombTm)
             return new(item, "TM39 Rock Tomb", 0, "POCKET_TM_HM", "Rock Tomb lowers\nthe target's Speed.",
                 false, "include/constants/items.h:ITEM_TM39");

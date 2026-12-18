@@ -194,6 +194,7 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
         "PartyMail002"=>["READ","TAKE","CANCEL"],
         "HeldItem"=>state.Party.Slots[_partySlot]!.HeldItem is null?["GIVE","CANCEL"]:["GIVE","TAKE","MOVE","CANCEL"],
         "Bag" or "GiveBag" or "StorageGiveBag" or "Deposit" or "Sell" or "MoveBag" or "BerryPlantBag002"=>BagStacks.Select(stack=>$"{Definition(stack.Item).Name} x{stack.Quantity}").Append("CANCEL").ToArray(),
+        "BagAction" when MachineCatalog.Find(_item) is not null => ["USE", "", "CANCEL", ""],
         "BagAction" when _item == ItemId.OrangeMail => ["CHECK", "GIVE", "TOSS", "CANCEL"],
         "BagAction" when Pockets[_pocket]=="POCKET_KEY_ITEMS" =>
             ["USE",state.RegisteredKeyItem==_item?"DESELECT":"REGISTER","","CANCEL"],
@@ -511,7 +512,11 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
                 else if(label is "USE" or "GIVE"&&state.Party.Count==0)Notice("There is no\nPOKéMON.","Bag");
                 else if(label=="USE")Set("ItemTarget");else if(label=="GIVE")Set("GiveTarget");else if(label=="TOSS")BeginTransaction(ItemAction.TossBag, SelectedBagQuantity);break;
             case "ItemTarget":
-                _partySlot=Slots[_selected];if(BattleItemEffects.NeedsMoveTarget(_item))Set("PpTarget");else UseMedicine();break;
+                _partySlot = Slots[_selected];
+                if (MachineCatalog.Find(_item) is { } machine) StartMachineLesson(machine);
+                else if (BattleItemEffects.NeedsMoveTarget(_item)) Set("PpTarget");
+                else UseMedicine();
+                break;
             case "PpTarget":UseMedicine(_selected);break;
             case "GiveTarget":_partySlot=Slots[_selected];RequestGiveHeld();break;
             case "ReplaceHeld":

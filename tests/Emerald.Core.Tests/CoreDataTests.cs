@@ -13,7 +13,7 @@ public sealed class CoreDataTests
         [
             "bag-pockets", "berry-items", "berry-rules", "campaign-shop-catalog", "daily-calendar-rules",
             "daily-trends-rules", "easy-chat-catalog", "evolution-rules", "hoenn-route104-species",
-            "items-metadata", "pokedex-catalog", "pokerus-rules", "questionnaire-rules", "species-facts",
+            "items-metadata", "move-machines", "pokedex-catalog", "pokerus-rules", "questionnaire-rules", "species-facts",
             "species-metadata", "storage-rules", "television-rules", "wild-species"
         ];
         var assembly = typeof(SpeciesCatalog).Assembly;

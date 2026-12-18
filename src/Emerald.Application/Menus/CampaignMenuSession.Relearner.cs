@@ -34,6 +34,44 @@ public sealed partial class CampaignMenuSession
         return Array.AsReadOnly(moves);
     }
 
+    private MoveMachine? _teachingMachine;
+
+    private void StartMachineLesson(MoveMachine machine)
+    {
+        var member = state.Party.Slots[_partySlot]!;
+        if (member.Origin005?.IsEgg == true || !machine.CanTeach(member.Pokemon.Species))
+        {
+            Notice("This Pokémon can't learn\nthat move.", "ItemTarget");
+            return;
+        }
+        if (member.Moves.Any(move => move.MoveId == machine.MoveId))
+        {
+            Notice("This Pokémon already knows\nthat move.", "ItemTarget");
+            return;
+        }
+        var move = (MoveId)machine.MoveId;
+        if (!BattleState.HasPrimaryHandler(move))
+        {
+            Notice("Battle support is missing\nfor this move.", "Bag");
+            return;
+        }
+        if (SourceFanfare is null || SourceSounds is null || SourceFanfare.Snapshot is { TaskActive: true })
+        {
+            Notice("Can't use that right now.", "Bag");
+            return;
+        }
+
+        _teachingMachine = machine;
+        _relearnOwner = "bag-machine:" + (++_relearnSequence);
+        _relearnMember = member;
+        _relearnMoves = [move];
+        _relearnSelection = _relearnScroll = 0;
+        _relearnContest = false;
+        _reminder = MoveLearningSession.ForReminder(member.Moves.Select(m => (MoveId)m.MoveId), move);
+        Set("Relearn");
+        ShowRelearnText("gText_MoveRelearnerTeachMoveConfirm", "Teach");
+    }
+
     private void StartRelearner()
     {
         var moves=EligibleReminders(state.Party.Slots[_partySlot]!);
@@ -84,7 +122,7 @@ public sealed partial class CampaignMenuSession
             if(_relearnText.Complete&&!_relearnAwaitPress)AdvanceRelearnPage();
             _revision++;
         }
-        else if(_relearnState=="WaitFanfare"&&SourceFanfare!.Complete(_relearnOwner))ReturnRelearnList();
+        else if(_relearnState=="WaitFanfare"&&SourceFanfare!.Complete(_relearnOwner))ReturnFromLesson();
     }
 
     private bool HandleRelearner(CampaignMenuCommand command)
@@ -172,26 +210,25 @@ public sealed partial class CampaignMenuSession
         {
             case "Teach":case "Replace":case "StopLearning":case "StopRelearner":_relearnState="YesNo";_relearnYes=true;break;
             case "ShowPicker":_relearnState="Pick";_summaryPage=2;_summarySelectedMove=0;_summarySwapFrom=null;Set("SummaryRelearnPick");break;
-            case "CommitReplacement":CommitReminder(_relearnReplacement);ShowRelearnText("gText_PkmnLearnedMove4","Finished",_lastLearnedName);break;
+            case "CommitReplacement": CommitLesson(_relearnReplacement); break;
             case "FreeFanfare":SourceFanfare!.Play(_relearnOwner,"MUS_LEVEL_UP");_relearnState="WaitFanfare";break;
-            case "Finished":ReturnRelearnList();break;
+            case "Finished":ReturnFromLesson();break;
             default:throw new InvalidOperationException("Unknown Move Relearner continuation.");
         }
     }
-    private string? _lastLearnedName;
     private void AnswerRelearn(bool yes)
     {
         switch(_relearnAfter)
         {
             case "Teach":
-                if(!yes){ReturnRelearnList();break;}
-                if(state.Party.Slots[_partySlot]!.Moves.Count<4)
-                {CommitReminder(null);ShowRelearnText("gText_PkmnLearnedMove4","FreeFanfare",_lastLearnedName);}
+                if(!yes){ReturnFromLesson();break;}
+                if (_relearnMember!.Moves.Count < 4)
+                    CommitLesson(null);
                 else ShowRelearnText("gText_PkmnNeedsToReplaceMove","Replace");
                 break;
             case "Replace":ShowRelearnText(yes?"gText_WhichMoveToForget":"gText_StopLearningMove2",yes?"ShowPicker":"StopLearning");break;
             case "StopLearning":ShowRelearnText(yes?"gText_MoveNotLearned":"gText_WhichMoveToForget",yes?"Finished":"ShowPicker");break;
-            case "StopRelearner":if(yes){EndRelearner();_summaryPage=_relearnReturnPage;_summarySelectedMove=null;Set("Summary");}else ReturnRelearnList();break;
+            case "StopRelearner":if(yes){EndRelearner();_summaryPage=_relearnReturnPage;_summarySelectedMove=null;Set("Summary");}else ReturnFromLesson();break;
             default:throw new InvalidOperationException("Unknown Move Relearner question.");
         }
     }
@@ -200,26 +237,52 @@ public sealed partial class CampaignMenuSession
         if(!ReferenceEquals(state.Party.Slots[_partySlot],_relearnMember))
             throw new InvalidOperationException("The Move Relearner party member changed outside its owner.");
     }
-    private void CommitReminder(int? replacement)
+    private void CommitLesson(int? replacement)
     {
-        ValidateRelearnMember();
-        var move=_reminder!.PendingMove??throw new InvalidOperationException("No pending reminder.");
-        if(!EligibleReminders(_relearnMember!).Contains(move))throw new InvalidOperationException("Reminder is no longer eligible.");
+        var member = _relearnMember!;
+        var move = _reminder!.PendingMove ?? throw new InvalidOperationException("No pending lesson.");
+        if (_teachingMachine is null) ValidateRelearnMember();
+        else if (!ReferenceEquals(state.Party.Slots[_partySlot], member) || SelectedBagQuantity == 0)
+        {
+            EndRelearner();
+            Notice("The party or BAG changed.\nTry again.", "Bag");
+            return;
+        }
+        if (_teachingMachine is null && !EligibleReminders(member).Contains(move))
+            throw new InvalidOperationException("Reminder is no longer eligible.");
+
+        // Resolve on the private learning session and validate the full candidate before spending the TM.
         _reminder.Resolve(replacement);
-        var moves=MovePpPersistence.Learn(_relearnMember!.Moves,_reminder.Moves);
-        var updated=(_relearnMember with {Moves=Array.AsReadOnly(moves)}).Validate();
-        state.Party.UpdateSlot(_partySlot,_=>updated);_relearnMember=updated;
-        _lastLearnedName=CampaignSummaryMetadata.Instance.Move((int)move).Name;
+        var moves = MovePpPersistence.Learn(member.Moves, _reminder.Moves);
+        var updated = (member with { Moves = Array.AsReadOnly(moves) }).Validate();
+        var name = CampaignSummaryMetadata.Instance.Move((int)move).Name;
+        if (_teachingMachine is { Consumable: true } machine && !state.Inventory.TryRemove(machine.Item, 1))
+        {
+            EndRelearner();
+            Notice("The item is no longer in the BAG.", "Bag");
+            return;
+        }
+        state.Party.UpdateSlot(_partySlot, _ => updated);
+        _relearnMember = updated;
+        ShowRelearnText("gText_PkmnLearnedMove4", replacement is null ? "FreeFanfare" : "Finished", name);
     }
-    private void ReturnRelearnList()
+
+    private void ReturnFromLesson()
     {
+        if (_teachingMachine is not null)
+        {
+            EndRelearner();
+            _summarySelectedMove = null;
+            Set("Bag");
+            return;
+        }
         _relearnMoves=EligibleReminders(state.Party.Slots[_partySlot]!).ToArray();
         _relearnSelection=Math.Min(_relearnSelection,_relearnMoves.Length);
         _relearnScroll=Math.Min(_relearnScroll,Math.Max(0,_relearnMoves.Length+1-6));
         _reminder=null;_relearnState="List";_relearnHm=null;Set("Relearn");
     }
     private void EndRelearner()
-    {SourceFanfare?.Cancel(_relearnOwner);_reminder=null;_relearnMember=null;_relearnHm=null;}
+    {SourceFanfare?.Cancel(_relearnOwner);_teachingMachine=null;_reminder=null;_relearnMember=null;_relearnHm=null;}
 }
 
 internal static class RelearnerText

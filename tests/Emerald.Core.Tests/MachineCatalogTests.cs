@@ -1,0 +1,44 @@
+using Emerald.Core;
+
+namespace Emerald.Core.Tests;
+
+public sealed class MachineCatalogTests
+{
+    [Theory]
+    [InlineData(MachineCatalog.CutHm, 15, true, SpeciesId.Torchic, SpeciesId.Mudkip)]
+    [InlineData(MachineCatalog.FlashHm, 148, true, SpeciesId.Ralts, SpeciesId.Torchic)]
+    [InlineData(ItemId.RockTombTm, 317, false, SpeciesId.Mudkip, SpeciesId.Zigzagoon)]
+    public void CompatibilityUsesSpeciesAndMachine(ItemId item, int move, bool hidden,
+        SpeciesId compatible, SpeciesId incompatible)
+    {
+        var machine = Assert.IsType<MoveMachine>(MachineCatalog.Find(item));
+        Assert.Equal(item, machine.Item);
+        Assert.Equal(move, machine.MoveId);
+        Assert.Equal(hidden, machine.IsHidden);
+        Assert.Equal(!hidden, machine.Consumable);
+        Assert.True(machine.CanTeach(compatible));
+        Assert.True(machine.CanTeach(SpeciesId.Treecko));
+        Assert.False(machine.CanTeach(incompatible));
+        Assert.False(machine.CanTeach((SpeciesId)ushort.MaxValue));
+    }
+
+    [Theory]
+    [InlineData("ITEM_HM01", MachineCatalog.CutHm)]
+    [InlineData("ITEM_HM05", MachineCatalog.FlashHm)]
+    public void CampaignMachinesResolveAndRoundTripWithoutPhysicalStacks(string symbol, ItemId item)
+    {
+        Assert.Equal(item, ItemCatalog.ResolveRuntimeId(symbol));
+        Assert.True(ItemCatalog.IsDefined(item));
+        Assert.Contains(item, ItemCatalog.DefinedItems);
+        var inventory = InventoryState.FromCheckpoint(new InventoryCheckpoint(30, new() { [item] = 1 }));
+        Assert.Equal(1, inventory.Count(item));
+    }
+
+    [Fact]
+    public void HiddenMoveProtectionIsIndependentOfAvailableMachines()
+    {
+        Assert.Null(MachineCatalog.Find(ItemId.Potion));
+        Assert.True(MachineCatalog.IsHiddenMove(57)); // Surf
+        Assert.False(MachineCatalog.IsHiddenMove(0));
+    }
+}

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><AssemblyName>Emerald.Core</AssemblyName><RootNamespace>Emerald.Core</RootNamespace></PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../../data/generated/move-machines.json" Link="Data\move-machines.json" LogicalName="Emerald.Core.Data.move-machines.json" />
     <EmbeddedResource Include="../../data/generated/bag-pockets.json" Link="Data\bag-pockets.json" LogicalName="Emerald.Core.Data.bag-pockets.json" />
     <EmbeddedResource Include="../../data/generated/berry-items.json" Link="Data\berry-items.json" LogicalName="Emerald.Core.Data.berry-items.json" />
     <EmbeddedResource Include="../../data/generated/berry-rules.json" Link="Data\berry-rules.json" LogicalName="Emerald.Core.Data.berry-rules.json" />
