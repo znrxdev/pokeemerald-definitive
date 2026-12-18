@@ -4,7 +4,12 @@ namespace Emerald.Forge.Core;
 
 public static class CampaignBuild
 {
-    private sealed record Recipe(int SchemaVersion, string[] Projects);
+    private sealed record Recipe(int SchemaVersion, string[] Projects)
+    {
+        public NativeCampaignConnection[] ReplacedConnections { get; init; } = [];
+        public NativeCampaignConnection[] Connections { get; init; } = [];
+        public NativeCampaignWarp[] Warps { get; init; } = [];
+    }
 
     /// <summary>Prepara los paquetes que exportará Godot y devuelve la ruta del manifiesto de campaña.</summary>
     public static string Stage(string recipePath, string outputDirectory, string? checkout = null)
@@ -96,7 +101,12 @@ public static class CampaignBuild
             });
         }
 
-        var campaign = new NativeCampaignManifest(1, packages.ToArray());
+        var campaign = new NativeCampaignManifest(1, packages.ToArray())
+        {
+            ReplacedConnections = recipe.ReplacedConnections,
+            Connections = recipe.Connections,
+            Warps = recipe.Warps
+        };
         NativeContentFiles.ReplaceFile(Path.Combine(output, InstalledNativeCampaign.ManifestName),
             NativeContentFiles.Encode(campaign), overwrite: false);
     }

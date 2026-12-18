@@ -11,6 +11,31 @@ public sealed class CampaignBuildTests : IDisposable
     private string Recipe => Path.Combine(_root, "campaign.json");
 
     [Fact]
+    public void StagePreservesReplacementOffsetsAndConditionalPortals()
+    {
+        var replacement = new NativeCampaignConnection("MAP_TOWN", "MAP_OLD", NativeFacing.Left, -4);
+        var connection = new NativeCampaignConnection("MAP_TOWN", "MAP_ROAD", NativeFacing.Left, -50);
+        var portal = new NativeCampaignWarp(new("MAP_OLD", new(2, 1)), new("MAP_ROAD", new(1, 2)))
+        {
+            Condition = new("road", "progress", 1)
+        };
+        File.WriteAllBytes(Recipe, NativeContentFiles.Encode(new
+        {
+            schemaVersion = 1,
+            projects = new[] { Project("road", "MAP_ROAD") },
+            replacedConnections = new[] { replacement },
+            connections = new[] { connection },
+            warps = new[] { portal }
+        }));
+
+        CampaignBuild.Stage(Recipe, Output);
+        var manifest = Read().Manifest;
+        Assert.Equal(replacement, Assert.Single(manifest.ReplacedConnections));
+        Assert.Equal(connection, Assert.Single(manifest.Connections));
+        Assert.Equal(portal, Assert.Single(manifest.Warps));
+    }
+
+    [Fact]
     public void StageCompilesOnlyListedProjectsInOrderAndPreservesOriginalPngBytes()
     {
         string town = Project("town", "MAP_TOWN", "Town");
