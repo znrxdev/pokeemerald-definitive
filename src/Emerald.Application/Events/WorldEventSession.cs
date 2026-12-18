@@ -165,6 +165,7 @@ public sealed partial class WorldEventSession
             return;
 
         _tick = tick;
+        ObserveFieldTarget();
         _camera.ObserveTick(tick);
         _movement.ObserveTick(tick);
         _dialogue.Tick();
@@ -473,6 +474,7 @@ public sealed partial class WorldEventSession
 
         _lastResult = result;
         _choiceAnswer = null;
+        _dialogue.SelectedCutUser = null;
         _authoredChoiceSelection = 0;
         _choiceYes = true;
         _choiceRevision++;

@@ -1,10 +1,31 @@
 using System.Text.Json;
+using Emerald.Content;
+using Emerald.Core;
 using Emerald.World;
 
 namespace Emerald.Application;
 
+public sealed record FieldMoveEffect(FieldMove Move, MapPosition Target, long Tick);
+
 public sealed partial class WorldEventSession
 {
+    private (string Actor, MapPosition Position, FieldMove Move)? _fieldTarget;
+    public FieldMoveEffect? LastFieldEffect { get; private set; }
+
+    private void ObserveFieldTarget()
+    {
+        if (_fieldTarget is not { } target) return;
+        // A confirmed obstacle event hides its target before the timed presentation.
+        // Consume this edge once, even if the authored animation alternates visibility.
+        if (_world.CurrentMap == target.Position.Map && _objects.Find(target.Actor) is null)
+        {
+            LastFieldEffect = new(target.Move, target.Position, _tick);
+            _fieldTarget = null;
+        }
+        else if (!IsActive || _world.CurrentMap != target.Position.Map)
+            _fieldTarget = null;
+    }
+
     // Source behavior IDs from include/constants/metatile_behaviors.h.
     private const int CounterBehavior = 0x80;
     private const int RegionMapBehavior = 0x85;
@@ -14,7 +35,21 @@ public sealed partial class WorldEventSession
     private const int CenterBookShelfBehavior = 0xE2;
     private const int ShopShelfBehavior = 0xE5;
 
-    public EventCommandResult Interact(bool avatarBusy, Predicate<string>? ambientActorWalking = null)
+    internal bool TryCut(PartyPokemon member, Predicate<string> ambientActorWalking)
+    {
+        if (IsActive || _host.InputLocked || member.Origin005?.IsEgg == true ||
+            !member.Moves.Any(m => m.MoveId == (int)FieldMove.Cut))
+            return false;
+        _dialogue.SelectedCutUser = member.Nickname ?? SpeciesCatalog.Get(member.Pokemon.Species).Name;
+        bool accepted = Interact(false, ambientActorWalking, FieldMove.Cut).Accepted;
+        if (!accepted) _dialogue.SelectedCutUser = null;
+        return accepted;
+    }
+
+    public EventCommandResult Interact(bool avatarBusy, Predicate<string>? ambientActorWalking = null) =>
+        Interact(avatarBusy, ambientActorWalking, null);
+
+    private EventCommandResult Interact(bool avatarBusy, Predicate<string>? ambientActorWalking, FieldMove? requiredMove)
     {
         if (IsActive)
             return Result(false, "EventAlreadyActive");
@@ -35,12 +70,14 @@ public sealed partial class WorldEventSession
 
         // Only the NPC search can extend through a counter. The sign and
         // metatile script below always use the tile next to the player.
-        bool counter = cell?.Behavior == CounterBehavior;
+        bool counter = requiredMove is null && cell?.Behavior == CounterBehavior;
         int objectX = counter ? x + dx : x;
         int objectY = counter ? y + dy : y;
         var npc = _objects.ActiveObjects.FirstOrDefault(actor => actor.X == objectX && actor.Y == objectY);
-        if (npc is not null)
-            return InteractWithActor(npc.Definition, ambientActorWalking);
+        if (npc is not null && (!requiredMove.HasValue || npc.Definition.IsAuthored && !npc.IsInvisible))
+            return InteractWithActor(npc.Definition, ambientActorWalking, requiredMove);
+        if (requiredMove.HasValue)
+            return Result(false, "NoFieldMoveTarget");
 
         var map = _world.Maps.Find(_world.CurrentMap)!;
         if (map.AuthoredPackageId is not null)
@@ -60,17 +97,27 @@ public sealed partial class WorldEventSession
         return Result(false, rejectedSign ?? "NoEventInFront");
     }
 
-    private EventCommandResult InteractWithActor(SourceObjectEvent actor, Predicate<string>? ambientActorWalking)
+    private EventCommandResult InteractWithActor(SourceObjectEvent actor, Predicate<string>? ambientActorWalking,
+        FieldMove? requiredMove = null)
     {
         if (actor.IsAuthored && ambientActorWalking?.Invoke(actor.LocalId) == true)
             return Result(false, "ObjectMoving");
 
         var map = _world.Maps.Find(_world.CurrentMap)!;
         var definition = map.Objects.Single(item => item.LocalId == actor.LocalId);
+        if (requiredMove.HasValue && definition.RequiredFieldMove != requiredMove)
+            return Result(false, "NoFieldMoveTarget");
         if (!TerrainRules.ElevationsMeet(_world.Elevation, definition.Elevation))
             return Result(false, "ObjectElevationMismatch");
 
-        return Begin(actor.ScriptSymbol, actor, actor.LocalId);
+        var target = _objects.Find(actor.LocalId);
+        var result = Begin(actor.ScriptSymbol, actor, actor.LocalId);
+        if (result.Accepted && definition.RequiredFieldMove is { } move && target is not null)
+        {
+            _fieldTarget = (actor.LocalId, new(map.Id, target.X, target.Y), move);
+            ObserveFieldTarget();
+        }
+        return result;
     }
 
     private EventCommandResult? InteractWithSign(WorldMap map, int x, int y, out string? rejection)

@@ -519,16 +519,85 @@ public sealed class ForgeNativeCampaignTests
         prompt = events.AuthoredChoice!;
         Assert.True(events.SelectAuthoredChoice(prompt.ExecutionId, prompt.Revision).Accepted);
         Wait(game, () => events.CanConfirmDialogue);
+        Assert.Null(events.LastFieldEffect);
         Assert.Contains("Fern", events.Snapshot.Dialogue!.Text);
         Confirm(game);
         Wait(game, () => !events.IsActive);
         Assert.DoesNotContain(game.Actors, a => a.LocalId == "sapling");
         game.Tick(null);
+        Assert.Equal(new MapPosition(id, 3, 4), events.LastFieldEffect?.Target);
         for (int i = 0; i < 35 && game.WorldSnapshot.Position.Y != 4; i++) game.Tick(Facing.Up);
         Assert.True(game.WorldSnapshot.Position.Y == 4, game.Snapshot.ToString());
         Wait(game, () => game.SaveBlockedReason == null);
         var restored = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
         Assert.DoesNotContain(restored.Actors, a => a.LocalId == "sapling");
+    }
+
+    [Fact]
+    public void PartyCutRejectsUnrelatedActorsAndUsesTheSelectedMemberForTheTree()
+    {
+        var project = Project();
+        var map = project.Maps[0];
+        project.Maps[0] = map with
+        {
+            StepTriggers = [],
+            Actors = [.. map.Actors, new NativeActor("neighbor", new(2, 5), NativeFacing.Right, "guide", "notice")]
+        };
+        var edit = Forge.Core.ForgeWorkspace.PlaceCutTree(project, map.Id, "sapling", new(3, 4));
+        var resources = LegalNewGameTests.Content();
+        var content = NativeWorldAdapter.Adapt(edit, new string('a', 64), resources.Maps.Maps, resources.Events);
+        var state = ApplicationGameState.Empty(1);
+        var seed = new Sfc32Random(2);
+        foreach (string name in new[] { "Fern", "Leaf" })
+            state.Party.Add(SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 18, ref seed)
+                with { Nickname = name, Moves = [BattleMove(MoveId.Cut)] });
+        state.Party.SelectActive(0);
+        var game = new TraversalSession(content.Maps, map.Id, 3, 5, Facing.Left,
+            startup: new(0, ["FLAG_BADGE01_GET"], "test", []), eventContent: content.Events, gameState: state,
+            options: new(TextSpeed.Instant));
+        var events = game.Events!;
+        var menu = events.Menus!;
+        void Press(CampaignMenuCommand cmd) => Assert.True(menu.Handle(menu.Snapshot.Revision, cmd));
+        void Choose(string label)
+        {
+            for (int i = 0; i < 12 && menu.Snapshot.Entries[menu.Snapshot.Selection] != label; i++)
+                Press(CampaignMenuCommand.Down);
+            Assert.Equal(label, menu.Snapshot.Entries[menu.Snapshot.Selection]);
+            Press(CampaignMenuCommand.Confirm);
+        }
+        void Cut()
+        {
+            menu.OpenField();
+            Choose("POKéMON");
+            Press(CampaignMenuCommand.Down);
+            Press(CampaignMenuCommand.Confirm);
+            Choose("CUT");
+        }
+        for (int i = 0; i < 8; i++) game.Tick(null);
+        Cut();
+        Assert.Equal("Notice", menu.Page);
+        Assert.False(events.IsActive);
+        for (int i = 0; menu.IsOpen && i < 6; i++) Press(CampaignMenuCommand.Cancel);
+        Assert.False(menu.IsOpen);
+        game.Tick(Facing.Up);
+        Wait(game, () => game.Snapshot.Facing == Facing.Up && game.Snapshot.Phase == "Idle");
+        Cut();
+        Assert.False(menu.IsOpen);
+        void AdvanceDialogue()
+        {
+            if (events.CanConfirmDialogue) Assert.True(EventProductCommands.Activate(game).Accepted);
+            game.Tick(null);
+        }
+        Wait(game, () => events.AuthoredChoice != null, AdvanceDialogue);
+        var prompt = events.AuthoredChoice!;
+        Assert.True(events.SelectAuthoredChoice(prompt.ExecutionId, prompt.Revision).Accepted);
+        Wait(game, () => events.CanConfirmDialogue);
+        Assert.Contains("Leaf", events.Snapshot.Dialogue!.Text);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        Wait(game, () => !events.IsActive, AdvanceDialogue);
+        game.Tick(null);
+        Assert.DoesNotContain(game.Actors, a => a.LocalId == "sapling");
+        Wait(game, () => game.Snapshot.Y == 4, () => game.Tick(Facing.Up));
     }
 
     [Fact]

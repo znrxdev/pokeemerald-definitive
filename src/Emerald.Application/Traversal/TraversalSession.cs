@@ -147,6 +147,8 @@ public sealed partial class TraversalSession : IEventWarpService
                 eventContent.SceneServicesEnabled ? this : null, options, clockState, this);
         Events?.BindBerryVisuals(IsBerrySparkling, MarkBerryPicked);
         Events?.BindSurf(StartSurf, () => SourceSurfEligibility.Inspect(_world, Party));
+        if (Events?.Menus is { } fieldMenu)
+            fieldMenu.CutRequest = user => !FieldInputBlocked() && Events.TryCut(user, IsAmbientActorWalking);
         if (mapScripts is not null)
         {
             _lifecycle = new(_world, Events ?? throw new InvalidOperationException("Callbacks require event content."), mapScripts, eventContent?.SceneServicesEnabled == true);

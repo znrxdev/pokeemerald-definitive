@@ -55,6 +55,7 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
     private TvPurchase[] _tvPurchases=[new(0,0),new(0,0),new(0,0)];
     internal SourceFieldItemUse? FieldItems {get;init;}
     internal Func<int,SurfEligibility>? SurfPermission {get;set;}
+    internal Func<PartyPokemon, bool>? CutRequest { get; set; }
     internal Action<int>? SurfRequest {get;set;}
     internal Func<PartyPokemon, string?>? FollowerAction { get; set; }
     internal Action<PartyPokemon>? SelectFollower { get; set; }
@@ -221,6 +222,10 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
     private string[] PartyActions()
     {
         var actions=new List<string>{"SUMMARY"};
+        if (_eventOwner is null && CutRequest is not null &&
+            state.Party.Slots[_partySlot] is { } user && user.Origin005?.IsEgg != true &&
+            user.Moves.Any(move => move.MoveId == (int)MoveId.Cut))
+            actions.Add("CUT");
         if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==(int)MoveId.RockSmash))actions.Add("ROCK SMASH");
         if(state.Party.Slots[_partySlot]!.Moves.Any(m=>m.MoveId==Emerald.World.SourceSurfRules.Move))actions.Add("SURF");
         if(state.Party.Count>1)actions.Add("SWITCH");
@@ -436,6 +441,13 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
             case "Party":_partySlot=Slots[_selected];Set("PartyAction");break;
             case "PartyAction":
                 if(label=="SUMMARY"){_summaryPage=0;_summarySelectedMove=_summarySwapFrom=null;Set("Summary");}
+                else if (label == "CUT")
+                {
+                    var user = state.Party.Slots[_partySlot]!;
+                    Close();
+                    if (CutRequest?.Invoke(user) != true)
+                        Notice("You can't use CUT here.", "Party");
+                }
                 else if(label=="SURF")
                 {
                     var surf=SurfPermission?.Invoke(_partySlot);

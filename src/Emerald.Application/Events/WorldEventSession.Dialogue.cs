@@ -186,6 +186,8 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
         return true;
     }
 
+    internal string? SelectedCutUser { get; set; }
+
     public void Bind(string executionId, string speaker)
     {
         _executionId = executionId;
@@ -213,7 +215,7 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
         string text = content.SceneServicesEnabled && !autoPrint && !content.IsAuthoredDialogue(entry.Id)
             ? SourceTextVariables.Expand(entry.DisplayText, world.TextVariables) : entry.DisplayText;
         if (game is not null && content.IsAuthoredDialogue(entry.Id) && text.Contains("{CUT_USER}", StringComparison.Ordinal))
-            text = text.Replace("{CUT_USER}", AuthoredPartyEvents.FindUser(game, Emerald.Content.FieldMove.Cut) ?? "A Pokémon");
+            text = text.Replace("{CUT_USER}", SelectedCutUser ?? AuthoredPartyEvents.FindUser(game, Emerald.Content.FieldMove.Cut) ?? "A Pokémon");
         LastText = text;
         _pages = content.SceneServicesEnabled
             ? SourcePages(text)

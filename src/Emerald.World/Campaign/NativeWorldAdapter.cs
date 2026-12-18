@@ -136,10 +136,21 @@ public static partial class NativeWorldAdapter
         }).ToArray();
         var connections = map.Connections.Select(connection =>
             new WorldConnection(connection.Map, ToFacing(connection.Direction), connection.Offset)).ToArray();
+        // Only an entry requirement can opt an interaction into the party menu.
+        // Optional branches inside dialogue must not turn arbitrary NPCs into field targets.
+        static FieldMove? RequiredMove(NativeCondition condition) => condition switch
+        {
+            FieldMoveCondition move => move.Move,
+            AllCondition all => all.Conditions.Select(RequiredMove).FirstOrDefault(move => move.HasValue),
+            _ => null
+        };
+        var fieldTargets = map.Events.Where(e => e.Actions is [IfAction, ..])
+            .ToDictionary(e => e.Id, e => RequiredMove(((IfAction)e.Actions[0]).Condition), StringComparer.Ordinal);
         var objects = map.Actors.Select(actor => new WorldObject(actor.Id, actor.CampaignGraphics ?? actor.Tile!,
             (ushort)actor.At.X, (ushort)actor.At.Y, map.ElevationAt(map.Index(actor.At)),
             AmbientMovementType(actor), "0", "{}")
         {
+            RequiredFieldMove = actor.TrainerSight is null ? fieldTargets.GetValueOrDefault(actor.Event) : null,
             AuthoredFacing = ToFacing(actor.Facing),
             AuthoredScript = actor.TrainerSight is null ? EventKey(map.Id, actor.Event) : TrainerSightEventKey(map.Id, actor.Id),
             AuthoredStillTile = actor.CampaignGraphics is null ? actor.Tile : null,

@@ -8,6 +8,7 @@ public sealed record WorldCell(int X, int Y, ushort Raw, int MetatileId, byte Co
 public sealed record WorldConnection(string DestinationMap, Facing Direction, int Offset);
 public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, ushort Y, byte Elevation, string MovementType, string Flag, string RawJson)
 {
+    public FieldMove? RequiredFieldMove { get; init; }
     public string? AuthoredScript { get; init; }
     public Facing? AuthoredFacing { get; init; }
     public string? AuthoredStillTile { get; init; }
