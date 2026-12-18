@@ -25642,7 +25642,8 @@
             {
               "action": "trainerBattle",
               "trainer": "woods-aqua-grunt",
-              "defeat": "The Grunt admits this was not an easy fight."
+              "defeat": "The Grunt admits this was not an easy fight.",
+              "intro": null
             },
             {
               "action": "ifTrainerDefeated",
@@ -25690,20 +25691,25 @@
                       "text": "The Devon employee thanks you and offers a Great Ball."
                     },
                     {
+                      "action": "setFlag",
+                      "flag": "woods-aqua-greatball-resolved",
+                      "value": true
+                    },
+                    {
                       "action": "giveItem",
                       "item": 2,
                       "quantity": 1,
                       "ifFull": [
                         {
+                          "action": "setFlag",
+                          "flag": "woods-aqua-greatball-resolved",
+                          "value": false
+                        },
+                        {
                           "action": "say",
-                          "text": "Your Bag is full, so the Great Ball cannot be added."
+                          "text": "Your Bag is full. Make room for a Great Ball and talk to me here."
                         }
                       ]
-                    },
-                    {
-                      "action": "setFlag",
-                      "flag": "woods-aqua-greatball-resolved",
-                      "value": true
                     }
                   ],
                   "otherwise": [
@@ -25714,31 +25720,45 @@
                   ]
                 },
                 {
-                  "action": "say",
-                  "text": "The employee says the Aqua group is pursuing another lead near Rustboro."
-                },
-                {
-                  "action": "move",
-                  "actor": "woods-devon-employee",
-                  "steps": [
-                    "right",
-                    "up",
-                    "up",
-                    "up",
-                    "up",
-                    "up",
-                    "up",
-                    "up"
+                  "action": "ifFlag",
+                  "flag": "woods-aqua-greatball-resolved",
+                  "value": true,
+                  "then": [
+                    {
+                      "action": "say",
+                      "text": "The employee says the Aqua group is pursuing another lead near Rustboro."
+                    },
+                    {
+                      "action": "move",
+                      "actor": "woods-devon-employee",
+                      "steps": [
+                        "right",
+                        "up",
+                        "up",
+                        "up",
+                        "up",
+                        "up",
+                        "up",
+                        "up"
+                      ]
+                    },
+                    {
+                      "action": "say",
+                      "text": "The employee hurries away to report the theft attempt."
+                    },
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-aqua-scene-active",
+                      "value": false
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "face",
+                      "actor": "woods-devon-employee",
+                      "direction": "up"
+                    }
                   ]
-                },
-                {
-                  "action": "say",
-                  "text": "The employee hurries away to report the theft attempt."
-                },
-                {
-                  "action": "setFlag",
-                  "flag": "woods-aqua-scene-active",
-                  "value": false
                 },
                 {
                   "action": "setVariable",
@@ -25862,7 +25882,8 @@
             {
               "action": "trainerBattle",
               "trainer": "woods-aqua-grunt",
-              "defeat": "The Grunt admits this was not an easy fight."
+              "defeat": "The Grunt admits this was not an easy fight.",
+              "intro": null
             },
             {
               "action": "ifTrainerDefeated",
@@ -25910,20 +25931,25 @@
                       "text": "The Devon employee thanks you and offers a Great Ball."
                     },
                     {
+                      "action": "setFlag",
+                      "flag": "woods-aqua-greatball-resolved",
+                      "value": true
+                    },
+                    {
                       "action": "giveItem",
                       "item": 2,
                       "quantity": 1,
                       "ifFull": [
                         {
+                          "action": "setFlag",
+                          "flag": "woods-aqua-greatball-resolved",
+                          "value": false
+                        },
+                        {
                           "action": "say",
-                          "text": "Your Bag is full, so the Great Ball cannot be added."
+                          "text": "Your Bag is full. Make room for a Great Ball and talk to me here."
                         }
                       ]
-                    },
-                    {
-                      "action": "setFlag",
-                      "flag": "woods-aqua-greatball-resolved",
-                      "value": true
                     }
                   ],
                   "otherwise": [
@@ -25934,31 +25960,45 @@
                   ]
                 },
                 {
-                  "action": "say",
-                  "text": "The employee says the Aqua group is pursuing another lead near Rustboro."
-                },
-                {
-                  "action": "move",
-                  "actor": "woods-devon-employee",
-                  "steps": [
-                    "left",
-                    "up",
-                    "up",
-                    "up",
-                    "up",
-                    "up",
-                    "up",
-                    "up"
+                  "action": "ifFlag",
+                  "flag": "woods-aqua-greatball-resolved",
+                  "value": true,
+                  "then": [
+                    {
+                      "action": "say",
+                      "text": "The employee says the Aqua group is pursuing another lead near Rustboro."
+                    },
+                    {
+                      "action": "move",
+                      "actor": "woods-devon-employee",
+                      "steps": [
+                        "left",
+                        "up",
+                        "up",
+                        "up",
+                        "up",
+                        "up",
+                        "up",
+                        "up"
+                      ]
+                    },
+                    {
+                      "action": "say",
+                      "text": "The employee hurries away to report the theft attempt."
+                    },
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-aqua-scene-active",
+                      "value": false
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "face",
+                      "actor": "woods-devon-employee",
+                      "direction": "up"
+                    }
                   ]
-                },
-                {
-                  "action": "say",
-                  "text": "The employee hurries away to report the theft attempt."
-                },
-                {
-                  "action": "setFlag",
-                  "flag": "woods-aqua-scene-active",
-                  "value": false
                 },
                 {
                   "action": "setVariable",
@@ -25979,8 +26019,67 @@
           "id": "woods-devon-employee-talk",
           "actions": [
             {
-              "action": "say",
-              "text": "I still need to make sure the company documents are safe."
+              "action": "ifTrainerDefeated",
+              "trainer": "woods-aqua-grunt",
+              "then": [
+                {
+                  "action": "ifFlag",
+                  "flag": "woods-aqua-greatball-resolved",
+                  "value": false,
+                  "then": [
+                    {
+                      "action": "setFlag",
+                      "flag": "woods-aqua-greatball-resolved",
+                      "value": true
+                    },
+                    {
+                      "action": "giveItem",
+                      "item": 2,
+                      "quantity": 1,
+                      "ifFull": [
+                        {
+                          "action": "setFlag",
+                          "flag": "woods-aqua-greatball-resolved",
+                          "value": false
+                        },
+                        {
+                          "action": "say",
+                          "text": "Your Bag is full. Make room for a Great Ball and talk to me here."
+                        }
+                      ]
+                    },
+                    {
+                      "action": "ifFlag",
+                      "flag": "woods-aqua-greatball-resolved",
+                      "value": true,
+                      "then": [
+                        {
+                          "action": "say",
+                          "text": "You received a Great Ball! Thank you for protecting the documents."
+                        },
+                        {
+                          "action": "setFlag",
+                          "flag": "woods-aqua-scene-active",
+                          "value": false
+                        }
+                      ],
+                      "otherwise": []
+                    }
+                  ],
+                  "otherwise": [
+                    {
+                      "action": "say",
+                      "text": "I still need to make sure the company documents are safe."
+                    }
+                  ]
+                }
+              ],
+              "otherwise": [
+                {
+                  "action": "say",
+                  "text": "I still need to make sure the company documents are safe."
+                }
+              ]
             }
           ]
         },
