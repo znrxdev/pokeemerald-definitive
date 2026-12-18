@@ -1,10 +1,10 @@
-# Propuesta de enlaces para Ruta 104
+# Enlaces de Ruta 104
 
-El recorrido propuesto va de Petalburg a Rustboro por Ruta 104 y Petalburg Woods. Estuary Trail se incorpora como desvío con acceso permanente al tramo sur y un segundo acceso después de la escena de Aqua. La activación en la campaña normal queda pendiente de la aprobación del propietario.
+El recorrido aprobado va de Petalburg a Rustboro por Ruta 104 y Petalburg Woods. Estuary Trail se incorpora como desvío con acceso permanente al tramo sur y un segundo acceso después de la escena de Aqua. La receta de Hoenn activa ambos enlaces.
 
-## Cruces y accesos candidatos
+## Cruces y accesos
 
-| Tramo | Cruce propuesto | Condición |
+| Tramo | Cruce | Condición |
 | --- | --- | --- |
 | Petalburg oeste ↔ Ruta 104 sur | Borde oeste de `MAP_PETALBURG_CITY` ↔ borde este de `MAP_ROUTE104`. Desfase `-50` desde Petalburg y `+50` al regreso. Casillas probadas `(0,12)` y `(0,13)` ↔ `(39,62)` y `(39,63)`. | Disponible desde el acceso normal a Petalburg. |
 | Ruta 104 sur ↔ Woods ↔ Ruta 104 norte | Puertas del paquete publicado. Las dos entradas de la escena de Aqua están en `(26,23)` y `(27,23)` de `MAP_PETALBURG_WOODS`. | La escena se activa con el estado inicial `0`. |
@@ -17,7 +17,7 @@ Al montar el paquete en la partida normal, el estado de Aqua queda en `VAR_FORGE
 
 ## Condiciones para montar el recorrido
 
-1. **Traspasar los bordes como una sola operación.** El manifiesto candidato usa `replacedConnections` para el par Petalburg izquierda → Estuary Trail de desplazamiento `-4` y el par Estuary Trail arriba → Rustboro de desplazamiento `0`. El motor comprueba ambos recíprocos antes de retirarlos. El manifiesto añade después los bordes canónicos de Petalburg y Rustboro. [Enlaces vigentes](../src/Emerald.Godot/WorldExtensions.json) · [Contrato de montaje](native-campaign-deployment.md)
+1. **Traspasar los bordes como una sola operación.** El manifiesto de campaña usa `replacedConnections` para el par Petalburg izquierda → Estuary Trail de desplazamiento `-4` y el par Estuary Trail arriba → Rustboro de desplazamiento `0`. El motor comprueba ambos recíprocos antes de retirarlos. El manifiesto añade después los bordes canónicos de Petalburg y Rustboro. [Enlaces vigentes](../src/Emerald.Godot/WorldExtensions.json) · [Contrato de montaje](native-campaign-deployment.md)
 2. **Condicionar el portal norte.** Los extremos norte comparten `condition` para el paquete `legacy-route104`, la variable `VAR_PETALBURG_WOODS_STATE` y el valor `1`. El jugador puede salir de una casilla de portal que venga de un guardado anterior. El motor vuelve a evaluar la condición al confirmar el cruce.
 3. **Cruzar el puente.** El paquete de Ruta 104 ya usa `bridgeDeck` para las 38 casillas con comportamiento histórico `0x2B`, colisión `0` y elevación `3`. Se verificó la caminata entre `(30,22)` y `(24,8)`, el regreso y la recarga en la parte elevada. Las orillas de agua conservan su colisión para el jugador a pie. [Contrato del tablero](forge-native-campaign.md#tableros-de-puente)
 4. **Completar el despliegue normal.** `Jugar-Ruta104.cmd` abre el paquete con su guardado aislado. La distribución local incluye `MUS_ROUTE104` y `MUS_PETALBURG_WOODS`. Los dos interiores declaran `MUS_PETALBURG`. Validar una partida nueva y la restauración de partidas anteriores con los enlaces aprobados y el paquete montado desde el inicio normal. [Handoff de mapas y alcance](https://github.com/znrxdev/pokeemerald-definitive/tree/content/route104-petalburg-woods)

@@ -35,6 +35,8 @@ La salida indica el directorio temporal con logs y capturas internas. Los guarda
 
 Para preparar la distribución local, instala para el editor las plantillas de Godot .NET 4.7.2 y usa el preset `Windows x64` desde un checkout completo. El editor debe haber importado los recursos del proyecto.
 
+Para jugar desde el editor, copia los directorios locales `campaign-actors` y `campaign-music` de la distribución junto a `project.godot`. Coloca un archivo vacío `.gdignore` dentro de cada copia antes de importar. Ambos catálogos se cargan desde disco. En una distribución nueva deben acompañar al ejecutable. Consulta las instrucciones de Ruta 104 para regenerarlos.
+
 Prepara la [campaña de Hoenn](docs/development/data-driven.md) antes de importar y exportar. El primer comando regenera los atlas locales que falten, valida las referencias históricas y deja la campaña compilada en `src/Emerald.Godot/NativeCampaign`. Repite ese paso después de modificar el contenido que vas a distribuir. Si falla, la salida válida anterior sigue en su sitio.
 
 ```powershell
@@ -132,7 +134,7 @@ Reconstruye el paquete y reinicia el juego para ensayar una edición. `map playt
 
 **Creekside Ranger Trial** se abre con `Jugar-Prueba-Nativa.cmd` en la distribución local. Al aparecer junto al estanque, da un paso hacia arriba o primero a la izquierda y después hacia arriba. Confirma el diálogo y el combate. Sigue el camino hacia el este hasta la hierba de Orchard Lookout. La prueba tiene su propio guardado. Consulta los pasos de compilación del paquete y los ejemplos de autoría en el [contrato de campaña nativa](docs/forge-native-campaign.md).
 
-**Ruta 104 y Petalburg Woods** se abren con `Jugar-Ruta104.cmd` en la distribución local. Empiezas en el sur de la ruta con un equipo de prueba y un guardado separado. Sigue el sendero hacia el oeste para encontrar a Cindy cerca de la entrada al bosque. Puedes combatir por ambas entradas de la escena de Aqua, cruzar el puente hacia el norte y guardar sobre el tablero. Los NPC usan sus patrones ambientales y las pistas de la ruta y del bosque se cargan desde `campaign-music/`. La conexión con Petalburg y Rustboro queda pendiente de la aprobación de los enlaces. [Proyecto editable](content/authored/maps/Route104Campaign/README.md) · [Propuesta de conexiones](docs/route104-topology.md)
+**Ruta 104 y Petalburg Woods** forman parte del recorrido al oeste de Petalburg. También se abren con `Jugar-Ruta104.cmd` en la distribución local. Empiezas en el sur de la ruta con un equipo de prueba y un guardado separado. Sigue el sendero hacia el oeste para encontrar a Cindy cerca de la entrada al bosque. Puedes combatir por ambas entradas de la escena de Aqua, cruzar el puente hacia el norte y guardar sobre el tablero. Los NPC usan sus patrones ambientales y las pistas de la ruta y del bosque se cargan desde `campaign-music/`. La conexión con Petalburg y Rustboro queda pendiente de la aprobación de los enlaces. [Proyecto editable](content/authored/maps/Route104Campaign/README.md) · [Propuesta de conexiones](docs/route104-topology.md)
 
 La distribución local recupera las hojas de campo que necesita ese paquete con `python -B -m tools.windows.materialize_route104_actors <salida>/campaign-actors`. Requiere Pillow y la revisión histórica del repositorio.
 

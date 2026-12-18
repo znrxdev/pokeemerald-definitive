@@ -2,6 +2,8 @@
 /.artifacts/
 /build/
 /src/Emerald.Godot/NativeCampaign/
+/src/Emerald.Godot/campaign-actors/
+/src/Emerald.Godot/campaign-music/
 /content/authored/maps/OldaleCampaign/*.png
 /content/authored/maps/PetalburgServices/*.png
 /content/authored/maps/RustboroServices/*.png

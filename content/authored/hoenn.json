@@ -4,6 +4,27 @@
     "maps/OldaleCampaign/project.json",
     "maps/PetalburgServices/project.json",
     "maps/RustboroServices/project.json",
-    "maps/NorthRoutes/project.json"
+    "maps/NorthRoutes/project.json",
+    "maps/Route104Campaign/project.json",
+    "maps/QuarryCampaign/project.json"
+  ],
+  "replacedConnections": [
+    { "from": "MAP_PETALBURG_CITY", "to": "MAP_ESTUARY_TRAIL", "direction": "left", "offset": -4 },
+    { "from": "MAP_ESTUARY_TRAIL", "to": "MAP_RUSTBORO_CITY", "direction": "up", "offset": 0 }
+  ],
+  "connections": [
+    { "from": "MAP_PETALBURG_CITY", "to": "MAP_ROUTE104", "direction": "left", "offset": -50 },
+    { "from": "MAP_ROUTE104", "to": "MAP_RUSTBORO_CITY", "direction": "up", "offset": 0 }
+  ],
+  "warps": [
+    {
+      "from": { "map": "MAP_ESTUARY_TRAIL", "at": { "x": 29, "y": 17 } },
+      "to": { "map": "MAP_ROUTE104", "at": { "x": 36, "y": 63 } }
+    },
+    {
+      "from": { "map": "MAP_ESTUARY_TRAIL", "at": { "x": 17, "y": 1 } },
+      "to": { "map": "MAP_ROUTE104", "at": { "x": 15, "y": 2 } },
+      "condition": { "package": "legacy-route104", "variable": "VAR_PETALBURG_WOODS_STATE", "value": 1 }
+    }
   ]
 }
