@@ -126,7 +126,13 @@ public static class ItemCatalog
         item = default;
         if (string.IsNullOrWhiteSpace(identifier)) return false;
 
-        var normalized = NormalizeIdentifier(identifier);
+        var normalized = NormalizeIdentifier(identifier) switch
+        {
+            "HMCUT" => "HM01",
+            "HMFLASH" => "HM05",
+            "TMROCKTOMB" => nameof(ItemId.RockTombTm).ToUpperInvariant(),
+            var name => name
+        };
         if (CampaignMachines.TryGetValue(normalized, out item)) return true;
         foreach (var candidate in Enum.GetValues<ItemId>())
         {

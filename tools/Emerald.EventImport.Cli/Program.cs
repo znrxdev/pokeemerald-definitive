@@ -71,10 +71,25 @@ static SourceEventBundle CompileBundle(string root, EventImportOptions options)
 {
     var entries = new List<SourceEventEntry>();
     var dialogues = new Dictionary<string, SourceDialogueEntry>(StringComparer.Ordinal);
+    var shared = new Dictionary<string, SourceDialogueEntry>(StringComparer.Ordinal);
+    foreach (var sharedPath in options.SharedDialogue)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(sharedPath));
+        foreach (var row in doc.RootElement.GetProperty("dialogues").EnumerateArray())
+        {
+            var entry = row.Deserialize<SourceDialogueEntry>(new JsonSerializerOptions(JsonSerializerDefaults.Web))
+                ?? throw new InvalidDataException("Invalid shared dialogue.");
+            if (!entry.Id.StartsWith("gText_", StringComparison.Ordinal)) continue;
+            if (!shared.TryAdd(entry.Id, entry) && (shared[entry.Id].SourceSha256 != entry.SourceSha256 ||
+                shared[entry.Id].RawText != entry.RawText || shared[entry.Id].DisplayText != entry.DisplayText))
+                throw new InvalidDataException("Conflicting shared dialogue " + entry.Id);
+        }
+    }
     void AddDialogue(string id)
     {
-        if (!dialogues.ContainsKey(id))
-            dialogues.Add(id, SourceDialogueImporter.Import(id, root));
+        if (dialogues.ContainsKey(id)) return;
+        try { dialogues.Add(id, SourceDialogueImporter.Import(id, root)); }
+        catch (KeyNotFoundException) when (shared.ContainsKey(id)) { dialogues.Add(id, shared[id]); }
     }
 
     // Una selección explícita sustituye a los scripts de los mapas.
@@ -102,7 +117,8 @@ static SourceEventBundle CompileBundle(string root, EventImportOptions options)
         }
         catch (Exception error) when (error is InvalidDataException or NotSupportedException or IOException or KeyNotFoundException)
         {
-            entries.Add(new(id, null, $"{error.GetType().Name}: {error.Message}"));
+            string reason = error.Message.Replace(root, "<source>", StringComparison.Ordinal);
+            entries.Add(new(id, null, $"{error.GetType().Name}: {reason}"));
         }
     }
     foreach (string id in options.Dialogues)

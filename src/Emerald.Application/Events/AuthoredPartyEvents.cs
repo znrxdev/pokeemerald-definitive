@@ -21,8 +21,8 @@ internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, Wo
     public bool TryRemoveItem(ushort item, ushort quantity) =>
         item != 0 && ItemCatalog.IsDefined((ItemId)item) && quantity > 0 && state.Inventory.TryRemove((ItemId)item, quantity);
 
-    public bool TryGiveItem(ushort item, ushort quantity, string? receipt = null) =>
-        CampaignRewards.TryGiveItem(state, world, item, quantity, receipt);
+    public bool TryGiveItem(ushort item, ushort quantity, string? receipt = null, bool bufferGift = false) =>
+        CampaignRewards.TryGiveItem(state, world, item, quantity, receipt, bufferGift);
 
     public void UnlockPokedex() => CampaignRewards.UnlockPokedex(state, world);
     public void HealParty() => state.HealPlayerParty();
@@ -30,15 +30,16 @@ internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, Wo
 
 internal static class CampaignRewards
 {
-    public static bool TryGiveItem(ApplicationGameState state, WorldState world, ushort item, ushort quantity, string? receipt)
+    public static bool TryGiveItem(ApplicationGameState state, WorldState world, ushort item, ushort quantity, string? receipt, bool bufferGift = false)
     {
-        if (receipt is null) return state.Inventory.TryAdd((ItemId)item, quantity);
+        if (receipt is null && !bufferGift) return state.Inventory.TryAdd((ItemId)item, quantity);
         var details = CampaignItemServices.Describe((ItemId)item);
         string name = quantity == 1 ? details.Name :
             Emerald.Content.GiftItemNames.Plural((ItemId)item, details.Name) ??
                 throw new InvalidDataException("Unsupported gift quantity.");
         string pocket = details.Pocket switch
         {
+            "POCKET_KEY_ITEMS" => "KEY ITEMS",
             "POCKET_ITEMS" => "ITEMS",
             "POCKET_POKE_BALLS" => "POKé BALLS",
             "POCKET_BERRIES" => "BERRIES",
@@ -48,6 +49,7 @@ internal static class CampaignRewards
         world.SetTextVariable("STR_VAR_1", quantity.ToString(System.Globalization.CultureInfo.InvariantCulture));
         world.SetTextVariable("STR_VAR_2", name);
         world.SetTextVariable("STR_VAR_3", pocket);
+        if (receipt is null) return state.Inventory.TryAdd((ItemId)item, quantity);
         // Una partida puede conservar el recibo aunque aún falte cerrar el diálogo.
         if (!world.HasCommittedItem(receipt))
         {

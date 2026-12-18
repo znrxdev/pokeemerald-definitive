@@ -11,6 +11,7 @@ internal sealed class EventImportOptions
     public bool TrainerBattles { get; private set; }
     public bool SourceObjects { get; private set; }
     public bool SceneServices { get; private set; }
+    public List<string> SharedDialogue { get; } = [];
     public bool RequireExecutable { get; private set; }
 
     public static EventImportOptions Parse(ReadOnlySpan<string> arguments)
@@ -44,6 +45,9 @@ internal sealed class EventImportOptions
                     break;
                 case ["--scene-services"]:
                     options.SceneServices = true;
+                    break;
+                case ["--shared-dialogue", var path] when !string.IsNullOrWhiteSpace(path):
+                    options.SharedDialogue.Add(path);
                     break;
                 case ["--require-executable"]:
                     options.RequireExecutable = true;

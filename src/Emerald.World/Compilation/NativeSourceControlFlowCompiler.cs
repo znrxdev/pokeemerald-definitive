@@ -108,7 +108,7 @@ public static partial class NativeSourceControlFlowCompiler
             {
                 starts[blockName] = operations.Count;
                 foreach (var line in allBlocks[blockName])
-                    Lower(line, operations, fixups, unsupported, root, timedMovements);
+                    Lower(line, operations, fixups, unsupported, root, timedMovements, label);
             }
             foreach (var fixup in fixups)
             {
@@ -214,9 +214,9 @@ public static partial class NativeSourceControlFlowCompiler
     private static bool IsSupportedCommand(string command) => command switch
     {
         "vsseeker_rematchid" or "checkflag" or "giveitem" or "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "compare" or "msgbox" or "message" or "closemessage" or "source_message" or "source_waitmessage" or "source_waitbuttonpress" or
-        "bufferleadmonspeciesname" or "bufferitemname" or "checkitem" or "removeitem" or "waitse" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
+        "bufferleadmonspeciesname" or "bufferitemname" or "checkitem" or "removeitem" or "playmoncry" or "waitmoncry" or "waitse" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
         "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
-        "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "setobjectmovementtype" or "hideobjectat" or "showobjectat" => true,
+        "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "copyobjectxytoperm" or "setobjectmovementtype" or "hideobjectat" or "showobjectat" => true,
         "bufferstring" or "buffernumberstring" or "showberrydescription" or "hideitemdescription" or
         "checkfieldmove" or "bufferpartymonnick" or "setfieldeffectargument" or "multichoice" => true,
         _ => false
@@ -232,9 +232,11 @@ public static partial class NativeSourceControlFlowCompiler
     }
 
     private static void Lower(SourceLine line, List<EventOperation> ops,
-        List<(int Pc, string Target, bool Call, string? Variable, int Value, EventOpCode Code)> fixups, List<string> unsupported, string root, bool timedMovements)
+        List<(int Pc, string Target, bool Call, string? Variable, int Value, EventOpCode Code)> fixups, List<string> unsupported, string root, bool timedMovements, string entryLabel)
     {
         var a = line.Args.Split(',', StringSplitOptions.TrimEntries);
+        if (line.Command == "checkitem" && a.Length == 1)
+            a = [a[0], "1"];
         bool Literal(string token,out int value)
         {
             if(ResolveLiteral(token,out value))return true;
@@ -278,8 +280,6 @@ public static partial class NativeSourceControlFlowCompiler
                 ops.Add(new(EventOpCode.SpecialVar,(line.Command=="checkitem"?"CheckSourceItem002:":"RemoveSourceItem002:")+a[0]+":"+a[1],Target:"VAR_RESULT"));break;
             case "callnative" when a.Length==1 && a[0] is "DrawSprayMenu" or "HandleSprayMenuChoice":
                 ops.Add(new(EventOpCode.Special,a[0]+"002"));break;
-            case "checkitem" when a.Length==1 && a[0]=="ITEM_WAILMER_PAIL":
-                ops.Add(new(EventOpCode.SpecialVar,"CheckSourceItem002:ITEM_WAILMER_PAIL:1",Target:"VAR_RESULT"));break;
             case "bufferstring" when a.Length==2 && a[0]=="STR_VAR_2" && a[1].StartsWith("BerryTree_Text_CareAdverb",StringComparison.Ordinal):
                 var care=new SourceTextResolver(root).Resolve(SourceBerryLowering.PathInSource,a[1]);
                 ops.Add(new(EventOpCode.Special,"BufferBerryCare002",Argument2:care.Text));break;
@@ -291,7 +291,7 @@ public static partial class NativeSourceControlFlowCompiler
             case "waitstate" when ops.LastOrDefault() is {Code:EventOpCode.Special,Argument:"DrawSprayMenu002"}:
                 // The menu service owns the native waitstate until its answer.
                 break;
-            case "giveitem": SourceGiftItemLowering.Lower(root, line.Args, ops); break;
+            case "giveitem": SourceGiftItemLowering.Lower(root, entryLabel, line.Args, ops); break;
             case "lock" or "lockall": ops.Add(new(EventOpCode.LockAll)); break;
             case "release" or "releaseall": ops.Add(new(EventOpCode.ReleaseAll)); break;
             case "msgbox": SourceMessageLowering.Lower(line.Args,ops,unsupported); break;
@@ -383,6 +383,8 @@ public static partial class NativeSourceControlFlowCompiler
             case "hideobjectat" or "showobjectat" when a.Length == 2 && a[1].StartsWith("MAP_", StringComparison.Ordinal):
                 ops.Add(new(EventOpCode.SetObjectHidden, a[1], line.Command == "hideobjectat" ? 1 : 0, a[0]));
                 break;
+            case "copyobjectxytoperm" when a.Length == 1 && Regex.IsMatch(a[0], @"^LOCALID_[A-Za-z0-9_]+$"):
+                ops.Add(new(EventOpCode.SetObjectPermanentPosition, "current", Target: a[0])); break;
             case "setobjectxy" or "setobjectxyperm" when a.Length >= 3 && ushort.TryParse(a[1], out var objectX) && ushort.TryParse(a[2], out var objectY):
                 ops.Add(new(line.Command=="setobjectxy"?EventOpCode.SetObjectPosition:EventOpCode.SetObjectPermanentPosition, Target: a[0]=="LOCALID_PLAYER"?"PLAYER":a[0], Value: objectX, Value2: objectY)); break;
             case "setobjectmovementtype" when a.Length >= 2:

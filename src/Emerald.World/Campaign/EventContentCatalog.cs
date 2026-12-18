@@ -235,6 +235,10 @@ public sealed class EventContentCatalog
 
         return op.Code switch
         {
+            EventOpCode.AuthoredGiveItem => op.Argument2 == "source" && op.Argument == "" &&
+                op.Value is > 0 and <= ushort.MaxValue && op.Value2 is > 0 and <= ushort.MaxValue &&
+                Emerald.Core.ItemCatalog.IsDefined((Emerald.Core.ItemId)op.Value) &&
+                int.TryParse(op.Target, out int target) && target >= 0 && target < program.Operations.Count,
             EventOpCode.Special => op.Argument.StartsWith("BufferSourceItem002:", StringComparison.Ordinal) ||
                 op.Argument is "BedroomPC" or "PlayerPC" or "DoPCTurnOnEffect" or "DoPCTurnOffEffect" or
                     "ScriptMenu_CreatePCMultichoice" or "ShowPokemonStorageSystemPC" or "DrawSprayMenu002" or

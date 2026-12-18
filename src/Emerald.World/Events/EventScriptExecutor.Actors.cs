@@ -11,6 +11,12 @@ public sealed partial class EventScriptExecutor
 
     private void SetObjectPermanentPosition(EventOperation op, WorldState? world, NativeEventServices? services)
     {
+        if (op.Argument == "current")
+        {
+            var actor = services?.Objects?.Find(op.Target) ??
+                throw new InvalidOperationException($"Cannot retain position of absent actor '{op.Target}'.");
+            op = op with { Value = actor.X, Value2 = actor.Y };
+        }
         if (world is null || services?.Objects is null || string.IsNullOrWhiteSpace(op.Target) || op.Value < 0 || op.Value > ushort.MaxValue || op.Value2 < 0 || op.Value2 > ushort.MaxValue ||
             !services.Objects.SetObjectPermanentPosition(world, op.Target, (ushort)op.Value, (ushort)op.Value2))
         {

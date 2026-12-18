@@ -19,7 +19,7 @@ public sealed record UnifiedSourceProgram(string Label, string Backend, string S
 public static class NativeSourceScriptCompiler
 {
     private static readonly string[] FlowCommands = ["goto", "call", "return", "goto_if_", "switch ", "case ", "trainerbattle_no_intro ",
-        "hideobjectat ", "showobjectat "];
+        "hideobjectat ", "showobjectat ", "giveitem ", "checkitem "];
 
     public static UnifiedSourceProgram Compile(string label, string? repositoryRoot = null, bool timedMovements = false,IReadOnlyDictionary<string,int>? entryConditions=null,IReadOnlyDictionary<string,int[]>? entryDomains=null)
     {

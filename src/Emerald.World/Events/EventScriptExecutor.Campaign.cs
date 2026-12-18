@@ -135,7 +135,7 @@ public sealed partial class EventScriptExecutor
         if (services?.Authored is not { } inventory)
             throw new NotSupportedException("Authored party service unavailable.");
         if (inventory.TryGiveItem(checked((ushort)op.Value), checked((ushort)op.Value2),
-            string.IsNullOrEmpty(op.Argument) ? null : op.Argument))
+            string.IsNullOrEmpty(op.Argument) ? null : op.Argument, op.Argument2 == "source"))
             _pc++;
         else if (int.TryParse(op.Target, out var full) && full >= 0 && full < _operations.Count)
             _pc = full;

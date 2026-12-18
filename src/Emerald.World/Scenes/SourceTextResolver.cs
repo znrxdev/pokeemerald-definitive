@@ -63,7 +63,7 @@ public sealed class SourceTextResolver
     {
         var root = Path.GetFullPath(startDirectory);
         // Solo el bundle explícito: nunca buscar un checkout histórico subiendo directorios.
-        if (!File.Exists(Path.Combine(root,"data/maps/LittlerootTown/scripts.inc")))
+        if (!Directory.Exists(Path.Combine(root, "data", "maps")))
             throw new DirectoryNotFoundException("Selected source bundle is unavailable.");
         return root;
     }

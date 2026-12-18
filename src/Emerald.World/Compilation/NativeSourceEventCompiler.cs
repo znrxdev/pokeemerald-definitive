@@ -156,6 +156,9 @@ public static class NativeSourceEventCompiler
                             operations.Add(new(EventOpCode.StartTrainerBattle, trainerArgs[0],
                                 Target: trainerArgs[1], Argument2: trainerArgs[2]));
                         break;
+                    case "copyobjectxytoperm" when System.Text.RegularExpressions.Regex.IsMatch(args, @"^LOCALID_[A-Za-z0-9_]+$"):
+                        operations.Add(new(EventOpCode.SetObjectPermanentPosition, "current", Target: args));
+                        break;
                     case "setobjectxy" or "setobjectxyperm":
                         var positionArgs = args.Split(',', StringSplitOptions.TrimEntries);
                         if (positionArgs.Length < 3 || !ushort.TryParse(positionArgs[1], out var objectX) ||
