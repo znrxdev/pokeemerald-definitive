@@ -4,6 +4,14 @@ La campaÃƒÂ±a aprobada se genera con
 `forge campaign build --project content/authored/hoenn.json --legacy . --output <destino>/NativeCampaign --json`.
 Para ejecutar en el editor, situar los catÃƒÂ¡logos locales de actores, mÃƒÂºsica y sprites junto a project.godot. En Windows van junto al ejecutable. Los atlas de desarrollo se conservan fuera de Git.
 
+## Actualización del gimnasio y los pasos en hierba
+
+La puerta de Rustboro lleva ahora a `MAP_RUSTBORO_STONE_GYM` (11 × 20), editable en `maps/RustboroGym/project.json`. El montaje `interiors` de la receta sitúa al guía, Timo e Iria y conserva los scripts, las victorias y el recibo de la MT. Dos personajes de orientación completan el recorrido. Las partidas dentro de `MAP_RUSTBORO_CITY_GYM` conservan la sala anterior con su geometría de 15 × 17 y sus dos salidas. Cuando vuelven a entrar usan la nueva sala. La descripción de seis paquetes y las huellas de abajo documentan la entrega previa.
+
+En la prueba gráfica se cargó un guardado anterior dentro del gimnasio, se salió a la ciudad y se volvió a entrar. Se comprobó la victoria previa de Timo, el combate con Iria, la medalla y la entrega única de la MT. Otra prueba partió del centro de Rustboro antes de ambos combates. Se verificaron las dos salidas y la recarga dentro de la sala nueva.
+
+La presentación de hierba resuelve el terreno en coordenadas del mapa conectado durante el movimiento dirigido. La animación se dibuja debajo de los actores. La prueba de Blasco verificó los pasos de ambos personajes en Ruta 102, la captura y la devolución del control sin cambiar el guion.
+
 ## IntegraciÃƒÂ³n
 
 Se reutilizan OldaleCampaign, PetalburgServices, RustboroServices y NorthRoutes. Route104Campaign incorpora la ruta, sus dos interiores y el bosque, con sus encuentros y entrenadores. QuarryCampaign adapta el gimnasio existente y aÃƒÂ±ade la entrega de la recompensa por el guÃƒÂ­a. Los seis paquetes conservan los identificadores del manifiesto. Forge transmite las sustituciones, conexiones y portales de la receta al contrato de campaÃƒÂ±a existente.

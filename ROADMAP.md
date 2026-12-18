@@ -4,7 +4,7 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Primera medalla · recorrido verificado
 
-El [recorrido hasta la primera medalla](docs/development/milestone-first-badge.md) está integrado en la distribución de Windows. Una misma partida desde New Game llegó a Rustboro, venció a Timo e Iria, recibió la MT39 y recargó tras salir del gimnasio. Queda pendiente enseñar el movimiento mediante la MT.
+El [recorrido hasta la primera medalla](docs/development/milestone-first-badge.md) está integrado en la distribución de Windows. Una misma partida desde New Game llegó a Rustboro, venció a Timo e Iria, recibió la MT39 y recargó tras salir del gimnasio. La puerta de Rustboro conduce al gimnasio de roca. Las partidas que quedaron en la sala anterior pueden salir por su puerta. Queda pendiente enseñar el movimiento mediante la MT.
 
 La [auditoría de Godot](docs/development/godot-audit.md) cierra el programa de Core, Application, World, MapImport, Battle y Godot. Content y Forge quedan fuera del programa. Las mejoras de arquitectura se harán junto al trabajo ordinario según la Boy Scout Rule, salvo problemas específicos que requieran una intervención independiente.
 

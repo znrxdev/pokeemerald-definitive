@@ -37,6 +37,8 @@ Para preparar la distribución local, instala para el editor las plantillas de G
 
 Para jugar desde el editor, copia los directorios locales `campaign-actors` y `campaign-music` de la distribución junto a `project.godot`. Coloca un archivo vacío `.gdignore` dentro de cada copia antes de importar. Ambos catálogos se cargan desde disco. En una distribución nueva deben acompañar al ejecutable. Consulta las instrucciones de Ruta 104 para regenerarlos.
 
+El gimnasio de Rustboro requiere el atlas local de 11 × 20 casillas. Para recuperarlo en otro checkout, compila primero `tools/Emerald.MapImport.Cli` y `tools/Emerald.Forge.Cli`. Ejecuta `python -B tools/forge/materialize_stone_gym.py` desde la raíz con Python 3.12 y la revisión histórica disponible localmente. El script comprueba la huella del atlas existente o lo genera sin descargar fuentes. El PNG permanece fuera de Git.
+
 Prepara la [campaña de Hoenn](docs/development/data-driven.md) antes de importar y exportar. El primer comando regenera los atlas locales que falten, valida las referencias históricas y deja la campaña compilada en `src/Emerald.Godot/NativeCampaign`. Repite ese paso después de modificar el contenido que vas a distribuir. Si falla, la salida válida anterior sigue en su sitio.
 
 ```powershell
