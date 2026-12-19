@@ -5,6 +5,24 @@ using Emerald.World;
 
 try
 {
+    if (args is ["dialogues", ..])
+    {
+        if (args.Length < 4 || args[1].StartsWith("--", StringComparison.Ordinal) ||
+            args[2].StartsWith("--", StringComparison.Ordinal))
+            throw new ArgumentException("Usage: dialogues source-bundle new-output.json id [id...]");
+
+        string root = Path.GetFullPath(args[1]);
+        string output = NewOutput(root, args[2]);
+        string[] ids = args[3..];
+        if (ids.Distinct(StringComparer.Ordinal).Count() != ids.Length)
+            throw new ArgumentException("Duplicate dialogue identifier.");
+
+        var entries = ids.Select(id => SourceDialogueImporter.Import(id, root)).ToArray();
+        WriteDocument(output, entries, EventContentCatalog.JsonOptions);
+        Console.WriteLine($"SOURCE_DIALOGUES dialogues={entries.Length}");
+        return 0;
+    }
+
     if (args is ["map-callbacks", ..])
     {
         if (args.Length != 4)
