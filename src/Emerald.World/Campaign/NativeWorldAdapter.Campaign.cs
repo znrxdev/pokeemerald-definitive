@@ -5,9 +5,10 @@ namespace Emerald.World;
 
 public static partial class NativeWorldAdapter
 {
-    // La importación y el montaje deben interpretar un terreno de la misma forma. Una mesa
-    // y una pared se ven como Blocked en Forge, pero solo la mesa permite hablar con el vendedor.
+    private const int CounterBehavior = 0x80;
+
     public static NativeTerrain ProjectTerrain(WorldCell cell) =>
+        cell.Collision != 0 && cell.Behavior == CounterBehavior ? NativeTerrain.Counter :
         cell.Collision != 0 ? NativeTerrain.Blocked :
         SourceSurfRules.IsSurfable(cell.Behavior) ? NativeTerrain.Water :
         cell.Behavior == 2 ? NativeTerrain.Grass :
@@ -128,7 +129,11 @@ public static partial class NativeWorldAdapter
                     throw new InvalidDataException($"{location}: keep the elevation of portal ({edited.X},{edited.Y}).");
                 continue;
             }
-            if (map.Terrain[index] == ProjectTerrain(original) && edited.Elevation == original.Elevation)
+            // Older Forge projects grouped counters and walls under Blocked.
+            var projected = ProjectTerrain(original);
+            bool sameTerrain = map.Terrain[index] == projected ||
+                projected == NativeTerrain.Counter && map.Terrain[index] == NativeTerrain.Blocked;
+            if (sameTerrain && edited.Elevation == original.Elevation)
                 continue;
             if (source.Warps.Any(warp => warp.X == original.X && warp.Y == original.Y))
                 throw new InvalidDataException($"{location}: cannot repaint a reserved campaign warp.");

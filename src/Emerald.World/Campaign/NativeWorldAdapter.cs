@@ -124,6 +124,7 @@ public static partial class NativeWorldAdapter
             // Native terrain is independent of the rendered tiles. Translate it only at the shared traversal boundary.
             (int collision, int behavior) = terrain switch
             {
+                NativeTerrain.Counter => (1, CounterBehavior),
                 NativeTerrain.Walk => (0, 0), NativeTerrain.Blocked => (1, 0), NativeTerrain.Grass => (0, 2),
                 NativeTerrain.Water => (0, 0x10), NativeTerrain.Portal => (0, 0x61),
                 NativeTerrain.LedgeRight => (1, 0x38), NativeTerrain.LedgeLeft => (1, 0x39),

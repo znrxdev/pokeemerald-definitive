@@ -7,7 +7,7 @@ public enum NativeTerrain
 {
     Walk, Blocked, Grass, Water, Portal,
     LedgeRight, LedgeLeft, LedgeUp, LedgeDown,
-    OceanWater, DeepWater, BridgeDeck
+    OceanWater, DeepWater, BridgeDeck, Counter
 }
 public enum NativeFacing { Down, Up, Left, Right }
 public readonly record struct NativePoint(int X, int Y);
