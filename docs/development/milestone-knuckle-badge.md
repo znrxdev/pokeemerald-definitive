@@ -155,3 +155,19 @@ Pendientes principales:
 - Quedan las recompensas ITEM_TM_STEEL_WING e ITEM_TM_BULK_UP, el gimnasio, el uso de Destello tras la medalla y los recorridos alternativos. En Ruta 116 faltan las bayas (`include/constants/berry.h`), revanchas y el servicio del hombre de las gafas. En el túnel siguen pendientes Golpe Roca y la escena posterior.
 - El registro de Windows y Godot debe distinguir el audio ausente. Durante el combate se detectó MUS_ENCOUNTER_AQUA sin resolver. También faltan MUS_DEWFORD y la ilustración frontal específica del recluta.
 - SHA-256 de la DLL instalada de Emerald.Battle antes y después: `7403DA33BF747A5241F485B64A5B6A7EBA26DB9F58341464D89FCB0376371111`. No se modificó el proyecto de combate.
+
+### De Devon a Azuliza por la costa
+
+Con las dos entregas privadas ya combinadas, la importación validada y el manifiesto de Devon, ejecutar en una carpeta de salida nueva fuera del repositorio.
+
+```powershell
+python -B tools/forge/stage_coast.py --source "$source" --imported "$private/import" --manifest "$private/devon/overlay/NativeCampaign/campaign-packages.json" --output "$private/coast" --silent-town
+```
+
+Abrir `coast/project/project.json` en Studio. Para la prueba, superponer el contenido de `coast/NativeCampaign` en el directorio homónimo del host privado que ya contiene Devon. El manifiesto mantiene los otros paquetes y sustituye la entrada de Ruta 104. El script comprueba las huellas de entradas, atlas y diálogos y compila con la CLI. Studio editó una copia de Azuliza, deshizo y rehízo el cambio y generó el paquete.
+
+La partida temporal de la sección anterior volvió por el bosque hasta la casa de Arenque. Con la carta pudo rechazar, embarcar, recibir la llamada de Norman durante la travesía, desembarcar, obtener la Caña Vieja y curar al equipo (23 a 33 PS) desde el otro lado del mostrador. Tras salir del centro pudo cancelar el regreso, volver a Ruta 104 y viajar de nuevo sin repetir la llamada. El primer desembarco conserva el permiso de viaje. La prueba aislada cubrió también el regreso sin carta, sin adelantar la entrega a Máximo en la partida gráfica.
+
+La cámara sigue los desplazamientos de ida y vuelta por las rutas 105 y 106. Faltan `graphics/object_events/pics/misc/mr_brineys_boat.png` y `graphics/object_events/palettes/npc_3.pal` para mostrar el barco. Faltan MUS_SAILING y MUS_DEWFORD. La opción explícita `--silent-town` registra la pista omitida en `pending-audio.json`. La llamada usa diálogo, sin pantalla del PokéNav. La pregunta posterior del pescador usa una elección provisional hasta disponer de MULTI_HOWS_FISHING. Quedan la pesca, otros destinos, la animación de la máquina, el registro de reaparición y la planta superior del centro. El siguiente tramo es Cueva Granito y el gimnasio, sin imponer un orden entre ambos.
+
+En la exportación privada de depuración para Windows se recargó la partida en Azuliza, se volvió a hablar con el pescador sin duplicar la caña, se regresó a la casa de Arenque, se guardó y se embarcó hasta el muelle de Azuliza otra vez. La sesión terminó con --finish-session. Pasaron las pruebas de cámara, control del mundo, campaña, mostradores, inventario y generación del trayecto. La DLL instalada de Emerald.Battle conserva el SHA-256 anterior.
