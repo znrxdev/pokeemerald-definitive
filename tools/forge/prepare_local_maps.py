@@ -185,8 +185,14 @@ def prepare(source, output, maps, tiles, check_only, inventory_path=INVENTORY):
                 except ValueError as error:
                     report["errors"][name + "/partial"] = str(error)
             raise
-        if not read(path):
+        document = read(path)
+        if not document:
             raise ValueError("Empty event document")
+        if callbacks:
+            for script in document:
+                for relative, digest in script.get("SharedTableHashes", {}).items():
+                    if sha(source / relative) != digest.lower() or hashes.setdefault(relative, digest.lower()) != digest.lower():
+                        raise ValueError("Shared callback changed during import: " + relative)
         return {"sha256": sha(path), "validation": summary.strip()}
 
     valid = []

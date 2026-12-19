@@ -4,15 +4,39 @@ using System.Text.RegularExpressions;
 namespace Emerald.World;
 public sealed record SourceMapCallback(string Kind,string Label);
 public sealed record SourceMapConditional(string Kind,string Variable,int Value,string Label);
-public sealed record SourceMapScriptDefinition(string Map,string SourcePath,string SourceSha256,SourceMapCallback[] Callbacks,SourceMapConditional[] Conditions);
+public sealed record SourceMapScriptDefinition(string Map,string SourcePath,string SourceSha256,SourceMapCallback[] Callbacks,SourceMapConditional[] Conditions)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, string>? SharedTableHashes { get; init; }
+}
 public static class SourceMapScriptImporter
 {
+    private static string ReadSharedTable(string root, string label, Dictionary<string, string> hashes)
+    {
+        var pattern = new Regex(@"(?ms)^[ \t]*" + Regex.Escape(label) +
+            @":{1,2}[ \t]*(?:@[^\r\n]*)?\r?\n(?<table>.*?)(?=^[ \t]*\w+:{1,2}|\z)");
+        string? table = null;
+        foreach (var file in NativeSourceMovementCompiler.EnumerateSourceScriptFiles(root))
+        {
+            foreach (Match match in pattern.Matches(File.ReadAllText(file)))
+            {
+                if (table is not null)
+                    throw new InvalidDataException("Ambiguous shared map callback table: " + label);
+                table = match.Groups["table"].Value;
+                hashes[Path.GetRelativePath(root, file).Replace('\\', '/')] =
+                    Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)));
+            }
+        }
+        return table ?? throw new InvalidDataException("Missing shared map callback table: " + label);
+    }
+
     public static SourceMapScriptDefinition Import(string root,string name)
     {
         string relative=$"data/maps/{name}/scripts.inc",path=Path.Combine(root,relative),text=File.ReadAllText(path);
         using var header=JsonDocument.Parse(File.ReadAllText(Path.Combine(root,$"data/maps/{name}/map.json")));
         var blocks=Regex.Matches(text,@"(?m)^\s*(\w+):{1,2}[^\r\n]*\r?\n(.*?)(?=^\s*\w+:{1,2}|\z)",RegexOptions.Singleline|RegexOptions.Multiline).ToDictionary(m=>m.Groups[1].Value,m=>m.Groups[2].Value,StringComparer.Ordinal);
         if(!blocks.TryGetValue(name+"_MapScripts",out var body))throw new InvalidDataException("Map script header missing.");
+        var shared = new Dictionary<string, string>(StringComparer.Ordinal);
         var callbacks=new List<SourceMapCallback>();var conditions=new List<SourceMapConditional>();bool terminated=false;
         foreach(string raw in body.Split('\n'))
         {
@@ -25,7 +49,7 @@ public static class SourceMapScriptImporter
             {
                 bool ended=false;
                 if (!blocks.TryGetValue(label, out var table))
-                    throw new InvalidDataException("Missing local map callback table: " + label);
+                    table = ReadSharedTable(root, label, shared);
                 foreach(string tableRaw in table.Split('\n'))
                 {
                     string row=tableRaw.Split('@')[0].Trim();if(row.Length==0)continue;
@@ -55,7 +79,10 @@ public static class SourceMapScriptImporter
         }
         if(!terminated)throw new InvalidDataException("Unterminated map-script header.");
         if(callbacks.GroupBy(c=>c.Kind).Any(g=>g.Count()!=1))throw new InvalidDataException("Ambiguous map callbacks.");
-        return new(header.RootElement.GetProperty("id").GetString()!,relative,Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),callbacks.ToArray(),conditions.ToArray());
+        return new(header.RootElement.GetProperty("id").GetString()!,relative,Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))),callbacks.ToArray(),conditions.ToArray())
+        {
+            SharedTableHashes = shared.Count == 0 ? null : shared
+        };
     }
 }
 public static class SourceGraphicsEnum
