@@ -29,6 +29,30 @@ public sealed class NativeWorldControlTests
     private static IReadOnlyList<ContentDiagnostic> Validate(NativeProject project) =>
         NativeContentValidation.Validate(project, image => NativeContentFiles.ReadImage(Fixture, image));
 
+    [Fact]
+    public void DialogueDuringAnArrivalExpandsTheActivePlayerName()
+    {
+        var project = Project(new WarpAction(Destination, new(3, 4), NativeFacing.Left,
+            [new SayAction("Welcome, {PLAYER}{KUN}!"), new SetFlagAction("welcomed")]));
+        var catalog = new EventContentCatalog(new(1, [], [], new string('b', 64)), sceneServicesEnabled: true);
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64), campaign: catalog);
+        var session = new TraversalSession(content.Maps, project.Maps[0].Id, 3, 5, Facing.Up,
+            eventContent: content.Events, gameState: ApplicationGameState.Empty(1),
+            warpResources: _ => new(true, "Ready"));
+        var events = session.Events!;
+        for (int i = 0; i < 60 && !events.IsActive; i++) session.Tick(Facing.Up);
+        for (int i = 0; i < 200 && !events.CanConfirmDialogue; i++) session.Tick(null);
+        Assert.Equal("Welcome, PLAYER!", events.Snapshot.Dialogue?.Text);
+        Assert.True(events.Snapshot.InputLocked);
+        for (int i = 0; i < 200 && events.IsActive; i++)
+        {
+            if (events.CanConfirmDialogue) EventProductCommands.Activate(session);
+            session.Tick(null);
+        }
+        Assert.False(events.IsActive);
+        Assert.Contains(NativeWorldAdapter.FlagKey("welcomed"), session.WorldSnapshot.Flags);
+    }
+
     [Theory]
     [InlineData("guide", 3, -2, Destination, true)]
     [InlineData("PLAYER", 3, -2, Destination, false)]

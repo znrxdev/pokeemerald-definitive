@@ -212,9 +212,14 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
             throw new InvalidOperationException("Dialogue already open.");
         _entry = entry;
         AutoPrinting = autoPrint;
-        string text = content.SceneServicesEnabled && !autoPrint && !content.IsAuthoredDialogue(entry.Id)
+        bool authored = content.IsAuthoredDialogue(entry.Id);
+        string text = content.SceneServicesEnabled && !autoPrint && !authored
             ? SourceTextVariables.Expand(entry.DisplayText, world.TextVariables) : entry.DisplayText;
-        if (game is not null && content.IsAuthoredDialogue(entry.Id) && text.Contains("{CUT_USER}", StringComparison.Ordinal))
+        if (authored && (text.Contains("{PLAYER}", StringComparison.Ordinal) ||
+                         text.Contains("{KUN}", StringComparison.Ordinal)))
+            text = text.Replace("{KUN}", "", StringComparison.Ordinal)
+                       .Replace("{PLAYER}", world.PlayerName, StringComparison.Ordinal);
+        if (game is not null && authored && text.Contains("{CUT_USER}", StringComparison.Ordinal))
             text = text.Replace("{CUT_USER}", SelectedCutUser ?? AuthoredPartyEvents.FindUser(game, Emerald.Content.FieldMove.Cut) ?? "A Pokémon");
         LastText = text;
         _pages = content.SceneServicesEnabled
