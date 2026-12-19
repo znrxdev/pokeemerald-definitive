@@ -15,13 +15,19 @@ public sealed class CampaignBagStacks008Tests
         return session;
     }
 
-    [Fact]
-    public void TmPocketRestoresCampaignRewardWithItsSingleStackLimitAndMenuLabel()
+    [Theory]
+    [InlineData("ITEM_TM_ROCK_TOMB", "ITEM_TM39", 620, "TM39 Rock Tomb")]
+    [InlineData("ITEM_TM_BULK_UP", "ITEM_TM08", 589, "TM08 Bulk Up")]
+    [InlineData("ITEM_TM_STEEL_WING", "ITEM_TM47", 628, "TM47 Steel Wing")]
+    public void TmPocketRestoresCampaignRewardWithItsSingleStackLimitAndMenuLabel(
+        string alias, string number, int id, string name)
     {
         var session = Session();
         var bag = session.GameState.Inventory;
-        const ItemId item = ItemId.RockTombTm;
-        Assert.Equal(620, (int)item);
+        Assert.True(ItemCatalog.TryResolveRuntimeId(alias, out var item));
+        Assert.True(ItemCatalog.TryResolveRuntimeId(number, out var numbered));
+        Assert.Equal(item, numbered);
+        Assert.Equal(id, (int)item);
         Assert.True(bag.TryAdd(item, 999));
         Assert.False(bag.TryAdd(item, 1));
         Assert.True(bag.TryRemove(item, 999));
@@ -41,7 +47,7 @@ public sealed class CampaignBagStacks008Tests
             var row = Assert.Single(menu.Snapshot.Items);
             Assert.Equal(item, row.Id);
             Assert.Equal(1, row.Quantity);
-            Assert.Equal("TM39 Rock Tomb", row.Name);
+            Assert.Equal(name, row.Name);
         }
         finally
         {

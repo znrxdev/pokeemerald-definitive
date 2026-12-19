@@ -58,6 +58,12 @@ public sealed partial class CampaignItemServices(ApplicationGameState state)
         if (item == MachineCatalog.FlashHm)
             return new(item, "HM05 Flash", 0, "POCKET_TM_HM", "Teaches Flash to a\ncompatible Pokémon.",
                 false, "include/constants/items.h:ITEM_HM05") { Important = true };
+        if (item == MachineCatalog.BulkUpTm)
+            return new(item, "TM08 Bulk Up", 0, "POCKET_TM_HM", "Raises Attack and\nDefense.",
+                false, "include/constants/items.h:ITEM_TM08");
+        if (item == ItemId.SteelWingTm)
+            return new(item, "TM47 Steel Wing", 0, "POCKET_TM_HM", "A wing attack that\nmay raise Defense.",
+                false, "include/constants/items.h:ITEM_TM47");
         if (item == ItemId.RockTombTm)
             return new(item, "TM39 Rock Tomb", 0, "POCKET_TM_HM", "Rock Tomb lowers\nthe target's Speed.",
                 false, "include/constants/items.h:ITEM_TM39");

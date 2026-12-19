@@ -98,6 +98,7 @@ public static class ItemCatalog
 {
     private static readonly Dictionary<string, ItemId> CampaignItems = new(StringComparer.Ordinal)
     {
+        ["TM08"] = MachineCatalog.BulkUpTm,
         ["HM01"] = MachineCatalog.CutHm,
         ["HM05"] = MachineCatalog.FlashHm,
         ["OLDROD"] = (ItemId)709
@@ -131,7 +132,9 @@ public static class ItemCatalog
         {
             "HMCUT" => "HM01",
             "HMFLASH" => "HM05",
-            "TMROCKTOMB" => nameof(ItemId.RockTombTm).ToUpperInvariant(),
+            "TMBULKUP" => "TM08",
+            "TM47" or "TMSTEELWING" => nameof(ItemId.SteelWingTm).ToUpperInvariant(),
+            "TM39" or "TMROCKTOMB" => nameof(ItemId.RockTombTm).ToUpperInvariant(),
             var name => name
         };
         if (CampaignItems.TryGetValue(normalized, out item)) return true;

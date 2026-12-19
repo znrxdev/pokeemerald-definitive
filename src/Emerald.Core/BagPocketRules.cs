@@ -18,6 +18,8 @@ internal static class BagPocketRules
     private const string ExtendedFingerprint = "7277FBFB60877E01DB97C954D8147278053C380CFBE216CD6BCAF16BAE94A688";
     private const int ExtendedCount = 810;
     private const string MachineFingerprint = "1BE712D9E77D02F24E8E8B3A79F226BF8309F501184A72168ED0EFB5A937597A";
+    private const int MachineCount = 812;
+    private const string CoastalFingerprint = "61E3F7C0AC281E016A8903CB5DA3F54777A2BCE00D81A75483E9ED32AECE4F89";
     private const int BerryCount = 809;
     private const string BerryFingerprint = "CB73C9E35D6C77F34502BEF306622C78479AE7317FB38855007517A50130C58E";
 
@@ -29,6 +31,7 @@ internal static class BagPocketRules
     public static string Fingerprint(IEnumerable<ItemId> items) =>
         items.Select(item => Positions[(ushort)item]).DefaultIfEmpty(-1).Max() switch
         {
+            >= MachineCount => CoastalFingerprint,
             >= ExtendedCount => MachineFingerprint,
             >= BerryCount => ExtendedFingerprint,
             _ => BerryFingerprint
@@ -42,7 +45,8 @@ internal static class BagPocketRules
             CampaignFingerprint => 808,
             BerryFingerprint => BerryCount,
             ExtendedFingerprint => ExtendedCount,
-            MachineFingerprint => Data.Items.Length,
+            MachineFingerprint => MachineCount,
+            CoastalFingerprint => Data.Items.Length,
             _ => 0
         };
         bool Allowed(ItemId id) => Positions.TryGetValue((ushort)id, out int index) && index < limit;
@@ -72,7 +76,7 @@ internal static class BagPocketRules
         // Freeze the original identity ranges independently of formatting or provenance edits.
         string rows = string.Concat(p.Items.Select(row => FormattableString.Invariant($"{row.Id}:{row.Pocket}\n")));
         if (Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rows))) !=
-            MachineFingerprint)
+            CoastalFingerprint)
             throw new InvalidDataException("Bag identities changed without a new save profile.");
         return p;
     }

@@ -26,6 +26,7 @@ public sealed class MoveMachine
 public static class MachineCatalog
 {
     // Campaign items outside the battle engine's fixed ItemId roster.
+    public const ItemId BulkUpTm = (ItemId)589;
     public const ItemId CutHm = (ItemId)682;
     public const ItemId FlashHm = (ItemId)686;
 

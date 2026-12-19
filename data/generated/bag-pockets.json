@@ -4072,6 +4072,16 @@
       "Id": 686,
       "Symbol": "ITEM_HM05",
       "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 589,
+      "Symbol": "ITEM_TM08",
+      "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 628,
+      "Symbol": "ITEM_TM47",
+      "Pocket": "POCKET_TM_HM"
     }
   ],
   "BlockedItems": [
