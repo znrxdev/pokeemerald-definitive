@@ -96,15 +96,16 @@ public sealed record ValidatedItemMetadata(
 /// production item-use services and are not inferred from imported metadata.</summary>
 public static class ItemCatalog
 {
-    private static readonly Dictionary<string, ItemId> CampaignMachines = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, ItemId> CampaignItems = new(StringComparer.Ordinal)
     {
         ["HM01"] = MachineCatalog.CutHm,
-        ["HM05"] = MachineCatalog.FlashHm
+        ["HM05"] = MachineCatalog.FlashHm,
+        ["OLDROD"] = (ItemId)709
     };
     public static IReadOnlyList<ItemId> DefinedItems { get; } =
-        Array.AsReadOnly(Enum.GetValues<ItemId>().Concat(CampaignMachines.Values).Order().ToArray());
+        Array.AsReadOnly(Enum.GetValues<ItemId>().Concat(CampaignItems.Values).Order().ToArray());
 
-    public static bool IsDefined(ItemId item) => Enum.IsDefined(item) || CampaignMachines.ContainsValue(item);
+    public static bool IsDefined(ItemId item) => Enum.IsDefined(item) || CampaignItems.ContainsValue(item);
 
     private const string ResourceName = "Emerald.Core.Data.items-metadata.json";
     private static readonly IReadOnlyDictionary<ushort, ValidatedItemMetadata> Entries = Load();
@@ -133,7 +134,7 @@ public static class ItemCatalog
             "TMROCKTOMB" => nameof(ItemId.RockTombTm).ToUpperInvariant(),
             var name => name
         };
-        if (CampaignMachines.TryGetValue(normalized, out item)) return true;
+        if (CampaignItems.TryGetValue(normalized, out item)) return true;
         foreach (var candidate in Enum.GetValues<ItemId>())
         {
             if (NormalizeIdentifier(candidate.ToString()) != normalized) continue;
