@@ -7,6 +7,7 @@ namespace Emerald.Core.Tests;
 
 public sealed class BagProfileTests
 {
+    private const string Coastal = "61E3F7C0AC281E016A8903CB5DA3F54777A2BCE00D81A75483E9ED32AECE4F89";
     private const string Machines = "1BE712D9E77D02F24E8E8B3A79F226BF8309F501184A72168ED0EFB5A937597A";
     private const string Extended = "7277FBFB60877E01DB97C954D8147278053C380CFBE216CD6BCAF16BAE94A688";
     private const string Current = "CB73C9E35D6C77F34502BEF306622C78479AE7317FB38855007517A50130C58E";
@@ -21,12 +22,13 @@ public sealed class BagProfileTests
     [InlineData(Current, 809, "A60C4870E0D39F0C100E03BF320243D7E71337B4E2A7376B4C529B20D6B72841")]
     [InlineData(Extended, 810, Extended)]
     [InlineData(Machines, 812, Machines)]
+    [InlineData(Coastal, 814, Coastal)]
     public void HistoricalProfilesRestoreOnlyTheirExactItemSet(string fingerprint, int count, string digest)
     {
         using var stream = typeof(InventoryState).Assembly.GetManifestResourceStream("Emerald.Core.Data.bag-pockets.json")!;
         using var document = JsonDocument.Parse(stream);
         var rows = document.RootElement.GetProperty("Items").EnumerateArray().ToArray();
-        Assert.Equal(812, rows.Length);
+        Assert.Equal(814, rows.Length);
         var pairs = new StringBuilder();
         for (int i = 0; i < rows.Length; i++)
         {
@@ -43,7 +45,7 @@ public sealed class BagProfileTests
 
             var bag = InventoryState.FromCheckpoint(checkpoint);
             Assert.Equal(id, Assert.Single(bag.PocketStacks(pocket)).Item);
-            Assert.Equal(i < 809 ? Current : i < 810 ? Extended : Machines, bag.CaptureCheckpoint().SourcePocketProfile133);
+            Assert.Equal(i < 809 ? Current : i < 810 ? Extended : i < 812 ? Machines : Coastal, bag.CaptureCheckpoint().SourcePocketProfile133);
             pairs.Append(FormattableString.Invariant($"{(ushort)id}:{pocket}\n"));
         }
         Assert.Equal(digest, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(pairs.ToString()))));

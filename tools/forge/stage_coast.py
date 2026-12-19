@@ -6,6 +6,8 @@ import re
 import shutil
 import subprocess
 
+from coast_cave import CAVES, STEVEN_TEXTS, add_cave
+from coast_gym import GYM, GYM_TEXTS, add_gym
 from coast_center import CENTER, add_center
 from prepare_local_maps import ROOT, build_tools, check_paths, read, sha, write
 
@@ -194,26 +196,28 @@ def overlay(package, manifest, output):
     write(installed.parent / "campaign-packages.json", campaign)
 
 
-def build(source, imported, output, tools, manifest, *, silent_town=False):
+def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False):
     check_paths(source, output)
     check_paths(imported, output)
     report = read(imported / "report.json")
-    for name in (*COAST, "Route104", "Route104_MrBrineysHouse"):
+    maps = (*COAST, *(CAVES if cave else ()), *((GYM,) if gym else ()))
+    labels = TEXTS + (STEVEN_TEXTS if cave else []) + (GYM_TEXTS if gym else [])
+    for name in (*maps, "Route104", "Route104_MrBrineysHouse"):
         for kind in ("scripts.inc", "map.json"):
             path = f"data/maps/{name}/{kind}"
             if sha(source / path) != report["inputs"][path]:
                 raise ValueError("Source changed: " + path)
-    for name in COAST:
+    for name in maps:
         for filename in ("map.json", "atlas.png"):
             if sha(imported / "catalogue/Imported" / name / filename) != report["maps"][name]["layout"][filename]:
                 raise ValueError("Map changed since import: " + name)
     output.mkdir(parents=True)
     (output / ".gitignore").write_text("*\n", encoding="ascii")
     workspace = output / "project"
-    subprocess.run(["dotnet", tools["forge"], "project", "import-legacy", *COAST,
+    subprocess.run(["dotnet", tools["forge"], "project", "import-legacy", *maps,
                     "--legacy", imported / "catalogue", "--output", workspace, "--json"], check=True)
     dialogue_file = output / "dialogues.json"
-    subprocess.run(["dotnet", tools["events"], "dialogues", source, dialogue_file, *TEXTS], check=True)
+    subprocess.run(["dotnet", tools["events"], "dialogues", source, dialogue_file, *labels], check=True)
     texts = {}
     for line in read(dialogue_file):
         path = line["sourcePath"]
@@ -230,6 +234,10 @@ def build(source, imported, output, tools, manifest, *, silent_town=False):
     project["maps"].extend(coast["maps"])
     compose(project, source, texts)
     add_center(project, imported, report, ask, dialogue)
+    if cave:
+        add_cave(project, source, imported, report, ask, dialogue, texts)
+    if gym:
+        add_gym(project, source, imported, report, ask, dialogue, texts, level_moves=level_moves)
     if silent_town:
         town = next(field for field in project["maps"] if field["id"] == TOWN)
         missing = town.pop("campaignMusic")
@@ -248,6 +256,9 @@ if __name__ == "__main__":
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True, help="Private campaign-packages.json with Devon mounted")
     parser.add_argument("--silent-town", action="store_true", help="Record the missing town track separately")
+    parser.add_argument("--cave", action="store_true", help="Attach Granite Cave and Steven's room")
+    parser.add_argument("--gym", action="store_true", help="Attach Dewford Gym")
+    parser.add_argument("--level-moves", action="store_true", help="Use supported level moves when the original moves or weight data are unavailable")
     args = parser.parse_args()
     build(args.source.resolve(), args.imported.resolve(), args.output.resolve(), build_tools(), args.manifest.resolve(),
-          silent_town=args.silent_town)
+          silent_town=args.silent_town, cave=args.cave, gym=args.gym, level_moves=args.level_moves)
