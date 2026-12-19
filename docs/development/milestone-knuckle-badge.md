@@ -118,3 +118,40 @@ En Studio se usa **Place Cut tree** al editar una casilla vacía. En una copia d
 Pasaron Debug y Release, con una prueba histórica de paridad de daño omitida, y los seis arneses de consola. La compilación nueva de Battle produjo una huella distinta. Se mantuvo la DLL instalada y se repitieron con ella las pruebas de Battle y Application en Release. SHA-256 de Emerald.Battle.dll del juego antes y después `7403DA33BF747A5241F485B64A5B6A7EBA26DB9F58341464D89FCB0376371111`.
 
 Godot en escritorio privado con audio Dummy abrió una copia posterior a la victoria desde BootHost y enseñó MT39. Otra copia preparada con la MO01 y entrada directa al bosque enseñó Corte y cruzó de (18,10) a (25,10). Evidencias locales en `.artifacts/m2/` con nombres `tm39.png`, `cut-choice.png`, `cut-pass.png` y `studio-cut.png`. La distribución instalada de Windows pasó la recarga desde el gimnasio, Studio editó y reabrió el árbol y la CLI instalada construyó la campaña. La entrega del taller tiene prueba de integración independiente. Falta verificar el trayecto continuo desde la calle y completar el hito.
+
+## Persecución y entrega en Devon · integración privada
+
+La revisión fuente de ambos ZIP es `e3ecd96adac04644015918cc891cd3261617b74e`. Se verificaron tamaños y SHA-256 antes de combinar 397 entradas fuente iniciales y 35 adicionales. La copia combinada tiene 432 archivos fuente. Los ZIP, las hojas gráficas, los diálogos y los paquetes de campaña permanecen fuera de Git.
+
+| Material comprobado | Geometrías | Tablas de entrada | Eventos completos | Grupos pendientes |
+|---|---:|---:|---:|---:|
+| Informe inicial | 34 | 43 | 11 | 50 |
+| Suplemento, giros y gritos | 46 | 43 | 14 | 37 |
+| Revalidación de las tablas compartidas y textos de objetos | 46 | 44 | 17 | 33 |
+
+La última fila consolida las repeticiones de los mapas afectados. Las 46 geometrías conservan las animaciones. Hay 29 documentos parciales, dos tablas de Cable Club con valores simbólicos sin resolver (`USING_SINGLE_BATTLE` y siguientes), la conexión vertical de Ruta 105 y el warp (40,7) fuera de Portual. El proyecto combinado conserva 45 mapas. El suplemento cubrió los fotogramas faltantes, las definiciones de combate de entrenador y los movimientos compartidos. La tabla compartida del sótano de Cueva Granito ahora registra la huella de `data/scripts/cave_hole.inc`. Se reutilizan los textos de objetos ya integrados cuando no están en la fuente seleccionada.
+
+### Preparación local
+
+Desde la raíz, con `$source` apuntando a la carpeta combinada y `$private` a una carpeta privada externa. Las dos salidas deben ser nuevas. Revisar el informe parcial antes del segundo comando.
+
+```powershell
+python -B tools/forge/prepare_local_maps.py --source $source --output "$private/import"
+python -B tools/forge/stage_devon_events.py --source $source --imported "$private/import" --output "$private/devon"
+```
+
+Abrir `devon/route-author/project.json` en Studio. El proyecto conserva los cinco árboles de Corte, la casa y el túnel. El encuentro con Arenque usa dos entradas nativas con la misma referencia de texto y cambio de estado. El paso por la entrada coordina dos giros sin desplazamiento. La interacción directa orienta al actor hacia el jugador. Los demás eventos revisados se montan con el adaptador existente. `review.json` enumera las exclusiones. El montaje conserva el acceso secundario a Survey Hall.
+
+Para probar el paquete se necesita una copia privada limpia del host con la campaña base compilada, los catálogos locales y las referencias de proyecto resueltas. Superponer el contenido de `devon/overlay` solamente en esa copia. Importar con Godot .NET y ejecutar `-- --build-map=Nombre` en modo headless para cada uno de los seis directorios añadidos en Imported antes de arrancar BootHost. Al exportar, acompañar el ejecutable con campaign-actors, campaign-music y battle-sprites. El paquete de autoría mantiene los PNG y la copia para el PCK utiliza el sufijo .bytes. No distribuir esta salida.
+
+### Recorrido verificado y límites
+
+En escritorio privado, desde una copia de validación de Petalburg previa a la medalla, se completaron el bosque, el gimnasio, el robo al salir, la petición del empleado, la salida este, Arenque, la retirada del recluta y el combate. Hubo derrotas y recargas de guardados normales. La victoria dio EXP, las mercancías y el rescate. Se confirmó la reproducción de CRY_WINGULL. Al volver a Férrica, el empleado llevó al jugador al presidente. Se obtuvo la carta, se activaron las banderas de PokéNav y se curó el equipo. Tras recargar se bajaron las tres plantas y se volvió a entrar desde la calle. El ejecutable de depuración de Windows repitió la recarga, comprobó carta, mercancías y bandera de PokéNav, y verificó la puerta en ambos sentidos. Studio editó y empaquetó una copia del atlas y la CLI compiló el proyecto de tres mapas. La distribución habitual permanece en su versión anterior.
+
+Pendientes principales:
+
+- Falta el servicio del tutorial de PokéNav al salir de Devon, la preparación del rival y las tablas de clima anómalo. Las banderas obtenidas no acreditan una interfaz completa.
+- El embarque necesita coordinar visibilidad, prioridades de actores, el barco entre mapas y la llamada de Norman. Faltan las definiciones de menús MULTI_BRINEY_OFF_DEWFORD, MULTI_BRINEY_ON_DEWFORD y MULTI_HOWS_FISHING, además de las tablas de pesca. El inventario ya reconoce la Caña Vieja y conserva su entrega. No se ha verificado el servicio del pescador.
+- Quedan las recompensas ITEM_TM_STEEL_WING e ITEM_TM_BULK_UP, el gimnasio, el uso de Destello tras la medalla y los recorridos alternativos. En Ruta 116 faltan las bayas (`include/constants/berry.h`), revanchas y el servicio del hombre de las gafas. En el túnel siguen pendientes Golpe Roca y la escena posterior.
+- El registro de Windows y Godot debe distinguir el audio ausente. Durante el combate se detectó MUS_ENCOUNTER_AQUA sin resolver. También faltan MUS_DEWFORD y la ilustración frontal específica del recluta.
+- SHA-256 de la DLL instalada de Emerald.Battle antes y después: `7403DA33BF747A5241F485B64A5B6A7EBA26DB9F58341464D89FCB0376371111`. No se modificó el proyecto de combate.

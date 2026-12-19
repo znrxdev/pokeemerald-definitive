@@ -168,7 +168,7 @@ def prepare(source, output, maps, tiles, check_only, inventory_path=INVENTORY):
                 [source, path, name, "--timed-movement", "--trainer-battles", "--source-objects",
                  "--scene-services", "--require-executable"])
         if not callbacks:
-            for key in ("oldale-employee008", "post-rival-lab-006-r2"):
+            for key in ("oldale-employee008", "post-rival-lab-006-r2", "item-balls-002"):
                 shared = ROOT / "src/Emerald.Godot/Events" / (key + ".json")
                 if shared.is_file():
                     args.insert(-1, f"--shared-dialogue={shared}")
