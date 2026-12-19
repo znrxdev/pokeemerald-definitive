@@ -201,7 +201,7 @@ public partial class OriginalCampaignSound : Node
                 {
                     _fieldCry = request;
                     _fieldCryBusy = true;
-                    Play(request.Identity);
+                    PlayFieldCry(request.Identity);
                     ApplyMusicGain();
                 }
                 else if (request.Kind is "BGM_START" or "BGM_FADE_TO_DEFAULT")

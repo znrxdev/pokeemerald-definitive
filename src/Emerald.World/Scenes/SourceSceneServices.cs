@@ -92,14 +92,27 @@ public sealed class SourceSoundService
     public SourceSoundPlayback Playback() => ReadPlayback?.Invoke() ??
         throw new NotSupportedException("Source sound waits require a playback observer.");
 
+    // Only normal cries with a verified mono PCM in the integrated cry catalogue.
+    public static int? NormalCryNumber(string identity) => identity switch
+    {
+        "CRY_PIKACHU" => 25,
+        "CRY_ZIGZAGOON" => 263,
+        "CRY_WINGULL" => 278,
+        "CRY_SKITTY" => 300,
+        _ => null
+    };
+
+    private static string CryIdentity(string species) => "CRY_" + species["SPECIES_".Length..];
+
     public static bool SupportsCry(string species, string mode) =>
-        species == "SPECIES_VIGOROTH" && mode == "CRY_MODE_NORMAL";
+        mode == "CRY_MODE_NORMAL" && species.StartsWith("SPECIES_", StringComparison.Ordinal) &&
+        (species == "SPECIES_VIGOROTH" || NormalCryNumber(CryIdentity(species)) is not null);
 
     public void PlayCry(string execution, string species, string mode)
     {
         if (!SupportsCry(species, mode)) throw new NotSupportedException("Unprojected source cry or mode.");
         _ = Playback();
-        CryRequest = new(_requests.Count + 1, execution, "CRY_VIGOROTH", "REQUESTED; presentation resolves playback", "CRY");
+        CryRequest = new(_requests.Count + 1, execution, CryIdentity(species), "REQUESTED; presentation resolves playback", "CRY");
         _requests.Add(CryRequest);
     }
 

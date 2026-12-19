@@ -68,6 +68,25 @@ public sealed class OpeningVigoroth008Tests
         Assert.Equal(random, session.GameState.RandomState);
     }
 
+    [Theory]
+    [InlineData("WINGULL", 278)]
+    [InlineData("PIKACHU", 25)]
+    [InlineData("ZIGZAGOON", 263)]
+    [InlineData("SKITTY", 300)]
+    public void FieldCryPreservesSpeciesAndRejectsUnsupportedModes(string name, int number)
+    {
+        var sounds = new SourceSoundService { ReadPlayback = () => default };
+        sounds.PlayCry("owner", "SPECIES_" + name, "CRY_MODE_NORMAL");
+        var cry = Assert.Single(sounds.Requests);
+        Assert.Equal("CRY_" + name, cry.Identity);
+        Assert.Equal(number, SourceSoundService.NormalCryNumber(cry.Identity));
+        Assert.Throws<NotSupportedException>(() => sounds.PlayCry("other", "SPECIES_" + name, "CRY_MODE_FAINT"));
+        Assert.Throws<NotSupportedException>(() => sounds.PlayCry("other", "SPECIES_UNKNOWN", "CRY_MODE_NORMAL"));
+        Assert.Same(cry, sounds.CryRequest);
+        sounds.CancelCry("owner");
+        Assert.Null(sounds.CryRequest);
+    }
+
     [Fact]
     public void SoundWithoutPlaybackOrWithUnsupportedCryFailsExplicitly()
     {

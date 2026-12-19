@@ -26,7 +26,7 @@ public partial class OriginalCampaignSound
     private SourceSoundRequest? _fieldCry;
     private bool _fieldCryBusy;
     internal OriginalCryAudio? BattleCries { get; set; }
-    private float _fieldCryReleaseSeconds;
+    private float _vigorothReleaseSeconds;
     private float MusicFadeProgress => (float)Math.Clamp(_musicFadeElapsed / _musicFadeSeconds, 0, 1);
     private float MusicFadeWeight
     {
@@ -51,7 +51,7 @@ public partial class OriginalCampaignSound
     {
         if (_fieldCry is not null)
         {
-            if (!_moveCry.Playing || _moveCry.GetPlaybackPosition() >= _fieldCryReleaseSeconds)
+            if (!_moveCry.Playing || _fieldCry.Identity == "CRY_VIGOROTH" && _moveCry.GetPlaybackPosition() >= _vigorothReleaseSeconds)
                 ReleaseFieldCry();
             if (!_moveCry.Playing) _fieldCry = null;
         }
@@ -109,6 +109,22 @@ public partial class OriginalCampaignSound
         _outgoingMusicId = null;
     }
 
+    private void PlayFieldCry(string identity)
+    {
+        if (!_cues.ContainsKey(identity))
+        {
+            int number = SourceSoundService.NormalCryNumber(identity)
+                ?? throw new InvalidDataException($"Missing field cry {identity}.");
+            var stream = GD.Load<AudioStreamWav>($"res://PokedexOriginal002/cries/{number}.wav");
+            if (stream is null || stream.MixRate != 10512 || stream.Stereo ||
+                stream.LoopMode != AudioStreamWav.LoopModeEnum.Disabled || stream.Data.Length == 0)
+                throw new InvalidDataException($"Invalid integrated normal cry {identity}.");
+            // This bus owns and disposes its streams independently of the Pokédex.
+            _cues.Add(identity, ((AudioStreamWav)stream.Duplicate(), _moveCry));
+        }
+        Play(identity);
+    }
+
     private void ReadOpeningCues()
     {
         const string folder = "AudioOpening008";
@@ -125,7 +141,7 @@ public partial class OriginalCampaignSound
         if (fieldCry is null || fieldPcm.Data.Length != fieldCry.Frames * 4 ||
             fieldCry.ReleaseFrame <= 0 || fieldCry.ReleaseFrame >= fieldCry.Frames)
             throw new InvalidDataException("Invalid scripted Vigoroth cry projection.");
-        _fieldCryReleaseSeconds = (float)fieldCry.ReleaseFrame / fieldPcm.MixRate;
+        _vigorothReleaseSeconds = (float)fieldCry.ReleaseFrame / fieldPcm.MixRate;
         _cues.Add("CRY_VIGOROTH", (fieldPcm, _moveCry));
         foreach (var cue in manifest.Cues)
         {
