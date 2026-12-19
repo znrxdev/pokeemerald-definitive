@@ -133,4 +133,44 @@ public sealed class CinematicCameraTests
         game.Tick(null);
         Assert.Null(game.Events.CameraPoint());
     }
+
+    [Theory]
+    [InlineData("MAP_HARBOR", 8, 9, true)]
+    [InlineData("MAP_CHANNEL", 8, 9, false)]
+    [InlineData("MAP_HARBOR", 11, 9, false)]
+    public void CameraCanTurnAcrossTwoConnectionsOnlyInsideTheNamedMap(string destination, int x, int y, bool valid)
+    {
+        const string home = "MAP_HOME", channel = "MAP_CHANNEL", harbor = "MAP_HARBOR";
+        var last = new NativeMap(harbor, "Harbor", 5, 5, "garden", new(0, 0),
+            new NativeTerrain[25], [new("base", false, Enumerable.Repeat("guide", 25).ToArray())]);
+        var middle = last with { Id = channel, Connections = [new(NativeFacing.Right, harbor, 1, true)] };
+        var start = last with
+        {
+            Id = home, Connections = [new(NativeFacing.Down, channel, 1, true)],
+            Actors = [new("guide", new(2, 2), NativeFacing.Down, "guide", "scene")],
+            Events = [new("scene", [new CameraMoveAction(new(x, y), 3) { ConnectedMap = destination },
+                new WaitAction(2)])]
+        };
+        var project = new NativeProject(1, "camera", "Camera",
+            [new("garden", "garden.png", "Test fixture", [new("guide", 0, 0)])], [last, middle, start]);
+        var errors = NativeContentValidation.Validate(project, _ => ForgePng.Write(new(16, 16, new byte[1024])));
+        if (valid) Assert.Empty(errors);
+        else Assert.Contains(errors, e => e.Code == "camera-move");
+
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
+        var game = new TraversalSession(content.Maps, home, 2, 3, Facing.Up,
+            eventContent: content.Events, gameState: ApplicationGameState.Empty(1));
+        for (int tick = 0; tick < 8; tick++) game.Tick(null);
+        Assert.Equal(valid, EventProductCommands.Activate(game).Accepted);
+        if (valid)
+        {
+            for (int tick = 0; tick < 3; tick++) game.Tick(null);
+            Assert.Equal(new CinematicCameraPoint(home, x, y), game.Events!.CameraPoint());
+            game.Tick(null);
+            game.Tick(null);
+        }
+        Assert.Null(game.Events!.CameraPoint());
+        Assert.False(game.Events.Snapshot.InputLocked);
+        Assert.Equal(new MapPosition(home, 2, 3), game.WorldSnapshot.Position);
+    }
 }

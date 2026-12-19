@@ -3,7 +3,7 @@ namespace Emerald.Application;
 public sealed record MapPlacement(string Map,int X,int Y);
 public static class ConnectedMapLayout
 {
-    public static IReadOnlyDictionary<string,MapPlacement> Place(WorldMapCatalogue catalogue,string root)
+    public static IReadOnlyDictionary<string,MapPlacement> Place(IWorldMapData catalogue,string root)
     {
         var positions=new Dictionary<string,MapPlacement>{{root,new(root,0,0)}};var queue=new Queue<string>();queue.Enqueue(root);
         while(queue.TryDequeue(out var id))

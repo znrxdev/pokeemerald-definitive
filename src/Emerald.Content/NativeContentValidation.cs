@@ -461,10 +461,10 @@ public static partial class NativeContentValidation
             {
                 case CameraMoveAction pan:
                     bool destinationValid = pan.ConnectedMap is { } cameraNeighbor
-                        ? ConnectedTile(map, maps, cameraNeighbor, pan.Position) is not null
+                        ? CameraTileAvailable(map, maps, cameraNeighbor, pan.Position)
                         : map.Contains(pan.Position);
                     if (!destinationValid || pan.DurationTicks is < 0 or > CameraMoveAction.MaxDurationTicks)
-                        error("camera-move", location, "Choose a tile on the current map or a connected edge, and a duration from 0 to 3600 ticks.");
+                        error("camera-move", location, "Choose a tile on the current map or a connected map, and a duration from 0 to 3600 ticks.");
                     break;
                 case CameraFocusAction focus:
                     if ((focus.Actor != "PLAYER" && (focus.Actor is null || !actors.Contains(focus.Actor))) ||
@@ -762,6 +762,40 @@ public static partial class NativeContentValidation
 
         var (target, tile) = destination;
         return IsWalkable(target, tile) && !(target.Warps ?? []).Any(warp => warp is not null && warp.At == tile);
+    }
+
+    private static bool CameraTileAvailable(NativeMap root, NativeMap[] maps, string targetId, NativePoint point)
+    {
+        if (root.Id == targetId || string.IsNullOrEmpty(targetId)) return false;
+
+        // The renderer follows outgoing connections. Incoming one-way links only describe geometry.
+        var reachable = new Dictionary<string, NativeMap>(StringComparer.Ordinal) { [root.Id] = root };
+        var pending = new Queue<NativeMap>();
+        pending.Enqueue(root);
+        while (pending.TryDequeue(out var current))
+        {
+            if (current.Connections is null) return false;
+            foreach (var edge in current.Connections)
+            {
+                if (edge is null || string.IsNullOrEmpty(edge.Map)) return false;
+                var next = maps.FirstOrDefault(m => m?.Id == edge.Map);
+                if (next is null || next.Width <= 0 || next.Height <= 0) return false;
+                if (reachable.TryAdd(next.Id, next)) pending.Enqueue(next);
+            }
+        }
+        if (!reachable.TryGetValue(targetId, out var target)) return false;
+        try
+        {
+            var layout = NativeLayout.Place(reachable.Values.Select(m =>
+                new NativeLayoutMap(m.Id, m.Width, m.Height, m.Connections)))[0];
+            long x = (long)point.X + layout[root.Id].X - layout[targetId].X;
+            long y = (long)point.Y + layout[root.Id].Y - layout[targetId].Y;
+            return x >= 0 && x < target.Width && y >= 0 && y < target.Height;
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
     }
 
     private static (NativeMap Map, NativePoint Tile)? ConnectedTile(NativeMap map, NativeMap[] maps, string neighbor, NativePoint point)

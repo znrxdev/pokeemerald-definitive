@@ -31,10 +31,23 @@ internal sealed class CinematicCameraSession(
     public void Move(string execution, int x, int y, int durationTicks, string expectedMap)
     {
         var map = world.CurrentMap;
-        if (WorldConnectionCoordinates.Resolve(world.Maps, map, x, y) is not { } destination ||
-            expectedMap.Length != 0 && expectedMap != destination.Map)
-            throw new InvalidOperationException($"Camera destination ({x}, {y}) is outside the available map and connected strips.");
+        bool valid = expectedMap.Length == 0
+            ? WorldConnectionCoordinates.Resolve(world.Maps, map, x, y) is not null
+            : OnConnectedMap(map, expectedMap, x, y);
+        if (!valid)
+            throw new InvalidOperationException($"Camera destination ({x}, {y}) is outside the available map or named connected map.");
         Start(execution, new(map, x, y), durationTicks, null, false);
+    }
+
+    private bool OnConnectedMap(string root, string destination, int x, int y)
+    {
+        if (world.Maps.Find(destination) is not { } target || world.Maps.Find(root) is null ||
+            !ConnectedMapLayout.Place(world.Maps, root).TryGetValue(destination, out var origin))
+            return false;
+        // Layout origins are pixel offsets. The cinematic point stays in the root map's tile frame.
+        long localX = (long)x - origin.X / 16;
+        long localY = (long)y - origin.Y / 16;
+        return localX >= 0 && localX < target.Width && localY >= 0 && localY < target.Height;
     }
 
     public void Focus(string execution, string actor, int durationTicks, bool follow)
