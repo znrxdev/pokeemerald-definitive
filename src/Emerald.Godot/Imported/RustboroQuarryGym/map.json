@@ -32000,8 +32000,8 @@
   "Sources": [
     {
       "Path": "content/authored/maps/RustboroQuarryGym/map.json",
-      "Sha256": "219c944ceb325799c1a85128007d7713ff1222f2313a1a348c2fd9afc9a38133",
-      "Bytes": 4577
+      "Sha256": "5ad8b4b851754c436064b509c4fd213febc833a2103dfddc9fd4249a18dea06f",
+      "Bytes": 4654
     },
     {
       "Path": "src/Emerald.Godot/Imported/PetalburgCity_Gym/atlas.png",

@@ -244,8 +244,14 @@ public sealed class WestWorldExtensionTests
         Assert.Equal(EventOpCode.SetFlag, operations[battleAt + 1].Code);
         Assert.Equal("FLAG_BADGE01_GET", operations[battleAt + 1].Argument);
         Assert.Equal("FLAG_DEFEATED_RUSTBORO_GYM", operations[battleAt + 2].Argument);
-        Assert.Contains(operations, op => op.Code == EventOpCode.BranchIfFlagSet && op.Argument == "FLAG_BADGE01_GET"
-            && int.Parse(op.Target) > battleAt + 2);
+        var start = Assert.Single(operations, op => op.Code == EventOpCode.SetVar &&
+            op.Argument == "VAR_RUSTBORO_CITY_STATE");
+        Assert.Equal(1, start.Value);
+        Assert.Equal(start, operations[battleAt + 3]);
+        var awarded = Assert.Single(operations, op => op.Code == EventOpCode.BranchIfFlagSet &&
+            op.Argument == "FLAG_BADGE01_GET");
+        Assert.True(int.Parse(awarded.Target) > battleAt + 3);
+        Assert.Equal(EventOpCode.Message, operations[int.Parse(awarded.Target)].Code);
     }
 
     [Theory]

@@ -225,6 +225,7 @@
         "award": {
           "badge_flag": "FLAG_BADGE01_GET",
           "gym_flag": "FLAG_DEFEATED_RUSTBORO_GYM",
+          "set_variable": { "name": "VAR_RUSTBORO_CITY_STATE", "value": 1 },
           "text": [
             "You received the Stone Badge!"
           ]

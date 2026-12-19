@@ -217,8 +217,15 @@ def compile_trainer(binding, trainers, dialogue, start):
         battle.update(value=2, value2=start + len(program))
     if award:
         program += [dict(code="setFlag", argument=award["badge_flag"]),
-                    dict(code="setFlag", argument=award["gym_flag"]),
-                    dict(code="playFanfare", argument="MUS_OBTAIN_ITEM"), dict(code="waitFanfare"),
+                    dict(code="setFlag", argument=award["gym_flag"])]
+        if "set_variable" in award:
+            update = award["set_variable"]
+            if (not isinstance(update, dict) or not isinstance(update.get("name"), str)
+                    or not re.fullmatch(r"VAR_[A-Z][A-Z0-9_]*", update["name"])
+                    or type(update.get("value")) is not int or not 0 <= update["value"] <= 65535):
+                raise ForgeError("Gym progression requires a named variable and an unsigned 16-bit value.")
+            program.append(dict(code="setVar", argument=update["name"], value=update["value"]))
+        program += [dict(code="playFanfare", argument="MUS_OBTAIN_ITEM"), dict(code="waitFanfare"),
                     dict(code="message", argument=dialogue("award", award["text"]))]
     if rematch:
         decline["target"] = str(start + len(program))

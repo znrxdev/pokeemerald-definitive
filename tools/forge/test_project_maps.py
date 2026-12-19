@@ -6,7 +6,7 @@ import unittest
 from PIL import Image
 
 from project_maps import (
-    EXTENSIONS, GODOT, MAPS, ForgeError, check, compile_map, select_inputs, validate_connections, validate_warps,
+    EXTENSIONS, GODOT, MAPS, ForgeError, check, compile_map, compile_trainer, select_inputs, validate_connections, validate_warps,
 )
 
 
@@ -14,6 +14,16 @@ def sample_map(name, passable):
     cells = [dict(X=x, Y=y, Collision=int((x,y) not in passable), Elevation=3)
              for y in range(3) for x in range(3)]
     return dict(Name=name, Width=3, Height=3, Cells=cells, Header=dict(connections=[]))
+
+
+class GymProgressTests(unittest.TestCase):
+    def test_badge_variable_requires_named_unsigned_value(self):
+        award = dict(badge_flag="FLAG_BADGE01_GET", gym_flag="FLAG_DEFEATED_TEST_GYM", text=[])
+        leader = dict(profile="TRAINER_PROJECT_TEST", intro=[], defeat=[], after=[], award=award)
+        for key, value in [("FLAG_TEST", 1), ("VAR_TEST", -1), ("VAR_TEST", 65536), ("VAR_TEST", True)]:
+            award["set_variable"] = dict(name=key, value=value)
+            with self.subTest(key=key, value=value), self.assertRaises(ForgeError):
+                compile_trainer(leader, {leader["profile"]}, lambda name, lines: name, 0)
 
 
 class ProjectConnectionTests(unittest.TestCase):
