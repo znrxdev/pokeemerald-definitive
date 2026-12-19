@@ -41,7 +41,8 @@ public sealed partial class WorldEventSession
             EventOperation[] prelude;
             if (definition.AuthoredSightTrainer is { } trainer)
             {
-                if (_content.AuthoredTrainer(trainer) is not { } entry || _world.HasFlag(entry.DefeatFlag))
+                if (_content.AuthoredTrainer(trainer) is not { } entry || _world.HasFlag(entry.DefeatFlag) ||
+                    definition.SightDisabledFlag is { } stop && _world.HasFlag(stop))
                     continue;
                 // Cancellation or a start failure must leave room to leave
                 // the ray and try again instead of starting every field tick.

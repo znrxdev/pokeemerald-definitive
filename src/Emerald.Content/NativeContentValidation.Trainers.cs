@@ -10,6 +10,8 @@ public static partial class NativeContentValidation
     {
         if (sight.Trainer is null || !trainers.ContainsKey(sight.Trainer))
             error("unknown-trainer", $"{at}/trainer", "Choose a trainer defined in this package.");
+        if (sight.StopAfterBadge is < 1 or > 8)
+            error("trainer-badge", at, "Choose a badge from 1 to 8.");
         if (sight.Range is < 1 or > 8)
             error("trainer-sight-range", $"{at}/range", "Use a line-of-sight range from 1 to 8 tiles.");
         if (!IsDialogue(sight.Defeat) || sight.Intro is { } intro && !IsDialogue(intro))
@@ -45,6 +47,9 @@ public static partial class NativeContentValidation
         return definitions;
     }
 
+    private static bool IsHealingBerry(ItemId item) =>
+        item is ItemId.OranBerry or ItemId.SitrusBerry && BerryItemCatalog.TryGet(item, out _);
+
     private static void ValidateMember(NativeTrainerMember? member, string at, Action<string, string, string> error)
     {
         if (member is null || member.Level is < 1 or > 100 || !SpeciesCatalog.TryGetMetadata(member.Species, out _))
@@ -54,7 +59,7 @@ public static partial class NativeContentValidation
         }
         if (member.Ability is { } ability && (ability == 0 || !SpeciesCatalog.Get((SpeciesId)member.Species).Abilities.Contains((int)ability)))
             error("trainer-ability", at, "Choose one of this species' abilities.");
-        if (member.HeldItem is { } item && (!Enum.IsDefined((ItemId)item) || !ItemCatalog.TryGet(item, out var held) ||
+        if (member.HeldItem is { } item && !IsHealingBerry((ItemId)item) && (!Enum.IsDefined((ItemId)item) || !ItemCatalog.TryGet(item, out var held) ||
             !held.OrdinaryTransferReviewed || held.Pocket is not ("POCKET_ITEMS" or "POCKET_BERRIES") ||
             (ItemId)item == ItemId.OrangeMail || SourceEntryRules.HasUnsupportedReactionItem((ItemId)item)))
             error("trainer-held-item", at, "Choose a supported holdable item.");

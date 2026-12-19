@@ -17,6 +17,7 @@ public sealed record WorldObject(string LocalId, string GraphicsId, ushort X, us
     public byte MovementRangeX { get; init; }
     public byte MovementRangeY { get; init; }
     public byte NormalTrainerSightRange { get; init; }
+    public string? SightDisabledFlag { get; init; }
     public string? AuthoredSightTrainer { get; init; }
     public int? BerryPlotId { get; init; }
 }

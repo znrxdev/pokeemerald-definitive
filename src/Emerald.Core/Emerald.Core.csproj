@@ -10,6 +10,7 @@
     <EmbeddedResource Include="../../data/generated/daily-trends-rules.json" Link="Data\daily-trends-rules.json" LogicalName="Emerald.Core.Data.daily-trends-rules.json" />
     <EmbeddedResource Include="../../data/generated/easy-chat-catalog.json" Link="Data\easy-chat-catalog.json" LogicalName="Emerald.Core.Data.easy-chat-catalog.json" />
     <EmbeddedResource Include="../../data/generated/evolution-rules.json" Link="Data\evolution-rules.json" LogicalName="Emerald.Core.Data.evolution-rules.json" />
+    <EmbeddedResource Include="../../data/generated/hoenn-dewford-species.json" Link="Data\hoenn-dewford-species.json" LogicalName="Emerald.Core.Data.hoenn-dewford-species.json" />
     <EmbeddedResource Include="../../data/generated/hoenn-route104-species.json" Link="Data\hoenn-route104-species.json" LogicalName="Emerald.Core.Data.hoenn-route104-species.json" />
     <EmbeddedResource Include="../../data/generated/items-metadata.json" Link="Data\items-metadata.json" LogicalName="Emerald.Core.Data.items-metadata.json" />
     <EmbeddedResource Include="../../data/generated/pokedex-catalog.json" Link="Data\pokedex-catalog.json" LogicalName="Emerald.Core.Data.pokedex-catalog.json" />

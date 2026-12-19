@@ -1,0 +1,275 @@
+{
+  "Schema": 1,
+  "Generation": 9,
+  "SourceRevision": "d1d730cc978c7bc8b537b7bb8657aeee17353b1a",
+  "LearnsetSource": "src/data/pokemon/level_up_learnsets/gen_9.h",
+  "SourceHashes": {
+    "src/data/pokemon/species_info/gen_3_families.h": "a1dab6c7469fc7913f3e94355436c7562c6a0a4677fbc7d75463c49ec53389a2",
+    "src/data/pokemon/level_up_learnsets/gen_9.h": "c589a8fbc87fe6f1dc641321d2559926f82e218666bdcb3293c1e49c040af23a",
+    "src/data/pokemon/species_info/gen_1_families.h": "0b31e52aae0ea7622970f1607145c42a9d269d7ff35127d27f3e9b5bbd9f0417"
+  },
+  "Species": [
+    {
+      "Id": 66,
+      "Identifier": "MACHOP",
+      "Symbol": "SPECIES_MACHOP",
+      "Name": "Machop",
+      "BaseStats": {
+        "Hp": 70,
+        "Attack": 80,
+        "Defense": 50,
+        "Speed": 35,
+        "SpecialAttack": 35,
+        "SpecialDefense": 35
+      },
+      "Types": [
+        "TYPE_FIGHTING"
+      ],
+      "TypeIds": [
+        2
+      ],
+      "GrowthRate": "GROWTH_MEDIUM_SLOW",
+      "Abilities": [
+        "ABILITY_GUTS",
+        "ABILITY_NO_GUARD",
+        "ABILITY_STEADFAST"
+      ],
+      "AbilityIds": [
+        62,
+        99,
+        80
+      ],
+      "CatchRate": 180,
+      "ExperienceYield": 61,
+      "GenderRatio": 63,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "Effort": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "LearnsetSymbol": "sMachopLevelUpLearnset",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 67,
+          "Symbol": "MOVE_LOW_KICK"
+        },
+        {
+          "Level": 1,
+          "Id": 43,
+          "Symbol": "MOVE_LEER"
+        },
+        {
+          "Level": 4,
+          "Id": 116,
+          "Symbol": "MOVE_FOCUS_ENERGY"
+        },
+        {
+          "Level": 8,
+          "Id": 279,
+          "Symbol": "MOVE_REVENGE"
+        },
+        {
+          "Level": 12,
+          "Id": 490,
+          "Symbol": "MOVE_LOW_SWEEP"
+        },
+        {
+          "Level": 16,
+          "Id": 282,
+          "Symbol": "MOVE_KNOCK_OFF"
+        },
+        {
+          "Level": 20,
+          "Id": 184,
+          "Symbol": "MOVE_SCARY_FACE"
+        },
+        {
+          "Level": 24,
+          "Id": 233,
+          "Symbol": "MOVE_VITAL_THROW"
+        },
+        {
+          "Level": 29,
+          "Id": 70,
+          "Symbol": "MOVE_STRENGTH"
+        },
+        {
+          "Level": 32,
+          "Id": 530,
+          "Symbol": "MOVE_DUAL_CHOP"
+        },
+        {
+          "Level": 36,
+          "Id": 339,
+          "Symbol": "MOVE_BULK_UP"
+        },
+        {
+          "Level": 40,
+          "Id": 69,
+          "Symbol": "MOVE_SEISMIC_TOSS"
+        },
+        {
+          "Level": 44,
+          "Id": 223,
+          "Symbol": "MOVE_DYNAMIC_PUNCH"
+        },
+        {
+          "Level": 48,
+          "Id": 238,
+          "Symbol": "MOVE_CROSS_CHOP"
+        },
+        {
+          "Level": 52,
+          "Id": 38,
+          "Symbol": "MOVE_DOUBLE_EDGE"
+        }
+      ],
+      "LevelEvolutions": [],
+      "SourcePath": "src/data/pokemon/species_info/gen_1_families.h",
+      "SourceSha256": "0b31e52aae0ea7622970f1607145c42a9d269d7ff35127d27f3e9b5bbd9f0417"
+    },
+    {
+      "Id": 296,
+      "Identifier": "MAKUHITA",
+      "Symbol": "SPECIES_MAKUHITA",
+      "Name": "Makuhita",
+      "BaseStats": {
+        "Hp": 72,
+        "Attack": 60,
+        "Defense": 30,
+        "Speed": 25,
+        "SpecialAttack": 20,
+        "SpecialDefense": 30
+      },
+      "Types": [
+        "TYPE_FIGHTING"
+      ],
+      "TypeIds": [
+        2
+      ],
+      "GrowthRate": "GROWTH_FLUCTUATING",
+      "Abilities": [
+        "ABILITY_THICK_FAT",
+        "ABILITY_GUTS",
+        "ABILITY_SHEER_FORCE"
+      ],
+      "AbilityIds": [
+        47,
+        62,
+        125
+      ],
+      "CatchRate": 180,
+      "ExperienceYield": 47,
+      "GenderRatio": 63,
+      "Friendship": 50,
+      "PerfectIVCount": 0,
+      "Effort": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "UnevolvedBonusLevel": 0,
+      "LearnsetSymbol": "sMakuhitaLevelUpLearnset",
+      "Moves": [
+        {
+          "Level": 1,
+          "Id": 33,
+          "Symbol": "MOVE_TACKLE"
+        },
+        {
+          "Level": 1,
+          "Id": 116,
+          "Symbol": "MOVE_FOCUS_ENERGY"
+        },
+        {
+          "Level": 4,
+          "Id": 28,
+          "Symbol": "MOVE_SAND_ATTACK"
+        },
+        {
+          "Level": 7,
+          "Id": 292,
+          "Symbol": "MOVE_ARM_THRUST"
+        },
+        {
+          "Level": 10,
+          "Id": 252,
+          "Symbol": "MOVE_FAKE_OUT"
+        },
+        {
+          "Level": 13,
+          "Id": 395,
+          "Symbol": "MOVE_FORCE_PALM"
+        },
+        {
+          "Level": 16,
+          "Id": 18,
+          "Symbol": "MOVE_WHIRLWIND"
+        },
+        {
+          "Level": 19,
+          "Id": 282,
+          "Symbol": "MOVE_KNOCK_OFF"
+        },
+        {
+          "Level": 22,
+          "Id": 339,
+          "Symbol": "MOVE_BULK_UP"
+        },
+        {
+          "Level": 25,
+          "Id": 187,
+          "Symbol": "MOVE_BELLY_DRUM"
+        },
+        {
+          "Level": 28,
+          "Id": 197,
+          "Symbol": "MOVE_DETECT"
+        },
+        {
+          "Level": 31,
+          "Id": 69,
+          "Symbol": "MOVE_SEISMIC_TOSS"
+        },
+        {
+          "Level": 34,
+          "Id": 264,
+          "Symbol": "MOVE_FOCUS_PUNCH"
+        },
+        {
+          "Level": 37,
+          "Id": 203,
+          "Symbol": "MOVE_ENDURE"
+        },
+        {
+          "Level": 40,
+          "Id": 370,
+          "Symbol": "MOVE_CLOSE_COMBAT"
+        },
+        {
+          "Level": 43,
+          "Id": 179,
+          "Symbol": "MOVE_REVERSAL"
+        },
+        {
+          "Level": 46,
+          "Id": 484,
+          "Symbol": "MOVE_HEAVY_SLAM"
+        }
+      ],
+      "LevelEvolutions": [],
+      "SourcePath": "src/data/pokemon/species_info/gen_3_families.h",
+      "SourceSha256": "a1dab6c7469fc7913f3e94355436c7562c6a0a4677fbc7d75463c49ec53389a2"
+    }
+  ]
+}

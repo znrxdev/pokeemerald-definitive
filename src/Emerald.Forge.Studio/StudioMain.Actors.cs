@@ -28,6 +28,7 @@ public sealed partial class StudioMain : Control
     private LineEdit _actorVisibilityFlag = null!;
     private CheckButton _actorHasTrainerSight = null!;
     private OptionButton _actorSightTrainer = null!;
+    private SpinBox _actorSightBadge = null!;
     private SpinBox _actorSightRange = null!;
     private TextEdit _actorSightIntro = null!, _actorSightDefeat = null!;
     private TextEdit _actorDialogue = null!;
@@ -93,6 +94,8 @@ public sealed partial class StudioMain : Control
         AddField(form, "Trainer definition", _actorSightTrainer);
         _actorSightRange = new SpinBox { MinValue = 1, MaxValue = 8, Step = 1 };
         AddField(form, "Sight range", _actorSightRange);
+        _actorSightBadge = new SpinBox { MinValue = 0, MaxValue = 8, Step = 1 };
+        AddField(form, "Stop challenges after badge (0 = never)", _actorSightBadge);
         _actorSightIntro = TrainerSightDialogue("Optional battle introduction");
         AddField(form, "Trainer intro", _actorSightIntro);
         _actorSightDefeat = TrainerSightDialogue("Defeat dialogue");
@@ -200,6 +203,7 @@ public sealed partial class StudioMain : Control
             if (trainer.Id == _editedActor?.TrainerSight?.Trainer) _actorSightTrainer.Select(index);
         }
         if (_actorSightTrainer.Selected < 0 && _actorSightTrainer.ItemCount > 0) _actorSightTrainer.Select(0);
+        _actorSightBadge.Value = _editedActor?.TrainerSight?.StopAfterBadge ?? 0;
         _actorSightRange.Value = _editedActor?.TrainerSight?.Range ?? 1;
         _actorSightIntro.Text = DisplayTrainerSightText(_editedActor?.TrainerSight?.Intro);
         _actorSightDefeat.Text = DisplayTrainerSightText(_editedActor?.TrainerSight?.Defeat);
@@ -248,6 +252,7 @@ public sealed partial class StudioMain : Control
     private void SetTrainerSightFieldsVisible(bool visible)
     {
         _actorSightTrainer.GetParent<Control>().Visible = visible;
+        _actorSightBadge.GetParent<Control>().Visible = visible;
         _actorSightRange.GetParent<Control>().Visible = visible;
         _actorSightIntro.GetParent<Control>().Visible = visible;
         _actorSightDefeat.GetParent<Control>().Visible = visible;
@@ -440,7 +445,8 @@ public sealed partial class StudioMain : Control
             string trainerId = _actorSightTrainer.GetItemMetadata(selected).AsString();
             trainerSight = new NativeTrainerSight(trainerId, (byte)_actorSightRange.Value,
                 ReadTrainerSightText(_actorSightDefeat, _editedActor?.TrainerSight?.Defeat) ?? "",
-                ReadTrainerSightText(_actorSightIntro, _editedActor?.TrainerSight?.Intro));
+                ReadTrainerSightText(_actorSightIntro, _editedActor?.TrainerSight?.Intro),
+                _actorSightBadge.Value == 0 ? null : (int)_actorSightBadge.Value);
         }
         NativePoint at = new((int)_actorX.Value, (int)_actorY.Value);
         var facing = (NativeFacing)_actorFacing.GetSelectedId();

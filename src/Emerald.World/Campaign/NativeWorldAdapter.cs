@@ -73,6 +73,9 @@ public static partial class NativeWorldAdapter
             if (trainer?.TrainerSight is { } sight)
             {
                 operations.Add(new(EventOpCode.FacePlayer, Target: trainer.Id));
+                int firstGuard = operations.Count;
+                if (sight.StopAfterBadge is int stop)
+                    operations.Add(new(EventOpCode.BranchIfFlagSet, $"FLAG_BADGE0{stop}_GET"));
                 int defeated = operations.Count;
                 operations.Add(new(EventOpCode.BranchIfFlagSet, TrainerDefeatFlag(project.Id, sight.Trainer)));
                 Lower([new TrainerBattleAction(sight.Trainer, sight.Defeat, sight.Intro)], operations, dialogues,
@@ -80,7 +83,8 @@ public static partial class NativeWorldAdapter
                 interaction = $"forge://{project.Id}/{map.Id}/{trainer.Event}";
                 operations.Add(new(EventOpCode.ReleaseAll));
                 operations.Add(new(EventOpCode.End));
-                operations[defeated] = operations[defeated] with { Target = Address(operations.Count) };
+                for (int guard = firstGuard; guard <= defeated; guard++)
+                    operations[guard] = operations[guard] with { Target = Address(operations.Count) };
             }
             Lower(actions, operations, dialogues, project.Id, key, interaction, packageFingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: maps);
             operations.Add(new(EventOpCode.ReleaseAll));
@@ -161,6 +165,7 @@ public static partial class NativeWorldAdapter
             MovementRangeX = checked((byte)(actor.Movement?.RangeX ?? 0)),
             MovementRangeY = checked((byte)(actor.Movement?.RangeY ?? 0)),
             NormalTrainerSightRange = actor.TrainerSight?.Range ?? 0,
+            SightDisabledFlag = actor.TrainerSight?.StopAfterBadge is int stop ? $"FLAG_BADGE0{stop}_GET" : null,
             AuthoredSightTrainer = actor.TrainerSight is { } sight ? AuthoredTrainerKey(project.Id, sight.Trainer) : null
         }).ToArray();
         var warps = map.Warps.Select(warp => new WorldWarp(warp.At.X, warp.At.Y, warp.Map,

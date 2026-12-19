@@ -308,10 +308,11 @@ public sealed record GiveItemAction(ushort Item, ushort Quantity, NativeAction[]
 }
 public sealed record HealPartyAction : NativeAction;
 
-public sealed record NativeLighting(int Radius, bool AllowFlash = true, int PixelsPerVictory = 0)
+public sealed record NativeLighting(int Radius, bool AllowFlash = true, int PixelsPerVictory = 0, int? ClearOnBadge = null)
 {
     [JsonIgnore]
-    public bool IsValid => Radius is >= 8 and <= 112 && PixelsPerVictory is >= 0 and <= 64;
+    public bool IsValid => Radius is >= 8 and <= 112 && PixelsPerVictory is >= 0 and <= 64 &&
+        ClearOnBadge is null or >= 1 and <= 8;
 }
 
 public sealed record NativeMap(string Id, string Name, int Width, int Height, string Tileset, NativePoint Spawn,

@@ -19,7 +19,7 @@ public static class EvolutionRules
     private sealed record Entry(ValidatedSpeciesMetadata Metadata, EffortValues Effort, int BonusLevel, Edge[] Evolutions);
 
     private static readonly IReadOnlyDictionary<SpeciesId, Entry> Entries =
-        Load(Resource).Concat(Load(Route104Resource)).ToDictionary();
+        Load(Resource).Concat(Load(Route104Resource)).Concat(Load("Emerald.Core.Data.hoenn-dewford-species.json")).ToDictionary();
 
     internal static bool TryGetMetadata(ushort species, out ValidatedSpeciesMetadata metadata)
     {

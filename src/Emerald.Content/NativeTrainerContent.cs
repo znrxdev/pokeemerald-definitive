@@ -7,4 +7,4 @@ public sealed record NativeTrainerDefinition(string Id, string Name, string Clas
 
 public sealed record NativeTrainerMember(ushort Species, byte Level, ushort[]? Moves = null, ushort? HeldItem = null, ushort? Ability = null);
 
-public sealed record NativeTrainerSight(string Trainer, byte Range, string Defeat, string? Intro = null);
+public sealed record NativeTrainerSight(string Trainer, byte Range, string Defeat, string? Intro = null, int? StopAfterBadge = null);

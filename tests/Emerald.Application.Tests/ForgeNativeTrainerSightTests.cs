@@ -277,6 +277,26 @@ public sealed class ForgeNativeTrainerSightTests
             issue.Code == code && issue.Location.Contains("/trainerSight", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public void BadgeEndsChallengesWithoutCreditingAnUnfoughtTrainer()
+    {
+        var project = CreateProject();
+        var actor = project.Maps[0].Actors[0];
+        project.Maps[0].Actors[0] = actor with { TrainerSight = actor.TrainerSight! with { StopAfterBadge = 2 } };
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
+        var session = new TraversalSession(content.Maps, Map, 4, 5, Facing.Up,
+            startup: new(0, ["FLAG_BADGE02_GET"], "test", []), eventContent: content.Events,
+            gameState: ApplicationGameState.Empty(1));
+        Wait(session, () => session.Snapshot.Y == 3 && session.Snapshot.Phase == "Idle", Facing.Up);
+        session.Tick(null);
+        Assert.True(session.Interact().Accepted);
+        Wait(session, () => session.Events!.Snapshot.Dialogue != null);
+        FinishMessage(session);
+        Wait(session, () => !session.Events!.IsActive);
+        Assert.DoesNotContain(session.WorldSnapshot.Flags, f => f.StartsWith("FLAG_FORGE_TRAINER_"));
+        Assert.DoesNotContain(session.Events!.Signals, signal => signal.Kind == "TrainerSight");
+    }
+
     private static NativeProject CreateProject()
     {
         const int size = 9;

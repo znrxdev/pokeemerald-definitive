@@ -16,7 +16,8 @@ internal static class AuthoredTrainerParty
             var pokemon = member.Pokemon;
             return new ValidatedTrainerMonMetadata(SpeciesCatalog.Get(pokemon.Species).Name, (ushort)pokemon.Species, pokemon.Level,
                 member.Moves.Select(move => MoveCatalog.Get((MoveId)move.MoveId).Name).ToArray(),
-                member.HeldItem is { } item ? ItemCatalog.Get((ushort)item).Name : null);
+                member.HeldItem is not { } item ? null :
+                    BerryItemCatalog.TryGet(item, out var berry) ? berry.Name : ItemCatalog.Get((ushort)item).Name);
         }).ToArray();
         return (new(symbol, trainer.Name, trainer.ClassName, "AI_FLAG_CHECK_BAD_MOVE", false, metadata), team);
     }

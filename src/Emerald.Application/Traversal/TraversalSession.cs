@@ -302,7 +302,8 @@ public sealed partial class TraversalSession : IEventWarpService
         get
         {
             var map = Catalogue.Find(_world.CurrentMap)!;
-            if (map.Lighting is not { } light || light.AllowFlash && _world.HasFlag(FlashFlag))
+            if (map.Lighting is not { } light || light.AllowFlash && _world.HasFlag(FlashFlag) ||
+                light.ClearOnBadge is int badge && _world.HasFlag($"FLAG_BADGE0{badge}_GET"))
                 return null;
             int radius = light.Radius + light.PixelsPerVictory * map.LightingTrainerFlags.Count(_world.HasFlag);
             return radius >= 144 ? null : radius;

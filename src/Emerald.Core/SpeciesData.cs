@@ -70,7 +70,22 @@ public static class SpeciesCatalog
     public static bool TryGetMetadata(ushort speciesId, out ValidatedSpeciesMetadata metadata)
         => Encounters.Value.Entries.TryGetValue(speciesId, out metadata!)
             || ValidatedMetadata.TryGetValue(speciesId, out metadata!)
-            || EvolutionRules.TryGetMetadata(speciesId, out metadata!);
+            || EvolutionRules.TryGetMetadata(speciesId, out metadata!)
+            || TryGetTrainerMetadata(speciesId, out metadata!);
+
+    private static bool TryGetTrainerMetadata(ushort id, out ValidatedSpeciesMetadata metadata)
+    {
+        // A catalogue row lacks acquisition and EXP facts. Use the reviewed campaign profile.
+        if (id == (ushort)SpeciesId.Meditite && CompleteSpeciesCatalog.TryGet(id, out var entry))
+        {
+            var facts = SourceSpeciesFacts.Entries[(SpeciesId)id];
+            metadata = entry with { CatchRate = facts.CatchRate, ExperienceYield = facts.ExperienceYield,
+                GenderRatio = facts.GenderRatio, Friendship = facts.Friendship, PerfectIVCount = facts.PerfectIVCount };
+            return true;
+        }
+        metadata = null!;
+        return false;
+    }
 
     public static SpeciesData Get(SpeciesId species)
     {

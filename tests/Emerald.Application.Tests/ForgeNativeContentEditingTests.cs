@@ -72,6 +72,26 @@ public sealed class ForgeNativeContentEditingTests
     }
 
     [Fact]
+    public void TrainerPartyUsesCampaignProfilesAndHealingBerryMetadata()
+    {
+        NativeProject project = Project();
+        NativeTrainerDefinition trainer = Assert.Single(project.Trainers!) with
+        {
+            Party = [
+                new(66, 16, [2, 490, 69, 339]),
+                new(307, 16, [93, 526, 197, 203]),
+                new(296, 19, [292, 233, 179, 339], (ushort)ItemId.SitrusBerry)
+            ]
+        };
+        Assert.Empty(NativeContentValidation.Validate(project with { Trainers = [trainer] },
+            image => NativeContentFiles.ReadImage(Fixture, image)));
+        var (_, party) = AuthoredTrainerParty.Build(trainer.Id, trainer);
+        var holder = Assert.IsType<PartyPokemon>(party.Slots[2]);
+        Assert.Equal(ItemId.SitrusBerry, holder.HeldItem);
+        Assert.Equal(47, SpeciesCatalog.Get(holder.Pokemon.Species).ExperienceYield);
+    }
+
+    [Fact]
     public void NativeValidatorRejectsNuggetAsAnUnsupportedTrainerHeldItem()
     {
         NativeProject project = Project();

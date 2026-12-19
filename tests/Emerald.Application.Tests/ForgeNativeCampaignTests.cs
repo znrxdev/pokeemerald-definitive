@@ -678,6 +678,21 @@ public sealed class ForgeNativeCampaignTests
     }
 
     [Fact]
+    public void BadgeClearsOnlyConfiguredDarkness()
+    {
+        var project = Project();
+        var map = project.Maps[0];
+        Assert.False(new NativeLighting(24, ClearOnBadge: 9).IsValid);
+        project.Maps[0] = map with { Lighting = new(24, false, 12, 2) };
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
+        TraversalSession WithBadge(string badge) => new(content.Maps, map.Id, 3, 5, Facing.Up,
+            startup: new(0, [badge], "test", []), eventContent: content.Events,
+            gameState: ApplicationGameState.Empty(1));
+        Assert.Equal(24, WithBadge("FLAG_BADGE01_GET").FieldLightRadius);
+        Assert.Null(WithBadge("FLAG_BADGE02_GET").FieldLightRadius);
+    }
+
+    [Fact]
     public void DarknessCountsEachLocalSightTrainerOnce()
     {
         var project = Project();
