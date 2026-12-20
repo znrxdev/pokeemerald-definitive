@@ -50,7 +50,35 @@ def steven_event(actor, say):
             dict(action="wait", ticks=8), mark("steven-left")]
 
 
-def add_cave(project, source, imported, report, ask, dialogue, texts):
+def attach_floor_drops(upper, lower, layout, behavior):
+    """Bind floor cells from verified geometry to existing, aligned landing cells."""
+    bounds = (upper["width"], upper["height"])
+    if bounds != (lower["width"], lower["height"]) or bounds != (layout["Width"], layout["Height"]):
+        raise ValueError("The source and destination floors do not share an aligned grid")
+    width, height = bounds
+    attributes = {tile["Id"]: tile["Behavior"] for tile in layout["Metatiles"]}
+    unchanged = upper["terrain"]
+    terrain = unchanged.copy()
+    drops = []
+    for cell in layout["Cells"]:
+        if cell["Collision"] or attributes[cell["MetatileId"]] != behavior:
+            continue
+        x, y = cell["X"], cell["Y"]
+        if not (0 <= x < width and 0 <= y < height):
+            raise ValueError("Floor cell outside the verified grid")
+        index = y * width + x
+        if unchanged[index] not in ("blocked", "walk") or lower["terrain"][index] not in ("walk", "encounterGround"):
+            raise ValueError(f"Unsafe floor drop at {x},{y}")
+        point = dict(x=x, y=y)
+        terrain[index] = "walk"
+        drops.append(dict(at=point, map=lower["id"], arrival=point, allowRunningCrossing=True))
+    if not drops:
+        raise ValueError("No fragile cells in the verified layout")
+    upper.update(terrain=terrain, floorDrops=drops)
+    return len(drops)
+
+
+def add_cave(project, source, imported, report, ask, dialogue, texts, *, fragile_floor=False):
     def say(key):
         return dialogue(texts[key])
 
@@ -93,3 +121,10 @@ def add_cave(project, source, imported, report, ask, dialogue, texts):
                 raise ValueError("Unknown cave actor: " + script)
             field["actors"].append(actor)
             field["events"].append(dict(id=identity, actions=actions))
+
+    if fragile_floor:
+        upper = maps["MAP_GRANITE_CAVE_B1F"]
+        lower = maps["MAP_GRANITE_CAVE_B2F"]
+        # The caller verifies the source and imported layout hashes before composing.
+        layout = read(imported / "catalogue/Imported/GraniteCave_B1F/map.json")
+        print("Verified fragile floor links:", attach_floor_drops(upper, lower, layout, behavior=210))

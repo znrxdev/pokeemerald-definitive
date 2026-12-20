@@ -25,6 +25,14 @@ public partial class TraversalHost
                 await ProveOldale(phase);
                 return;
             }
+            if (phase is "granite-floor" or "granite-floor-reload")
+            {
+                await ProveGraniteFloor(reload: phase == "granite-floor-reload");
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase == "fishing-local")
             {
                 await ProveFishingLocal();

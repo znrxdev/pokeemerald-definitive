@@ -2,7 +2,7 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from coast_gym import roster
-from coast_cave import steven_event
+from coast_cave import attach_floor_drops, steven_event
 from stage_coast import dialogue, steps, travel
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -65,3 +65,25 @@ class IslandEventTests(unittest.TestCase):
         gift = next(op for op in actions if op["action"] == "giveItem")
         self.assertEqual("end", gift["ifFull"][-1]["action"])
         self.assertEqual("steven-left", actions[-1]["flag"])
+
+class FragileFloorTests(unittest.TestCase):
+    def test_binds_verified_floor_without_opening_foreign_or_blocked_cells(self):
+        upper = dict(width=3, height=1, terrain=["blocked", "blocked", "blocked"])
+        lower = dict(id="MAP_LOWER", width=3, height=1, terrain=["walk", "blocked", "walk"])
+        layout = dict(Width=3, Height=1, Metatiles=[dict(Id=1, Behavior=210), dict(Id=2, Behavior=208)],
+                      Cells=[dict(X=x, Y=0, Collision=collision, MetatileId=tile)
+                             for x, (tile, collision) in enumerate([(1, 0), (2, 0), (1, 1)])])
+        self.assertEqual(1, attach_floor_drops(upper, lower, layout, 210))
+        self.assertEqual(["walk", "blocked", "blocked"], upper["terrain"])
+        self.assertEqual([dict(at=dict(x=0, y=0), map="MAP_LOWER", arrival=dict(x=0, y=0),
+                               allowRunningCrossing=True)], upper["floorDrops"])
+
+    def test_rejects_unsafe_landing_without_partial_mutation(self):
+        upper = dict(width=2, height=1, terrain=["blocked", "blocked"])
+        lower = dict(id="MAP_LOWER", width=2, height=1, terrain=["walk", "blocked"])
+        layout = dict(Width=2, Height=1, Metatiles=[dict(Id=1, Behavior=210)],
+                      Cells=[dict(X=x, Y=0, Collision=0, MetatileId=1) for x in range(2)])
+        with self.assertRaisesRegex(ValueError, "Unsafe floor drop"):
+            attach_floor_drops(upper, lower, layout, 210)
+        self.assertEqual(["blocked", "blocked"], upper["terrain"])
+        self.assertNotIn("floorDrops", upper)

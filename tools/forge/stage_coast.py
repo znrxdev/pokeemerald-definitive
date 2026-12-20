@@ -200,7 +200,9 @@ def overlay(package, manifest, output):
     write(installed.parent / "campaign-packages.json", campaign)
 
 
-def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False, boat=False, fishing_zip=None):
+def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False, boat=False, fishing_zip=None, fragile_floor=False):
+    if fragile_floor and not cave:
+        raise ValueError("--fragile-floor requires --cave")
     check_paths(source, output)
     check_paths(imported, output)
     report = read(imported / "report.json")
@@ -239,7 +241,7 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
     compose(project, source, texts, boat=boat)
     add_center(project, imported, report, ask, dialogue)
     if cave:
-        add_cave(project, source, imported, report, ask, dialogue, texts)
+        add_cave(project, source, imported, report, ask, dialogue, texts, fragile_floor=fragile_floor)
     if gym:
         add_gym(project, source, imported, report, ask, dialogue, texts, level_moves=level_moves)
     if fishing_zip:
@@ -264,9 +266,11 @@ if __name__ == "__main__":
     parser.add_argument("--silent-town", action="store_true", help="Record the missing town track separately")
     parser.add_argument("--boat", action="store_true", help="Show the installed boat sheet during travel")
     parser.add_argument("--cave", action="store_true", help="Attach Granite Cave and Steven's room")
+    parser.add_argument("--fragile-floor", action="store_true", help="Bind verified fragile floor cells using Forge traversal")
     parser.add_argument("--gym", action="store_true", help="Attach Dewford Gym")
     parser.add_argument("--level-moves", action="store_true", help="Use supported level moves when the original moves or weight data are unavailable")
     parser.add_argument("--fishing-zip", type=Path, help="Private source archive with the wild encounter tables")
     args = parser.parse_args()
     build(args.source.resolve(), args.imported.resolve(), args.output.resolve(), build_tools(), args.manifest.resolve(),
-          silent_town=args.silent_town, cave=args.cave, gym=args.gym, level_moves=args.level_moves, boat=args.boat, fishing_zip=args.fishing_zip)
+          silent_town=args.silent_town, cave=args.cave, gym=args.gym, level_moves=args.level_moves, boat=args.boat, fishing_zip=args.fishing_zip,
+          fragile_floor=args.fragile_floor)
