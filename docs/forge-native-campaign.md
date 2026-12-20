@@ -211,3 +211,8 @@ La [entrada mínima de regresión](../tests/fixtures/forge/survey-garden/native-
 ### Curación en un mostrador
 
 `healParty` restaura al equipo. Si incluye `nurse`, el ID tiene que corresponder a un actor enfermera del mismo mapa. El motor ancla el monitor y las Poké Balls al mostrador y espera la secuencia y la fanfarria antes de restaurar al equipo. Mantén la confirmación y su rama de cancelación fuera de la acción para controlar cuándo empieza el servicio. Studio ofrece la enfermera en **Healing animation**. CLI conserva `nurse` al editar y empaquetar el evento.
+
+
+### Edición de la frase de moda
+
+`editTrend` abre Easy Chat para dos palabras usando la tendencia guardada. El campo `resultVariable` recibe 0 al cancelar, 1 al adoptar la propuesta como tendencia principal o 2 cuando no alcanza el primer puesto. Una propuesta nueva usa la clasificación y RNG del estado diario. `{DEWFORD_TREND}` en un diálogo nativo muestra la tendencia principal. El editor de eventos de Studio permite seleccionar la acción y escribir la variable de resultado. CLI la conserva al guardar y generar el paquete.

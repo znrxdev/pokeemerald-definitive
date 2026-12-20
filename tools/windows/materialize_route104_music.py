@@ -1,4 +1,4 @@
-"""Render two historical map tracks from the local project history into campaign-music."""
+"""Render historical campaign tracks from the local project history into campaign-music."""
 
 import argparse
 from array import array
@@ -23,7 +23,7 @@ RENDERER_HASHES = {
     "core/mp2k/mp2k.h": "ec1a7fb759e791d319f4f6e7e8608a6c094d8936f93f2fab9797e02f5a731e7a",
     "core/gba_export.h": "22c8938ee70c02143982cff71acc50eaab2a3eecd0d77d24da4c8c62f9c1d113",
 }
-SONGS = (("route104", 10), ("petalburg_woods", 9))
+SONGS = (("route104", 10), ("petalburg_woods", 9), ("dewford", 10), ("sailing", 9), ("encounter_aqua", 10))
 MIDIS = "sound/songs/midi"
 BANKS = "sound/voicegroups"
 ASSEMBLY = ("asm/macros/bit_width.inc", "asm/macros/m4a.inc", "asm/macros/music_voice.inc",

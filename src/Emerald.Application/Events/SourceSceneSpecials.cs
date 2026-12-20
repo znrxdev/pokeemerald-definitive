@@ -172,7 +172,7 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
             return ExecuteTelevision(special);
         if (IsDewfordTrendSpecial(special))
             return ExecuteDewfordTrend(special);
-        if (special is "ScriptMultichoiceYesNoInfo002" or "ShowEasyChatScreen" or "ShowEasyChatProfile")
+        if (special is "ScriptMultichoiceYesNoInfo002" or "ShowEasyChatScreen" or "ShowEasyChatProfile" or "EditDewfordTrend")
             return ExecuteEasyChat(execution, special);
         if(special is "BufferSurfMember002" or "BindSurfMember002" or "UseSurf002")return ExecuteSurf(execution,special);
         if(IsBerryPlotSpecial(special)) return ExecuteBerryPlot(execution,special,argument);

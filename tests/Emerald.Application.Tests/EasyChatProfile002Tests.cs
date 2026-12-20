@@ -37,6 +37,24 @@ public sealed class EasyChatProfile002Tests
     }
 
     [Fact]
+    public void TrendEditorRequiresTwoWordsAndCancellationDoesNotPublish()
+    {
+        var editor = new EasyChatPhraseEditor("trend", EasyChatPurpose.DewfordTrend, [5120, 6656],
+            new(new HashSet<int>()));
+        Settle(editor);
+        Press(editor, Confirm);
+        Press(editor, Left);
+        Press(editor, Down);
+        Press(editor, Confirm);
+        Press(editor, Cancel);
+        Press(editor, Start);
+        Assert.Equal(EasyChatPage.ExitPrompt, editor.Snapshot.Page);
+        Press(editor, Up);
+        Press(editor, Confirm);
+        Assert.Equal(0, editor.Result);
+    }
+
+    [Fact]
     public void SourcePhraseDefaultsGlyphsAndSpacingAreLiteral()
     {
         var editor = Editor();

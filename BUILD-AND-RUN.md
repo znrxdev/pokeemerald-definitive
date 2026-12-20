@@ -148,9 +148,9 @@ Reconstruye el paquete y reinicia el juego para ensayar una edición. `map playt
 
 La distribución local recupera las hojas de campo que necesita ese paquete con `python -B -m tools.windows.materialize_route104_actors <salida>/campaign-actors`. Requiere Pillow y la revisión histórica del repositorio.
 
-#### Música local de Ruta 104
+#### Música local de la campaña costera
 
-`campaign-music` va junto al ejecutable del juego. Contiene los WAV de `MUS_ROUTE104` y `MUS_PETALBURG_WOODS`, un catálogo con sus bucles en muestras y la procedencia de las secuencias y los bancos de instrumentos originales. Ambos interiores usan `MUS_PETALBURG` del catálogo de campaña. Regenerar los WAV requiere Python, las fuentes históricas, el renderizador fijado y un `ucrt64/bin` de MinGW-w64 con `gcc`, `g++`, `as`, `objdump` y `objcopy`. El parámetro `--toolchain` apunta a los ejecutables directamente. La distribución utiliza los WAV ya materializados desde la carpeta junto al ejecutable. [Revisión de gba-audio-tools](https://github.com/mudassarzahid/gba-audio-tools/tree/f58aa998d5b65bb7034333b623ce6c50bb1927da)
+`campaign-music` va junto al ejecutable del juego. Contiene los WAV de `MUS_ROUTE104`, `MUS_PETALBURG_WOODS`, `MUS_DEWFORD`, `MUS_SAILING` y `MUS_ENCOUNTER_AQUA`, un catálogo con sus bucles en muestras y la procedencia de las secuencias y los bancos de instrumentos originales. Los interiores de Ruta 104 usan `MUS_PETALBURG` del catálogo de campaña. El pueblo y el Salón de Azuliza usan `MUS_DEWFORD`. Los eventos de transporte y del encuentro de Aqua seleccionan su pista y la restauran al terminar. Regenerar los WAV requiere Python, las fuentes históricas, el renderizador fijado y un `ucrt64/bin` de MinGW-w64 con `gcc`, `g++`, `as`, `objdump` y `objcopy`. El parámetro `--toolchain` apunta a los ejecutables directamente. La distribución utiliza los WAV ya materializados desde la carpeta junto al ejecutable. [Revisión de gba-audio-tools](https://github.com/mudassarzahid/gba-audio-tools/tree/f58aa998d5b65bb7034333b623ce6c50bb1927da)
 
 ```powershell
 $renderer = 'C:/ruta/gba-audio-tools'

@@ -12,6 +12,26 @@ public sealed class DailyCalendar002Tests
 {
     private static CampaignDailyState Tied()=>CampaignDailyState.Restore(42,3,
         Enumerable.Range(0,5).Select(i=>new DewfordTrendState(30,30,false,(ushort)i,5120,6656)).ToArray());
+    [Fact]
+    public void FirstTrendProposalPreservesRankAndDuplicateDoesNotConsumeRandom()
+    {
+        var daily = Tied();
+        var rng = new Sfc32Random(8);
+        var before = rng;
+        var proposed = daily.ProposeTrend(5121, 6656, true, ref rng);
+        Assert.True(proposed.Accepted);
+        Assert.Equal((ushort)5121, proposed.State.Trends[0].FirstWord);
+        Assert.Equal(daily.Trends[0].Trendiness, proposed.State.Trends[0].Trendiness);
+        Assert.Equal(before, rng);
+        var duplicate = proposed.State.ProposeTrend(5121, 6656, false, ref rng);
+        Assert.False(duplicate.Accepted);
+        Assert.Equal(proposed.State.Trends, duplicate.State.Trends);
+        Assert.Equal(before, rng);
+        var later = proposed.State.ProposeTrend(5122, 6656, false, ref rng);
+        Assert.Contains(later.State.Trends, trend => trend.FirstWord == 5122);
+        Assert.NotEqual(before, rng);
+    }
+
     internal static TraversalSession New(Func<long> seconds,uint seed=0)
     {
         var data=LegalNewGameTests.Content();

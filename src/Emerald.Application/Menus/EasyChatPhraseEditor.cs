@@ -2,7 +2,7 @@ using Emerald.Core;
 
 namespace Emerald.Application;
 
-public enum EasyChatPurpose { Profile, Mail, Questionnaire }
+public enum EasyChatPurpose { Profile, Mail, Questionnaire, DewfordTrend }
 public enum EasyChatPage { Phrase, Footer, Keyboard, Words, ExitPrompt, DeleteAllPrompt, ConfirmPrompt }
 public enum EasyChatMotion
 {
@@ -48,11 +48,12 @@ internal sealed class EasyChatPhraseEditor
         Purpose = purpose;
         _phraseRows = purpose switch
         {
+            EasyChatPurpose.DewfordTrend => 1,
             EasyChatPurpose.Profile or EasyChatPurpose.Questionnaire => 2,
             EasyChatPurpose.Mail => 5,
             _ => throw new ArgumentOutOfRangeException(nameof(purpose))
         };
-        if (initial.Count != (_phraseRows == 2 ? 4 : 9)) throw new ArgumentException("Unexpected source phrase length.", nameof(initial));
+        if (initial.Count != (_phraseRows == 5 ? 9 : _phraseRows * 2)) throw new ArgumentException("Unexpected source phrase length.", nameof(initial));
         _initial = initial.ToArray();
         _draft = initial.ToArray();
         _catalog = catalog ?? EasyChatCatalog.Original;
@@ -140,6 +141,8 @@ internal sealed class EasyChatPhraseEditor
             case CampaignMenuCommand.Confirm:
                 bool publish = Purpose == EasyChatPurpose.Questionnaire ||
                     _draft.Any(word => word != EasyChatCatalog.EmptyWord) && !_draft.SequenceEqual(_initial);
+                if (Purpose == EasyChatPurpose.DewfordTrend)
+                    publish = _draft.All(word => word != EasyChatCatalog.EmptyWord) && !_draft.SequenceEqual(_initial);
                 OpenPrompt(publish ? EasyChatPage.ConfirmPrompt : EasyChatPage.ExitPrompt, publish);
                 return true;
             case CampaignMenuCommand.Up:

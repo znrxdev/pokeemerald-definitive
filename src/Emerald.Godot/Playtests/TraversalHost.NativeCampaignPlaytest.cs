@@ -49,6 +49,23 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
+            if (phase is "dewford-music" or "aqua-music")
+            {
+                if (phase == "dewford-music") await ProveCoastalMusic();
+                else await ProveAquaMusic();
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
+            if (phase is "dewford-trend" or "dewford-trend-reload")
+            {
+                await ProveDewfordTrend(phase == "dewford-trend-reload");
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase == "dewford-hall")
             {
                 await ProveDewfordHall();

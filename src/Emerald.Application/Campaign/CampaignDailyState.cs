@@ -29,6 +29,13 @@ public sealed class CampaignDailyState
         random=pending;
         return(owner,lottery);
     }
+    internal (CampaignDailyState State, bool Accepted) ProposeTrend(ushort first, ushort second,
+        bool firstSubmission, ref Sfc32Random random)
+    {
+        var result = DewfordTrendRules.Propose(Trends, first, second, firstSubmission, ref random);
+        return (new CampaignDailyState(DailySeed, WeatherCycle, result.Trends), result.Accepted);
+    }
+
     internal CampaignDailyState Advance(ushort days,ref Sfc32Random random)
     {
         if(days==0)return this;

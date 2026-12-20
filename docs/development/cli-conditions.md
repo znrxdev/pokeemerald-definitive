@@ -87,6 +87,7 @@ Todas las filas admiten JSON directo. La validación compartida controla el docu
 | ifFlag, ifVariable, ifTrainerDefeated, setFlag, setVariable | Sí | Events | map put-event | Se conservan los formatos anteriores |
 | giveItem, removeItem | Sí | Events | map put-event | Cantidad positiva. La rama de insuficiencia termina el evento |
 | healParty | Sí | Events | map put-event | La enfermera opcional activa la presentación del mostrador antes de restaurar el equipo |
+| editTrend | Sí | Events | map put-event | Editor de dos palabras. La variable devuelve 0 al cancelar, 1 si la frase lidera y 2 si no lidera. |
 | story.activation | Sí | Events → Activation | map put-event | Fase warp o frame, variable declarada y valor. Se rechazan activaciones en conflicto |
 | campaignMessage, nicknamePokemon, hasReceivedPokemon | Sí | Events | map put-event | Recibo local o proyecto:recibo. La recuperación de partidas antiguas exige un único miembro propio válido |
 | fanfare, waitFanfare | Sí | Events | map put-event, catalog contracts | Pista registrada y espera en el servicio compartido |

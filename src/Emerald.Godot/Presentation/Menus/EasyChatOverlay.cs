@@ -81,7 +81,12 @@ public partial class EasyChatOverlay : Control
         }
         else
         {
-            string title = view.Purpose == EasyChatPurpose.Questionnaire ? QuestionnaireRules.Text("Questionnaire") : "PROFILE";
+            string title = view.Purpose switch
+            {
+                EasyChatPurpose.Questionnaire => QuestionnaireRules.Text("Questionnaire"),
+                EasyChatPurpose.DewfordTrend => "TRENDY PHRASE",
+                _ => "PROFILE"
+            };
             _art.Text(this, title, (240 - _art.Measure(title)) / 2, 1, "normal", TitleInk, TitleShadow);
             DrawFrame(new(2,3,26,6), "frame-orange");
         }
@@ -261,6 +266,14 @@ public partial class EasyChatOverlay : Control
                 EasyChatPage.DeleteAllPrompt => (first,second),
                 EasyChatPage.ConfirmPrompt => (QuestionnaireRules.Text("TheAnswer"), QuestionnaireRules.Text("IsAsShownOkay")),
                 _ => (QuestionnaireRules.Text("CombineFourWordsOrPhrases"), QuestionnaireRules.Text("AndFillOutTheQuestionnaire"))
+            };
+        if (view.Purpose == EasyChatPurpose.DewfordTrend)
+            (first, second) = view.Page switch
+            {
+                EasyChatPage.ConfirmPrompt => ("Submit this phrase?", ""),
+                EasyChatPage.ExitPrompt => ("Quit editing the trend?", ""),
+                EasyChatPage.DeleteAllPrompt => (first, second),
+                _ => ("Choose two words", "for a new trend.")
             };
         Text(first, 24, 121);
         Text(second, 24, 137);

@@ -18,7 +18,7 @@ public sealed partial class StudioMain
     {
         GivePokemon, NicknamePokemon, ChoosePokemon, WildBattle, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp, UnlockPokedex, Fanfare, WaitFanfare
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp, UnlockPokedex, Fanfare, WaitFanfare, EditTrend
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -379,6 +379,7 @@ public sealed partial class StudioMain
             EventActionKind.UnlockPokedex => new UnlockPokedexAction(),
             EventActionKind.Fanfare => new FanfareAction("MUS_OBTAIN_ITEM"),
             EventActionKind.WaitFanfare => new WaitFanfareAction(),
+            EventActionKind.EditTrend => new EditTrendAction("trend-result"),
             EventActionKind.EndEvent => new EndEventAction(),
             EventActionKind.SetFlag => new SetFlagAction(""),
             EventActionKind.CheckFlag => new IfFlagAction("", true, []),
@@ -713,6 +714,11 @@ public sealed partial class StudioMain
             case UnlockPokedexAction:
                 _eventProperties.AddChild(TextLabel(Tr("Enable the Pokédex and keep seen and caught records."), 13, StudioTheme.Muted));
                 break;
+            case EditTrendAction trend:
+                EventText("Result variable", trend.ResultVariable, value =>
+                    UpdateEventAction<EditTrendAction>(index, action => action with { ResultVariable = value }));
+                _eventProperties.AddChild(TextLabel(Tr("0 cancelled · 1 accepted · 2 not the leading trend"), 13, StudioTheme.Muted));
+                break;
             case HealPartyAction heal:
                 var nurses = new OptionButton { Name = "HealingNurse" };
                 var nurseIds = ActiveMap!.Actors.Where(actor => actor.CampaignGraphics == "OBJ_EVENT_GFX_NURSE" &&
@@ -938,6 +944,7 @@ public sealed partial class StudioMain
         EventActionKind.SceneMusic => Tr("Scene music"),
         EventActionKind.Fanfare => Tr("Play fanfare"),
         EventActionKind.WaitFanfare => Tr("Wait for fanfare"),
+        EventActionKind.EditTrend => Tr("Edit trendy phrase"),
         EventActionKind.UnlockPokedex => Tr("Unlock Pokédex"),
         EventActionKind.EndEvent => Tr("End event"),
         EventActionKind.SetFlag => Tr("Set flag"),
@@ -1021,6 +1028,7 @@ public sealed partial class StudioMain
         NicknamePokemonAction naming => Tr("Nickname gift · {0}").FormatWith(naming.Receipt),
         GiveItemAction give => Tr("Give · {0} × {1}").FormatWith(ItemName(give.Item), give.Quantity),
         HealPartyAction => EventActionName(EventActionKind.HealParty),
+        EditTrendAction => EventActionName(EventActionKind.EditTrend),
         AwardBadgeAction badge => Tr("Award {0} · {1}").FormatWith(BadgeNames.ElementAtOrDefault(badge.Badge - 1) ?? "?", badge.Trainer),
         _ => Tr("Unsupported action (read-only)")
     };

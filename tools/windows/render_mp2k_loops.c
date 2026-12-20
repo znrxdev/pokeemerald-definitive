@@ -43,13 +43,13 @@ int main(int argc, char **argv)
     if (argc != 5) return 1;
     int song = atoi(argv[2]);
     int tracks = atoi(argv[3]);
-    if (song < 0 || song > 1 || tracks < 1 || tracks > MP2K_MAX_TRACKS) return 1;
+    if (song < 0 || tracks < 1 || tracks > MP2K_MAX_TRACKS) return 1;
 
     FILE *in = fopen(argv[1], "rb");
     if (!in) return 2;
     if (fseek(in, 0, SEEK_END) != 0) return 2;
     long size = ftell(in);
-    if (size < 16) return 2;
+    if (size < 16 || (unsigned long)song >= (unsigned long)size / 4) return 2;
     unsigned char *source = malloc((size_t)size);
     if (!source) return 2;
     rewind(in);

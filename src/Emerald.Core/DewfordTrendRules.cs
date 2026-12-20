@@ -116,6 +116,48 @@ public static class DewfordTrendRules
         return Array.AsReadOnly(rows);
     }
 
+    public static (IReadOnlyList<DewfordTrendState> Trends, bool Accepted) Propose(
+        IReadOnlyList<DewfordTrendState> previous, ushort first, ushort second,
+        bool firstSubmission, ref Sfc32Random random)
+    {
+        Validate(previous);
+        if (!EasyChatCatalog.Original.Words.ContainsKey(first) || !EasyChatCatalog.Original.Words.ContainsKey(second))
+            throw new ArgumentException("A trend requires two valid words.");
+        if (previous.Any(row => row.FirstWord == first && row.SecondWord == second))
+            return (previous, false);
+
+        var rows = previous.ToArray();
+        if (firstSubmission)
+        {
+            rows[0] = rows[0] with { FirstWord = first, SecondWord = second };
+            return (Array.AsReadOnly(rows), true);
+        }
+
+        int maximum = random.Next16() % 98;
+        if (maximum > 50)
+        {
+            maximum = random.Next16() % 98;
+            if (maximum > 80) maximum = random.Next16() % 98;
+        }
+        var proposal = new DewfordTrendState((byte)(random.Next16() % (maximum + 1) + 30),
+            (byte)(maximum + 30), true, random.Next16(), first, second);
+        int index = 0;
+        while (index < rows.Length)
+        {
+            var candidate = rows[index];
+            bool ahead = proposal.Trendiness != candidate.Trendiness
+                ? proposal.Trendiness > candidate.Trendiness
+                : proposal.Maximum != candidate.Maximum
+                    ? proposal.Maximum > candidate.Maximum : (random.Next16() & 1) != 0;
+            if (ahead) break;
+            index++;
+        }
+        index = Math.Min(index, rows.Length - 1);
+        Array.Copy(rows, index, rows, index + 1, rows.Length - index - 1);
+        rows[index] = proposal;
+        return (Array.AsReadOnly(rows), index == 0);
+    }
+
     private static void Sort(DewfordTrendState[] rows,ref Sfc32Random random)
     {
         for (int left = 0; left < rows.Length; left++)

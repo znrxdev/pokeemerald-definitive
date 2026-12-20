@@ -221,6 +221,13 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
                        .Replace("{PLAYER}", world.PlayerName, StringComparison.Ordinal);
         if (game is not null && authored && text.Contains("{CUT_USER}", StringComparison.Ordinal))
             text = text.Replace("{CUT_USER}", SelectedCutUser ?? AuthoredPartyEvents.FindUser(game, Emerald.Content.FieldMove.Cut) ?? "A Pokémon");
+        if (authored && text.Contains("{DEWFORD_TREND}", StringComparison.Ordinal))
+        {
+            var trend = game?.DailyState?.Trends[0] ??
+                throw new InvalidOperationException("The campaign has no saved trend record.");
+            text = text.Replace("{DEWFORD_TREND}", EasyChatDisplayText.Word(trend.FirstWord) + " " +
+                EasyChatDisplayText.Word(trend.SecondWord), StringComparison.Ordinal);
+        }
         LastText = text;
         _pages = content.SceneServicesEnabled
             ? SourcePages(text)

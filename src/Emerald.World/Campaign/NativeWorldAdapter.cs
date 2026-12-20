@@ -461,6 +461,9 @@ public static partial class NativeWorldAdapter
                 case WaitFanfareAction:
                     operations.Add(new(EventOpCode.WaitFanfare));
                     break;
+                case EditTrendAction trend:
+                    operations.Add(new(EventOpCode.Special, "EditDewfordTrend", Argument2: Variable(trend.ResultVariable)));
+                    break;
                 case HealPartyAction heal:
                     if (heal.Nurse is { } nurse)
                     {

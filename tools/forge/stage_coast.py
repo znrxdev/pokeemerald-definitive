@@ -114,7 +114,7 @@ def dock(name, x, y, facing, actions):
     return dict(action="warp", map=name, position=dict(x=x, y=y), facing=facing, arrival=actions)
 
 
-def compose(project, source, texts, *, boat=False):
+def compose(project, source, texts, *, boat=False, music=False):
     maps = {m["id"]: m for m in project["maps"]}
     route, house, town = maps[ROUTE], maps[HOUSE], maps[TOWN]
     route["connections"].append(dict(direction="down", map="MAP_ROUTE105", offset=0))
@@ -154,9 +154,11 @@ def compose(project, source, texts, *, boat=False):
     if onward[-1]["position"] != dict(x=left+12, y=top+8) or home[-1]["position"] != dict(x=12-left, y=54-top):
         raise ValueError("Sailing path missed a pier")
     call = [*say("DadPokenavCall"), *say("RegisteredDadInPokenav"), close, mark("norman-call")]
-    sailing = [show(False), dict(action="cameraMove", position=dict(x=12, y=54), durationTicks=32),
+    sailing_music = [dict(action="sceneMusic", track="MUS_SAILING")] if music else []
+    restore_music = [dict(action="sceneMusic")] if music else []
+    sailing = [show(False), *sailing_music, dict(action="cameraMove", position=dict(x=12, y=54), durationTicks=32),
                *outward, flag("norman-call", [], call), *onward,
-               dock(TOWN, 11, 9, "right", [show(True), mark("coastal-passage"), *say("LandedInDewfordDeliverLetter")])]
+               dock(TOWN, 11, 9, "right", [show(True), *restore_music, mark("coastal-passage"), *say("LandedInDewfordDeliverLetter")])]
     depart = [*say("SetSailForDewford"), close, dock(ROUTE, 13, 51, "down", sailing)]
     decline = say("DeclineDeliverySail")
     intro = [mark("briney-intro"), *say("WaitUpPeeko"), *ask(say("ItsYouLetsSailToDewford"), depart, decline)]
@@ -169,9 +171,9 @@ def compose(project, source, texts, *, boat=False):
              dict(type="flag", flag="coastal-passage")]),
              then=[flag("briney-intro", repeat, intro)], otherwise=visit["actions"])]
     events["briney-house-peeko-talk"]["actions"] = say("Peeko")
-    back = [*say("PetalburgWereSettingSail2"), close, show(False),
+    back = [*say("PetalburgWereSettingSail2"), close, show(False), *sailing_music,
             dict(action="cameraMove", position=dict(x=12, y=8), durationTicks=16),
-            *home, dock(HOUSE, 5, 4, "up", [show(True)])]
+            *home, dock(HOUSE, 5, 4, "up", [show(True), *restore_music])]
     talk = ask(say("SetSailBackToPetalburg"), back, say("GoDeliverIllBeWaiting"))
     rod = [dict(action="giveItem", item=709, quantity=1, ifFull=[dict(action="say", text="Your Bag is full.")]),
            dict(action="if", condition=dict(type="itemCount", item=709, operator="greaterThanOrEqual", value=1),
@@ -180,11 +182,23 @@ def compose(project, source, texts, *, boat=False):
                  say("GreatHaulInSomeBigOnes"), say("FishingAdvice")),
                  ask(say("GettingItchToFish"), rod, say("ThatsTooBadThen")))]
     actors = read(source / "data/maps/DewfordTown/map.json")["object_events"]
-    for key, actions in (("Briney", talk), ("Woman", say("TinyIslandCommunity")), ("OldRodFisherman", fish)):
+    trend = [dict(action="say", text="Today's trend is:\n{DEWFORD_TREND}"),
+             *ask([dict(action="say", text="Suggest a new phrase?")],
+                  [dict(action="closeDialogue"), dict(action="editTrend", resultVariable="trend-result"),
+                   dict(action="ifVariable", variable="trend-result", value=1,
+                        then=[dict(action="say", text="The new trend is now:\n{DEWFORD_TREND}")],
+                        otherwise=[dict(action="ifVariable", variable="trend-result", value=2,
+                                        then=[dict(action="say", text="That phrase didn't take the lead.")],
+                                        otherwise=[dict(action="say", text="Come back with another idea!")] )])],
+                  [])]
+    for key, actions in (("Briney", talk), ("Woman", say("TinyIslandCommunity")), ("OldRodFisherman", fish),
+                         ("TrendyPhraseBoy", trend)):
         actor = next(a for a in actors if a["script"] == "DewfordTown_EventScript_" + key)
         identity = "dewford-" + key.lower()
         town["actors"].append(dict(id=identity, at=dict(x=actor["x"], y=actor["y"]),
             facing="left", tile=None, event=identity, campaignGraphics=actor["graphics_id"]))
+        if key == "TrendyPhraseBoy":
+            town["actors"][-1]["movement"] = dict(kind="lookAround")
         town["events"].append(dict(id=identity, actions=[dict(action="facePlayer", actor=identity), *actions]))
 
 
@@ -265,7 +279,7 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
         shutil.copyfile(base / sheet["image"], workspace / sheet["image"])
     project["tilesets"].extend(coast["tilesets"])
     project["maps"].extend(coast["maps"])
-    compose(project, source, texts, boat=boat)
+    compose(project, source, texts, boat=boat, music=not silent_town)
     add_center(project, imported, report, ask, dialogue)
     if cave:
         add_cave(project, source, imported, report, ask, dialogue, texts, fragile_floor=fragile_floor)

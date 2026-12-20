@@ -33,6 +33,39 @@ internal sealed partial class SourceSceneSpecials
                 else if (_easyChatChoice.Owner != owner)
                     throw new InvalidOperationException("The source multichoice continuation changed owners.");
                 return false;
+            case "EditDewfordTrend":
+                if (_easyChatEditor is null)
+                {
+                    UpdateDailyTime?.Invoke();
+                    var current = state.DailyState?.Trends[0] ??
+                        throw new InvalidOperationException("The campaign has no saved trend record.");
+                    _easyChatEditor = new(owner, EasyChatPurpose.DewfordTrend,
+                        [current.FirstWord, current.SecondWord], EasyChatUnlocksFor(services, world.HasFlag));
+                    return false;
+                }
+                if (_easyChatEditor.Owner != owner)
+                    throw new InvalidOperationException("The trend editor changed owners.");
+                if (!_easyChatEditor.Finished) return false;
+                int trendResult = 0;
+                if (_easyChatEditor.PhraseConfirmed)
+                {
+                    var words = _easyChatEditor.ConfirmedPhrase;
+                    var daily = state.DailyState!;
+                    bool duplicate = daily.Trends.Any(row => row.FirstWord == words[0] && row.SecondWord == words[1]);
+                    var random = state.Random;
+                    var proposal = daily.ProposeTrend(words[0], words[1],
+                        !world.HasFlag("FLAG_SYS_CHANGED_DEWFORD_TREND") && !world.HasFlag("FLAG_SYS_MIX_RECORD"), ref random);
+                    if (!duplicate)
+                    {
+                        state.DailyState = proposal.State;
+                        state.Random = random;
+                        world.SetFlag("FLAG_SYS_CHANGED_DEWFORD_TREND");
+                    }
+                    trendResult = proposal.Accepted ? 1 : 2;
+                }
+                _completedMenu = (owner, special, trendResult);
+                _easyChatEditor = null;
+                return true;
             case "ShowEasyChatScreen":
                 int purpose = world.GetVar("VAR_0x8004");
                 bool questionnaire = purpose == QuestionnaireRules.Purpose;
