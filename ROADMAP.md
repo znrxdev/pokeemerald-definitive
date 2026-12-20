@@ -2,7 +2,7 @@
 
 La recuperación usa como base la versión existente de Pokémon Esmeralda Edición Definitiva y su entrada `BootHost.tscn`. Conserva el recorrido aceptado hasta Scott en Petalburg y las extensiones del Sendero del Estuario, Férrica, Survey Trail y Survey Camp. [Commit de referencia](https://github.com/znrxdev/pokeemerald-definitive/commit/4909f2599851fcdfd382c232ae1a6cc70e5e42cf) · [Continuidad](docs/continuity/2026-11-28/README.md)
 
-## Segunda medalla · en curso
+## Segunda medalla · recorrido principal verificado
 
 La distribución de Windows permite viajar a Azuliza, entregar la carta de Máximo, obtener la Medalla Puño, aprender Destello y volver al muelle. El motor incorpora lanzamiento, espera, picada y cancelación con la Caña Vieja. Forge admite terreno de encuentro sin hierba, descensos de suelo frágil y obstáculos de Golpe Roca con permiso. B1F anima la apertura del suelo, la caída y el aterrizaje en B2F con la regla de carrera continua de Forge. B2F integra siete rocas con Golpe Roca tras la tercera medalla. Las tablas de encuentros de Cueva Granito siguen pendientes de perfiles y efectos de combate. También quedan pendientes la presentación adicional, el PokéNav y los servicios secundarios. El hito conserva una variante explícita de equipos y movimientos mientras Emerald.Battle está congelado. [Estado y deuda del hito](docs/development/milestone-knuckle-badge.md) · [Inventario local](docs/development/knuckle-resources.md)
 
