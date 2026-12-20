@@ -14,7 +14,7 @@ internal static class NativeCampaignPlaytest
         bool oldale = phase is "oldale-rival" or "oldale-visit" or "oldale-reload" or "oldale-services" or "oldale-services-reload"
             or "oldale-tour" or "oldale-tour-reload";
         bool rustboro = phase is "rustboro-services" or "rustboro-services-reload";
-        bool coast = phase is "dewford-dock" or "dewford-badge" or "fishing-local" or "granite-floor" or "granite-floor-reload" or "granite-rock-locked" or "granite-rock-authorized";
+        bool coast = phase is "dewford-dock" or "dewford-badge" or "fishing-local" or "dewford-clinic" or "devon-letter-reward" or "granite-floor" or "granite-floor-reload" or "granite-rock-locked" or "granite-rock-authorized";
         string required = coast ? "legacy-route104" : rustboro ? "campaign-rustborosupplycoop" : oldale ? "campaign-oldaletown" : "forge-creekside-composition";
         if (!oldale && !rustboro && !coast && phase is not ("write" or "read") || root is null || !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
             args.Contains("--developer-mode", StringComparer.Ordinal) || ForgeLaunch.Requested(args) ||

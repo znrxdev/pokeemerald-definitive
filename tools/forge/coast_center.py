@@ -26,6 +26,7 @@ def add_center(project, imported, report, ask, dialogue):
                      facing="down", tile=None, event=label, campaignGraphics=npc["graphics_id"])
         if npc["graphics_id"] == "OBJ_EVENT_GFX_NURSE":
             accept = [*say("gText_IllTakeYourPkmn"), dict(action="closeDialogue"),
+                      dict(action="fanfare", track="MUS_HEAL"), dict(action="waitFanfare"),
                       dict(action="healParty"), *say("gText_RestoredPkmnToFullHealth")]
             actions = [*ask(say("gText_WouldYouLikeToRestYourPkmn"), accept, []),
                        *say("gText_WeHopeToSeeYouAgain")]

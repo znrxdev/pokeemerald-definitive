@@ -7,6 +7,7 @@ namespace Emerald.Core.Tests;
 
 public sealed class BagProfileTests
 {
+    private const string HeldReward = "BFE4CA8D2474C0C285C64B5ED7718664DA68FBB95E541F538A3E53FC7C802F3B";
     private const string Coastal = "61E3F7C0AC281E016A8903CB5DA3F54777A2BCE00D81A75483E9ED32AECE4F89";
     private const string Machines = "1BE712D9E77D02F24E8E8B3A79F226BF8309F501184A72168ED0EFB5A937597A";
     private const string Extended = "7277FBFB60877E01DB97C954D8147278053C380CFBE216CD6BCAF16BAE94A688";
@@ -23,12 +24,13 @@ public sealed class BagProfileTests
     [InlineData(Extended, 810, Extended)]
     [InlineData(Machines, 812, Machines)]
     [InlineData(Coastal, 814, Coastal)]
+    [InlineData(HeldReward, 815, HeldReward)]
     public void HistoricalProfilesRestoreOnlyTheirExactItemSet(string fingerprint, int count, string digest)
     {
         using var stream = typeof(InventoryState).Assembly.GetManifestResourceStream("Emerald.Core.Data.bag-pockets.json")!;
         using var document = JsonDocument.Parse(stream);
         var rows = document.RootElement.GetProperty("Items").EnumerateArray().ToArray();
-        Assert.Equal(814, rows.Length);
+        Assert.Equal(815, rows.Length);
         var pairs = new StringBuilder();
         for (int i = 0; i < rows.Length; i++)
         {
@@ -45,7 +47,15 @@ public sealed class BagProfileTests
 
             var bag = InventoryState.FromCheckpoint(checkpoint);
             Assert.Equal(id, Assert.Single(bag.PocketStacks(pocket)).Item);
-            Assert.Equal(i < 809 ? Current : i < 810 ? Extended : i < 812 ? Machines : Coastal, bag.CaptureCheckpoint().SourcePocketProfile133);
+            var expected = i switch
+            {
+                < 809 => Current,
+                < 810 => Extended,
+                < 812 => Machines,
+                < 814 => Coastal,
+                _ => HeldReward
+            };
+            Assert.Equal(expected, bag.CaptureCheckpoint().SourcePocketProfile133);
             pairs.Append(FormattableString.Invariant($"{(ushort)id}:{pocket}\n"));
         }
         Assert.Equal(digest, Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(pairs.ToString()))));

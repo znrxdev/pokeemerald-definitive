@@ -1,5 +1,6 @@
 """Build the private coastal extension of the existing Route 104 Forge project."""
 import argparse
+import json
 from itertools import groupby
 from pathlib import Path
 import re
@@ -186,6 +187,29 @@ def compose(project, source, texts, *, boat=False):
         town["events"].append(dict(id=identity, actions=[dict(action="facePlayer", actor=identity), *actions]))
 
 
+def bind_devon_letter(manifest, output, package_id):
+    """Bind the imported Devon reward to the authored receipt for Steven's letter."""
+    original = manifest.parent.parent / "Events"
+    campaign = read(original / "campaign.json")
+    entry, = (item for item in campaign["bundles"] if item["file"] == "east-events.json")
+    bundle_path = original / entry["file"]
+    if sha(bundle_path) != entry["sha256"]:
+        raise ValueError("Devon event bundle changed")
+    bundle = read(bundle_path)
+    stone, = (event for event in bundle["events"]
+              if event["id"] == "RustboroCity_DevonCorp_3F_EventScript_MrStone")
+    condition, = (op for op in stone["program"]["operations"]
+                  if op["code"] == "branchIfFlagSet" and op["argument"] == "FLAG_DELIVERED_STEVEN_LETTER")
+    condition["argument"] = "FLAG_FORGE_" + package_id + ":delivered-steven-letter"
+    events = output / "Events"
+    events.mkdir()
+    # HistoricalCampaign hashes UTF-8 with normalized line endings.
+    payload = (json.dumps(bundle, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    (events / entry["file"]).write_bytes(payload)
+    entry["sha256"] = sha(events / entry["file"])
+    write(events / "campaign.json", campaign)
+
+
 def overlay(package, manifest, output):
     """Replace the Route 104 package in a separate installation manifest."""
     campaign = read(manifest)
@@ -261,6 +285,8 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
     subprocess.run(["dotnet", tools["forge"], "content", "build", "--project", path,
                     "--output", package, "--json"], check=True)
     overlay(package, manifest, output)
+    if cave:
+        bind_devon_letter(manifest, output, project["id"])
 
 
 if __name__ == "__main__":

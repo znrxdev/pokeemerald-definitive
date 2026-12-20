@@ -41,6 +41,22 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
+            if (phase == "devon-letter-reward")
+            {
+                await ProveDevonLetterReward();
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
+            if (phase == "dewford-clinic")
+            {
+                await ProveDewfordClinic();
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase == "fishing-local")
             {
                 await ProveFishingLocal();

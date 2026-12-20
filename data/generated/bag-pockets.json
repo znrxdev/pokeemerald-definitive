@@ -4082,6 +4082,11 @@
       "Id": 628,
       "Symbol": "ITEM_TM47",
       "Pocket": "POCKET_TM_HM"
+    },
+    {
+      "Id": 461,
+      "Symbol": "ITEM_EXP_SHARE",
+      "Pocket": "POCKET_ITEMS"
     }
   ],
   "BlockedItems": [
@@ -4103,10 +4108,6 @@
     },
     {
       "Symbol": "ITEM_CLAW_FOSSIL",
-      "Reason": "Conditional/nonliteral pocket requires effective configuration review"
-    },
-    {
-      "Symbol": "ITEM_EXP_SHARE",
       "Reason": "Conditional/nonliteral pocket requires effective configuration review"
     }
   ],

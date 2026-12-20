@@ -266,6 +266,28 @@ public sealed class NativePokemonEventsTests
     }
 
     [Fact]
+    public void NativeClinicHealsOnlyAfterTheHealingFanfare()
+    {
+        var game = Prepare([new FanfareAction("MUS_HEAL"), new WaitFanfareAction(), new HealPartyAction()]);
+        var random = new Sfc32Random(7);
+        var member = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 5, ref random);
+        game.Party.Add(member with { CurrentHp = 1 });
+        game.Party.SelectActive(0);
+
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        var events = game.Events!;
+        Assert.Equal("MUS_HEAL", events.Fanfare?.Snapshot?.Identity);
+        Assert.Equal(1, game.Party.Active!.CurrentHp);
+        Assert.NotNull(game.SaveBlockedReason);
+        for (int tick = 0; tick < 240 && events.IsActive; tick++)
+            game.Tick(null);
+
+        Assert.False(events.IsActive);
+        Assert.Equal(member.MaxHp, game.Party.Active!.CurrentHp);
+        Assert.Null(game.SaveBlockedReason);
+    }
+
+    [Fact]
     public void NativeDexUnlockPreservesHistoryWithoutMapOrStoryPrerequisites()
     {
         var game = Prepare([new UnlockPokedexAction(), new UnlockPokedexAction()]);

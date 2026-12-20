@@ -139,6 +139,11 @@ public sealed partial class EventScriptExecutor
     };
 
     private string ResolveObjectTarget(string token)
-        => token == "SELECTED" ? Context.SelectedObject?.LocalId ?? throw new InvalidOperationException("No selected source object.")
-            : Context.ObjectVars.TryGetValue(token, out var resolved) ? resolved : token;
+    {
+        if (token != "SELECTED" && Context.ObjectVars.TryGetValue(token, out var resolved))
+            return resolved;
+        if (token is "SELECTED" or "VAR_LAST_TALKED")
+            return Context.SelectedObject?.LocalId ?? throw new InvalidOperationException("No selected source object.");
+        return token;
+    }
 }

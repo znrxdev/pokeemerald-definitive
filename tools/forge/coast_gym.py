@@ -28,6 +28,9 @@ def roster(level_moves):
     items = {i["name"]: i["id"] for i in read(data / "items-metadata.json")["items"]}
     items.update({i["Name"]: i["Id"] for i in read(data / "berry-items.json")["Items"]})
     rates = {r["ClassSymbol"]: r["ClassMoney"] for r in read(data / "trainer-rewards.json")["Records"]}
+    # gTrainerClasses in src/battle_main.c, revision e3ecd96adac04644015918cc891cd3261617b74e.
+    # These classes are outside the frozen single-trainer reward corpus.
+    rates.update(TRAINER_CLASS_BLACK_BELT=8, TRAINER_CLASS_SAILOR=8)
     for name in TRAINERS:
         symbol = "TRAINER_" + name.upper() + ("_1" if name == "Brawly" else "")
         trainer = parties[symbol]
@@ -50,11 +53,11 @@ def roster(level_moves):
                 mon["moves"] = selected
             party.append(mon)
         category = trainer["className"]
-        rate = rates.get("TRAINER_CLASS_" + category.upper().replace(" ", "_"))
-        if rate is None:
-            print(symbol, "has no verified class payout")
+        class_symbol = "TRAINER_CLASS_" + category.upper().replace(" ", "_")
+        if class_symbol not in rates:
+            raise ValueError(f"{symbol} has no verified class payout for {class_symbol}")
         yield dict(id="dewford-" + name.lower(), name=trainer["name"].title(), className=category,
-                   party=party, rewardMoney=4 * (rate or 0) * party[-1]["level"])
+                   party=party, rewardMoney=4 * rates[class_symbol] * party[-1]["level"])
 
 
 def add_gym(project, source, imported, report, ask, dialogue, texts, *, level_moves=False):

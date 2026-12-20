@@ -67,6 +67,9 @@ public sealed partial class CampaignItemServices(ApplicationGameState state)
         if (item == ItemId.RockTombTm)
             return new(item, "TM39 Rock Tomb", 0, "POCKET_TM_HM", "Rock Tomb lowers\nthe target's Speed.",
                 false, "include/constants/items.h:ITEM_TM39");
+        if (item == ItemId.ExpShare)
+            return new(item, "Exp. Share", 3000, "POCKET_ITEMS", "A held item that shares\nbattle experience.",
+                true, "src/data/items.h:9794; I_EXP_SHARE_ITEM=GEN5; I_PRICE=GEN9");
         if (item == ItemId.RareCandy)
             return new(item, "Rare Candy", 0, "POCKET_ITEMS", "A candy for raising\na Pokémon's level.",
                 false, "ITEM_RARE_CANDY");

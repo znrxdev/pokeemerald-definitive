@@ -20,6 +20,8 @@ internal static class BagPocketRules
     private const string MachineFingerprint = "1BE712D9E77D02F24E8E8B3A79F226BF8309F501184A72168ED0EFB5A937597A";
     private const int MachineCount = 812;
     private const string CoastalFingerprint = "61E3F7C0AC281E016A8903CB5DA3F54777A2BCE00D81A75483E9ED32AECE4F89";
+    private const int CoastalCount = 814;
+    private const string HeldRewardFingerprint = "BFE4CA8D2474C0C285C64B5ED7718664DA68FBB95E541F538A3E53FC7C802F3B";
     private const int BerryCount = 809;
     private const string BerryFingerprint = "CB73C9E35D6C77F34502BEF306622C78479AE7317FB38855007517A50130C58E";
 
@@ -31,6 +33,7 @@ internal static class BagPocketRules
     public static string Fingerprint(IEnumerable<ItemId> items) =>
         items.Select(item => Positions[(ushort)item]).DefaultIfEmpty(-1).Max() switch
         {
+            >= CoastalCount => HeldRewardFingerprint,
             >= MachineCount => CoastalFingerprint,
             >= ExtendedCount => MachineFingerprint,
             >= BerryCount => ExtendedFingerprint,
@@ -46,7 +49,8 @@ internal static class BagPocketRules
             BerryFingerprint => BerryCount,
             ExtendedFingerprint => ExtendedCount,
             MachineFingerprint => MachineCount,
-            CoastalFingerprint => Data.Items.Length,
+            CoastalFingerprint => CoastalCount,
+            HeldRewardFingerprint => Data.Items.Length,
             _ => 0
         };
         bool Allowed(ItemId id) => Positions.TryGetValue((ushort)id, out int index) && index < limit;
@@ -76,7 +80,7 @@ internal static class BagPocketRules
         // Freeze the original identity ranges independently of formatting or provenance edits.
         string rows = string.Concat(p.Items.Select(row => FormattableString.Invariant($"{row.Id}:{row.Pocket}\n")));
         if (Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rows))) !=
-            CoastalFingerprint)
+            HeldRewardFingerprint)
             throw new InvalidDataException("Bag identities changed without a new save profile.");
         return p;
     }
