@@ -225,7 +225,7 @@ La herramienta local lee el JSON de encuentros del ZIP, verifica su huella y con
 
 `map place-rock MAP ACTOR --at X,Y --graphics ID|--tile ID` y Place rock obstacle en Studio crean un actor, una interacción declarativa de Golpe Roca y un permiso de tercera medalla. La roca se restablece al salir del mapa. Las siete referencias importadas de B2F apuntan a OBJ_EVENT_GFX_BREAKABLE_ROCK, ausente del catálogo gráfico instalado y de los complementos aportados. La referencia aportada apunta a graphics/object_events/pics/misc/breakable_rock.png. El catálogo declara npc_1.pal, ya disponible en el complemento de Azuliza. La integración depende de contar con el gráfico autorizado. Prepare-B2FRockSupplement.ps1 reutiliza el empaquetador existente y valida el archivo requerido antes de iniciar. Se verificó el ciclo de autoría con un gráfico sintético y se conserva la configuración de campaña publicada.
 
-CLI verificó la creación y eliminación del suelo frágil y compiló el proyecto intermedio. Studio verificó visualmente la creación, deshacer, rehacer y reapertura de un obstáculo sintético. Las pruebas de Application cubrieron la caída, cruce, parada, recuperación con recursos ausentes, autorización y retorno al campo. Godot y Studio compilaron. La instalación del paquete de suelo frágil se verifica por separado.
+CLI verificó la creación y eliminación del suelo frágil y compiló el proyecto intermedio. Studio verificó visualmente la creación, deshacer, rehacer y reapertura de un obstáculo sintético. Las pruebas de Application cubrieron la caída, cruce, parada, recuperación con recursos ausentes, autorización y retorno al campo. Godot y Studio compilaron. La instalación del paquete de suelo frágil se verificó posteriormente desde el ejecutable de Windows.
 
 
 
@@ -240,3 +240,5 @@ Para preparar el complemento local de B2F, ejecutar desde la raíz del checkout 
 ```
 
 El script imprime la ruta del ZIP y guarda el manifiesto con la revisión y huellas en el paquete. La paleta npc_1.pal y las definiciones de fotogramas proceden del complemento anterior. La herramienta se probó con una imagen sintética en una carpeta temporal independiente y comprobó su huella en el ZIP. El gráfico sintético solo se utilizó para probar el empaquetador.
+
+La candidata y la instalación habitual pasaron las pruebas privadas granite-floor y granite-floor-reload. Tras cargar un guardado temporal y preparar la posición de la prueba, los controles normales completaron una caída de B1F a B2F, un paso en B2F, el guardado y el movimiento tras recargar. Studio abrió y empaquetó una copia de B1F. El SHA-256 de Emerald.Battle se mantuvo y la rotación dejó 1,647 GiB en .artifacts.
