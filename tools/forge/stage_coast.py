@@ -6,7 +6,7 @@ import re
 import shutil
 import subprocess
 
-from coast_cave import CAVES, STEVEN_TEXTS, add_cave
+from coast_cave import CAVES, STEVEN_TEXTS, add_cave, verified_rocks
 from coast_fishing import add_fishing
 from coast_gym import GYM, GYM_TEXTS, add_gym
 from coast_center import CENTER, add_center
@@ -200,9 +200,9 @@ def overlay(package, manifest, output):
     write(installed.parent / "campaign-packages.json", campaign)
 
 
-def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False, boat=False, fishing_zip=None, fragile_floor=False):
-    if fragile_floor and not cave:
-        raise ValueError("--fragile-floor requires --cave")
+def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False, boat=False, fishing_zip=None, fragile_floor=False, rock_zip=None):
+    if (fragile_floor or rock_zip) and not cave:
+        raise ValueError("--fragile-floor and --rock-zip require --cave")
     check_paths(source, output)
     check_paths(imported, output)
     report = read(imported / "report.json")
@@ -252,6 +252,11 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
         write(output / "pending-audio.json", {TOWN: missing})
         print(f"{TOWN}: {missing} omitted from this private build")
     write(path, project)
+    if rock_zip:
+        for identity, x, y, graphics in verified_rocks(imported, report, rock_zip):
+            subprocess.run(["dotnet", tools["forge"], "map", "place-rock", "MAP_GRANITE_CAVE_B2F",
+                            identity, "--at", f"{x},{y}", "--graphics", graphics,
+                            "--project", path, "--json"], check=True)
     package = output / "package"
     subprocess.run(["dotnet", tools["forge"], "content", "build", "--project", path,
                     "--output", package, "--json"], check=True)
@@ -267,10 +272,11 @@ if __name__ == "__main__":
     parser.add_argument("--boat", action="store_true", help="Show the installed boat sheet during travel")
     parser.add_argument("--cave", action="store_true", help="Attach Granite Cave and Steven's room")
     parser.add_argument("--fragile-floor", action="store_true", help="Bind verified fragile floor cells using Forge traversal")
+    parser.add_argument("--rock-zip", type=Path, help="Private source supplement for B2F rock obstacles")
     parser.add_argument("--gym", action="store_true", help="Attach Dewford Gym")
     parser.add_argument("--level-moves", action="store_true", help="Use supported level moves when the original moves or weight data are unavailable")
     parser.add_argument("--fishing-zip", type=Path, help="Private source archive with the wild encounter tables")
     args = parser.parse_args()
     build(args.source.resolve(), args.imported.resolve(), args.output.resolve(), build_tools(), args.manifest.resolve(),
           silent_town=args.silent_town, cave=args.cave, gym=args.gym, level_moves=args.level_moves, boat=args.boat, fishing_zip=args.fishing_zip,
-          fragile_floor=args.fragile_floor)
+          fragile_floor=args.fragile_floor, rock_zip=args.rock_zip)

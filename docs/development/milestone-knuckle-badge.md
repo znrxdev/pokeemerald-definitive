@@ -242,3 +242,9 @@ Para preparar el complemento local de B2F, ejecutar desde la raíz del checkout 
 El script imprime la ruta del ZIP y guarda el manifiesto con la revisión y huellas en el paquete. La paleta npc_1.pal y las definiciones de fotogramas proceden del complemento anterior. La herramienta se probó con una imagen sintética en una carpeta temporal independiente y comprobó su huella en el ZIP. El gráfico sintético solo se utilizó para probar el empaquetador.
 
 La candidata y la instalación habitual pasaron las pruebas privadas granite-floor y granite-floor-reload. Tras cargar un guardado temporal y preparar la posición de la prueba, los controles normales completaron una caída de B1F a B2F, un paso en B2F, el guardado y el movimiento tras recargar. Studio abrió y empaquetó una copia de B1F. El SHA-256 de Emerald.Battle se mantuvo y la rotación dejó 1,647 GiB en .artifacts.
+
+### Rocas de Cueva Granito B2F
+
+La receta privada de costa acepta --rock-zip junto a --cave y comprueba que el manifiesto, el gráfico aportado y la revisión del mapa coinciden con la importación. Añade el mismo ZIP a los argumentos --supplement del materializador de actores, junto a los complementos de costa y Azuliza. El catálogo resultante usa breakable_rock.png y npc_1.pal. El gráfico y los paquetes generados permanecen en almacenamiento local privado.
+
+Forge incorpora siete obstáculos de Golpe Roca con permiso de la tercera medalla, un Pokémon que conozca el movimiento y confirmación del jugador. El trayecto entre las escaleras principales sigue disponible con las siete rocas presentes. Las dos pruebas de campaña usan guardados privados preparados para comprobar ambos lados del permiso, sin recorrer el tercer hito. Se confirma el mensaje de bloqueo, la cancelación, la selección de Golpe Roca en el menú del equipo y el paso por la casilla que ocupaba la roca.

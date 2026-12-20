@@ -59,7 +59,10 @@ def island_sources(packages):
 def island_rows(source):
     info = source["src/data/object_events/object_event_graphics_info.h"].decode()
     frames = source["src/data/object_events/object_event_pic_tables.h"].decode()
-    for name in ("HIKER", "STEVEN", "BLACK_BELT", "SAILOR", "BRAWLY", "MR_BRINEYS_BOAT"):
+    names = ("HIKER", "STEVEN", "BLACK_BELT", "SAILOR", "BRAWLY", "MR_BRINEYS_BOAT")
+    if f"{GRAPHICS}pics/misc/breakable_rock.png" in source:
+        names += ("BREAKABLE_ROCK",)
+    for name in names:
         label = name.title().replace("_", "")
         block = info.split("gObjectEventGraphicsInfo_" + label + " = {")[1].split("};")[0]
         palette = int(re.search(r"paletteTag = OBJ_EVENT_PAL_TAG_NPC_(\d+)", block)[1])
@@ -117,7 +120,7 @@ def materialize(output, *, packages=(), base=None):
                 raise ValueError(f"Unexpected actor geometry for {name}.")
             source_frames = indexed.width // width
             color = apply_palette(indexed, raw_palette)
-        inanimate = name == "CUTTABLE_TREE"
+        inanimate = name in ("CUTTABLE_TREE", "BREAKABLE_ROCK")
         order = tuple(range(source_frames)) if frame_order is None else frame_order
         if max(order) >= source_frames or not inanimate and len(order) != frames_needed:
             raise ValueError(f"Invalid source frame table for {name}.")

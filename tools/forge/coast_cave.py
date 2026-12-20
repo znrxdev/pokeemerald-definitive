@@ -1,4 +1,8 @@
 """Compose the private Granite Cave maps with native Forge actions."""
+from hashlib import sha256
+import json
+from zipfile import ZipFile
+
 from prepare_local_maps import read, sha
 
 CAVES = ("GraniteCave_1F", "GraniteCave_B1F", "GraniteCave_B2F", "GraniteCave_StevensRoom")
@@ -48,6 +52,35 @@ def steven_event(actor, say):
                  otherwise=[dict(action="move", actor=actor, path=straight)]),
             dict(action="face", actor="PLAYER", direction="up"),
             dict(action="wait", ticks=8), mark("steven-left")]
+
+
+def verified_rocks(imported, report, archive):
+    path = "source/data/maps/GraniteCave_B2F/map.json"
+    asset = "source/graphics/object_events/pics/misc/breakable_rock.png"
+    with ZipFile(archive) as supplied:
+        manifest = json.loads(supplied.read("manifest.json"))
+        if not manifest["complete"]:
+            raise ValueError("Incomplete rock supplement")
+        entries = {entry["path"]: entry for entry in manifest["files"]}
+        for name in (path, asset):
+            raw = supplied.read(name)
+            if len(raw) != entries[name]["bytes"] or sha256(raw).hexdigest() != entries[name]["sha256"]:
+                raise ValueError("Rock supplement checksum mismatch: " + name)
+    if entries[path]["sha256"] != report["inputs"][path.removeprefix("source/")]:
+        raise ValueError("The rock supplement and imported B2F use different map revisions")
+
+    layout = read(imported / "catalogue/Imported/GraniteCave_B2F/map.json")
+    rocks = []
+    for actor in layout["Header"]["object_events"]:
+        if actor["script"] != "EventScript_RockSmash":
+            continue
+        if actor["graphics_id"] != "OBJ_EVENT_GFX_BREAKABLE_ROCK" or not actor["flag"].startswith("FLAG_TEMP_"):
+            raise ValueError("Unexpected obstacle contract in B2F")
+        identity = actor.get("local_id") or "cave-" + actor["flag"].lower()
+        rocks.append((identity, actor["x"], actor["y"], actor["graphics_id"]))
+    if len(rocks) != 7:
+        raise ValueError("Expected seven verified B2F rock references")
+    return rocks
 
 
 def attach_floor_drops(upper, lower, layout, behavior):
