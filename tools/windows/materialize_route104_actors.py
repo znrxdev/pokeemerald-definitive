@@ -26,6 +26,10 @@ ACTORS = (
     ("RICH_BOY", "people/rich_boy.png", 3, 32, None),
     ("WINGULL", "pokemon_old/wingull.png", 1, 16, (0, 2, 4, 1, 1, 3, 3, 5, 5)),
 )
+DEWFORD_HOUSE_ACTORS = (
+    ("WOMAN_3", "people/woman_3.png", 2, 32, None, 16),
+    ("ZIGZAGOON_2", "pokemon_old/zigzagoon.png", 1, 16, (0, 1, 2, 0, 0, 1, 1, 2, 2), 16),
+)
 
 
 def read_source(path):
@@ -78,7 +82,7 @@ def island_rows(source):
         yield name, image.split("pics/")[1], palette, height, order or None, width
 
 
-def materialize(output, *, packages=(), base=None):
+def materialize(output, *, packages=(), base=None, dewford_house=False):
     catalog_path = ROOT / "src/Emerald.Godot/ActorsRustboro005/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     # The Devon employee uses the source sAnimTable_Standard, as do the new
@@ -89,13 +93,16 @@ def materialize(output, *, packages=(), base=None):
     sources = {}
     actors = []
     images = {}
-    rows = [(*row, 16) for row in ACTORS]
-    read = read_source
+    rows = [] if base else [(*row, 16) for row in ACTORS]
+    source = {}
     if packages:
         source = island_sources(packages)
-        read = source.__getitem__
         rows = list(island_rows(source))
         sources.update({k: sha256(v) for k, v in source.items() if k.startswith("src/")})
+    if dewford_house:
+        rows.extend(DEWFORD_HOUSE_ACTORS)
+    historical_actors = {row[0] for row in DEWFORD_HOUSE_ACTORS}
+    if base:
         original = json.loads((base / "catalog.json").read_text())
         if original["Revision"] != REVISION:
             raise ValueError("Base actor revision mismatch")
@@ -113,6 +120,7 @@ def materialize(output, *, packages=(), base=None):
     for name, image, palette, height, frame_order, width in rows:
         image_path = f"{GRAPHICS}pics/{image}"
         palette_path = f"{GRAPHICS}palettes/npc_{palette}.pal"
+        read = source.__getitem__ if packages and name not in historical_actors else read_source
         raw_image = read(image_path)
         raw_palette = read(palette_path)
         sources[image_path] = sha256(raw_image)
@@ -181,11 +189,12 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--supplement", action="append", type=Path)
     parser.add_argument("--base", type=Path)
+    parser.add_argument("--dewford-house", action="store_true", help="Include the two reviewed actors from local history")
     parser.add_argument("--battle-sprites", type=Path, help="Private staged battle-sprites directory")
     args = parser.parse_args()
-    if bool(args.supplement) != bool(args.base):
-        parser.error("Use --base and --supplement together")
-    materialize(args.output.resolve(), packages=args.supplement, base=args.base)
+    if (args.supplement and not args.base) or (args.base and not (args.supplement or args.dewford_house)):
+        parser.error("Use --base with --supplement or --dewford-house")
+    materialize(args.output.resolve(), packages=args.supplement, base=args.base, dewford_house=args.dewford_house)
     if args.battle_sprites:
         install_opponent_frames(args.battle_sprites)
 

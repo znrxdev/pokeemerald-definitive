@@ -245,6 +245,7 @@ public sealed class EventContentCatalog
                     "HandleSprayMenuChoice002" or "StartPokemonCenterHeal" or "WaitPokemonCenterHeal" or
                     "InitUnionRoom" or "DoWaldaNamingScreen" or "SetUnlockedPokedexFlags" or "AddSourcePokeBalls006" or
                     "AddSourceGift008" or "FieldShowRegionMap" or "SavePlayerParty" or "LoadWallyZigzagoon" or
+                    "ScriptMenu_CreateStartMenuForPokenavTutorial" or "OpenPokenavForTutorial" or "CapturePlayerCoordinates" or
                     "StartWallyTutorialBattle" or "LoadPlayerParty" or "InitBirchState" or "HardwareFade:FADE_TO_BLACK" or
                     "HardwareFade:FADE_FROM_BLACK" or "StartWallClock" or "Special_ViewWallClock" or
                     "InitSecretBaseDecorationSprites" or "TurnOffTVScreen" or "GetRivalSonDaughterString" or

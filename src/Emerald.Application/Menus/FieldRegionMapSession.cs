@@ -4,7 +4,10 @@ namespace Emerald.Application;
 
 public sealed record FieldRegionMapSnapshot(string ExecutionId,string Phase,PlayerAvatar Avatar,
     int CursorX,int CursorY,int PlayerX,int PlayerY,int CursorFrame,string SectionName,
-    int BackgroundFade,int SpriteFade);
+    int BackgroundFade,int SpriteFade)
+{
+    public bool ShowPlayer { get; init; } = true;
+}
 
 /// <summary>Read-only field map modal. Cursor positions are in logical pixels.
 /// It borrows the world location and source names without changing campaign state.</summary>
@@ -17,7 +20,7 @@ internal sealed class FieldRegionMapSession
     internal static string? NameOf(string section) => Data.Names.GetValueOrDefault(section);
     private readonly PlayerAvatar _avatar;
     private readonly int _playerX,_playerY;
-    private readonly bool _frontierVisible,_islandVisible;
+    private readonly bool _frontierVisible,_islandVisible,_showPlayer;
     private readonly HashSet<Facing> _held=[];
     private SourcePaletteFade? _fade=new(16,0);
     private string _phase="Entering";
@@ -27,13 +30,24 @@ internal sealed class FieldRegionMapSession
     public string ExecutionId {get;}
     public bool Complete=>_phase=="Complete";
     public FieldRegionMapSnapshot Snapshot=>new(ExecutionId,_movementPending?"Moving":_phase,_avatar,
-        _x,_y,_playerX,_playerY,(_ticks/20)%2,SectionName(),_fade?.Background??0,_fade?.Sprites??0);
+        _x,_y,_playerX,_playerY,(_ticks/20)%2,SectionName(),_fade?.Background??0,_fade?.Sprites??0) { ShowPlayer = _showPlayer };
 
-    public FieldRegionMapSession(string owner,string section,PlayerAvatar avatar,bool frontierVisible,bool islandVisible)
+    public FieldRegionMapSession(string owner,string? section,PlayerAvatar avatar,bool frontierVisible,bool islandVisible,bool allowUnknownOrigin=false)
     {
-        if(string.IsNullOrWhiteSpace(owner)||!Enum.IsDefined(avatar)||!Data.Starts.TryGetValue(section,out var start))
+        int[]? start = section is null ? null : Data.Starts.GetValueOrDefault(section);
+        if (start is null && allowUnknownOrigin && section is not null)
+        {
+            for (int row = 0; row < Data.Grid.Length && start is null; row++)
+            {
+                int column = Array.IndexOf(Data.Grid[row], section);
+                if (column >= 0) start = [column + 1, row + 2];
+            }
+        }
+        if(string.IsNullOrWhiteSpace(owner)||!Enum.IsDefined(avatar)||(start is null && !allowUnknownOrigin))
             throw new NotSupportedException("Unreviewed Hoenn wall map origin.");
         ExecutionId=owner;_avatar=avatar;_frontierVisible=frontierVisible;_islandVisible=islandVisible;
+        _showPlayer = start is not null;
+        start ??= Data.Starts["MAPSEC_LITTLEROOT_TOWN"];
         _column=start[0];_row=start[1];
         _playerX=_x=8*_column+4;_playerY=_y=8*_row+4;
     }

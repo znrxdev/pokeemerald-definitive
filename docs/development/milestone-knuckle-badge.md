@@ -1,5 +1,35 @@
 # Hito 02 · Medalla Puño
 
+## Alcance de cierre y deuda diferida
+
+La campaña principal termina en la Medalla Puño y permite volver a Cueva Granito para usar Destello. La entrega de la carta y la victoria en el gimnasio siguen siendo independientes. El acceso anticipado a Portual corresponde al trayecto que el jugador puede abrir al entregar la carta, antes de cualquier misión de esa ciudad.
+
+| Excepción aceptada | Causa y contenido afectado | Condición para retomarla |
+| --- | --- | --- |
+| Perfiles de especies y movimientos | Los perfiles congelados carecen de datos y efectos para algunas especies y movimientos. Afecta a los conjuntos exactos de los catálogos salvajes y de entrenadores. | Incorporar los perfiles y los efectos en Emerald.Battle en un incremento autorizado. Validar el arranque y el retorno de cada clase de encuentro. |
+| Encuentros exactos de Cueva Granito | Las tablas locales están identificadas. Algunos niveles y especies producen movimientos iniciales incompatibles con el runtime actual. | Ejecutar el conjunto original de especies, intervalos y pesos en los tres pisos cuando todos los perfiles y movimientos puedan completar el ciclo. |
+| Combates dobles | El ciclo de presentación, controles y retorno de campaña para dobles sigue pendiente. | Validar dobles de principio a fin antes de habilitar los actores de parejas. |
+| Equipos de entrenadores adaptados | El gimnasio de Azuliza utiliza la variante documentada para los ataques sin perfiles o efectos completos, incluidos Patada Baja y Puño Certero. | Restaurar la selección exacta cuando sus requisitos de combate estén soportados. Comparar equipos, recompensas y estados de derrota y victoria. |
+| Bicicletas sobre los suelos agrietados | B1F y B2F admiten la regla actual de carrera a pie y caída. El sistema de bicicletas todavía no está implementado. | Incorporar bicicletas y probar la velocidad, las detenciones y el cambio de planta con la regla específica de cada terreno. |
+
+### Pendientes independientes y fronteras de campaña
+
+- La primera vivienda de Azuliza se integra con los dos portales y sus tres habitantes. La segunda vivienda requiere el efecto equipado de Silk Scarf. La Casa de la Playa requiere derrotar a sus tres entrenadores y entregar seis Soda Pop antes de abrir la venta. La curación de Soda Pop en bolsa y en combate comparte el servicio de Emerald.Battle, que todavía excluye ese consumible.
+- El piso superior del Centro Pokémon de Azuliza depende de los servicios de Cable Club y del Regalo Misterioso, incluidas las referencias de sus callbacks y su contenido de enlace. En Férrica, la Escuela Pokémon, Flats2 y las viviendas originales con entradas ocupadas por extensiones necesitan entradas adicionales compatibles con la topología aprobada. Se conserva el acceso a los interiores de las extensiones.
+- El paquete de acceso anticipado permite desembarcar en Ruta 109, caminar a Portual y volver con el Sr. Arenque. Conserva la geometría y los identificadores originales de las rutas marítimas y limita la llegada al exterior. El puerto, el astillero, la entrega de las mercancías y la salida de la ciudad que continúa la campaña quedan para el siguiente hito. La referencia del puerto en (40, 7) sigue requiriendo revisión cuando se abra ese tramo.
+- El PokéNav admite el mapa de Hoenn y Match Call. El catálogo se abre con el tutorial de Devon y usa las condiciones de registro de los contactos disponibles. Las fichas de condición de concurso requieren el modelo de condición y sus servicios de Pokécubos. El registro de los entrenadores que usan las tablas de revancha y las llamadas entrantes de progresión que no están integradas conservan su diagnóstico independiente.
+
+
+
+### Integración local de la entrega
+
+Añadir `--dewford-house --slateport --pokenav-source <raíz autorizada>` a la receta privada de costa con Devon y Cueva Granito. La raíz explícita de PokéNav debe contener los scripts y dependencias del tutorial de Férrica, incluida la definición compartida de gráficos del rival. La receta verifica la huella del mapa y el callback de estado 6, compila ambos programas con el importador histórico y monta sus documentos junto al paquete de Forge. La casa usa el materializador de actores con `--dewford-house`. El catálogo de música incluye `MUS_SLATEPORT`.
+
+El científico instala Match Call al salir de Devon y guía al jugador hasta la llamada al Sr. Peñas. El menú consume las entradas mientras está abierto y vuelve al punto del campo al salir. La primera llamada y los contactos utilizan banderas persistentes de campaña. Las respuestas del menú son textos de esta adaptación y varían según el progreso representado. Cada registro que sigue pendiente es independiente de la aceptación del tutorial. El mapa de Hoenn reutiliza el visor de campo y obtiene del mapa actual la sección donde coloca el marcador.
+
+La Poción de Ruta 109 se obtiene de la cápsula visible en su casilla original. Usa la entrega genérica de Forge y conserva la cápsula si falta espacio. El recibo oculta la cápsula tras recogerla.
+
+
 ## Reimportación privada y recorrido de prueba
 
 El ZIP aportado contiene 397 fuentes y resultados previos. El informe inicial se generó con más dependencias disponibles. La repetición solo usa el directorio de fuentes del ZIP y, para mensajes compartidos de objetos, los catálogos integrados identificados por SHA-256. Los documentos anteriores se conservan separados. Los dos recuentos reflejan corpus distintos.

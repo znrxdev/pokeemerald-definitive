@@ -67,9 +67,10 @@ public sealed partial class WorldEventSession
     public IReadOnlyList<SourceEmotePose> Emotes => _effects.Poses;
     public float SceneDarkness => _specials?.Darkness ?? 0;
     internal void HoldWhiteoutBlack() => _specials!.HoldWhiteoutBlack();
-    public FieldRegionMapSnapshot? FieldRegionMap => _specials?.RegionMap?.Snapshot;
-    public bool CloseFieldRegionMap() => _specials?.RegionMap?.Close() == true;
-    public void SetRegionMapHeld(Facing facing, bool held) => _specials?.RegionMap?.SetHeld(facing, held);
+    private FieldRegionMapSession? ActiveRegionMap => _specials?.RegionMap ?? Menus?.PokenavMap;
+    public FieldRegionMapSnapshot? FieldRegionMap => ActiveRegionMap?.Snapshot;
+    public bool CloseFieldRegionMap() => ActiveRegionMap?.Close() == true;
+    public void SetRegionMapHeld(Facing facing, bool held) => ActiveRegionMap?.SetHeld(facing, held);
     public IReadOnlyList<TimedMovementPose> MovementPoses => _movement.Poses;
     public CinematicCameraPoint? CameraPoint(float interpolation = 0) =>
         IsActive ? _camera.Sample(Math.Clamp(interpolation, 0, 1)) : null;

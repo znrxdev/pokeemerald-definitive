@@ -5,7 +5,7 @@ public partial class CampaignServicesOverlay
 {
     private bool DrawSourceFieldPause(CampaignMenuView view)
     {
-        if(view.Page!="Pause")return false;
+        if(view.Page is not ("Pause" or "PokenavStartTutorial"))return false;
         // menu.c:AddStartMenuWindow and start_menu.c:PrintStartMenuActions.
         // Draw on the live field, with the original frame/font/cursor assets.
         // Remaining PLAYER/POKéDEX consumers are tracked separately; geometry

@@ -24,6 +24,56 @@ public sealed class CampaignMenuSession001Tests
             IndividualValues.Max, new(0, 0, 0, 0, 0, 0), 1),
         [new((int)MoveId.Tackle, 35, 35)]);
 
+    [Fact]
+    public void MatchCallRequiresDevonAndRegistersStoneThroughTheEventMenu()
+    {
+        var flags = new HashSet<string>();
+        var state = State();
+        var menu = new CampaignMenuSession(state, () => true, hasFlag: flags.Contains)
+        {
+            SetPokenavFlag = flag => flags.Add(flag)
+        };
+        var rng = state.RandomState;
+        menu.OpenField();
+        Assert.DoesNotContain("POKéNAV", menu.Snapshot.Entries);
+        Press(menu, CampaignMenuCommand.Cancel);
+
+        flags.Add("FLAG_SYS_POKENAV_GET");
+        menu.OpenField();
+        Pick(menu, "POKéNAV");
+        Pick(menu, "MATCH CALL");
+        Assert.Equal("Notice", menu.Page);
+        Press(menu, CampaignMenuCommand.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
+        Press(menu, CampaignMenuCommand.Cancel);
+
+        flags.Add("FLAG_HAS_MATCH_CALL");
+        Assert.False(menu.Execute("devon", "PokenavStartTutorial"));
+        Pick(menu, "POKéNAV");
+        Assert.True(menu.Execute("devon", "PokenavStartTutorial"));
+        Assert.Equal(3, menu.SourceMenuResult);
+
+        Assert.False(menu.Execute("devon", "PokenavTutorial"));
+        Press(menu, CampaignMenuCommand.Cancel);
+        Assert.Equal("PokenavTutorial", menu.Page);
+        Press(menu, CampaignMenuCommand.Confirm);
+        Assert.Equal(new[] { "MR. STONE", "CANCEL" }, menu.Snapshot.Entries);
+        Pick(menu, "MR. STONE");
+        Pick(menu, "CALL");
+        Assert.Contains("FLAG_ENABLE_MR_STONE_POKENAV", flags);
+        Press(menu, CampaignMenuCommand.Confirm);
+        Assert.True(menu.Execute("devon", "PokenavTutorial"));
+
+        flags.Add("FLAG_FORGE_legacy-route104:registered-steven-pokenav");
+        menu.OpenField();
+        Pick(menu, "POKéNAV");
+        Pick(menu, "MATCH CALL");
+        Assert.Contains("STEVEN", menu.Snapshot.Entries);
+        Assert.DoesNotContain("DAD", menu.Snapshot.Entries);
+        Assert.Equal(rng, state.RandomState);
+    }
+
+
     [Theory]
     [InlineData(9, 0, CampaignMenuCommand.Confirm)]
     [InlineData(10, 1, CampaignMenuCommand.Cancel)]

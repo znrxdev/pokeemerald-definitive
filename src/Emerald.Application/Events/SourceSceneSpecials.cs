@@ -13,6 +13,8 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     public CampaignMenuSession Menus {get;}=new(state,()=>world.HasFlag("FLAG_ADVENTURE_STARTED"),(PlayerAvatar)world.PlayerGender,world.HasFlag,()=>world.PlayerName,()=>(PlayerAvatar)world.PlayerGender,()=>world.CurrentMap,world.GetVar)
     {
         SourceFanfare=fanfare,SourceSounds=sounds,SourceOptions=options,FieldItems=new(world,state,sounds),
+        SetPokenavFlag = world.SetFlag,
+        PokenavRegion = () => RegionSection(world),
         PokedexNaturalLight = () =>
         {
             using var header = System.Text.Json.JsonDocument.Parse(world.Maps.Find(world.CurrentMap)!.OriginalHeaderJson);
@@ -197,6 +199,22 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         if(special=="DrawSprayMenu002")return DrawSprayMenu(execution);
         if(special=="HandleSprayMenuChoice002"){HandleSprayMenuChoice();return true;}
         if(special=="FieldShowRegionMap")return ExecuteFieldRegionMap(execution);
+        if (special == "OpenPokenavForTutorial") return Menus.Execute(execution, "PokenavTutorial");
+        if (special == "ScriptMenu_CreateStartMenuForPokenavTutorial")
+        {
+            bool complete = Menus.Execute(execution, "PokenavStartTutorial");
+            if (complete) _completedMenu = (execution, special, Menus.SourceMenuResult);
+            return complete;
+        }
+        if (special == "CapturePlayerCoordinates")
+        {
+            var variables = argument.Split(',');
+            if (variables.Length != 2 || variables.Any(name => !name.StartsWith("VAR_", StringComparison.Ordinal)))
+                throw new InvalidDataException("Player coordinates require two variable targets.");
+            world.SetVar(variables[0], world.Position.X);
+            world.SetVar(variables[1], world.Position.Y);
+            return true;
+        }
         if (special is "AddSourcePokeBalls006" or "AddSourceGift008")
         {
             _completedMenu = (execution, special, ObtainSourceGift(special) ? 1 : 0);

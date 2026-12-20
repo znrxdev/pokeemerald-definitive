@@ -49,15 +49,26 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
-            if (phase is "dewford-music" or "aqua-music")
+            if (phase is "dewford-music" or "aqua-music" or "slateport-voyage" or "slateport-potion")
             {
                 if (phase == "dewford-music") await ProveCoastalMusic();
-                else await ProveAquaMusic();
+                else if (phase == "aqua-music") await ProveAquaMusic();
+                else if (phase == "slateport-voyage") await ProveSlateportVoyage();
+                else await ProveSlateportPotion();
                 GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
                 _sourceSounds?.PrepareProcessShutdown();
                 GetTree().Quit();
                 return;
             }
+            if (phase is "pokenav" or "pokenav-reload")
+            {
+                await ProvePokenav(reload: phase == "pokenav-reload");
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
+
             if (phase is "dewford-trend" or "dewford-trend-reload")
             {
                 await ProveDewfordTrend(phase == "dewford-trend-reload");
@@ -66,9 +77,10 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
-            if (phase == "dewford-hall")
+            if (phase is "dewford-hall" or "dewford-house")
             {
-                await ProveDewfordHall();
+                if (phase == "dewford-hall") await ProveDewfordHall();
+                else await ProveDewfordHouse();
                 GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
                 _sourceSounds?.PrepareProcessShutdown();
                 GetTree().Quit();

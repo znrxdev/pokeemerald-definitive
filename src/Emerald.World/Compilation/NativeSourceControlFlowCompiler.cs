@@ -213,7 +213,7 @@ public static partial class NativeSourceControlFlowCompiler
 
     private static bool IsSupportedCommand(string command) => command switch
     {
-        "vsseeker_rematchid" or "checkflag" or "giveitem" or "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "compare" or "msgbox" or "message" or "closemessage" or "source_message" or "source_waitmessage" or "source_waitbuttonpress" or
+        "getplayerxy" or "vsseeker_rematchid" or "checkflag" or "giveitem" or "faceplayer" or "lock" or "lockall" or "release" or "releaseall" or "compare" or "msgbox" or "message" or "closemessage" or "source_message" or "source_waitmessage" or "source_waitbuttonpress" or
         "bufferleadmonspeciesname" or "bufferitemname" or "dotimebasedevents" or "checkitem" or "removeitem" or "playmoncry" or "waitmoncry" or "waitse" or "turnobject" or "savebgm" or "fadedefaultbgm" or "playse" or "playbgm" or "playfanfare" or "waitfanfare" or "special" or "specialvar" or "pokemart" or "fadescreen" or "checkplayergender" or "hidefollower" or "dofieldeffect" or "waitfieldeffect" or "incrementgamestat" or "setvar" or "copyvar" or "setflag" or "clearflag" or "goto" or "call" or "return" or "end" or
         "call_if_set" or "call_if_unset" or "goto_if_set" or "goto_if_unset" or "goto_if_eq" or "goto_if_ne" or "goto_if_lt" or "goto_if_ge" or "call_if_eq" or "call_if_ne" or "call_if_lt" or "call_if_ge" or "waitmessage" or "waitbuttonpress" or "applymovement" or "waitmovement" or "delay" or "trainerbattle_single" or "trainerbattle_no_intro" or "fadescreenswapbuffers" or "callnative" or "textcolor" or "switch" or "case" or
         "setmetatile" or "setberrytree" or "setrespawn" or "setdynamicwarp" or "warp" or "warpsilent" or "opendoor" or "closedoor" or "waitdooranim" or "hideplayer" or "showplayer" or "addobject" or "removeobject" or "waitstate" or "setobjectxy" or "setobjectxyperm" or "copyobjectxytoperm" or "setobjectmovementtype" or "hideobjectat" or "showobjectat" => true,
@@ -321,6 +321,8 @@ public static partial class NativeSourceControlFlowCompiler
             case "special" when a.Length==1 && a[0]=="Bag_ChooseBerry":
                 ops.Add(new(EventOpCode.Special,a[0],Argument2:"VAR_ITEM_ID"));
                 ops.Add(new(EventOpCode.FadeScreen,"FADE_FROM_BLACK"));break;
+            case "getplayerxy" when a.Length == 2 && a.All(name => name.StartsWith("VAR_", StringComparison.Ordinal)):
+                ops.Add(new(EventOpCode.Special, "CapturePlayerCoordinates", Argument2: string.Join(',', a))); break;
             case "special": ops.Add(new(EventOpCode.Special, a.FirstOrDefault() ?? "")); break;
             case "hidefollower" when a.Length == 1 && a[0] == "0":
                 ops.Add(new(EventOpCode.SourceNoOp, "FollowingPokemonDisabled")); break;

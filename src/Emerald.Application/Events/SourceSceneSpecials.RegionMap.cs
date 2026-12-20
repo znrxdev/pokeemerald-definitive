@@ -7,6 +7,12 @@ internal sealed partial class SourceSceneSpecials
     internal FieldRegionMapSession? RegionMap {get;private set;}
     private string? _regionMapReturning;
 
+    private static string? RegionSection(Emerald.World.WorldState world)
+    {
+        using var header = JsonDocument.Parse(world.Maps.Find(world.CurrentMap)!.OriginalHeaderJson);
+        return header.RootElement.TryGetProperty("region_map_section", out var section) ? section.GetString() : null;
+    }
+
     private bool ExecuteFieldRegionMap(string execution)
     {
         if(_regionMapReturning is {} returning)
@@ -18,8 +24,7 @@ internal sealed partial class SourceSceneSpecials
         }
         if(RegionMap is null)
         {
-            using var header=JsonDocument.Parse(world.Maps.Find(world.CurrentMap)!.OriginalHeaderJson);
-            string section=header.RootElement.GetProperty("region_map_section").GetString()!;
+            string section=RegionSection(world)!;
             RegionMap=new(execution,section,(PlayerAvatar)world.PlayerGender,
                 world.HasFlag("FLAG_LANDMARK_BATTLE_FRONTIER"),world.HasFlag("FLAG_LANDMARK_SOUTHERN_ISLAND"));
             return false;

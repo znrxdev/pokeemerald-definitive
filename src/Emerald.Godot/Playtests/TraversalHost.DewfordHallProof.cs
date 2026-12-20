@@ -17,7 +17,6 @@ public partial class TraversalHost
             throw new InvalidOperationException("The Hall door did not open.");
         await CaptureForgeViewport("dewford-hall-entry");
         await ForgeStep(Facing.Up);
-        var events = _session.Events!;
         var map = _session.Catalogue.Find(hall)!;
         var bag = _session.GameState.Inventory;
 
@@ -25,7 +24,7 @@ public partial class TraversalHost
         await Visit(1, 6, Facing.Up, "hall-woman");
         await WalkForgeRoute(map, 7, 2);
         await ForgeCollision(nameof(Facing.Up), "Terrain");
-        await Talk("hall-painting");
+        await AcknowledgeDewfordInteriorInteraction("hall-painting");
         if (bag.Count(MachineCatalog.SludgeBombTm) != 0 ||
             _session.Actors.Any(actor => map.Objects.Any(o => o.LocalId == actor.LocalId &&
                 o.GraphicsId == "OBJ_EVENT_GFX_MANIAC")))
@@ -46,26 +45,27 @@ public partial class TraversalHost
         {
             await WalkForgeRoute(map, x, y);
             await ForgeCollision(facing.ToString(), "Object");
-            await Talk(evidence);
+            await AcknowledgeDewfordInteriorInteraction(evidence);
         }
+    }
 
-        async Task Talk(string evidence)
+    private async Task AcknowledgeDewfordInteriorInteraction(string evidence)
+    {
+        var events = _session.Events!;
+        TrainerProofKey(Key.Z);
+        int count = 0;
+        do
         {
-            TrainerProofKey(Key.Z);
-            int count = 0;
-            do
-            {
-                await WaitForge(() => events.Snapshot.Dialogue is not null || _session.SaveBlockedReason is null,
-                    "show " + evidence, frameLimit: 600);
-                if (events.Snapshot.Dialogue is not { } dialogue) break;
-                await AcknowledgeForgeDialogue(dialogue.RawText, evidence + "-" + count, settle: false);
-                await WaitForge(() => events.Snapshot.Dialogue?.RawText != dialogue.RawText || _session.SaveBlockedReason is null,
-                    "dismiss " + evidence, frameLimit: 900);
-                count++;
-            } while (count < 24);
-            if (count == 0 || count == 24 || events.Snapshot.LastResult.StartsWith("EventFailed", StringComparison.Ordinal))
-                throw new InvalidOperationException("Hall interaction failed: " + events.Snapshot.LastResult);
-            await WaitForge(() => _session.SaveBlockedReason is null, "finish " + evidence);
-        }
+            await WaitForge(() => events.Snapshot.Dialogue is not null || _session.SaveBlockedReason is null,
+                "show " + evidence, frameLimit: 600);
+            if (events.Snapshot.Dialogue is not { } dialogue) break;
+            await AcknowledgeForgeDialogue(dialogue.RawText, evidence + "-" + count, settle: false);
+            await WaitForge(() => events.Snapshot.Dialogue?.RawText != dialogue.RawText || _session.SaveBlockedReason is null,
+                "dismiss " + evidence, frameLimit: 900);
+            count++;
+        } while (count < 24);
+        if (count == 0 || count == 24 || events.Snapshot.LastResult.StartsWith("EventFailed", StringComparison.Ordinal))
+            throw new InvalidOperationException("Dewford interior interaction failed: " + events.Snapshot.LastResult);
+        await WaitForge(() => _session.SaveBlockedReason is null, "finish " + evidence);
     }
 }

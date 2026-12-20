@@ -44,7 +44,7 @@ public partial class FieldRegionMapOverlay : Control,INativePaletteCanvas
     {
         if(_view is not {} view)return;
         DrawTexture(PaletteTexture(_background),Vector2.Zero);
-        DrawTexture(PaletteTexture(view.Avatar==PlayerAvatar.May?_may:_brendan,true),new(view.PlayerX-8,view.PlayerY-8));
+        if (view.ShowPlayer) DrawTexture(PaletteTexture(view.Avatar==PlayerAvatar.May?_may:_brendan,true),new(view.PlayerX-8,view.PlayerY-8));
         DrawTextureRectRegion(PaletteTexture(_cursor,true),new(view.CursorX-8,view.CursorY-8,16,16),new(0,16*view.CursorFrame,16,16));
         _art.Window(this,new(176,8,56,16),_windowFrame);
         _art.Window(this,new(136,136,96,16),_windowFrame);

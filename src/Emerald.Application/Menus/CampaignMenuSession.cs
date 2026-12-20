@@ -183,6 +183,7 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
         if (PokedexHistory?.Obtained == true || hasFlag?.Invoke("FLAG_SYS_POKEDEX_GET") == true)
             entries.Add(PokedexEntry);
         if (state.Party.Count != 0) entries.Add("POKéMON");
+        if (PokenavAvailable) entries.Add(PokenavEntry);
         entries.AddRange(["BAG", "SAVE", "OPTION"]);
         if (DeveloperOptionsAvailable) entries.Add(DeveloperText.DevOptions);
         entries.Add("EXIT");
@@ -192,6 +193,7 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
     private string[] Entries=>_page switch
     {
         "Pause"=>FieldEntries(),
+        "Pokenav" or "MatchCall" or "MatchCallAction" or "PokenavStartTutorial" => PokenavEntries(),
         "Party" or "Swap" or "ItemTarget" or "GiveTarget" or "MoveHeld" or "MailboxGive002"=>Slots.Select(i=>$"{Name(state.Party.Slots[i]!)} Lv{state.Party.Slots[i]!.Pokemon.Level}  {state.Party.Slots[i]!.CurrentHp}/{state.Party.Slots[i]!.MaxHp}").Append("CANCEL").ToArray(),
         "PartyAction"=>PartyActions(),
         "PartyMail002"=>["READ","TAKE","CANCEL"],
@@ -248,6 +250,11 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
         {
             string title=_page switch{"Pause"=>"MENU","Bag" or "GiveBag" or "Deposit" or "Sell" or "BerryPlantBag002"=>Pockets[_pocket].Replace("POCKET_","").Replace('_',' '),"Mart" or "Buy"=>"POKéMON MART",_=>_page.ToUpperInvariant()};
             var details=new List<string>();
+            if (_page is "Pokenav" or "PokenavTutorial" or "MatchCall" or "MatchCallAction" or "MatchCallMessage")
+            {
+                title = PokenavTitle();
+                details.AddRange(PokenavDetails());
+            }
             if(_page is "Notice" or "PartyNotice" or "ReplaceHeldIntro" or "ReplaceHeld" or "BagSortNotice" or "MailSend002" or "MailDiscard002")details.Add(VisibleNotice());
             if(_page is "Mart" or "Buy" or "Sell" or "Quantity" or "Confirm")details.Add("MONEY $"+state.Wallet.Money);
             if(_page=="Quantity")details.Add($"How many? x{SelectedQuantity} / {Transaction.Maximum}");
@@ -317,6 +324,7 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
         if(_page=="BerryPlantBag002" && command is not (CampaignMenuCommand.Up or CampaignMenuCommand.Down or CampaignMenuCommand.Confirm or CampaignMenuCommand.Cancel)) return false;
         if(FieldItems?.Pending==true)return false;
         if (_page == "Pokedex") return HandlePokedex(command);
+        if (HandlePokenav(command)) return true;
         if (HandlePcMenus(command)) return true;
         if (HandleCommerceList(command)) return true;
         if (HandleRelearner(command)) return true;
@@ -411,6 +419,11 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
             case "BerryPlantBag002":_sourceMenuResult=0;Close();break;
             case "Pause":case "BedroomPC":case "PlayerPC":case "Mart":Close();break;
             case "Party":case "Bag":Set("Pause");break;
+            case "PokenavStartTutorial": _sourceMenuResult = 127; Close(); break;
+            case "Pokenav": Set("Pause"); break;
+            case "MatchCall" when EventOwned: Set("PokenavTutorial"); break;
+            case "MatchCall": Set("Pokenav"); _selected = 1; break;
+            case "MatchCallAction": ReturnToContacts(); break;
             case "Decoration":Set("BedroomPC");_selected=2;break;
             case "SortBag":Set("Bag");break;
             case "PartyAction":case "Swap":Set("Party");break;
@@ -441,9 +454,13 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
             case "Sprays":_sourceMenuResult=_selected;Close();break;
             case "Pause":
                 if(label==PokedexEntry)OpenPokedex();
+                else if(label==PokenavEntry)Set("Pokenav");
                 else if(label=="POKéMON")Set("Party");else if(label=="BAG")Set("Bag");
                 else if(label=="SAVE"){SaveRequested=true;Close();}else if(label=="OPTION"){OptionsRequested=true;Close();}
                 else if(label==DeveloperText.DevOptions){_developerOptionsRequested=true;Close();}else Close();break;
+            case "PokenavStartTutorial": _sourceMenuResult = _selected; Close(); break;
+            case "Pokenav": case "MatchCall": case "MatchCallAction":
+                SelectPokenav(label); break;
             case "Party":_partySlot=Slots[_selected];Set("PartyAction");break;
             case "PartyAction":
                 if(label=="SUMMARY"){_summaryPage=0;_summarySelectedMove=_summarySwapFrom=null;Set("Summary");}

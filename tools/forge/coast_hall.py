@@ -1,4 +1,4 @@
-"""Attach the verified Dewford Hall map and its imported campaign event bundle."""
+"""Attach verified Dewford interiors and their executable campaign event bundles."""
 import json
 import shutil
 import subprocess
@@ -6,23 +6,26 @@ import subprocess
 from prepare_local_maps import ROOT, read, sha, write
 
 HALL = "DewfordTown_Hall"
+DEWFORD_HOUSE = "DewfordTown_House1"
 
 
-def bind_hall(project, imported, output, report, source, event_tool, manifest):
-    layout = imported / "catalogue/Imported" / HALL
+def bind_interior(project, imported, output, report, source, event_tool, manifest, name):
+    layout = imported / "catalogue/Imported" / name
     header = read(layout / "map.json")["Header"]
-    hall = next(field for field in project["maps"] if field["id"] == header["id"])
-    hall.update(name="Dewford Hall", campaignBase=HALL)
+    interior = next(field for field in project["maps"] if field["id"] == header["id"])
+    title, bundle_name = {HALL: ("Dewford Hall", "dewford-hall.json"),
+                          DEWFORD_HOUSE: ("Dewford House", "dewford-house.json")}[name]
+    interior.update(name=title, campaignBase=name)
     # Preserve original movement, source event dispatch and warp indexes in the adapted map.
-    hall["inheritedActors"] = [
+    interior["inheritedActors"] = [
         dict(id=npc.get("local_id") or f"LOCALID_{index}", script=npc["script"],
              reason="Preserve the verified dialogue and movement of this campaign actor.")
         for index, npc in enumerate(header["object_events"], 1)
     ]
 
-    source_script = f"data/maps/{HALL}/scripts.inc"
+    source_script = f"data/maps/{name}/scripts.inc"
     if sha(source / source_script) != report["inputs"][source_script]:
-        raise ValueError("The supplied Hall script differs from the verified map revision")
+        raise ValueError("The supplied script differs from the verified map revision: " + source_script)
     base = manifest.parent.parent
     events = output / "Events"
     events.mkdir(exist_ok=True)
@@ -39,8 +42,8 @@ def bind_hall(project, imported, output, report, source, event_tool, manifest):
             path = ROOT / "src/Emerald.Godot/Events" / entry["file"]
         shared.append(path)
 
-    bundle = events / "dewford-hall.json"
-    subprocess.run(["dotnet", event_tool, source, bundle, HALL, "--timed-movement",
+    bundle = events / bundle_name
+    subprocess.run(["dotnet", event_tool, source, bundle, name, "--timed-movement",
                     "--scene-services", "--source-objects", "--require-executable",
                     *(f"--shared-dialogue={path}" for path in shared)], check=True)
     document = read(bundle)
@@ -50,11 +53,12 @@ def bind_hall(project, imported, output, report, source, event_tool, manifest):
     history["bundles"].append(dict(file=bundle.name, sha256=sha(bundle)))
     write(history_path, history)
 
-    world = read(base / "WorldMaps.json")
-    if HALL not in world:
-        world.append(HALL)
-    write(output / "WorldMaps.json", world)
-    destination = output / "Imported" / HALL
+    catalogue = output / "WorldMaps.json"
+    world = read(catalogue if catalogue.is_file() else base / "WorldMaps.json")
+    if name not in world:
+        world.append(name)
+    write(catalogue, world)
+    destination = output / "Imported" / name
     destination.mkdir(parents=True)
     for filename in ("map.json", "atlas.png", "manifest.json"):
         shutil.copyfile(layout / filename, destination / filename)

@@ -98,12 +98,15 @@ def add_gym(project, source, imported, report, ask, dialogue, texts, *, level_mo
             defeat = "\f".join(page["text"] for page in say(name + "Defeat"))
             after = say(name + "PostBattle")
             if identity == LEADER:
+                register = dict(action="ifFlag", flag="registered-brawly-pokenav", value=False,
+                                then=[*say("RegisteredBrawly"),
+                                      dict(action="setFlag", flag="registered-brawly-pokenav", value=True)])
                 fight = [*say(name + "Intro"), dict(action="trainerBattle", trainer=identity, defeat=defeat),
                           dict(action="awardBadge", trainer=identity, badge=2),
                           *say("ReceivedKnuckleBadge"), *say("KnuckleBadgeInfoTakeThis"),
-                          *award(), *say("RegisteredBrawly")]
+                          *award(), register]
                 after = [dict(action="ifFlag", flag="bulk-up-received", value=True,
-                              then=after, otherwise=award())]
+                              then=after, otherwise=award()), register]
                 actions.append(defeated(after, fight))
             else:
                 actor["trainerSight"] = dict(trainer=identity, stopAfterBadge=2, range=int(npc["trainer_sight_or_berry_tree_id"]),
