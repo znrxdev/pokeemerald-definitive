@@ -76,7 +76,8 @@ public sealed partial class EventScriptExecutor
             if (!int.TryParse(op.Argument, System.Globalization.NumberStyles.None,
                     System.Globalization.CultureInfo.InvariantCulture, out cameraDuration))
                 throw new InvalidDataException("Invalid camera movement duration.");
-            camera.Move(ExecutionId, op.Value, op.Value2, cameraDuration, op.Argument2);
+            camera.Move(ExecutionId, op.Value, op.Value2, cameraDuration, op.Argument2,
+                op.Target == "PLAYER" ? null : op.Target);
         }
         else
             camera.Focus(ExecutionId, ResolveObjectTarget(op.Target), cameraDuration, follow: op.Value2 == 1);

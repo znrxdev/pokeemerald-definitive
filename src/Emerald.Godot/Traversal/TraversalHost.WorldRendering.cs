@@ -14,6 +14,37 @@ public partial class TraversalHost : Control
         return new(place.X + x * 16 + 8, place.Y + y * 16 + 16);
     }
 
+    private Sprite2D? _cameraSubject;
+    private string? _cameraSubjectId;
+
+    private void UpdateCameraSubject(CinematicCameraPoint? point)
+    {
+        if (point is not { SubjectGraphics: { } id } shot)
+        {
+            if (_cameraSubject is not null) _cameraSubject.Visible = false;
+            return;
+        }
+
+        if (_cameraSubject is null)
+        {
+            _cameraSubject = new Sprite2D { Name = "CameraSubject", TextureFilter = TextureFilterEnum.Nearest };
+            _actorLayer.AddChild(_cameraSubject);
+        }
+        if (_cameraSubjectId != id)
+        {
+            _cameraSubjectId = id;
+            _campaignActorDefinitions.Remove(_cameraSubject);
+            if (FindCampaignActor(id) is { } actor)
+                BindCampaignActor(_cameraSubject, actor);
+            else
+                GD.PushError($"Missing cinematic actor graphics '{id}'.");
+        }
+        _cameraSubject.Visible = _campaignActorDefinitions.TryGetValue(_cameraSubject, out var definition);
+        if (definition is null) return;
+        _cameraSubject.Position = _camera.Position;
+        PoseCampaignActor(_cameraSubject, definition, shot.SubjectFacing, false, 0);
+    }
+
     private void UpdateVisual(float fraction)
     {
         var s = _session.Snapshot;
@@ -84,9 +115,11 @@ public partial class TraversalHost : Control
         }
         if (playerMotion is not null && playerMotion.Command.StartsWith("walk", StringComparison.Ordinal))
             frame = (playerMotion.Facing == Facing.Down ? 3 : playerMotion.Facing == Facing.Up ? 5 : 7) + (playerMotion.ElapsedTicks < playerMotion.DurationTicks / 2 ? 0 : 1);
-        _camera.Position = !_session.WarpSnapshot.InputLocked && _session.Events?.CameraPoint(fraction) is { } shot
+        var cinematic = _session.WarpSnapshot.InputLocked ? null : _session.Events?.CameraPoint(fraction);
+        _camera.Position = cinematic is { } shot
             ? Pixel(shot.Map, shot.X, shot.Y).Round()
             : _avatar.Position;
+        UpdateCameraSubject(cinematic);
         _camera.ForceUpdateScroll();
         if (s.Phase == "LedgeJump" || surfJump && stepElapsed > 0)
         {

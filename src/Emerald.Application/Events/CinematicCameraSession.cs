@@ -4,7 +4,11 @@ using Emerald.World;
 namespace Emerald.Application;
 
 /// <summary>Field camera center in map tiles, independent of the gameplay position.</summary>
-public readonly record struct CinematicCameraPoint(string Map, float X, float Y);
+public readonly record struct CinematicCameraPoint(string Map, float X, float Y)
+{
+    public string? SubjectGraphics { get; init; }
+    public Facing SubjectFacing { get; init; }
+}
 
 internal sealed class CinematicCameraSession(
     WorldState world, NativeObjectRegistry objects, NativeMovementScheduler movement) : IEventCamera
@@ -28,7 +32,7 @@ internal sealed class CinematicCameraSession(
             _shot = null;
     }
 
-    public void Move(string execution, int x, int y, int durationTicks, string expectedMap)
+    public void Move(string execution, int x, int y, int durationTicks, string expectedMap, string? subjectGraphics = null)
     {
         var map = world.CurrentMap;
         bool valid = expectedMap.Length == 0
@@ -36,7 +40,7 @@ internal sealed class CinematicCameraSession(
             : OnConnectedMap(map, expectedMap, x, y);
         if (!valid)
             throw new InvalidOperationException($"Camera destination ({x}, {y}) is outside the available map or named connected map.");
-        Start(execution, new(map, x, y), durationTicks, null, false);
+        Start(execution, new(map, x, y) { SubjectGraphics = subjectGraphics }, durationTicks, null, false);
     }
 
     private bool OnConnectedMap(string root, string destination, int x, int y)
@@ -89,6 +93,14 @@ internal sealed class CinematicCameraSession(
             throw new InvalidOperationException("Another event owns the camera.");
 
         var from = Sample(0) ?? ActorPoint(to.Map, new("PLAYER", null), execution, 0);
+        if (to.SubjectGraphics is not null)
+        {
+            float dx = to.X - from.X, dy = to.Y - from.Y;
+            Facing facing = dx == 0 && dy == 0 ? from.SubjectFacing
+                : Math.Abs(dx) > Math.Abs(dy) ? dx < 0 ? Facing.Left : Facing.Right
+                : dy < 0 ? Facing.Up : Facing.Down;
+            to = to with { SubjectFacing = facing };
+        }
         _shot = new(execution, from, to, _tick, duration, actor, follow);
     }
 
@@ -113,5 +125,5 @@ internal sealed class CinematicCameraSession(
     }
 
     private static CinematicCameraPoint Interpolate(CinematicCameraPoint from, CinematicCameraPoint to, float progress) =>
-        new(to.Map, from.X + (to.X - from.X) * progress, from.Y + (to.Y - from.Y) * progress);
+        to with { X = from.X + (to.X - from.X) * progress, Y = from.Y + (to.Y - from.Y) * progress };
 }

@@ -113,7 +113,7 @@ public sealed class CinematicCameraTests
             Id = home, Terrain = new NativeTerrain[25],
             Connections = [new(NativeFacing.Up, neighbor, 1)],
             Actors = [new("guide", new(2, 2), NativeFacing.Down, "guide", "scene")],
-            Events = [new("scene", [new CameraMoveAction(new(2, -2), 3) { ConnectedMap = neighbor },
+            Events = [new("scene", [new CameraMoveAction(new(2, -2), 3) { ConnectedMap = neighbor, SubjectGraphics = "OBJ_EVENT_GFX_TRUCK" },
                 new WaitAction(2)])]
         };
         var project = new NativeProject(1, "camera", "Camera", [], [start, next]);
@@ -126,7 +126,10 @@ public sealed class CinematicCameraTests
         Assert.True(EventProductCommands.Activate(game).Accepted, game.Events!.Snapshot.LastResult);
         for (int tick = 0; tick < 3; tick++)
             game.Tick(null);
-        Assert.Equal(new CinematicCameraPoint(home, 2, -2), game.Events.CameraPoint());
+        Assert.Equal(new CinematicCameraPoint(home, 2, -2)
+        {
+            SubjectGraphics = "OBJ_EVENT_GFX_TRUCK", SubjectFacing = Facing.Up
+        }, game.Events.CameraPoint());
         Assert.Equal(new MapPosition(home, 2, 3), game.WorldSnapshot.Position);
         Assert.Equal(0, game.Snapshot.Transitions);
         game.Tick(null);

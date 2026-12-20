@@ -27,6 +27,9 @@ public sealed record CameraMoveAction(NativePoint Position, int DurationTicks = 
     public const int MaxDurationTicks = 3600;
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? SubjectGraphics { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? ConnectedMap { get; init; }
 }
 

@@ -110,7 +110,7 @@ public interface IAuthoredPartyEvents
 
 public interface IEventCamera
 {
-    void Move(string execution, int x, int y, int durationTicks, string expectedMap);
+    void Move(string execution, int x, int y, int durationTicks, string expectedMap, string? subjectGraphics = null);
     void Focus(string execution, string actor, int durationTicks, bool follow);
     bool IsMoving(string execution);
     void Restore(string execution);

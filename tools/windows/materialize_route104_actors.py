@@ -4,6 +4,8 @@ import argparse
 import hashlib
 from io import BytesIO
 import json
+import re
+from zipfile import ZipFile
 from pathlib import Path
 import subprocess
 
@@ -34,7 +36,44 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def materialize(output):
+def island_sources(packages):
+    """Use only verified entries from the owner's two supplemental packages."""
+    source = {}
+    for path in packages:
+        with ZipFile(path) as archive:
+            manifest = json.loads(archive.read("manifest.json"))
+            if not manifest["complete"] or manifest["sourceRevision"] != REVISION:
+                raise ValueError("Incomplete or incompatible actor package")
+            for entry in manifest["files"]:
+                name = entry["path"]
+                if not name.startswith(("source/graphics/object_events/", "source/src/data/object_events/")):
+                    continue
+                data = archive.read(name)
+                if len(data) != entry["bytes"] or sha256(data) != entry["sha256"]:
+                    raise ValueError("Actor source hash mismatch: " + name)
+                if source.setdefault(name[7:], data) != data:
+                    raise ValueError("Conflicting actor inputs: " + name)
+    return source
+
+
+def island_rows(source):
+    info = source["src/data/object_events/object_event_graphics_info.h"].decode()
+    frames = source["src/data/object_events/object_event_pic_tables.h"].decode()
+    for name in ("HIKER", "STEVEN", "BLACK_BELT", "SAILOR", "BRAWLY", "MR_BRINEYS_BOAT"):
+        label = name.title().replace("_", "")
+        block = info.split("gObjectEventGraphicsInfo_" + label + " = {")[1].split("};")[0]
+        palette = int(re.search(r"paletteTag = OBJ_EVENT_PAL_TAG_NPC_(\d+)", block)[1])
+        width = int(re.search(r"width = (\d+)", block)[1])
+        height = int(re.search(r"height = (\d+)", block)[1])
+        image, = [k for k in source if k.startswith(GRAPHICS + "pics/") and k.endswith("/" + name.lower() + ".png")]
+        order = tuple(map(int, re.findall(
+            rf"overworld_frame\(gObjectEventPic_{label}, \d+, \d+, (\d+)\)", frames)))
+        if not order and f"overworld_ascending_frames(gObjectEventPic_{label}," not in frames:
+            raise ValueError("Missing directional frame table: " + label)
+        yield name, image.split("pics/")[1], palette, height, order or None, width
+
+
+def materialize(output, *, packages=(), base=None):
     catalog_path = ROOT / "src/Emerald.Godot/ActorsRustboro005/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     # The Devon employee uses the source sAnimTable_Standard, as do the new
@@ -45,31 +84,52 @@ def materialize(output):
     sources = {}
     actors = []
     images = {}
-    for name, image, palette, height, frame_order in ACTORS:
+    rows = [(*row, 16) for row in ACTORS]
+    read = read_source
+    if packages:
+        source = island_sources(packages)
+        read = source.__getitem__
+        rows = list(island_rows(source))
+        sources.update({k: sha256(v) for k, v in source.items() if k.startswith("src/")})
+        original = json.loads((base / "catalog.json").read_text())
+        if original["Revision"] != REVISION:
+            raise ValueError("Base actor revision mismatch")
+        sources.update(original["Sources"])
+        for actor in original["Actors"]:
+            filename = actor["Texture"]
+            if Path(filename).name != filename or not filename.endswith(".png"):
+                raise ValueError("Invalid base actor path")
+            image_bytes = (base / filename).read_bytes()
+            if sha256(image_bytes) != actor["OutputSha256"].lower():
+                raise ValueError("Base actor hash mismatch")
+            if filename not in {row[0].lower() + ".png" for row in rows}:
+                images[filename] = image_bytes
+                actors.append(actor)
+    for name, image, palette, height, frame_order, width in rows:
         image_path = f"{GRAPHICS}pics/{image}"
         palette_path = f"{GRAPHICS}palettes/npc_{palette}.pal"
-        raw_image = read_source(image_path)
-        raw_palette = read_source(palette_path)
+        raw_image = read(image_path)
+        raw_palette = read(palette_path)
         sources[image_path] = sha256(raw_image)
         sources[palette_path] = sha256(raw_palette)
         with Image.open(BytesIO(raw_image)) as indexed:
-            if indexed.height != height or indexed.width % 16:
+            if indexed.height != height or indexed.width % width:
                 raise ValueError(f"Unexpected actor geometry for {name}.")
-            source_frames = indexed.width // 16
+            source_frames = indexed.width // width
             color = apply_palette(indexed, raw_palette)
         inanimate = name == "CUTTABLE_TREE"
         order = tuple(range(source_frames)) if frame_order is None else frame_order
         if max(order) >= source_frames or not inanimate and len(order) != frames_needed:
             raise ValueError(f"Invalid source frame table for {name}.")
-        atlas = Image.new("RGBA", (16 * len(order), height))
+        atlas = Image.new("RGBA", (width * len(order), height))
         for index, source in enumerate(order):
-            atlas.paste(color.crop((16 * source, 0, 16 * (source + 1), height)), (16 * index, 0))
+            atlas.paste(color.crop((width * source, 0, width * (source + 1), height)), (width * index, 0))
         buffer = BytesIO()
         atlas.save(buffer, format="PNG")
         file_name = name.lower() + ".png"
         images[file_name] = buffer.getvalue()
         actors.append({
-            "GraphicsId": "OBJ_EVENT_GFX_" + name, "Width": 16, "Height": height,
+            "GraphicsId": "OBJ_EVENT_GFX_" + name, "Width": width, "Height": height,
             "FrameCount": len(order), "Texture": file_name, "Inanimate": inanimate,
             "Animations": {} if inanimate else standard, "OutputSha256": sha256(images[file_name]),
         })
@@ -87,10 +147,42 @@ def materialize(output):
         target.write("\n")
 
 
+def install_opponent_frames(directory):
+    """Add verified original front frames to a private installation, never to back slots."""
+    root = ROOT / "src/Emerald.Godot/PokedexOriginal002"
+    manifest = json.loads((root / "manifest-source.json").read_text())
+    path = directory / "catalog.json"
+    catalog = json.loads(path.read_text())
+    for species in (66, 296, 307):
+        key = f"species/{species}.png"
+        origin = manifest["Sprites"][str(species)]["Front"]
+        frame = (root / key).read_bytes()
+        digest = sha256(frame)
+        if not origin.endswith("/anim_front.png") or digest != manifest["Assets"][key]["Sha256"]:
+            raise ValueError("Unexpected front frame: " + key)
+        if any(row["Species"] == species and row["Direction"] == "front" and
+               not row.get("Gender") and not row["Shiny"] for row in catalog["Sprites"]):
+            continue
+        filename = f"gym-{species}-front.png"
+        with (directory / filename).open("xb") as target:
+            target.write(frame)
+        catalog["Sprites"].append(dict(Species=species, Direction="front", Shiny=False, Image=filename,
+                                       Provenance=f"{origin} first frame, SHA-256 {digest}"))
+    path.write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    materialize(parser.parse_args().output.resolve())
+    parser.add_argument("--supplement", action="append", type=Path)
+    parser.add_argument("--base", type=Path)
+    parser.add_argument("--battle-sprites", type=Path, help="Private staged battle-sprites directory")
+    args = parser.parse_args()
+    if bool(args.supplement) != bool(args.base):
+        parser.error("Use --base and --supplement together")
+    materialize(args.output.resolve(), packages=args.supplement, base=args.base)
+    if args.battle_sprites:
+        install_opponent_frames(args.battle_sprites)
 
 
 if __name__ == "__main__":

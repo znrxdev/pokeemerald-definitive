@@ -460,6 +460,8 @@ public static partial class NativeContentValidation
             switch (actions[index])
             {
                 case CameraMoveAction pan:
+                    if (pan.SubjectGraphics is { } subject && !IsCatalogId(subject, "OBJ_EVENT_GFX_"))
+                        error("camera-graphics", location, "Choose an actor graphics ID from the game catalog.");
                     bool destinationValid = pan.ConnectedMap is { } cameraNeighbor
                         ? CameraTileAvailable(map, maps, cameraNeighbor, pan.Position)
                         : map.Contains(pan.Position);

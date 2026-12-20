@@ -522,6 +522,9 @@ public sealed partial class StudioMain
             case CameraMoveAction pan:
                 EventPosition(pan.Position, at => UpdateEventAction<CameraMoveAction>(index, action => action with { Position = at }),
                     SetActorPositionAction.MaxConnectedDepth);
+                EventText("Moving subject graphics (optional)", pan.SubjectGraphics ?? "",
+                    value => UpdateEventAction<CameraMoveAction>(index, action =>
+                        action with { SubjectGraphics = string.IsNullOrWhiteSpace(value) ? null : value.Trim() }));
                 EventConnectedMap(pan.ConnectedMap, map =>
                     UpdateEventAction<CameraMoveAction>(index, action => action with { ConnectedMap = map }));
                 EventNumber("Duration (ticks)", checked((ushort)pan.DurationTicks), 0,
