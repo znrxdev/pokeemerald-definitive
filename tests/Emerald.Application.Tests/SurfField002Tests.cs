@@ -310,7 +310,7 @@ public sealed class SurfField002Tests
         {
             CampaignMapType = NativeCampaignMapType.Town, CampaignRegion = "MAPSEC_DEWFORD_TOWN",
             Elevations = terrain.Select(t => t == water ? (byte)1 : (byte)3).ToArray(),
-            Encounters = [new(NativeEncounterMethod.OldRod, 10, [new(129, 5, 10, 100)])]
+            Encounters = [new(NativeEncounterMethod.OldRod, 100, [new(129, 5, 10, 100)])]
         };
         var project = new NativeProject(NativeContentJson.SchemaVersion, "test-fishing", "Dock",
             [new("test", "test.png", "Generated test pixels", [new("tile", 0, 0)])], [shore]);
@@ -333,6 +333,33 @@ public sealed class SurfField002Tests
             Assert.False(menu.IsOpen);
         }
         else Assert.True(game.UseRegisteredKeyItem().Accepted);
+        Assert.Equal(FishingPhase.Casting, game.Fishing?.Phase);
+        Assert.NotNull(game.SaveBlockedReason);
+        Assert.False(game.TryCommand(Facing.Left));
+        Assert.True(game.SubmitFishingCommand(cancel: true));
+        Assert.Null(game.WildMenu);
+        Assert.Null(game.SaveBlockedReason);
+        Assert.True(game.UseRegisteredKeyItem().Accepted);
+        for (int tick = 0; tick < 120 && game.Fishing?.Phase != FishingPhase.Waiting; tick++)
+            game.Tick(null);
+        Assert.Equal(FishingPhase.Waiting, game.Fishing?.Phase);
+        Assert.True(game.SubmitFishingCommand(cancel: false));
+        Assert.Equal(FishingPhase.Escaped, game.Fishing?.Phase);
+        Assert.True(game.SubmitFishingCommand(cancel: false));
+        Assert.Null(game.WildMenu);
+
+        Assert.True(game.UseRegisteredKeyItem().Accepted);
+        for (int tick = 0; tick < 120 && game.Fishing?.Phase != FishingPhase.Escaped; tick++)
+            game.Tick(null);
+        Assert.Equal(FishingPhase.Escaped, game.Fishing?.Phase);
+        Assert.True(game.SubmitFishingCommand(cancel: false));
+        Assert.Null(game.WildMenu);
+        Assert.True(game.UseRegisteredKeyItem().Accepted);
+        for (int tick = 0; tick < 120 && game.Fishing?.Phase != FishingPhase.Bite; tick++)
+            game.Tick(null);
+        Assert.Equal(FishingPhase.Bite, game.Fishing?.Phase);
+        Assert.True(game.SubmitFishingCommand(cancel: false));
+        Assert.Null(game.Fishing);
         Assert.Equal(SpeciesId.Magikarp, game.WildMenu!.Snapshot.Opponent);
         Assert.Equal(battleTerrain, game.WildMenu.Snapshot.Terrain);
         Assert.InRange(game.WildMenu.Snapshot.OpponentLevel, (byte)5, (byte)10);

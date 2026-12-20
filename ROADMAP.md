@@ -4,7 +4,7 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Segunda medalla · en curso
 
-La [entrega de Corte](docs/development/milestone-knuckle-badge.md) conecta el taller de Férrica, la mochila, la opción CUT del equipo y dos obstáculos del Bosque Petalia. Las extensiones ya tienen identificadores propios y accesos secundarios al montar destinos originales. Forge permite preparar proyectos locales y configurar iluminación por mapa. Destello está probado con una partida aislada. Falta integrar la salida narrativa del gimnasio, las rutas y sus nuevos accesos, la travesía a Azuliza y la Medalla Puño. El [inventario local](docs/development/knuckle-resources.md) detalla los recursos por mapa.
+La distribución de Windows permite viajar a Azuliza, entregar la carta de Máximo, obtener la Medalla Puño, aprender Destello y volver al muelle. El motor incorpora lanzamiento, espera, picada y cancelación con la Caña Vieja. Quedan por cerrar los encuentros de la cueva, los suelos agrietados, Golpe Roca, la presentación pendiente, el PokéNav y los servicios secundarios. El hito conserva una variante explícita de equipos y movimientos mientras Emerald.Battle está congelado. [Estado y deuda del hito](docs/development/milestone-knuckle-badge.md) · [Inventario local](docs/development/knuckle-resources.md)
 
 ## Primera medalla · recorrido verificado
 

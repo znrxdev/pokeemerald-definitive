@@ -68,7 +68,7 @@ public sealed partial class TraversalSession
 
     private bool TryCastOldRod(bool commit)
     {
-        if (WildOwnsInput || EvolutionOwnsInput || SurfOwnsInput || RecoveryOwnsInput ||
+        if (FishingOwnsInput || WildOwnsInput || EvolutionOwnsInput || SurfOwnsInput || RecoveryOwnsInput ||
             Party.UsableSlots().Count == 0 || Events?.IsActive == true ||
             Catalogue.Find(_world.CurrentMap) is not { OldRodEncounters: { } table } map)
             return false;
@@ -80,16 +80,22 @@ public sealed partial class TraversalSession
             return false;
         if (!commit) return true;
 
+        _fishingCast = new(table, CampaignBattleTerrainRules.ForSurfTile(cell.Behavior),
+            CampaignSummaryMetadata.Instance.LocationId(map) ?? ushort.MaxValue);
+        _fishing = new(FishingPhase.Casting, 0, _world.Facing);
+        return true;
+    }
+
+    private void StartFishingEncounter(FishingCast cast)
+    {
         var random = GameState.Random;
         int roll = random.Next16() % 100;
-        var slot = table.Slots.First(entry => (roll -= entry.Weight) < 0);
+        var slot = cast.Table.Slots.First(entry => (roll -= entry.Weight) < 0);
         byte level = (byte)(slot.MinLevel + random.Next16() % (slot.MaxLevel - slot.MinLevel + 1));
         var opponent = SourceProgressionRules.CreateOrdinaryWild(slot.Species, level, ref random)
             with { OriginalTrainerId = GameState.PlayerIdentity?.OriginalTrainerId };
-        ushort region = CampaignSummaryMetadata.Instance.LocationId(map) ?? ushort.MaxValue;
-        BeginFieldEncounter(opponent, CampaignBattleTerrainRules.ForSurfTile(cell.Behavior), region);
+        BeginFieldEncounter(opponent, cast.Terrain, cast.Region);
         GameState.Random = random;
-        return true;
     }
 
     private void BeginFieldEncounter(PartyPokemon opponent, CampaignBattleTerrain terrain, ushort? originRegion = null,

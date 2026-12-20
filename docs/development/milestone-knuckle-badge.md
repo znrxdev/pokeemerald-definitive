@@ -197,3 +197,18 @@ Aplicar el manifiesto y legacy-route104 sobre el host con Devon antes de exporta
 Se repitió la campaña con una partida de prueba desde Petalburg. Durante el entrenamiento y el primer tramo se ejecutó la lógica de campo con entradas de prueba. Desde el guardado del túnel, Godot recorrió con imagen el combate de Aqua, Devon, navegación, cueva, entrega, gimnasio, victoria de Grovyle al 31 y regreso al muelle. Se volvió a probar el combate con los recursos direccionales instalados en la candidata. El control privado --native-campaign-proof=dewford-badge verificó CONTINUE con las dos medallas, las dos MT, MO05, carta retirada y desplazamiento en el muelle desde el ejecutable instalado. Studio editó y volvió a abrir una copia del gimnasio y la CLI generó el paquete. Se conservó la DLL anterior de Emerald.Battle con su SHA-256 intacto.
 
 La instalación usa la variante de equipos indicada arriba. El audio de la ciudad, navegación y encuentro de Aqua sigue pendiente de renderizar con sus bancos de instrumentos. Faltan los encuentros de cueva, el suelo agrietado y obstáculos de Golpe Roca, los dobles, la interfaz de PokéNav y los servicios opcionales. La prueba de Caña Vieja abarca la mochila, el uso registrado, el combate y la vuelta a la orilla en Application. Queda pendiente verificar la pesca con imagen.
+
+
+### Pesca y deuda de cierre
+
+La Caña Vieja usa la tabla local de cada mapa y comprueba la casilla de agua que tiene delante. Al lanzar, la sesión reserva los controles y bloquea guardado y carga hasta resolver la acción. En la espera decide si hay picada con la tasa del mapa. Confirmar durante la picada abre el combate salvaje. Confirmar antes de tiempo o dejar vencer el plazo permite que se escape. Cancelar devuelve el control en la misma casilla. El lanzamiento usa una línea animada y un aviso propio del motor. El gesto del personaje, la temporización exacta y los sonidos de la pesca de referencia quedan pendientes. Los guardados conservan las reglas existentes.
+
+| Deuda de combate | Estado |
+| --- | --- |
+| Marcial, Machop | Patada Baja (67) se sustituye por Puntapié (490) con la opción de compatibilidad. La resolución de Patada Baja necesita el peso que falta en el catálogo de combate. |
+| Marcial, Meditite | Puño Certero (264) se sustituye al tomar el conjunto ejecutable por nivel. |
+| Takao, Jocelyn, Laura, Brenden, Cristian y Lilith | La variante calcula conjuntos ejecutables por nivel. Faltan handlers o datos de peso para recuperar todos los movimientos que corresponderían. Los filtros actuales están en coast_gym.py. |
+| Dobles | Queda pendiente la ejecución del combate doble y su retorno a campaña. |
+| Dinero | Faltan los multiplicadores verificados de las clases Black Belt y Sailor que usan Takao, Cristian y Brenden. |
+
+El cierre también requiere validar las combinaciones de especie, nivel y movimientos iniciales para las tablas de Cueva Granito. El material local incluye las tablas, y cada conjunto debe poder iniciar y terminar el ciclo de combate antes de publicarse. Quedan por integrar el terreno agrietado, los obstáculos de Golpe Roca, el acceso a servicios secundarios, los contactos y llamadas del PokéNav y la curación audiovisual. Las pistas MUS_DEWFORD, MUS_SAILING y MUS_ENCOUNTER_AQUA cuentan con MIDI aportados. Para la renderización con el método actual todavía se necesita fijar la selección de bancos de voz, sus inclusiones y las muestras referenciadas por cada banco. La distribución de referencia sigue siendo la que superó la prueba de Windows de la entrega gráfica anterior.

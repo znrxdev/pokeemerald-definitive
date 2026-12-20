@@ -26,6 +26,8 @@ public sealed partial class TraversalSession
                 return "A campaign menu owns the controls.";
             if (RecoveryOwnsInput)
                 return "Original whiteout recovery is unsettled.";
+            if (FishingOwnsInput)
+                return "Fishing owns the controls.";
             if (WildOwnsInput || _wildNeutral)
                 return "A wild battle or its input return boundary is unsettled.";
 

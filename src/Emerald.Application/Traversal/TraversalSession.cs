@@ -231,6 +231,11 @@ public sealed partial class TraversalSession : IEventWarpService
         }
         if (_wildNeutral && held is null)
             _wildNeutral = false;
+        if (FishingOwnsInput)
+        {
+            TickFishing();
+            return Snapshot;
+        }
         if (WildOwnsInput || _wildNeutral && _authoredWildBattle is not null)
             return Snapshot;
         bool scriptedOwner = Events?.IsActive == true;
@@ -292,7 +297,7 @@ public sealed partial class TraversalSession : IEventWarpService
         return Snapshot;
     }
 
-    private bool FieldInputBlocked() => EvolutionOwnsInput || SurfOwnsInput || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
+    private bool FieldInputBlocked() => FishingOwnsInput || EvolutionOwnsInput || SurfOwnsInput || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
         _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true ||
         Events?.Menus?.IsOpen == true;
     private bool TryTrainerSight() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight(IsAmbientActorWalking) == true;

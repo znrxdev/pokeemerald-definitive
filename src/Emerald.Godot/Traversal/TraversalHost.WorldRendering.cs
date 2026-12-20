@@ -172,6 +172,7 @@ public partial class TraversalHost : Control
             }
         }
         UpdateFieldLighting();
+        PresentFishing();
         UpdateCampaignPresentation();
         UpdateFollowerPresentation(s, progress);
         ObserveWorldFixes();

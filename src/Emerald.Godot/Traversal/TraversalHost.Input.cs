@@ -81,6 +81,14 @@ public partial class TraversalHost : Control
         if (key.Echo && (_session.Events?.Menus?.StorageGroupActive != true ||
             code is not (Key.Up or Key.Down or Key.Left or Key.Right)))
             return;
+        if (_session.FishingOwnsInput)
+        {
+            _held.Clear();
+            if (key.Pressed && code is Key.Z or Key.Space or Key.X or Key.Escape)
+                _session.SubmitFishingCommand(code is Key.X or Key.Escape);
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (key.Pressed && HandleBattleMoveMenuShortcut(physical, code))
         {
             GetViewport().SetInputAsHandled();
