@@ -7,6 +7,7 @@ import shutil
 import subprocess
 
 from coast_cave import CAVES, STEVEN_TEXTS, add_cave
+from coast_fishing import add_fishing
 from coast_gym import GYM, GYM_TEXTS, add_gym
 from coast_center import CENTER, add_center
 from prepare_local_maps import ROOT, build_tools, check_paths, read, sha, write
@@ -111,7 +112,7 @@ def dock(name, x, y, facing, actions):
     return dict(action="warp", map=name, position=dict(x=x, y=y), facing=facing, arrival=actions)
 
 
-def compose(project, source, texts):
+def compose(project, source, texts, *, boat=False):
     maps = {m["id"]: m for m in project["maps"]}
     route, house, town = maps[ROUTE], maps[HOUSE], maps[TOWN]
     route["connections"].append(dict(direction="down", map="MAP_ROUTE105", offset=0))
@@ -145,6 +146,9 @@ def compose(project, source, texts):
     last = outward[-1]["position"]
     onward = list(travel(after, (last["x"], last["y"]), ROUTE, layout))
     home = list(travel(steps(source, "DewfordTown", "SailToPetalburg"), (left+12, top+8), TOWN, layout))
+    if boat:
+        for segment in (*outward, *onward, *home):
+            segment["subjectGraphics"] = "OBJ_EVENT_GFX_MR_BRINEYS_BOAT"
     if onward[-1]["position"] != dict(x=left+12, y=top+8) or home[-1]["position"] != dict(x=12-left, y=54-top):
         raise ValueError("Sailing path missed a pier")
     call = [*say("DadPokenavCall"), *say("RegisteredDadInPokenav"), close, mark("norman-call")]
@@ -196,7 +200,7 @@ def overlay(package, manifest, output):
     write(installed.parent / "campaign-packages.json", campaign)
 
 
-def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False):
+def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False, boat=False, fishing_zip=None):
     check_paths(source, output)
     check_paths(imported, output)
     report = read(imported / "report.json")
@@ -232,12 +236,14 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
         shutil.copyfile(base / sheet["image"], workspace / sheet["image"])
     project["tilesets"].extend(coast["tilesets"])
     project["maps"].extend(coast["maps"])
-    compose(project, source, texts)
+    compose(project, source, texts, boat=boat)
     add_center(project, imported, report, ask, dialogue)
     if cave:
         add_cave(project, source, imported, report, ask, dialogue, texts)
     if gym:
         add_gym(project, source, imported, report, ask, dialogue, texts, level_moves=level_moves)
+    if fishing_zip:
+        write(output / "fishing-input.json", add_fishing(project, fishing_zip))
     if silent_town:
         town = next(field for field in project["maps"] if field["id"] == TOWN)
         missing = town.pop("campaignMusic")
@@ -256,9 +262,11 @@ if __name__ == "__main__":
         parser.add_argument("--" + option, type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True, help="Private campaign-packages.json with Devon mounted")
     parser.add_argument("--silent-town", action="store_true", help="Record the missing town track separately")
+    parser.add_argument("--boat", action="store_true", help="Show the installed boat sheet during travel")
     parser.add_argument("--cave", action="store_true", help="Attach Granite Cave and Steven's room")
     parser.add_argument("--gym", action="store_true", help="Attach Dewford Gym")
     parser.add_argument("--level-moves", action="store_true", help="Use supported level moves when the original moves or weight data are unavailable")
+    parser.add_argument("--fishing-zip", type=Path, help="Private source archive with the wild encounter tables")
     args = parser.parse_args()
     build(args.source.resolve(), args.imported.resolve(), args.output.resolve(), build_tools(), args.manifest.resolve(),
-          silent_town=args.silent_town, cave=args.cave, gym=args.gym, level_moves=args.level_moves)
+          silent_town=args.silent_town, cave=args.cave, gym=args.gym, level_moves=args.level_moves, boat=args.boat, fishing_zip=args.fishing_zip)

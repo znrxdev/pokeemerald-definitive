@@ -25,7 +25,30 @@ public partial class TraversalHost
                 await ProveOldale(phase);
                 return;
             }
-            if (phase == "write")
+            if (phase is "dewford-dock" or "dewford-badge")
+            {
+                var dock = new MapPosition("MAP_DEWFORD_TOWN", 11, 9);
+                RequirePosition(dock);
+                if (_session.Catalogue.Find(dock.Map)?.OldRodEncounters is null ||
+                    _session.Catalogue.Find("MAP_GRANITE_CAVE_STEVENS_ROOM") is null ||
+                    _session.Catalogue.Find("MAP_DEWFORD_TOWN_GYM")?.Lighting?.ClearOnBadge != 2)
+                    throw new InvalidOperationException("Missing coastal campaign data.");
+                if (phase == "dewford-badge")
+                {
+                    var bag = _session.GameState.Inventory;
+                    if (!_session.WorldSnapshot.Flags.Contains("FLAG_BADGE02_GET") ||
+                        bag.Count(Emerald.Core.ItemId.Letter) != 0 ||
+                        bag.Count(Emerald.Core.ItemId.SteelWingTm) != 1 ||
+                        bag.Count(Emerald.Core.MachineCatalog.BulkUpTm) != 1 ||
+                        bag.Count(Emerald.Core.MachineCatalog.FlashHm) != 1)
+                        throw new InvalidOperationException("Lost campaign rewards on Continue.");
+                }
+                await CaptureForgeViewport(phase);
+                await ForgeStep(Facing.Left);
+                await ForgeStep(Facing.Right);
+                RequirePosition(dock);
+            }
+            else if (phase == "write")
             {
                 RequirePosition(labStart);
                 await ForgeStep(Facing.Down);

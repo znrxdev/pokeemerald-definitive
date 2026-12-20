@@ -153,6 +153,7 @@ public static partial class NativeWorldAdapter
             CoordEvents = [.. source.CoordEvents, .. authored.CoordEvents.Select((trigger, index) =>
                 trigger with { Index = source.CoordEvents.Count + index })],
             LandEncounters = authored.LandEncounters ?? source.LandEncounters,
+            OldRodEncounters = authored.OldRodEncounters ?? source.OldRodEncounters,
             WaterEncounters = authored.WaterEncounters ?? source.WaterEncounters
         };
     }

@@ -33,7 +33,7 @@ internal static class ForgeCli
           map lighting MAP LIGHTING.json|clear
           map music MAP MUS_ID|clear
           map shop MAP [SHOP.json]
-          map encounters MAP land|water TABLE.json|clear
+          map encounters MAP land|water|old-rod TABLE.json|clear
           map apply MAP CHANGES.json [--dry-run] [--expected-hash SHA256]
           map place-prefab MAP PREFAB INSTANCE --at X,Y
           map move-prefab MAP INSTANCE --at X,Y
@@ -266,7 +266,8 @@ internal static class ForgeCli
         {
             "land" => NativeEncounterMethod.Land,
             "water" => NativeEncounterMethod.Water,
-            _ => throw new ArgumentException("Encounter method must be land or water.")
+            "old-rod" => NativeEncounterMethod.OldRod,
+            _ => throw new ArgumentException("Encounter method must be land, water or old-rod.")
         };
         NativeWildEncounterTable? table = path == "clear" ? null : Read<NativeWildEncounterTable>(path);
         return Write(fields, source, ForgeWorkspace.SetEncounterTable(source.Project, map, encounterMethod, table), [map]);

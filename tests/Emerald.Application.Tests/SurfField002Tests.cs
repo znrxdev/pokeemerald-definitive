@@ -300,6 +300,62 @@ public sealed class SurfField002Tests
     [InlineData(NativeTerrain.Water, CampaignBattleTerrain.Pond)]
     [InlineData(NativeTerrain.DeepWater, CampaignBattleTerrain.Water)]
     [InlineData(NativeTerrain.OceanWater, CampaignBattleTerrain.Water)]
+    public void NativeOldRodUsesShoreTableWithoutSurfOrBadge(NativeTerrain water, CampaignBattleTerrain battleTerrain)
+    {
+        const string id = "MAP_TEST_FISHING";
+        var terrain = Enumerable.Repeat(NativeTerrain.Walk, 25).ToArray();
+        terrain[13] = water;
+        var shore = new NativeMap(id, "Dock", 5, 5, "test", new(2, 2), terrain,
+            [new("ground", false, Enumerable.Repeat("tile", terrain.Length).ToArray())])
+        {
+            CampaignMapType = NativeCampaignMapType.Town, CampaignRegion = "MAPSEC_DEWFORD_TOWN",
+            Elevations = terrain.Select(t => t == water ? (byte)1 : (byte)3).ToArray(),
+            Encounters = [new(NativeEncounterMethod.OldRod, 10, [new(129, 5, 10, 100)])]
+        };
+        var project = new NativeProject(NativeContentJson.SchemaVersion, "test-fishing", "Dock",
+            [new("test", "test.png", "Generated test pixels", [new("tile", 0, 0)])], [shore]);
+        var game = AtShore(PlayerAvatar.Brendan, false, false, map: id, x: 2, native: project);
+        var rod = ItemCatalog.ResolveRuntimeId("ITEM_OLD_ROD");
+        Assert.True(game.GameState.Inventory.TryAdd(rod, 1));
+        game.GameState.ToggleRegisteredKeyItem(rod);
+        if (water == NativeTerrain.OceanWater)
+        {
+            var menu = game.Events!.Menus!;
+            void Press(CampaignMenuCommand input) => Assert.True(menu.Handle(menu.Snapshot.Revision, input));
+            menu.OpenField();
+            for (int i = 0; i < 10 && menu.Snapshot.Entries[menu.Snapshot.Selection] != "BAG"; i++)
+                Press(CampaignMenuCommand.Down);
+            Press(CampaignMenuCommand.Confirm);
+            for (int i = 0; i < 5 && menu.Snapshot.Pocket != 4; i++) Press(CampaignMenuCommand.Right);
+            Press(CampaignMenuCommand.Confirm);
+            Press(CampaignMenuCommand.Confirm);
+            for (int frame = 0; frame < 200 && menu.IsOpen; frame++) game.Events.TickFieldMenuFrame();
+            Assert.False(menu.IsOpen);
+        }
+        else Assert.True(game.UseRegisteredKeyItem().Accepted);
+        Assert.Equal(SpeciesId.Magikarp, game.WildMenu!.Snapshot.Opponent);
+        Assert.Equal(battleTerrain, game.WildMenu.Snapshot.Terrain);
+        Assert.InRange(game.WildMenu.Snapshot.OpponentLevel, (byte)5, (byte)10);
+        Assert.False(game.UseRegisteredKeyItem().Accepted);
+        Assert.Equal(1, game.GameState.Inventory.Count(rod));
+        Assert.False(game.IsSurfing);
+        var position = game.WorldSnapshot.Position;
+        for (int attempt = 0; attempt < 100 && game.WildMenu is { } menu; attempt++)
+        {
+            var view = menu.Snapshot;
+            var command = view.Phase == "Actions" ? BattleMenuGrid.Toward(view.ActionSelection, 3) : CampaignBattleCommand.Confirm;
+            Assert.True(game.SubmitWildCommand(view.ExecutionId, view.Revision, command));
+        }
+        game.Tick(null);
+        Assert.Null(game.WildMenu);
+        Assert.Equal(position, game.WorldSnapshot.Position);
+        Assert.Null(game.SaveBlockedReason);
+    }
+
+    [Theory]
+    [InlineData(NativeTerrain.Water, CampaignBattleTerrain.Pond)]
+    [InlineData(NativeTerrain.DeepWater, CampaignBattleTerrain.Water)]
+    [InlineData(NativeTerrain.OceanWater, CampaignBattleTerrain.Water)]
     public void NativeWaterTableUsesNormalSurfCaptureAndSaveReturn(NativeTerrain water, CampaignBattleTerrain battleTerrain)
     {
         const string map = "MAP_TEST_NATIVE_POND";

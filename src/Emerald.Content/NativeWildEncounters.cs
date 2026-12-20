@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace Emerald.Content;
 
-public enum NativeEncounterMethod { Land, Water }
+public enum NativeEncounterMethod { Land, Water, OldRod }
 
 public enum NativeCampaignMapType { Town, City, Route }
 

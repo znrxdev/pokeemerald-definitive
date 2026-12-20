@@ -30,7 +30,7 @@ public sealed partial class StudioMain
         if (toolbar is not null)
             _editTrainers = Command(toolbar, "Trainers…", ShowTrainerDefinitions, "Edit project-level trainer definitions and ordered parties.");
         if (mapCommands is not null)
-            _editEncounters = Command(mapCommands, "Encounters…", ShowMapEncounters, "Edit this map's ordered land or water encounter slots and weights.");
+            _editEncounters = Command(mapCommands, "Encounters…", ShowMapEncounters, "Edit this map's ordered land, water or Old Rod encounter slots and weights.");
     }
 
     private void BuildCombatContentDialogs()
@@ -112,6 +112,7 @@ public sealed partial class StudioMain
         _encounterMethod = new OptionButton();
         _encounterMethod.AddItem("Land", (int)NativeEncounterMethod.Land);
         _encounterMethod.AddItem("Water", (int)NativeEncounterMethod.Water);
+        _encounterMethod.AddItem("Old Rod", (int)NativeEncounterMethod.OldRod);
         _encounterMethod.ItemSelected += _ => LoadEncounterMethodDraft();
         AddField(form, "Method", _encounterMethod);
         _encounterRate = new SpinBox { MinValue = 1, MaxValue = 180, Step = 1 };

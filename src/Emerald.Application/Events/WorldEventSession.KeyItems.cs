@@ -5,6 +5,8 @@ namespace Emerald.Application;
 
 public sealed partial class WorldEventSession
 {
+    internal Func<bool, bool>? CastOldRod { get; set; }
+    private bool _preparedCast;
     private const string PailEvent = "BerryTree_EventScript_ItemUseWailmerPail";
     private const string NoRegisteredItemEvent = "EventScript_SelectWithoutRegisteredItem";
     private const string DadsAdviceEvent = "ItemUseOnField_DadsAdvice003";
@@ -21,9 +23,14 @@ public sealed partial class WorldEventSession
 
     private EventCommandResult PrepareKeyItemUse(ItemId item)
     {
-        if (IsActive || _preparedPail is not null) return Result(false, "KeyItemBusy");
+        if (IsActive || _preparedCast || _preparedPail is not null) return Result(false, "KeyItemBusy");
         if (_keyItemState is null || _keyItemState.Inventory.Count(item) == 0)
             return Result(false, "KeyItemNotOwned");
+        if (item == ItemCatalog.ResolveRuntimeId("ITEM_OLD_ROD"))
+        {
+            _preparedCast = CastOldRod?.Invoke(false) == true;
+            return Result(_preparedCast, _preparedCast ? "CastPrepared" : "CannotUseHere");
+        }
         if (item != ItemId.WailmerPail) return Result(false, "UnsupportedKeyItemFieldUse");
         int x = _world.Position.X + (_world.Facing == Facing.Left ? -1 : _world.Facing == Facing.Right ? 1 : 0);
         int y = _world.Position.Y + (_world.Facing == Facing.Up ? -1 : _world.Facing == Facing.Down ? 1 : 0);
@@ -50,6 +57,12 @@ public sealed partial class WorldEventSession
 
     private EventCommandResult FinishKeyItemUse()
     {
+        if (_preparedCast)
+        {
+            _preparedCast = false;
+            bool started = CastOldRod?.Invoke(true) == true;
+            return Result(started, started ? "FishingEncounter" : "CannotUseHere");
+        }
         var prepared = _preparedPail ?? throw new InvalidOperationException("No prepared field item callback.");
         _preparedPail = null;
         var result = Begin(PailEvent, prepared.Object, "Berry tree");

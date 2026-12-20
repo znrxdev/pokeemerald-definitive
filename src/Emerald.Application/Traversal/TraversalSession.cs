@@ -149,6 +149,7 @@ public sealed partial class TraversalSession : IEventWarpService
         Events?.BindSurf(StartSurf, () => SourceSurfEligibility.Inspect(_world, Party));
         if (Events?.Menus is { } fieldMenu)
         {
+            Events.CastOldRod = TryCastOldRod;
             fieldMenu.FlashRequest = TryFlash;
             fieldMenu.CutRequest = user => !FieldInputBlocked() && Events.TryCut(user, IsAmbientActorWalking);
         }

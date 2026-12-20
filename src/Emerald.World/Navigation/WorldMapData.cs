@@ -65,6 +65,7 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
 
     public IReadOnlyList<ItemId>? StockForStage(string? requiredFlag) => _stock?[requiredFlag ?? ""];
     public WorldEncounterTable? LandEncounters { get; init; }
+    public WorldEncounterTable? OldRodEncounters { get; init; }
     public WorldEncounterTable? WaterEncounters { get; init; }
     public WorldCell? Cell(int x,int y) => x >= 0 && y >= 0 && x < Width && y < Height ? Cells[y*Width+x] : null;
 }

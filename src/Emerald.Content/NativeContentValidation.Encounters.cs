@@ -12,9 +12,9 @@ public static partial class NativeContentValidation
         if (map.CampaignMapType is { } mapType && !Enum.IsDefined(mapType))
             error("campaign-map-type", at, "Choose town, city or route for outdoor field interactions.");
         if (map.Encounters is not { Length: > 0 } tables) return;
-        if (tables.Length > 2)
+        if (tables.Length > 3)
         {
-            error("encounter-method", $"{at}/encounters", "Provide at most one land table and one water table.");
+            error("encounter-method", $"{at}/encounters", "Provide at most one table per encounter method.");
             return;
         }
 
@@ -25,10 +25,10 @@ public static partial class NativeContentValidation
             var table = tables[index];
             if (table is null || !Enum.IsDefined(table.Method) || !methods.Add(table.Method))
             {
-                error("encounter-method", path, "Provide at most one land table and one water table.");
+                error("encounter-method", path, "Provide at most one table per encounter method.");
                 continue;
             }
-            bool water = table.Method == NativeEncounterMethod.Water;
+            bool water = table.Method is NativeEncounterMethod.Water or NativeEncounterMethod.OldRod;
             if (water && map.CampaignMapType is null)
                 error("encounter-map-type", path, "Water encounters need an outdoor campaignMapType (town, city or route).");
             if (!map.Terrain.Where((cell, cellIndex) => map.ElevationAt(cellIndex) != 15 &&

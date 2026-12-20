@@ -195,6 +195,7 @@ public static partial class NativeWorldAdapter
                 : [],
             AuthoredPackageId = project.Id, AuthoredMusic = map.CampaignMusic,
             LandEncounters = WorldEncounterTable.For(map, NativeEncounterMethod.Land),
+            OldRodEncounters = WorldEncounterTable.For(map, NativeEncounterMethod.OldRod),
             WaterEncounters = WorldEncounterTable.For(map, NativeEncounterMethod.Water)
         };
     }
@@ -247,7 +248,7 @@ public static partial class NativeWorldAdapter
             {
                 case CameraMoveAction pan:
                     operations.Add(new(EventOpCode.CameraMove, Address(pan.DurationTicks), pan.Position.X,
-                        Value2: pan.Position.Y, Argument2: pan.ConnectedMap ?? ""));
+                        Target: pan.SubjectGraphics ?? "PLAYER", Value2: pan.Position.Y, Argument2: pan.ConnectedMap ?? ""));
                     break;
                 case CameraFocusAction focus:
                     operations.Add(new(EventOpCode.CameraFocus, Value: focus.DurationTicks,
