@@ -63,6 +63,8 @@ public sealed partial class StudioMain : Control
             Callable.From(() => StartDialogueProof(dialogueProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-authoring-proof=") is { } authoringProof)
             Callable.From(() => StartAuthoringProof(authoringProof, args)).CallDeferred();
+        else if (Argument(args, "--forge-studio-rock-proof=") is { } rockProof)
+            Callable.From(() => StartRockProof(rockProof, args)).CallDeferred();
         else if (proof is not null)
             Callable.From(() => StartProof(proof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-legacy-proof=") is { } legacyProof)
@@ -377,6 +379,8 @@ public sealed partial class StudioMain : Control
                         ? $"\n{Tr("Visible when")} {visibility.Flag} = {visibility.Value}"
                         : "") + (actor.Movement is { } movement
                         ? $"\n{Tr("Movement")} {MovementName(movement.Kind)}" : "")));
+            details.AddRange((map.FloorDrops ?? []).Where(drop => drop.At == point).Select(drop =>
+                $"Floor drop → {drop.Map} ({drop.Arrival.X}, {drop.Arrival.Y})"));
             details.AddRange((map.StepTriggers ?? []).Where(trigger => trigger.At == point).Select(trigger =>
                 Tr("Step trigger {0} → {1}\n{2} = {3}").FormatWith(trigger.Id, trigger.Event, trigger.Variable, trigger.Value)));
         }

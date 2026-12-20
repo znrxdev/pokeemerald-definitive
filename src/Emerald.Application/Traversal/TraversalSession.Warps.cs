@@ -178,6 +178,10 @@ public sealed partial class TraversalSession
         }
         else
         {
+            // A save from before floor-drop authoring can start on the new trap.
+            // If no earlier safe step exists, allow leaving that cell after a failed transfer.
+            if (_warpRollback == _world.Position && FloorDropAt(_world.Position) is not null)
+                _floorDropFailedAt = _world.Position;
             _world.SetPosition(_warpRollback.Map, _warpRollback.X, _warpRollback.Y);
             _from = _world.Position;
             _to = _from;

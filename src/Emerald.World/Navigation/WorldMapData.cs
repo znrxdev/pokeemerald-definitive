@@ -35,6 +35,7 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
     IReadOnlyList<WorldWarp> Warps,IReadOnlyList<WorldCoordEvent> CoordEvents,string OriginalHeaderJson,string OriginalLayoutJson,string ProvenanceJson,IReadOnlyDictionary<int,WorldMetatile>? Metatiles=null)
 {
     public NativeLighting? Lighting { get; init; }
+    public IReadOnlyList<NativeFloorDrop> FloorDrops { get; init; } = [];
     public IReadOnlyList<string> LightingTrainerFlags { get; init; } = [];
     public IReadOnlyList<SecondaryAccess> SecondaryAccesses { get; init; } = [];
     public string? AuthoredPackageId { get; init; }
@@ -91,6 +92,7 @@ public static class TerrainRules
         _ => throw new InvalidDataException("Unknown direction " + direction)
     };
 
+    public const int EncounterGroundBehavior = 0x08;
     public const int BridgeDeckBehavior = 0x2B; // MB_REFLECTION_UNDER_BRIDGE
 
     public static bool ElevationsMeet(byte current,byte target) => current == 0 || target is 0 or 15 || current == target;

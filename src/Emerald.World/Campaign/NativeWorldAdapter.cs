@@ -135,6 +135,7 @@ public static partial class NativeWorldAdapter
                 NativeTerrain.LedgeUp => (1, 0x3A), NativeTerrain.LedgeDown => (1, 0x3B),
                 NativeTerrain.OceanWater => (0, 0x15), NativeTerrain.DeepWater => (0, 0x12),
                 NativeTerrain.BridgeDeck => (0, TerrainRules.BridgeDeckBehavior),
+                NativeTerrain.EncounterGround => (0, TerrainRules.EncounterGroundBehavior),
                 _ => throw new InvalidDataException("Unknown Forge terrain.")
             };
             byte elevation = map.ElevationAt(index);
@@ -189,6 +190,7 @@ public static partial class NativeWorldAdapter
             "{}", JsonSerializer.Serialize(new { package = project.Id }))
         {
             Lighting = map.Lighting,
+            FloorDrops = map.FloorDrops ?? [],
             LightingTrainerFlags = map.Lighting is { PixelsPerVictory: > 0 }
                 ? map.Actors.Where(actor => actor.TrainerSight != null)
                     .Select(actor => TrainerDefeatFlag(project.Id, actor.TrainerSight!.Trainer)).Distinct().ToArray()

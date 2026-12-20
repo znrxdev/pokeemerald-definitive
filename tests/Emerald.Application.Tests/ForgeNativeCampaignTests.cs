@@ -333,11 +333,15 @@ public sealed class ForgeNativeCampaignTests
         Assert.Contains(diagnostics, issue => issue.Code == "unknown-trainer");
     }
 
-    [Fact]
-    public void NativeGrassSlakothCanBeCaughtAndRestoredThroughCampaignSave()
+    [Theory]
+    [InlineData(NativeTerrain.Grass)]
+    [InlineData(NativeTerrain.EncounterGround)]
+    public void NativeLandSlakothCanBeCaughtAndRestoredThroughCampaignSave(NativeTerrain encounterTerrain)
     {
         var project = Project();
         var map = project.Maps[0];
+        for (int index = 0; index < map.Terrain.Length; index++)
+            if (map.Terrain[index] == NativeTerrain.Grass) map.Terrain[index] = encounterTerrain;
         project.Maps[0] = map with
         {
             CampaignRegion = "MAPSEC_PETALBURG_WOODS",

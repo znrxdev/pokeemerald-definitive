@@ -8,6 +8,8 @@ namespace Emerald.Forge.Studio;
 public sealed partial class StudioMain : Control
 {
     private Button _placeTree = null!;
+    private Button _placeRock = null!;
+    private CheckButton _rockUsesTile = null!;
     private CheckButton _resetVisibility = null!;
     private Button _editActor = null!;
     private Button _editEvents = null!;
@@ -136,16 +138,27 @@ public sealed partial class StudioMain : Control
         };
         graphics.AddChild(_actorSprite);
         form.AddChild(graphics);
+        _rockUsesTile = new CheckButton { Text = Tr("Use selected palette tile for rock obstacle") };
+        form.AddChild(_rockUsesTile);
         _actorError = FormError(body);
         _actorDialog.GetOkButton().Pressed += () => ApplyObjectForm(_actorDialog, _actorError, SaveActor);
         _actorDialog.AddButton(Tr("Remove NPC"), true, "remove");
         _placeTree = _actorDialog.AddButton(Tr("Place Cut tree"), true, "cut-tree");
+        _placeRock = _actorDialog.AddButton(Tr("Place rock obstacle"), true, "rock");
         _actorDialog.CustomAction += action =>
         {
             if (action == "cut-tree" && _editedActor is null && ActiveMap is { } current)
             {
                 ApplyObjectForm(_actorDialog, _actorError, () => CommitObject(ForgeWorkspace.PlaceCutTree(
                     _source!.Project, current.Id, _actorId.Text.Trim(), new((int)_actorX.Value, (int)_actorY.Value))));
+                return;
+            }
+            if (action == "rock" && _editedActor is null && ActiveMap is { } rockMap)
+            {
+                ApplyObjectForm(_actorDialog, _actorError, () => CommitObject(ForgeWorkspace.PlaceRockObstacle(
+                    _source!.Project, rockMap.Id, _actorId.Text.Trim(), new((int)_actorX.Value, (int)_actorY.Value),
+                    graphics: _rockUsesTile.ButtonPressed ? null : _actorGraphics,
+                    tile: _rockUsesTile.ButtonPressed ? _selectedTile : null)));
                 return;
             }
             if (action != "remove" || _editedActor is not { } actor || ActiveMap is not { } map) return;
@@ -193,6 +206,9 @@ public sealed partial class StudioMain : Control
         _resetVisibility.Visible = _actorHasVisibility.ButtonPressed;
         _resetVisibility.SetPressedNoSignal(_editedActor?.VisibleWhen?.ResetOnExit ?? false);
         _placeTree.Visible = _editedActor is null;
+        _placeRock.Visible = _editedActor is null;
+        _rockUsesTile.Visible = _editedActor is null && map.CampaignBase is null;
+        _rockUsesTile.SetPressedNoSignal(false);
         _actorHasTrainerSight.SetPressedNoSignal(_editedActor?.TrainerSight is not null);
         _actorSightTrainer.Clear();
         foreach (NativeTrainerDefinition trainer in _source?.Project.Trainers ?? [])

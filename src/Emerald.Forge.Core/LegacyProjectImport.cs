@@ -233,14 +233,14 @@ public static partial class LegacyWorkspace
 
         NativePoint spawn = source.World.Cells
             .Where(cell => !portals.Contains(new(cell.X, cell.Y)) &&
-                terrain[cell.Y * source.Width + cell.X] is NativeTerrain.Walk or NativeTerrain.Grass)
+                terrain[cell.Y * source.Width + cell.X] is NativeTerrain.Walk or NativeTerrain.Grass or NativeTerrain.EncounterGround)
             .OrderBy(cell => Math.Abs(cell.X - source.Width / 2) + Math.Abs(cell.Y - source.Height / 2))
             .ThenBy(cell => cell.Y)
             .ThenBy(cell => cell.X)
             .Select(cell => new NativePoint(cell.X, cell.Y))
             .FirstOrDefault();
         int spawnIndex = spawn.Y * source.Width + spawn.X;
-        if (source.World.Cells.Count == 0 || terrain[spawnIndex] is not (NativeTerrain.Walk or NativeTerrain.Grass))
+        if (source.World.Cells.Count == 0 || terrain[spawnIndex] is not (NativeTerrain.Walk or NativeTerrain.Grass or NativeTerrain.EncounterGround))
             throw new InvalidDataException($"Map '{source.Id}' has no safe native spawn cell.");
 
         var layers = new List<NativeLayer> { new("ground", false, ground) };

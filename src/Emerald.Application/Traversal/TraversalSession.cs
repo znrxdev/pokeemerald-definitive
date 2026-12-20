@@ -289,19 +289,21 @@ public sealed partial class TraversalSession : IEventWarpService
         if (RecoveryOwnsInput)
             return Snapshot;
         AdvanceAmbientActors();
+        if (_remaining == 0 && !FieldInputBlocked() && TryBeginFloorDrop(held, runHeld))
+            return Snapshot;
         if (_remaining == 0 && TryTrainerSight())
             return Snapshot;
         if (_remaining == 0 && held.HasValue)
             TryCommand(held.Value, runHeld);
         if (_remaining > 0 && --_remaining == 0)
-            FinishMovementPhase();
+            FinishMovementPhase(held, runHeld);
         return Snapshot;
     }
 
     private bool FieldInputBlocked() => FishingOwnsInput || EvolutionOwnsInput || SurfOwnsInput || RecoveryOwnsInput || WildOwnsInput || _wildNeutral || _remaining > 0 ||
         _warpTicks > 0 || _warpNeutral || _lifecycle?.Snapshot.InputLocked == true || Truck?.Snapshot.InputLocked == true ||
         Events?.Menus?.IsOpen == true;
-    private bool TryTrainerSight() => IsCampaign && !FieldInputBlocked() && Events?.TryTrainerSight(IsAmbientActorWalking) == true;
+    private bool TryTrainerSight() => IsCampaign && FloorDropAt(_world.Position) is null && !FieldInputBlocked() && Events?.TryTrainerSight(IsAmbientActorWalking) == true;
     private const string FlashFlag = "FLAG_SYS_USE_FLASH";
 
     public int? FieldLightRadius
@@ -331,7 +333,7 @@ public sealed partial class TraversalSession : IEventWarpService
     {
         if (TryTrainerSight())
             return new(true, "TrainerSight");
-        bool blocked = FieldInputBlocked();
+        bool blocked = FieldInputBlocked() || FloorDropAt(_world.Position) is not null;
         if (!blocked && Events?.IsActive != true && _warpResources is not null &&
             Catalogue.Find(_world.CurrentMap)?.SecondaryAccesses.FirstOrDefault(access =>
                 access.X == _world.Position.X && access.Y == _world.Position.Y && access.Facing == _world.Facing) is { } side)
@@ -342,7 +344,7 @@ public sealed partial class TraversalSession : IEventWarpService
         return result;
     }
     public EventCommandResult UseRegisteredKeyItem() => TryTrainerSight() ? new(true, "TrainerSight")
-        : Events?.UseRegisteredKeyItem(FieldInputBlocked()) ?? new(false, "NarrativeDisabledRegressionProfile");
+        : Events?.UseRegisteredKeyItem(FieldInputBlocked() || FloorDropAt(_world.Position) is not null) ?? new(false, "NarrativeDisabledRegressionProfile");
 
     internal static string ScriptFor(WorldObject source)
     {

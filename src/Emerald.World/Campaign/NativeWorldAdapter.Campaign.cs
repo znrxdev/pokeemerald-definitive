@@ -12,6 +12,7 @@ public static partial class NativeWorldAdapter
         cell.Collision != 0 ? NativeTerrain.Blocked :
         SourceSurfRules.IsSurfable(cell.Behavior) ? NativeTerrain.Water :
         cell.Behavior == 2 ? NativeTerrain.Grass :
+        cell.Behavior == TerrainRules.EncounterGroundBehavior ? NativeTerrain.EncounterGround :
         TerrainRules.IsBridgeDeck(cell) ? NativeTerrain.BridgeDeck :
         TerrainRules.SupportedWalkBehavior(cell.Behavior) ? NativeTerrain.Walk : NativeTerrain.Blocked;
 
@@ -132,7 +133,8 @@ public static partial class NativeWorldAdapter
             // Older Forge projects grouped counters and walls under Blocked.
             var projected = ProjectTerrain(original);
             bool sameTerrain = map.Terrain[index] == projected ||
-                projected == NativeTerrain.Counter && map.Terrain[index] == NativeTerrain.Blocked;
+                projected == NativeTerrain.Counter && map.Terrain[index] == NativeTerrain.Blocked ||
+                projected == NativeTerrain.EncounterGround && map.Terrain[index] == NativeTerrain.Walk;
             if (sameTerrain && edited.Elevation == original.Elevation)
                 continue;
             if (source.Warps.Any(warp => warp.X == original.X && warp.Y == original.Y))
@@ -147,6 +149,7 @@ public static partial class NativeWorldAdapter
         {
             AdaptedByPackage = authored.AuthoredPackageId,
             Shop = map.Shop,
+            FloorDrops = authored.FloorDrops,
             AuthoredMusic = map.CampaignMusic,
             Cells = cells is null ? source.Cells : Array.AsReadOnly(cells),
             Objects = objects,

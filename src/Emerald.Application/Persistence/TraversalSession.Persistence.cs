@@ -28,6 +28,8 @@ public sealed partial class TraversalSession
                 return "Original whiteout recovery is unsettled.";
             if (FishingOwnsInput)
                 return "Fishing owns the controls.";
+            if (FloorDropAt(_world.Position) is not null)
+                return "A fragile floor crossing is unsettled.";
             if (WildOwnsInput || _wildNeutral)
                 return "A wild battle or its input return boundary is unsettled.";
 

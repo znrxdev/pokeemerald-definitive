@@ -33,9 +33,9 @@ public static partial class NativeContentValidation
                 error("encounter-map-type", path, "Water encounters need an outdoor campaignMapType (town, city or route).");
             if (!map.Terrain.Where((cell, cellIndex) => map.ElevationAt(cellIndex) != 15 &&
                 (water ? cell is NativeTerrain.Water or NativeTerrain.DeepWater or NativeTerrain.OceanWater :
-                    cell == NativeTerrain.Grass)).Any())
+                    cell is NativeTerrain.Grass or NativeTerrain.EncounterGround)).Any())
                 error("encounter-terrain", path, water ? "Water encounters need at least one ordinary water cell." :
-                    "Land encounters need at least one walkable grass cell.");
+                    "Land encounters need at least one walkable grass or encounter ground cell.");
             ValidateEncounterTable(table, path, error);
         }
     }

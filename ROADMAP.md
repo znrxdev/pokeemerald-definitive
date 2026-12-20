@@ -4,7 +4,7 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Segunda medalla · en curso
 
-La distribución de Windows permite viajar a Azuliza, entregar la carta de Máximo, obtener la Medalla Puño, aprender Destello y volver al muelle. El motor incorpora lanzamiento, espera, picada y cancelación con la Caña Vieja. Quedan por cerrar los encuentros de la cueva, los suelos agrietados, Golpe Roca, la presentación pendiente, el PokéNav y los servicios secundarios. El hito conserva una variante explícita de equipos y movimientos mientras Emerald.Battle está congelado. [Estado y deuda del hito](docs/development/milestone-knuckle-badge.md) · [Inventario local](docs/development/knuckle-resources.md)
+La distribución de Windows permite viajar a Azuliza, entregar la carta de Máximo, obtener la Medalla Puño, aprender Destello y volver al muelle. El motor incorpora lanzamiento, espera, picada y cancelación con la Caña Vieja. Forge admite terreno de encuentro sin hierba, descensos de suelo frágil y obstáculos de Golpe Roca con permiso. La integración de estas tres capacidades en Cueva Granito sigue pendiente por los diagnósticos de combate, la semántica original de la caída y el gráfico de roca. También quedan pendientes la presentación adicional, el PokéNav y los servicios secundarios. El hito conserva una variante explícita de equipos y movimientos mientras Emerald.Battle está congelado. [Estado y deuda del hito](docs/development/milestone-knuckle-badge.md) · [Inventario local](docs/development/knuckle-resources.md)
 
 ## Primera medalla · recorrido verificado
 

@@ -38,6 +38,8 @@ public sealed partial class TraversalSession
         if (FieldInputBlocked() || !Enum.IsDefined(direction) || Events is { IsActive: true } or { RequiresNeutralInput: true })
             return false;
 
+        if (TryBeginFloorDrop(direction, runHeld))
+            return true;
         var position = _world.Position;
         _from = position;
         _to = position;
@@ -97,6 +99,9 @@ public sealed partial class TraversalSession
 
         _outcome = result.ToString();
         _to = _world.Position;
+        if (FloorDropAt(position) is null)
+            _floorDropRollback = position;
+        _floorDropFailedAt = null;
         _step++;
         _movementPhase = result switch
         {
@@ -130,7 +135,7 @@ public sealed partial class TraversalSession
         return true;
     }
 
-    private void FinishMovementPhase()
+    private void FinishMovementPhase(Facing? held, bool runHeld)
     {
         bool enteredCell = _movementPhase is MovementPhase.Walking or MovementPhase.Transition or
             MovementPhase.LedgeJump or MovementPhase.SurfMount or MovementPhase.SurfDismount;
@@ -158,10 +163,17 @@ public sealed partial class TraversalSession
             _surfAction = null;
         }
 
+        bool lostMomentum = _movementPhase == MovementPhase.Blocked;
+        bool fastStep = IsRunningStep;
         _movementPhase = MovementPhase.Idle;
         _from = _world.Position;
         _to = _from;
         _checkpoints.Add(Snapshot);
+        if ((enteredCell || lostMomentum) && FloorDropAt(_world.Position) is not null)
+        {
+            TryBeginFloorDrop(fastStep ? held : null, fastStep && runHeld);
+            return;
+        }
         if (!enteredCell || TryTrainerSight())
             return;
 

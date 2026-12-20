@@ -91,7 +91,7 @@ public sealed class LandWildEncounter
             return Result(WildStepStatus.Unsupported,"Encounter modifier requires a source-reviewed handler");
         if(_steps<Data.ImmunitySteps){_steps++;_previousBehavior=behavior;return Result(WildStepStatus.Immunity,"Source post-battle encounter immunity");}
         bool eligible = surfing ? SourceSurfRules.HasWaterEncounters(behavior) :
-            authored is not null ? behavior == 2 : Data.LandBehaviors.Contains(behavior);
+            authored is not null ? behavior is 2 or TerrainRules.EncounterGroundBehavior : Data.LandBehaviors.Contains(behavior);
         if ((profile is null && authored is null) || !eligible)
         {
             _previousBehavior = behavior;

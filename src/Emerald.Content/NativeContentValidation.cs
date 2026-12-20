@@ -358,6 +358,26 @@ public static partial class NativeContentValidation
         Action<string, string, string> error)
     {
         string at = $"maps/{map.Id}";
+        var occupiedDrops = new HashSet<NativePoint>();
+        foreach (var drop in map.FloorDrops ?? [])
+        {
+            string location = $"{at}/floorDrops";
+            if (drop is null || !occupiedDrops.Add(drop.At) || !IsWalkable(map, drop.At) ||
+                map.Spawn == drop.At || (map.Actors ?? []).Any(actor => actor is not null && actor.At == drop.At) ||
+                (map.Warps ?? []).Any(warp => warp is not null && warp.At == drop.At) ||
+                (map.StepTriggers ?? []).Any(trigger => trigger is not null && trigger.At == drop.At))
+            {
+                error("floor-drop-source", location, "Use a unique walkable cell without a spawn, actor, portal or step trigger.");
+                continue;
+            }
+            if (drop.Map is null || !maps.TryGetValue(drop.Map, out var lower) || lower.Id == map.Id ||
+                !IsWalkable(lower, drop.Arrival) ||
+                (lower.Actors ?? []).Any(actor => actor is not null && actor.At == drop.Arrival) ||
+                (lower.Warps ?? []).Any(warp => warp is not null && warp.At == drop.Arrival) ||
+                (lower.StepTriggers ?? []).Any(trigger => trigger is not null && trigger.At == drop.Arrival) ||
+                (lower.FloorDrops ?? []).Any(next => next is not null && next.At == drop.Arrival))
+                error("floor-drop-arrival", location, "Choose a safe arrival cell on another map.");
+        }
         foreach (var warp in map.Warps ?? [])
         {
             if (warp is null) continue;
@@ -834,7 +854,7 @@ public static partial class NativeContentValidation
             return false;
         return terrain switch
         {
-            NativeTerrain.Walk or NativeTerrain.Grass => elevation != 15,
+            NativeTerrain.Walk or NativeTerrain.Grass or NativeTerrain.EncounterGround => elevation != 15,
             NativeTerrain.BridgeDeck => elevation == BridgeDeckElevation,
             _ => false
         };

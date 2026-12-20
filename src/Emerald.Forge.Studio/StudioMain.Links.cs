@@ -25,6 +25,8 @@ public sealed partial class StudioMain : Control
     private string[] _linkTargets = [];
     private bool LinksDialogOpen => _linkDialog.Visible;
     private bool LinkDoor => _linkKind.Selected == 1;
+    private bool LinkDrop => _linkKind.Selected == 2;
+    private CheckButton _allowRunningCrossing = null!;
 
     private void BuildLinksDialog()
     {
@@ -35,6 +37,7 @@ public sealed partial class StudioMain : Control
         _linkKind = new OptionButton();
         _linkKind.AddItem(Tr("Reciprocal map connection"));
         _linkKind.AddItem(Tr("Paired doors"));
+        _linkKind.AddItem(Tr("Fragile floor drop"));
         _linkKind.ItemSelected += _ => UpdateLinkPreview();
         AddField(form, "Type", _linkKind);
         _linkTarget = new OptionButton();
@@ -71,6 +74,8 @@ public sealed partial class StudioMain : Control
         _toY = Coordinate();
         AddField(_doorFields, "Source cell (X, Y)", Pair(_fromX, _fromY));
         AddField(_doorFields, "Arrival cell (X, Y)", Pair(_toX, _toY));
+        _allowRunningCrossing = new CheckButton { Text = Tr("Allow running across the floor") };
+        _doorFields.AddChild(_allowRunningCrossing);
         _linkError = FormError(form);
         _linkDialog.GetOkButton().Pressed += () => ApplyObjectForm(_linkDialog, _linkError, SaveLink);
         _linkDialog.AddButton(Tr("Remove link"), true, "remove");
@@ -113,7 +118,9 @@ public sealed partial class StudioMain : Control
         _fromY.MaxValue = map.Height - 1;
         _fromX.Value = from.X;
         _fromY.Value = from.Y;
-        _linkKind.Select(existing is not null || instance is not null ? 1 : 0);
+        var drop = (map.FloorDrops ?? []).FirstOrDefault(item => item.At == from);
+        _linkKind.Select(drop is not null ? 2 : existing is not null || instance is not null ? 1 : 0);
+        _allowRunningCrossing.ButtonPressed = drop?.AllowRunningCrossing == true;
         _linkDirection.Select(_linkDirection.GetItemIndex((int)NativeFacing.Right));
         _linkOffset.SetValueNoSignal(0);
         if (existing is not null && Array.IndexOf(_linkTargets, existing.Map) is >= 0 and var index) _linkTarget.Select(index);
@@ -122,6 +129,13 @@ public sealed partial class StudioMain : Control
         {
             _toX.Value = exit.At.X;
             _toY.Value = exit.At.Y;
+        }
+        if (drop is not null && Array.IndexOf(_linkTargets, drop.Map) is >= 0 and var dropIndex)
+        {
+            _linkTarget.Select(dropIndex);
+            UpdateTargetBounds();
+            _toX.Value = drop.Arrival.X;
+            _toY.Value = drop.Arrival.Y;
         }
         _linkError.Text = targets.Length == 0 ? Tr("Create a second map to author a paired link.") : "";
         _linkDialog.GetOkButton().Disabled = targets.Length == 0;
@@ -144,9 +158,12 @@ public sealed partial class StudioMain : Control
 
     private void UpdateLinkPreview()
     {
-        _edgeFields.Visible = !LinkDoor;
-        _doorFields.Visible = LinkDoor;
-        if (LinkDoor || _composedMap is not { } map || LinkedTarget() is not { } target) return;
+        _edgeFields.Visible = !LinkDoor && !LinkDrop;
+        _doorFields.Visible = LinkDoor || LinkDrop;
+        _fromWarp.GetParent<Control>().Visible = LinkDoor;
+        _toWarp.GetParent<Control>().Visible = LinkDoor;
+        _allowRunningCrossing.Visible = LinkDrop;
+        if (LinkDoor || LinkDrop || _composedMap is not { } map || LinkedTarget() is not { } target) return;
         var direction = (NativeFacing)_linkDirection.GetSelectedId();
         int offset = (int)_linkOffset.Value;
         var connection = new NativeConnection(direction, target.Id, offset);
@@ -173,6 +190,13 @@ public sealed partial class StudioMain : Control
     private void SaveLink()
     {
         if (_source is not { } source || ActiveMap is not { } map || LinkedTarget() is not { } target) return;
+        if (LinkDrop)
+        {
+            var drop = new NativeFloorDrop(new((int)_fromX.Value, (int)_fromY.Value), target.Id,
+                new((int)_toX.Value, (int)_toY.Value), _allowRunningCrossing.ButtonPressed);
+            CommitObject(ForgeWorkspace.SetFloorDrop(source.Project, map.Id, drop));
+            return;
+        }
         var next = LinkDoor
             ? ForgeWorkspace.LinkWarps(source.Project, map.Id, _fromWarp.Text.Trim(), new((int)_fromX.Value, (int)_fromY.Value),
                 target.Id, _toWarp.Text.Trim(), new((int)_toX.Value, (int)_toY.Value))
@@ -183,6 +207,11 @@ public sealed partial class StudioMain : Control
     private void RemoveLink()
     {
         if (_source is not { } source || ActiveMap is not { } map) return;
+        if (LinkDrop)
+        {
+            CommitObject(ForgeWorkspace.RemoveFloorDrop(source.Project, map.Id, new((int)_fromX.Value, (int)_fromY.Value)));
+            return;
+        }
         CommitObject(LinkDoor
             ? ForgeWorkspace.UnlinkWarps(source.Project, map.Id, _fromWarp.Text.Trim())
             : ForgeWorkspace.DisconnectMaps(source.Project, map.Id, (NativeFacing)_linkDirection.GetSelectedId()));

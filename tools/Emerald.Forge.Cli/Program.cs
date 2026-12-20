@@ -46,7 +46,10 @@ internal static class ForgeCli
           map disconnect MAP DIRECTION
           map link-warps MAP WARP TARGET TARGET_WARP --at X,Y --to X,Y
           map unlink-warps MAP WARP
+          map place-floor-drop MAP TARGET --at X,Y --to X,Y [--allow-running]
+          map remove-floor-drop MAP --at X,Y
           map place-cut-tree MAP ACTOR --at X,Y
+          map place-rock MAP ACTOR --at X,Y (--graphics SPRITE | --tile TILE)
           map put-actor MAP ACTOR.json [--previous ID]
           map remove-actor MAP ACTOR
           map event MAP EVENT                 # Inspect one complete event, including nested actions
@@ -169,6 +172,9 @@ internal static class ForgeCli
                 Write(fields, source, ForgeWorkspace.Apply(source.Project, map, Read<ForgeChanges>(patch)), [map]),
             ["map", "place-cut-tree", var map, var actor] => Write(fields, source,
                 ForgeWorkspace.PlaceCutTree(source.Project, map, actor, Point(fields.Require("at"))), [map]),
+            ["map", "place-rock", var map, var actor] => Write(fields, source,
+                ForgeWorkspace.PlaceRockObstacle(source.Project, map, actor, Point(fields.Require("at")),
+                    graphics: fields.Get("graphics"), tile: fields.Get("tile")), [map]),
             ["map", "place-prefab", var map, var prefab, var instance] => Write(fields, source,
                 ForgeWorkspace.PlacePrefab(source.Project, map, prefab, instance, Point(fields.Require("at"))), [map]),
             ["map", "move-prefab", var map, var instance] => Write(fields, source,
@@ -188,6 +194,11 @@ internal static class ForgeCli
                 ForgeWorkspace.DisconnectMaps(source.Project, map, Direction(direction)), [map]),
             ["map", "link-warps", var map, var warp, var target, var targetWarp] => Write(fields, source,
                 ForgeWorkspace.LinkWarps(source.Project, map, warp, Point(fields.Require("at")), target, targetWarp, Point(fields.Require("to"))), [map, target]),
+            ["map", "place-floor-drop", var map, var target] => Write(fields, source,
+                ForgeWorkspace.SetFloorDrop(source.Project, map, new(Point(fields.Require("at")), target,
+                    Point(fields.Require("to")), fields.Has("allow-running"))), [map]),
+            ["map", "remove-floor-drop", var map] => Write(fields, source,
+                ForgeWorkspace.RemoveFloorDrop(source.Project, map, Point(fields.Require("at"))), [map]),
             ["map", "unlink-warps", var map, var warp] => Write(fields, source, ForgeWorkspace.UnlinkWarps(source.Project, map, warp),
                 [map, ForgeWorkspace.Map(source.Project, map).Warps.Single(w => w.Id == warp).Map]),
             ["map", "put-actor", var map, var actor] => Write(fields, source,
@@ -472,9 +483,9 @@ internal static class ForgeCli
 
     private sealed class Arguments
     {
-        private static readonly HashSet<string> Switches = ["json", "dry-run", "grid", "collision", "elevation", "markers", "erase"];
+        private static readonly HashSet<string> Switches = ["json", "dry-run", "grid", "collision", "elevation", "markers", "erase", "allow-running"];
         private static readonly HashSet<string> ValueOptions =
-            ["project", "legacy", "tileset", "name", "map", "size", "expected-hash", "output", "crop", "spawn", "game", "at", "region", "anchor", "category", "offset", "to", "previous", "scale"];
+            ["project", "legacy", "tileset", "name", "map", "size", "expected-hash", "output", "crop", "spawn", "game", "at", "region", "anchor", "category", "offset", "to", "previous", "scale", "graphics", "tile"];
         private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
         public string[] Positionals { get; }
 
@@ -519,11 +530,14 @@ internal static class ForgeCli
                 ["map", "lighting" or "music" or "encounters" or "shop", ..] => ["dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
                 ["map", "place-cut-tree" or "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
+                ["map", "place-rock", ..] => ["at", "graphics", "tile", "dry-run", "expected-hash"],
                 ["map", "replace-prefab" or "remove-prefab" or "override" or "unlink-warps", ..] or ["prefab", "add", ..] => ["dry-run", "expected-hash"],
                 ["map", "paint-terrain", ..] => ["region", "erase", "dry-run", "expected-hash"],
                 ["map", "connect", ..] => ["offset", "dry-run", "expected-hash"],
                 ["map", "disconnect", ..] => ["dry-run", "expected-hash"],
                 ["map", "link-warps", ..] => ["at", "to", "dry-run", "expected-hash"],
+                ["map", "place-floor-drop", ..] => ["at", "to", "allow-running", "dry-run", "expected-hash"],
+                ["map", "remove-floor-drop", ..] => ["at", "dry-run", "expected-hash"],
                 ["map", "put-actor", ..] => ["previous", "dry-run", "expected-hash"],
                 ["project", "put-trainer", _] or ["map", "entry", _, _] => ["dry-run", "expected-hash"],
                 ["map", "put-event" or "set-dialogue" or "remove-actor" or "remove-event", ..] => ["dry-run", "expected-hash"],

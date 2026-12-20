@@ -65,6 +65,38 @@ public static partial class ForgeWorkspace
         return RemoveWarp(next, target.Id, reverse);
     }
 
+    public static NativeProject SetFloorDrop(NativeProject project, string mapId, NativeFloorDrop drop)
+    {
+        var map = Map(project, mapId);
+        var target = Map(project, drop.Map);
+        var from = MaterializeMap(project, mapId);
+        var to = MaterializeMap(project, target.Id);
+        if (mapId == target.Id || !NativeContentValidation.IsWalkable(from, drop.At) ||
+            from.Spawn == drop.At || from.Actors.Any(actor => actor.At == drop.At) ||
+            from.Warps.Any(warp => warp.At == drop.At) ||
+            (from.StepTriggers ?? []).Any(trigger => trigger.At == drop.At))
+            throw new ArgumentException("Choose a free walkable source cell on another map from the destination.");
+        if (!NativeContentValidation.IsWalkable(to, drop.Arrival) ||
+            to.Actors.Any(actor => actor.At == drop.Arrival) || to.Warps.Any(warp => warp.At == drop.Arrival) ||
+            (to.StepTriggers ?? []).Any(trigger => trigger.At == drop.Arrival) ||
+            (to.FloorDrops ?? []).Any(next => next.At == drop.Arrival))
+            throw new ArgumentException("Choose a safe walkable arrival cell.");
+        if (project.Maps.Any(other => (other.FloorDrops ?? []).Any(link =>
+            link.Map == mapId && link.Arrival == drop.At)))
+            throw new ArgumentException("A floor drop cannot occupy another drop's arrival cell.");
+        var drops = (map.FloorDrops ?? []).Where(existing => existing.At != drop.At).Append(drop).ToArray();
+        return ReplaceMap(project, map with { FloorDrops = drops });
+    }
+
+    public static NativeProject RemoveFloorDrop(NativeProject project, string mapId, NativePoint at)
+    {
+        var map = Map(project, mapId);
+        var drops = (map.FloorDrops ?? []).Where(drop => drop.At != at).ToArray();
+        if (drops.Length == (map.FloorDrops?.Length ?? 0))
+            throw new ArgumentException("No floor drop at that cell.");
+        return ReplaceMap(project, map with { FloorDrops = drops.Length == 0 ? null : drops });
+    }
+
     private static NativeProject AddWarp(NativeProject project, string mapId, NativeWarp warp)
     {
         var map = Map(project, mapId);
