@@ -57,6 +57,7 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
     internal Func<int,SurfEligibility>? SurfPermission {get;set;}
     internal Func<PartyPokemon, bool>? FlashRequest { get; set; }
     internal Func<PartyPokemon, bool>? CutRequest { get; set; }
+    internal Func<PartyPokemon, bool>? RockSmashRequest { get; set; }
     internal Action<int>? SurfRequest {get;set;}
     internal Func<PartyPokemon, string?>? FollowerAction { get; set; }
     internal Action<PartyPokemon>? SelectFollower { get; set; }
@@ -479,8 +480,15 @@ public sealed partial class CampaignMenuSession(ApplicationGameState state,Func<
                 }
                 else if(label=="ROCK SMASH")
                 {
-                    if(hasFlag?.Invoke("FLAG_BADGE03_GET")==true)throw new NotSupportedException("Unlocked Rock Smash field execution is outside the verified opening UI contract.");
-                    Notice("This can't be used until a new\nBADGE is obtained.","Party");
+                    if (hasFlag?.Invoke("FLAG_BADGE03_GET") != true)
+                        Notice("This can't be used until a new\nBADGE is obtained.", "Party");
+                    else
+                    {
+                        var user = state.Party.Slots[_partySlot]!;
+                        Close();
+                        if (RockSmashRequest?.Invoke(user) != true)
+                            Notice("You can't use ROCK SMASH here.", "Party");
+                    }
                 }
                 else if(label=="SWITCH"){_swapSlot=_partySlot;Set("Swap");_selected=Array.IndexOf(Slots,_partySlot);}
                 else if(label=="ITEM")Set("HeldItem");

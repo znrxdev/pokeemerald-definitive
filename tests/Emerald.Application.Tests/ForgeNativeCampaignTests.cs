@@ -533,6 +533,59 @@ public sealed class ForgeNativeCampaignTests
         Assert.DoesNotContain(restored.Actors, a => a.LocalId == "sapling");
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RockSmashMenuUsesConfiguredActorAndRequiresBadge(bool authorized)
+    {
+        var project = Project();
+        var map = project.Maps[0];
+        const string obstacle = "test-obstacle";
+        var actor = new NativeActor(obstacle, new(3, 4), NativeFacing.Down, "guide", obstacle)
+        {
+            VisibleWhen = new NativeActorVisibility(obstacle, false)
+        };
+        var access = new AllCondition([new HasBadgeCondition(3), new FieldMoveCondition(FieldMove.RockSmash)]);
+        var action = new NativeEvent(obstacle, [new IfAction(access,
+            [new SetFlagAction(obstacle)], [new SayAction("Access denied.")])]);
+        project.Maps[0] = map with { Actors = [.. map.Actors, actor], Events = [.. map.Events, action], StepTriggers = [] };
+        var resources = LegalNewGameTests.Content();
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64), resources.Maps.Maps, resources.Events);
+        var state = ApplicationGameState.Empty(1);
+        var seed = new Sfc32Random(2);
+        state.Party.Add(SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 18, ref seed)
+            with { Moves = [BattleMove(MoveId.RockSmash)] });
+        state.Party.SelectActive(0);
+        var game = new TraversalSession(content.Maps, map.Id, 3, 5, Facing.Up,
+            startup: new(0, authorized ? ["FLAG_BADGE03_GET"] : ["FLAG_BADGE02_GET"], "test", []),
+            eventContent: content.Events, gameState: state, options: new(TextSpeed.Instant));
+        for (int i = 0; i < 8; i++) game.Tick(null);
+        var menu = game.Events!.Menus!;
+        void Press(CampaignMenuCommand command) => Assert.True(menu.Handle(menu.Snapshot.Revision, command));
+        void Choose(string entry)
+        {
+            for (int i = 0; i < 12 && menu.Snapshot.Entries[menu.Snapshot.Selection] != entry; i++)
+                Press(CampaignMenuCommand.Down);
+            Assert.Equal(entry, menu.Snapshot.Entries[menu.Snapshot.Selection]);
+            Press(CampaignMenuCommand.Confirm);
+        }
+        menu.OpenField();
+        Choose("POKéMON");
+        Press(CampaignMenuCommand.Confirm);
+        Choose("ROCK SMASH");
+        if (authorized)
+        {
+            Wait(game, () => !game.Events.IsActive);
+            Assert.DoesNotContain(game.Actors, a => a.LocalId == obstacle);
+            Assert.False(menu.IsOpen);
+        }
+        else
+        {
+            Assert.Equal("Notice", menu.Page);
+            Assert.Contains(game.Actors, a => a.LocalId == obstacle);
+        }
+    }
+
     [Fact]
     public void PartyCutRejectsUnrelatedActorsAndUsesTheSelectedMemberForTheTree()
     {

@@ -22,7 +22,7 @@ public enum NativeComparison { Equal, NotEqual, LessThan, LessThanOrEqual, Great
 public abstract record NativeCondition;
 public sealed record ItemCountCondition(ushort Item, [property: JsonRequired] NativeComparison Operator, [property: JsonRequired] ushort Value) : NativeCondition;
 public sealed record BadgeCountCondition([property: JsonRequired] NativeComparison Operator, [property: JsonRequired] ushort Value) : NativeCondition;
-public enum FieldMove { Cut = 15 }
+public enum FieldMove { Cut = 15, RockSmash = 249 }
 public sealed record FieldMoveCondition(FieldMove Move) : NativeCondition;
 public sealed record HasBadgeCondition(ushort Badge) : NativeCondition;
 public sealed record FlagCondition(string Flag) : NativeCondition;

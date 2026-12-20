@@ -25,6 +25,14 @@ public partial class TraversalHost
                 await ProveOldale(phase);
                 return;
             }
+            if (phase == "fishing-local")
+            {
+                await ProveFishingLocal();
+                GD.Print("FISHING_PASS");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase is "dewford-dock" or "dewford-badge")
             {
                 var dock = new MapPosition("MAP_DEWFORD_TOWN", 11, 9);

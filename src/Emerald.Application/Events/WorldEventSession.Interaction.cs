@@ -35,13 +35,16 @@ public sealed partial class WorldEventSession
     private const int CenterBookShelfBehavior = 0xE2;
     private const int ShopShelfBehavior = 0xE5;
 
-    internal bool TryCut(PartyPokemon member, Predicate<string> ambientActorWalking)
+    internal bool TryFieldMove(PartyPokemon member, FieldMove move, Predicate<string> ambientActorWalking)
     {
         if (IsActive || _host.InputLocked || member.Origin005?.IsEgg == true ||
-            !member.Moves.Any(m => m.MoveId == (int)FieldMove.Cut))
+            !member.Moves.Any(m => m.MoveId == (int)move))
             return false;
-        _dialogue.SelectedCutUser = member.Nickname ?? SpeciesCatalog.Get(member.Pokemon.Species).Name;
-        bool accepted = Interact(false, ambientActorWalking, FieldMove.Cut).Accepted;
+        if (move == FieldMove.RockSmash && !_world.HasFlag("FLAG_BADGE03_GET"))
+            return false;
+        if (move == FieldMove.Cut)
+            _dialogue.SelectedCutUser = member.Nickname ?? SpeciesCatalog.Get(member.Pokemon.Species).Name;
+        bool accepted = Interact(false, ambientActorWalking, move).Accepted;
         if (!accepted) _dialogue.SelectedCutUser = null;
         return accepted;
     }

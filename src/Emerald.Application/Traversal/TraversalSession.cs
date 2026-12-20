@@ -151,7 +151,8 @@ public sealed partial class TraversalSession : IEventWarpService
         {
             Events.CastOldRod = TryCastOldRod;
             fieldMenu.FlashRequest = TryFlash;
-            fieldMenu.CutRequest = user => !FieldInputBlocked() && Events.TryCut(user, IsAmbientActorWalking);
+            fieldMenu.CutRequest = user => !FieldInputBlocked() && Events.TryFieldMove(user, Emerald.Content.FieldMove.Cut, IsAmbientActorWalking);
+            fieldMenu.RockSmashRequest = user => !FieldInputBlocked() && Events.TryFieldMove(user, Emerald.Content.FieldMove.RockSmash, IsAmbientActorWalking);
         }
         if (mapScripts is not null)
         {
