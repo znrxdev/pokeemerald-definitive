@@ -13,8 +13,9 @@ public sealed class MachineTeachingTests
     private PartyPokemon Open(ItemId machine, SpeciesId species, params MoveId[] moves)
     {
         LegalNewGameTests.SettleTruck(_session);
+        var profile = SpeciesCatalog.Get(species);
         var member = PartyPokemon.Create(0x12345678,
-            new(species, 12, ExperienceTables.For(GrowthRate.MediumSlow, 12), NatureId.Hardy, default, default, checked((ushort)SpeciesCatalog.Get(species).Abilities.First())),
+            new(species, 12, ExperienceTables.For(profile.GrowthRate, 12), NatureId.Hardy, default, default, checked((ushort)profile.Abilities.First())),
             moves.Select(id => new MoveState((int)id, 1, MoveCatalog.Get(id).Pp)));
         _session.Party.Add(member);
         _session.Party.SelectActive(0);
@@ -51,9 +52,11 @@ public sealed class MachineTeachingTests
     [InlineData(MachineCatalog.CutHm, MoveId.Cut, 1)]
     [InlineData(MachineCatalog.FlashHm, MoveId.Flash, 1)]
     [InlineData(ItemId.RockTombTm, MoveId.RockTomb, 0)]
-    public void TeachIntoFreeSlotAndReload(ItemId item, MoveId move, int remaining)
+    [InlineData(MachineCatalog.BulkUpTm, MoveId.BulkUp, 0, SpeciesId.Combusken)]
+    [InlineData(ItemId.SteelWingTm, MoveId.SteelWing, 0, SpeciesId.Wingull)]
+    public void TeachIntoFreeSlotAndReload(ItemId item, MoveId move, int remaining, SpeciesId species = SpeciesId.Treecko)
     {
-        var member = Open(item, SpeciesId.Treecko, MoveId.Growl);
+        var member = Open(item, species, MoveId.Growl);
         AdvanceTo("YesNo");
         Assert.Same(member, _session.Party.Active);
         Press();

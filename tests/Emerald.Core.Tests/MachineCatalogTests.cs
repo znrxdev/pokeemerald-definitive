@@ -7,6 +7,8 @@ public sealed class MachineCatalogTests
     [Theory]
     [InlineData(MachineCatalog.CutHm, 15, true, SpeciesId.Torchic, SpeciesId.Mudkip)]
     [InlineData(MachineCatalog.FlashHm, 148, true, SpeciesId.Ralts, SpeciesId.Torchic)]
+    [InlineData(MachineCatalog.BulkUpTm, 339, false, SpeciesId.Combusken, SpeciesId.Treecko)]
+    [InlineData(ItemId.SteelWingTm, 211, false, SpeciesId.Wingull, SpeciesId.Treecko)]
     [InlineData(ItemId.RockTombTm, 317, false, SpeciesId.Mudkip, SpeciesId.Zigzagoon)]
     public void CompatibilityUsesSpeciesAndMachine(ItemId item, int move, bool hidden,
         SpeciesId compatible, SpeciesId incompatible)
@@ -17,7 +19,7 @@ public sealed class MachineCatalogTests
         Assert.Equal(hidden, machine.IsHidden);
         Assert.Equal(!hidden, machine.Consumable);
         Assert.True(machine.CanTeach(compatible));
-        Assert.True(machine.CanTeach(SpeciesId.Treecko));
+        Assert.Equal(item is not (MachineCatalog.BulkUpTm or ItemId.SteelWingTm), machine.CanTeach(SpeciesId.Treecko));
         Assert.False(machine.CanTeach(incompatible));
         Assert.False(machine.CanTeach((SpeciesId)ushort.MaxValue));
     }
