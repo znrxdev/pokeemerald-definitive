@@ -82,6 +82,7 @@ public static partial class ForgeWorkspace
             FaceActorAction face when face.Actor == previous => face with { Actor = replacement },
             FacePlayerAction face when face.Actor == previous => face with { Actor = replacement },
             RestoreFacingAction face when face.Actor == previous => face with { Actor = replacement },
+            HealPartyAction heal when heal.Nurse == previous => heal with { Nurse = replacement },
             EmoteAction emote when emote.Actor == previous => emote with { Actor = replacement },
             CameraFocusAction focus when focus.Actor == previous => focus with { Actor = replacement },
             SetActorPositionAction place when place.Actor == previous => place with { Actor = replacement },

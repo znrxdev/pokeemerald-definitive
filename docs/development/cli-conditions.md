@@ -85,7 +85,8 @@ Todas las filas admiten JSON directo. La validación compartida controla el docu
 | Caminata, grupo, giro, espera, salto y conexión | Sí | Events | map put-event | Trayecto y tiempos, terreno y ocupación en juego |
 | if, all, any, not, inventario, medallas, bandera, variable y entrenador derrotado | Sí | Events | map put-event | 8 niveles, 64 nodos por condición, grupos no vacíos |
 | ifFlag, ifVariable, ifTrainerDefeated, setFlag, setVariable | Sí | Events | map put-event | Se conservan los formatos anteriores |
-| giveItem, removeItem, healParty | Sí | Events | map put-event | Cantidad positiva. La rama de insuficiencia termina el evento |
+| giveItem, removeItem | Sí | Events | map put-event | Cantidad positiva. La rama de insuficiencia termina el evento |
+| healParty | Sí | Events | map put-event | La enfermera opcional activa la presentación del mostrador antes de restaurar el equipo |
 | story.activation | Sí | Events → Activation | map put-event | Fase warp o frame, variable declarada y valor. Se rechazan activaciones en conflicto |
 | campaignMessage, nicknamePokemon, hasReceivedPokemon | Sí | Events | map put-event | Recibo local o proyecto:recibo. La recuperación de partidas antiguas exige un único miembro propio válido |
 | fanfare, waitFanfare | Sí | Events | map put-event, catalog contracts | Pista registrada y espera en el servicio compartido |

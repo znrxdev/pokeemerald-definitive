@@ -1,3 +1,5 @@
+using Emerald.World;
+
 namespace Emerald.Application;
 
 public enum PokemonCenterHealPhase
@@ -15,6 +17,7 @@ public sealed record PokemonCenterHealSnapshot(string ExecutionId, string Map, i
     bool MonitorVisible, int MonitorFrame, int MonitorCenterX, int MonitorCenterY)
 {
     public int SourceObjectPriority => 2;
+    public MapPosition? Counter { get; init; }
 }
 
 /// <summary>
@@ -41,7 +44,9 @@ public sealed class PokemonCenterHealEffect
     public bool Active => !_complete && !_cancelled;
     public IReadOnlyList<PokemonCenterHealCue> Cues => _cues.AsReadOnly();
 
-    public PokemonCenterHealEffect(string executionId, string map, int nonEggPartyCount)
+    private readonly MapPosition? _counterAnchor;
+
+    public PokemonCenterHealEffect(string executionId, string map, int nonEggPartyCount, MapPosition? counter = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(executionId);
         ArgumentException.ThrowIfNullOrWhiteSpace(map);
@@ -49,6 +54,7 @@ public sealed class PokemonCenterHealEffect
         // represented non-egg party. The zero/egg-only native path is not inferred.
         if (nonEggPartyCount is <1 or >6) throw new ArgumentOutOfRangeException(nameof(nonEggPartyCount));
         ExecutionId = executionId; Map = map; _remaining = nonEggPartyCount;
+        _counterAnchor = counter;
     }
 
     public PokemonCenterHealSnapshot Snapshot
@@ -62,7 +68,7 @@ public sealed class PokemonCenterHealEffect
             int frame = age < 0 ? 0 : Math.Min(age,127) / 16 % 2;
             return new(ExecutionId,Map,_elapsed,Phase,Active,_complete,
                 Active && _state <= 4 ? _balls.ToArray() : [],_paletteMode,_paletteCounter,
-                monitor,frame,124,24);
+                monitor,frame,124,24) { Counter = _counterAnchor };
         }
     }
 

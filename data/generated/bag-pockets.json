@@ -4087,6 +4087,11 @@
       "Id": 461,
       "Symbol": "ITEM_EXP_SHARE",
       "Pocket": "POCKET_ITEMS"
+    },
+    {
+      "Id": 617,
+      "Symbol": "ITEM_TM36",
+      "Pocket": "POCKET_TM_HM"
     }
   ],
   "BlockedItems": [

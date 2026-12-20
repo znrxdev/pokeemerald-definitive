@@ -30,7 +30,7 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
                 }
                 if (!ids.Add(map.Id))
                     throw new InvalidDataException($"A native campaign package would replace map '{map.Id}'.");
-                if (inheritedLinks.Contains(map.Id))
+                if (inheritedLinks.Contains(map.Id) && !IsDeclaredAdaptedWarpTarget(legacy, package.Project, map))
                     throw new InvalidDataException($"Native map '{map.Id}' would activate an unresolved legacy connection or warp.");
             }
             var content = NativeWorldAdapter.Adapt(package.Project, package.Fingerprint, catalogue.Maps, events, formatDialogue,
@@ -99,6 +99,26 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
                 throw new InvalidDataException($"A new campaign link must join at least one native map: '{source}', '{destination}'.");
             return (from, to);
         }
+    }
+
+    private static bool IsDeclaredAdaptedWarpTarget(WorldMapCatalogue legacy, NativeProject project, NativeMap target)
+    {
+        var incoming = legacy.Maps.Where(map => map.Warps.Any(warp => warp.DestinationMap == target.Id)).ToArray();
+        if (incoming.Length == 0 || legacy.Maps.Any(map => map.Connections.Any(edge => edge.DestinationMap == target.Id)))
+            return false;
+
+        // El índice de llegada histórico solo es válido si la adaptación conserva el portal
+        // y el mapa nativo declara el enlace de retorno en el mismo índice.
+        return incoming.All(source =>
+            project.Maps.SingleOrDefault(map => map.Id == source.Id && map.CampaignBase == source.Name) is { } adapted &&
+            source.Warps.Select((warp, index) => (warp, index))
+                .Where(entry => entry.warp.DestinationMap == target.Id)
+                .All(entry => adapted.Warps.Any(warp => warp.Id == $"warp-{entry.index}" &&
+                    warp.Map == target.Id && entry.warp.DestinationWarpId >= 0 &&
+                    entry.warp.DestinationWarpId < target.Warps.Length &&
+                    target.Warps[entry.warp.DestinationWarpId].Id == warp.Destination &&
+                    target.Warps[entry.warp.DestinationWarpId].Map == source.Id &&
+                    (warp.OneWay || target.Warps[entry.warp.DestinationWarpId].Destination == warp.Id))));
     }
 
     private static void RelocateInterior(Dictionary<string, WorldMap> maps, WorldMap original,

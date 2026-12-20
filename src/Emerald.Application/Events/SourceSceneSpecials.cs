@@ -170,6 +170,8 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
     {
         if (special is "IncrementWatchedTv002" or "GetMomOrDadStringForTVMessage")
             return ExecuteTelevision(special);
+        if (IsDewfordTrendSpecial(special))
+            return ExecuteDewfordTrend(special);
         if (special is "ScriptMultichoiceYesNoInfo002" or "ShowEasyChatScreen" or "ShowEasyChatProfile")
             return ExecuteEasyChat(execution, special);
         if(special is "BufferSurfMember002" or "BindSurfMember002" or "UseSurf002")return ExecuteSurf(execution,special);
@@ -275,17 +277,32 @@ internal sealed partial class SourceSceneSpecials(WorldState world,WallClockSess
         }
         if(special=="ChooseStarter"){bool complete=battle.ExecuteChooseStarter(execution);if(complete)Darkness=0;return complete;}
         if(special=="HealPlayerParty"){battle.HealParty();return true;}
-        if (special == "StartPokemonCenterHeal")
+        if (special is "StartPokemonCenterHeal" or "StartAuthoredCenterHeal")
         {
-            ValidateOpeningNurse();
+            int members = state.Party.Slots.OfType<PartyPokemon>().Count(mon => mon.Origin005?.IsEgg != true);
+            MapPosition? counter = null;
+            if (special == "StartPokemonCenterHeal")
+                ValidateOpeningNurse();
+            else
+            {
+                var map = world.Maps.Find(world.CurrentMap)!;
+                var nurse = map.Objects.SingleOrDefault(actor => actor.LocalId == argument &&
+                    actor.GraphicsId == "OBJ_EVENT_GFX_NURSE");
+                if (nurse is null || map.Cell(nurse.X, nurse.Y + 2) is null)
+                    throw new InvalidOperationException("The healing presentation needs a nurse with room for the counter.");
+                if (members == 0)
+                    return true;
+                counter = new(map.Id, nurse.X, checked((ushort)(nurse.Y + 2)));
+            }
             if (_healing is not null || fanfare.Snapshot?.TaskActive == true)
                 throw new InvalidOperationException("Another source healing effect or fanfare is active.");
-            _healing = new(execution, world.CurrentMap,
-                state.Party.Slots.OfType<PartyPokemon>().Count(mon => mon.Origin005?.IsEgg != true));
+            _healing = new(execution, world.CurrentMap, members, counter);
             _healingCues = 0;
             return true;
         }
-        if (special == "WaitPokemonCenterHeal")
+        if (special == "WaitAuthoredCenterHeal" && _healing is null)
+            return true;
+        if (special is "WaitPokemonCenterHeal" or "WaitAuthoredCenterHeal")
         {
             if (_healing is not { } healing || healing.ExecutionId != execution)
                 throw new InvalidOperationException("The event does not own a healing field effect.");

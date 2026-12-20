@@ -461,7 +461,12 @@ public static partial class NativeWorldAdapter
                 case WaitFanfareAction:
                     operations.Add(new(EventOpCode.WaitFanfare));
                     break;
-                case HealPartyAction:
+                case HealPartyAction heal:
+                    if (heal.Nurse is { } nurse)
+                    {
+                        operations.Add(new(EventOpCode.Special, "StartAuthoredCenterHeal", Argument2: nurse));
+                        operations.Add(new(EventOpCode.Special, "WaitAuthoredCenterHeal"));
+                    }
                     operations.Add(new(EventOpCode.AuthoredHealParty));
                     break;
                 default:

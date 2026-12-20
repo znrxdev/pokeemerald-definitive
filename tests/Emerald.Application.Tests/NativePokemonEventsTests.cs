@@ -266,6 +266,13 @@ public sealed class NativePokemonEventsTests
     }
 
     [Fact]
+    public void AnimatedHealRequiresAnAuthoredNurse()
+    {
+        var project = Project([new HealPartyAction { Nurse = "missing-nurse" }]);
+        Assert.Contains(Validate(project), diagnostic => diagnostic.Code == "healing-nurse");
+    }
+
+    [Fact]
     public void NativeClinicHealsOnlyAfterTheHealingFanfare()
     {
         var game = Prepare([new FanfareAction("MUS_HEAL"), new WaitFanfareAction(), new HealPartyAction()]);

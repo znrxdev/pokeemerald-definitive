@@ -85,9 +85,9 @@ public sealed partial class TraversalSession
         "MAP_BATTLE_FRONTIER_POKEMON_CENTER_1F","MAP_BATTLE_COLOSSEUM_2P","MAP_TRADE_CENTER",
         "MAP_RECORD_CORNER","MAP_BATTLE_COLOSSEUM_4P","MAP_UNDEFINED"
     };
-    internal bool ProcessBerryTime(CampaignClockSnapshot? sampled=null)
+    internal bool ProcessBerryTime(CampaignClockSnapshot? sampled=null, bool fromFieldEvent = false)
     {
-        if(!BerryFieldOwnsTime) { _berryTimeDeferred=true; return false; }
+        if(!BerryFieldOwnsTime && !(fromFieldEvent && !WildOwnsInput && !RecoveryOwnsInput && Truck?.Snapshot.InputLocked != true)) { _berryTimeDeferred=true; return false; }
         if(!IsCampaign || Events?.ClockState is not {} clock || !clock.Configured ||
             !_world.HasFlag("FLAG_SYS_CLOCK_SET") || BerryTimeDeferredMaps.Contains(_world.CurrentMap)) return false;
         sampled??=clock.Capture();

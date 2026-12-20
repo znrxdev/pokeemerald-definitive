@@ -206,3 +206,8 @@ $project = Join-Path $trial 'project.json'
 ```
 
 La [entrada mínima de regresión](../tests/fixtures/forge/survey-garden/native-campaign.json) comparte las mismas acciones y sirve para probar la lógica con arte original simple. El recorrido automatizado acepta `sequence-left`, `sequence-right` y `sequence-reload` en cualquiera de los dos paquetes mediante el [escritorio privado](../BUILD-AND-RUN.md#pruebas-gráficas-automatizadas). Prueba ambos lados con guardados nuevos. La recarga usa el identificador de sesión de la primera prueba.
+
+
+### Curación en un mostrador
+
+`healParty` restaura al equipo. Si incluye `nurse`, el ID tiene que corresponder a un actor enfermera del mismo mapa. El motor ancla el monitor y las Poké Balls al mostrador y espera la secuencia y la fanfarria antes de restaurar al equipo. Mantén la confirmación y su rama de cancelación fuera de la acción para controlar cuándo empieza el servicio. Studio ofrece la enfermera en **Healing animation**. CLI conserva `nurse` al editar y empaquetar el evento.

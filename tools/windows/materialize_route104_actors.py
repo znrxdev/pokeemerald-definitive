@@ -62,6 +62,8 @@ def island_rows(source):
     names = ("HIKER", "STEVEN", "BLACK_BELT", "SAILOR", "BRAWLY", "MR_BRINEYS_BOAT")
     if f"{GRAPHICS}pics/misc/breakable_rock.png" in source:
         names += ("BREAKABLE_ROCK",)
+    if f"{GRAPHICS}pics/people/psychic_m.png" in source:
+        names += ("PSYCHIC_M",)
     for name in names:
         label = name.title().replace("_", "")
         block = info.split("gObjectEventGraphicsInfo_" + label + " = {")[1].split("};")[0]

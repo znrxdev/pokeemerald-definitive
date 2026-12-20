@@ -713,8 +713,17 @@ public sealed partial class StudioMain
             case UnlockPokedexAction:
                 _eventProperties.AddChild(TextLabel(Tr("Enable the Pokédex and keep seen and caught records."), 13, StudioTheme.Muted));
                 break;
-            case HealPartyAction:
-                _eventProperties.AddChild(TextLabel("Restore the party using the campaign healing service.", 13, StudioTheme.Muted));
+            case HealPartyAction heal:
+                var nurses = new OptionButton { Name = "HealingNurse" };
+                var nurseIds = ActiveMap!.Actors.Where(actor => actor.CampaignGraphics == "OBJ_EVENT_GFX_NURSE" &&
+                    actor.At.Y + 2 < ActiveMap.Height).Select(actor => actor.Id).ToArray();
+                nurses.AddItem(Tr("No animation"));
+                foreach (string nurse in nurseIds)
+                    nurses.AddItem(nurse);
+                nurses.Select(Array.IndexOf(nurseIds, heal.Nurse) + 1);
+                nurses.ItemSelected += selected => UpdateEventAction<HealPartyAction>(index,
+                    action => action with { Nurse = selected == 0 ? null : nurseIds[(int)selected - 1] });
+                AddField(_eventProperties, Tr("Healing animation"), nurses);
                 break;
             default:
                 _eventProperties.AddChild(TextLabel("This action is read-only. Other edits preserve its data.", 13, StudioTheme.Muted));

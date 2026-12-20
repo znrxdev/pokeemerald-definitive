@@ -49,6 +49,14 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
+            if (phase == "dewford-hall")
+            {
+                await ProveDewfordHall();
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase == "dewford-clinic")
             {
                 await ProveDewfordClinic();

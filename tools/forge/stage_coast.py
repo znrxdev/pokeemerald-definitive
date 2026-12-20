@@ -11,6 +11,7 @@ from coast_cave import CAVES, STEVEN_TEXTS, add_cave, verified_rocks
 from coast_fishing import add_fishing
 from coast_gym import GYM, GYM_TEXTS, add_gym
 from coast_center import CENTER, add_center
+from coast_hall import HALL, bind_hall
 from prepare_local_maps import ROOT, build_tools, check_paths, read, sha, write
 
 HOUSE = "MAP_ROUTE104_MR_BRINEYS_HOUSE"
@@ -217,6 +218,8 @@ def overlay(package, manifest, output):
     if len(matches) != 1 or matches[0]["manifest"] != "legacy-route104/forge-package.json":
         raise ValueError("Expected one Route 104 campaign package")
     matches[0]["sha256"] = sha(package / "forge-package.json")
+    matches[0]["adaptMaps"] = [field["id"] for field in read(package / "forge-package.json")["project"]["maps"]
+                                if field.get("campaignBase")]
     installed = output / "NativeCampaign/legacy-route104"
     shutil.copytree(package, installed)
     for image in (installed / "assets").glob("*.png"):
@@ -224,13 +227,13 @@ def overlay(package, manifest, output):
     write(installed.parent / "campaign-packages.json", campaign)
 
 
-def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False, boat=False, fishing_zip=None, fragile_floor=False, rock_zip=None):
+def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False, boat=False, fishing_zip=None, fragile_floor=False, rock_zip=None, hall_source=None):
     if (fragile_floor or rock_zip) and not cave:
         raise ValueError("--fragile-floor and --rock-zip require --cave")
     check_paths(source, output)
     check_paths(imported, output)
     report = read(imported / "report.json")
-    maps = (*COAST, *(CAVES if cave else ()), *((GYM,) if gym else ()))
+    maps = (*COAST, *(CAVES if cave else ()), *((GYM,) if gym else ()), *((HALL,) if hall_source else ()))
     labels = TEXTS + (STEVEN_TEXTS if cave else []) + (GYM_TEXTS if gym else [])
     for name in (*maps, "Route104", "Route104_MrBrineysHouse"):
         for kind in ("scripts.inc", "map.json"):
@@ -273,8 +276,17 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
     if silent_town:
         town = next(field for field in project["maps"] if field["id"] == TOWN)
         missing = town.pop("campaignMusic")
-        write(output / "pending-audio.json", {TOWN: missing})
+        pending = {TOWN: missing}
+        if hall_source:
+            hall = next(field for field in project["maps"] if field["id"] == "MAP_DEWFORD_TOWN_HALL")
+            if hall.get("campaignMusic") == missing:
+                pending[hall["id"]] = hall.pop("campaignMusic")
+        write(output / "pending-audio.json", pending)
         print(f"{TOWN}: {missing} omitted from this private build")
+    if cave:
+        bind_devon_letter(manifest, output, project["id"])
+    if hall_source:
+        bind_hall(project, imported, output, report, hall_source, tools["events"], manifest)
     write(path, project)
     if rock_zip:
         for identity, x, y, graphics in verified_rocks(imported, report, rock_zip):
@@ -285,8 +297,6 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
     subprocess.run(["dotnet", tools["forge"], "content", "build", "--project", path,
                     "--output", package, "--json"], check=True)
     overlay(package, manifest, output)
-    if cave:
-        bind_devon_letter(manifest, output, project["id"])
 
 
 if __name__ == "__main__":
@@ -302,7 +312,8 @@ if __name__ == "__main__":
     parser.add_argument("--gym", action="store_true", help="Attach Dewford Gym")
     parser.add_argument("--level-moves", action="store_true", help="Use supported level moves when the original moves or weight data are unavailable")
     parser.add_argument("--fishing-zip", type=Path, help="Private source archive with the wild encounter tables")
+    parser.add_argument("--hall-source", type=Path, help="Owner-supplied source root for the reviewed Hall event dependencies")
     args = parser.parse_args()
     build(args.source.resolve(), args.imported.resolve(), args.output.resolve(), build_tools(), args.manifest.resolve(),
           silent_town=args.silent_town, cave=args.cave, gym=args.gym, level_moves=args.level_moves, boat=args.boat, fishing_zip=args.fishing_zip,
-          fragile_floor=args.fragile_floor, rock_zip=args.rock_zip)
+          fragile_floor=args.fragile_floor, rock_zip=args.rock_zip, hall_source=args.hall_source)

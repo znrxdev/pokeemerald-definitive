@@ -644,7 +644,12 @@ public static partial class NativeContentValidation
                 case UnlockPokedexAction:
                 case FanfareAction fanfare when FanfareCatalog.Supports(fanfare.Track):
                 case WaitFanfareAction:
-                case HealPartyAction:
+                case HealPartyAction { Nurse: null }:
+                    break;
+                case HealPartyAction heal:
+                    if (!map.Actors.Any(actor => actor.Id == heal.Nurse &&
+                        actor.CampaignGraphics == "OBJ_EVENT_GFX_NURSE" && actor.At.Y + 2 < map.Height))
+                        error("healing-nurse", location + "/nurse", "Choose a nurse actor with room for the counter on this map.");
                     break;
                 case WaitAction wait:
                     if (wait.Ticks is < 1 or > WaitAction.MaxTicks)

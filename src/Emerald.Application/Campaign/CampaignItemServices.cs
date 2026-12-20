@@ -61,6 +61,9 @@ public sealed partial class CampaignItemServices(ApplicationGameState state)
         if (item == MachineCatalog.BulkUpTm)
             return new(item, "TM08 Bulk Up", 0, "POCKET_TM_HM", "Raises Attack and\nDefense.",
                 false, "include/constants/items.h:ITEM_TM08");
+        if (item == MachineCatalog.SludgeBombTm)
+            return new(item, "TM36 Sludge Bomb", 0, "POCKET_TM_HM", "Teaches a poison-type attack.",
+                false, "include/constants/tms_hms.h:SLUDGE_BOMB");
         if (item == ItemId.SteelWingTm)
             return new(item, "TM47 Steel Wing", 0, "POCKET_TM_HM", "A wing attack that\nmay raise Defense.",
                 false, "include/constants/items.h:ITEM_TM47");

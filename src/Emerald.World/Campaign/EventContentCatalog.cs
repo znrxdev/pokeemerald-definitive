@@ -249,7 +249,9 @@ public sealed class EventContentCatalog
                     "HardwareFade:FADE_FROM_BLACK" or "StartWallClock" or "Special_ViewWallClock" or
                     "InitSecretBaseDecorationSprites" or "TurnOffTVScreen" or "GetRivalSonDaughterString" or
                     "GetPlayerBigGuyGirlString" or "ChooseStarter" or "HealPlayerParty" or "BufferLeadSpeciesName" or
-                    "ChangePokemonNickname" or "CheckPlayerGender",
+                    "ChangePokemonNickname" or "CheckPlayerGender" or "DoTimeBasedEvents" or
+                    "BufferTrendyPhraseString" or "BufferDeepLinkPhrase" or "IsTrendyPhraseBoring" or
+                    "GetDewfordHallPaintingNameIndex",
             EventOpCode.SpecialVar => op.Argument.StartsWith("CheckSourceItem002:", StringComparison.Ordinal) ||
                 op.Argument.StartsWith("RemoveSourceItem002:", StringComparison.Ordinal) ||
                 op.Argument is "GetNumberSprayStrength" or "GetSprayId" or "GetLastUsedSprayType" or

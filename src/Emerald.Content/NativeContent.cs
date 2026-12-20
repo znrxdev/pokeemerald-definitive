@@ -307,7 +307,11 @@ public sealed record GiveItemAction(ushort Item, ushort Quantity, NativeAction[]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Receipt { get; init; }
 }
-public sealed record HealPartyAction : NativeAction;
+public sealed record HealPartyAction : NativeAction
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Nurse { get; init; }
+}
 
 public sealed record NativeLighting(int Radius, bool AllowFlash = true, int PixelsPerVictory = 0, int? ClearOnBadge = null)
 {

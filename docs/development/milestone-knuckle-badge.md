@@ -269,3 +269,17 @@ El recorrido principal hasta la Medalla Puño y Destello está disponible. El ci
 
 
 La distribución instalada de Windows volvió a pasar la caída, el movimiento y el guardado y recarga en B2F. La prueba de Devon comenzó desde Continuar, abrió la audiencia al subir al tercer piso, recibió la carta, la entregó a Máximo y comprobó la negativa antes de la entrega, la recompensa única al regresar y el equipamiento. La prueba preparó la posición de los tramos separados en una partida privada. Studio validó la edición, deshacer, rehacer, guardado, reapertura y empaquetado de una copia de B1F. La CLI instalada reconstruyó el proyecto. Se conservaron las DLL previas de Emerald.Battle en cada distribución.
+
+
+### Curación animada en Azuliza
+
+El Centro Pokémon configura la enfermera local en la acción `healParty`. Al aceptar, el motor coloca una Poké Ball por integrante elegible, reproduce la fanfarria, hace parpadear el monitor y espera a que termine la secuencia antes de recuperar al equipo. La presentación se ancla al mostrador del mapa. Cancelar deja los PS y la escena intactos. Los Centros históricos conservan sus guiones y la acción sin enfermera mantiene la curación directa.
+
+El recorrido privado entra desde la puerta habitual de Azuliza, cancela una vez, comprueba las dos fases visibles y la restauración de PS, y sale de nuevo a Azuliza. Se verificó la edición y el empaquetado de una copia del mapa en Forge Studio y el empaquetado desde CLI.
+
+
+### Salón de Azuliza
+
+La receta local acepta `--hall-source` con la raíz de referencia aportada. Compila el mapa y los once programas de interacción mediante los importadores existentes y conserva los actores, sus desplazamientos, el orden de los portales y la geometría. El paquete adapta la sala registrada y permite la conexión bidireccional explícita al pueblo nativo, comprobando el índice de cada portal original. Los gráficos se materializan localmente con las tablas y paletas verificadas. Se reutiliza el estado diario persistente de tendencias, con lectura de la frase y selección de las conversaciones y del cuadro.
+
+Se comprobó la entrada desde el pueblo, dos conversaciones, la lectura del cuadro y la salida por el portal direccional. La MT36 conserva su condición de acceso posterior a la quinta medalla. Su programa queda disponible y el objeto se incluye en el catálogo de MT, pero el actor permanece oculto durante este hito. El editor exterior para proponer otra frase de moda queda pendiente, al igual que la pista musical de Azuliza y del Salón.

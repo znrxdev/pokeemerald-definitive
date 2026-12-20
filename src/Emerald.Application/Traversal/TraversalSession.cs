@@ -145,6 +145,7 @@ public sealed partial class TraversalSession : IEventWarpService
         if (eventContent is not null)
             Events = new(_world, _objects, eventContent, GameState, _persistentTrainers, doors,
                 eventContent.SceneServicesEnabled ? this : null, options, clockState, this);
+        Events?.BindDailyTime(() => ProcessBerryTime(fromFieldEvent: true));
         Events?.BindBerryVisuals(IsBerrySparkling, MarkBerryPicked);
         Events?.BindSurf(StartSurf, () => SourceSurfEligibility.Inspect(_world, Party));
         if (Events?.Menus is { } fieldMenu)

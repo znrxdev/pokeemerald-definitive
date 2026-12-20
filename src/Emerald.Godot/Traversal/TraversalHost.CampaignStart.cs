@@ -288,7 +288,7 @@ public partial class TraversalHost
             // player's feet at 120,88. The Godot camera may clamp and center
             // a narrow map differently, so anchor to the original map cell.
             Vector2 origin = healing is null ? Vector2.Zero
-                : Pixel(new(healing.Map, 7, 4)) - new Vector2(120, 88);
+                : Pixel(healing.Counter ?? new(healing.Map, 7, 4)) - new Vector2(120, 88);
             _centerHeal.Present(healing, origin);
         }
         string? battleMusic = CampaignBattleMusic();

@@ -75,6 +75,11 @@ public sealed partial class WorldEventSession
         IsActive ? _camera.Sample(Math.Clamp(interpolation, 0, 1)) : null;
     internal IReadOnlyList<string> ReferencedMovementActors => _executor?.Context.MovementActors ?? [];
     public IReadOnlyCollection<string> RetainedConnectedActors => _objects.RetainedConnectedActors;
+    internal void BindDailyTime(Action update)
+    {
+        if (_specials is not null) _specials.UpdateDailyTime = update;
+    }
+
     public IReadOnlyList<ScheduledMovementSignal> MovementSignals => _movement.Signals;
 
     public WorldEventSession(WorldState world, NativeObjectRegistry objects, EventContentCatalog content,
