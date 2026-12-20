@@ -46,7 +46,19 @@ public sealed class ForgeFloorDropTests
         for (int i = 0; i < TraversalSession.WalkTicks; i++) game.Tick(null);
         Assert.True(game.WarpSnapshot.InputLocked);
         Assert.NotNull(game.SaveBlockedReason);
-        Settle(game);
+        var collapse = Assert.IsType<FloorDropAnimation>(game.FloorDropPresentation);
+        Assert.Equal(FloorDropStage.Collapse, collapse.Stage);
+        Assert.Equal(new MapPosition(Upper, 2, 2), game.WorldSnapshot.Position);
+        for (int tick = 0; tick < collapse.DurationTicks; tick++) game.Tick(Facing.Down);
+        var landing = Assert.IsType<FloorDropAnimation>(game.FloorDropPresentation);
+        Assert.Equal(FloorDropStage.Landing, landing.Stage);
+        Assert.Equal(new MapPosition(Lower, 3, 3), game.WorldSnapshot.Position);
+        Assert.NotNull(game.SaveBlockedReason);
+        for (int tick = 0; tick < landing.DurationTicks + 1; tick++) game.Tick(Facing.Down);
+        Assert.Equal(new MapPosition(Lower, 3, 3), game.WorldSnapshot.Position);
+        Assert.Null(game.FloorDropPresentation);
+        Assert.True(game.WarpSnapshot.RequiresNeutralInput);
+        game.Tick(null);
         Assert.Equal(new MapPosition(Lower, 3, 3), game.WorldSnapshot.Position);
         Assert.True(game.TryCommand(Facing.Down));
     }

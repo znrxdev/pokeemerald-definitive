@@ -171,9 +171,10 @@ public partial class TraversalHost : Control
                 _dialogueHint.Text = $"Z / Enter: continuar     {d.Page} / {d.PageCount}";
             }
         }
-        UpdateFieldLighting();
         PresentFishing();
         UpdateCampaignPresentation();
+        PresentFloorDrop(fraction);
+        UpdateFieldLighting();
         UpdateFollowerPresentation(s, progress);
         ObserveWorldFixes();
     }

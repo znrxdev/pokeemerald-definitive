@@ -30,7 +30,7 @@ public sealed partial class TraversalSession
             (ushort)drop.Arrival.X, (ushort)drop.Arrival.Y, allowDoorExit: false);
         _warpRollback = _floorDropRollback ?? source;
         _floorDropRollback = null;
-        PrepareWarp(resolution);
+        PrepareWarp(resolution, floorDrop: true);
         WarpSignal("FloorDrop", resolution.Reason);
         return true;
     }

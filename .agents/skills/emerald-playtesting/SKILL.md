@@ -24,3 +24,5 @@ description: Diagnostica fallos reproducibles y verifica el comportamiento visua
 
 - Para MT y MO verifica compatibilidad, cancelación, sustitución, conservación o consumo y recarga. Para Corte prueba también el rechazo, el paso sobre la casilla, el guardado en ella y la restauración al volver al mapa. Distingue una partida preparada de un recorrido narrativo continuo.
 - Usa `--finish-session` antes de `--` en la última prueba privada satisfactoria. Conserva la sesión entre guardado y recarga con `--session`. Al cerrar el recorrido retira las compilaciones temporales sin procesos activos y selecciona solo las capturas relevantes. Protege siempre las partidas personales. Sigue el [cierre de entregas](../../../BUILD-AND-RUN.md#cierre-de-entregas) y el presupuesto de 2 GiB de `.artifacts`.
+
+- Para un suelo frágil verifica la apertura, la caída y el impacto en el viewport del juego. Comprueba las coordenadas antes y después, la casilla recuperada si falla la transferencia, la devolución del control tras soltar la dirección y la recarga en el piso inferior. Usa `granite-floor` y luego `granite-floor-reload` en la misma sesión privada.

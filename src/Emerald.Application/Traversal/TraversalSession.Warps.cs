@@ -11,6 +11,8 @@ public sealed partial class TraversalSession
         Idle,
         OpeningDoor,
         Preparing,
+        CollapsingFloor,
+        LandingFromFloor,
         Revealing,
         RevealingDoor,
         ClosingDoor,
@@ -18,6 +20,8 @@ public sealed partial class TraversalSession
     }
 
     private const int WarpTransitionTicks = 6;
+    private const int FloorCollapseTicks = 24;
+    private const int FloorLandingTicks = 24;
     private const int DoorAnimationTicks = 20;
     private const string WarpCommitted = "Committed";
     private readonly Func<WorldMap, WarpResourceStatus>? _warpResources;
@@ -35,6 +39,13 @@ public sealed partial class TraversalSession
 
     public WarpTransitionSnapshot WarpSnapshot => new(_warpPhase.ToString(), _warpTicks > 0,
         _warpNeutral, _warpSequence, _warpResult, _pendingWarp);
+
+    public FloorDropAnimation? FloorDropPresentation => _warpPhase switch
+    {
+        WarpPhase.CollapsingFloor => new(FloorDropStage.Collapse, FloorCollapseTicks - _warpTicks, FloorCollapseTicks),
+        WarpPhase.LandingFromFloor => new(FloorDropStage.Landing, FloorLandingTicks - _warpTicks, FloorLandingTicks),
+        _ => null
+    };
 
     private void WarpSignal(string kind, string detail) =>
         _signals.Add(new(_tick, _step, kind, _world.CurrentMap, _world.Position.X, _world.Position.Y, detail));
@@ -57,7 +68,7 @@ public sealed partial class TraversalSession
         if (!resolution.BlockedByProgression) PrepareWarp(resolution);
     }
 
-    private void PrepareWarp(WarpResolution resolution)
+    private void PrepareWarp(WarpResolution resolution, bool floorDrop = false)
     {
         ClearFollowerTrail();
         _pendingWarp = resolution.Warp;
@@ -65,7 +76,13 @@ public sealed partial class TraversalSession
         _warpPhase = WarpPhase.Preparing;
         _warpResult = resolution.Reason;
         _warpTicks = WarpTransitionTicks;
-        if (resolution.Accepted && FindAnimatedWarpDoor(_world.Position) is { } definition)
+        if (resolution.Accepted && floorDrop)
+        {
+            _warpPhase = WarpPhase.CollapsingFloor;
+            _warpTicks = FloorCollapseTicks;
+            Events?.Sounds?.Play("warp-" + _warpSequence, "SE_FALL");
+        }
+        else if (resolution.Accepted && FindAnimatedWarpDoor(_world.Position) is { } definition)
         {
             _warpDoorOwner = "warp-door-" + _warpSequence;
             Events!.Doors!.Start(_warpDoorOwner, _world.Position.X, _world.Position.Y, true);
@@ -105,6 +122,7 @@ public sealed partial class TraversalSession
                 _warpPhase = WarpPhase.Preparing;
                 _warpTicks = WarpTransitionTicks;
                 break;
+            case WarpPhase.CollapsingFloor:
             case WarpPhase.Preparing:
                 FinishWarpPreparation();
                 break;
@@ -148,6 +166,7 @@ public sealed partial class TraversalSession
 
     private void FinishWarpPreparation()
     {
+        bool floorDrop = _warpPhase == WarpPhase.CollapsingFloor;
         if (TryCommitPendingWarp(out string reason))
         {
             ClearWarpDoor();
@@ -166,6 +185,12 @@ public sealed partial class TraversalSession
             }
             _warpPhase = WarpPhase.Revealing;
             WarpSignal("WarpCommitted", JsonSerializer.Serialize(_pendingWarp));
+            if (floorDrop)
+            {
+                _warpPhase = WarpPhase.LandingFromFloor;
+                _warpTicks = FloorLandingTicks;
+                return;
+            }
             var arrival = _pendingWarp!;
             if ((_scriptWarpOwner is null || arrival.SpawnPolicy == "OriginalScriptDoorForcedStepDown") &&
                 FindAnimatedWarpDoor(arrival.WarpPosition) is not null)

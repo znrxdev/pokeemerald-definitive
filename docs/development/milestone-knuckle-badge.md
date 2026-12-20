@@ -248,3 +248,10 @@ La candidata y la instalación habitual pasaron las pruebas privadas granite-flo
 La receta privada de costa acepta --rock-zip junto a --cave y comprueba que el manifiesto, el gráfico aportado y la revisión del mapa coinciden con la importación. Añade el mismo ZIP a los argumentos --supplement del materializador de actores, junto a los complementos de costa y Azuliza. El catálogo resultante usa breakable_rock.png y npc_1.pal. El gráfico y los paquetes generados permanecen en almacenamiento local privado.
 
 Forge incorpora siete obstáculos de Golpe Roca con permiso de la tercera medalla, un Pokémon que conozca el movimiento y confirmación del jugador. El trayecto entre las escaleras principales sigue disponible con las siete rocas presentes. Las dos pruebas de campaña usan guardados privados preparados para comprobar ambos lados del permiso, sin recorrer el tercer hito. Se confirma el mensaje de bloqueo, la cancelación, la selección de Golpe Roca en el menú del equipo y el paso por la casilla que ocupaba la roca.
+
+
+### Animación del suelo frágil
+
+El mismo enlace `floorDrops` activa dos fases de la transferencia. En el piso superior se abre el suelo con polvo y se ocultan los pies del personaje mientras desciende. La cámara conserva la casilla de referencia durante el fundido. En el piso inferior, el personaje cae sobre la casilla definida por Forge, muestra el impacto y devuelve el control tras soltar las entradas mantenidas. La iluminación de cueva acompaña la caída y el motor reutiliza el efecto sonoro SE_FALL de la instalación. La presentación usa efectos propios de Emerald Engine y la geometría ya integrada. La carrera continua y la recuperación en la casilla anterior conservan sus reglas.
+
+La verificación gráfica usa el arranque habitual, dos procesos del ejecutable y un guardado privado. Prepara la posición en B1F y usa los controles normales para activar la caída, avanzar tras el aterrizaje, guardar y recargar en B2F. Las pruebas de Application comprueban la propiedad de entrada y del guardado durante ambas fases, además del cruce en carrera y la recuperación si faltan recursos del destino.
