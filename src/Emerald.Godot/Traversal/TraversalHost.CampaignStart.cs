@@ -202,7 +202,7 @@ public partial class TraversalHost
             _session.Events is not { RequiresNeutralInput: true };
         bool running = moving is null && (_session.IsRunningStep ||
             continuingStep && world.DurationTicks == TraversalSession.RunTicks);
-        if (!PresentSurf(world, playerFacing, playerWalking))
+        if (!PresentSurf(world, playerFacing, playerWalking) && !PresentBicycle(world, playerFacing, playerWalking))
         {
             BindWateringAvatar();
             int playerElapsed = _campaignActorClocks[_avatar].Sample(world.Tick, playerFacing, playerWalking, continuingStep, running);

@@ -29,7 +29,7 @@ public sealed partial class TraversalSession
     private long _step;
     private MapPosition _from, _to, _fromBeforeStep;
 
-    public bool IsRunningStep => !IsSurfing && _duration == RunTicks &&
+    public bool IsRunningStep => !IsSurfing && !_bikeStep && _duration == RunTicks &&
         _movementPhase is MovementPhase.Walking or MovementPhase.Transition;
 
     /// <summary>Accepts a field direction. A turn or a blocked step still consumes its field animation.</summary>
@@ -44,8 +44,10 @@ public sealed partial class TraversalSession
         _from = position;
         _to = position;
         _fromBeforeStep = position;
+        _bikeStep = false;
         if (direction != _world.Facing)
         {
+            ResetBikeMomentum();
             _world.Face(direction);
             _movementPhase = MovementPhase.Turning;
             _duration = TurnTicks;
@@ -69,13 +71,15 @@ public sealed partial class TraversalSession
         }
 
         bool surfing = IsSurfing;
-        bool running = !surfing && runHeld && _world.HasFlag(RunningShoesFlag) &&
+        bool biking = MountedBike is not null;
+        bool running = !biking && !surfing && runHeld && _world.HasFlag(RunningShoesFlag) &&
             _world.EffectiveCell(position.Map, position.X, position.Y) is { } current &&
             TerrainRules.AllowsRunning(current.Behavior, _world.Elevation);
-        var mode = surfing ? WorldTravelMode.Surfing : WorldTravelMode.Walking;
+        var mode = surfing ? WorldTravelMode.Surfing : biking ? WorldTravelMode.Cycling : WorldTravelMode.Walking;
         var result = _world.Move(direction, mode);
         if (result == WorldMovementResult.BlockedByBoundary)
         {
+            ResetBikeMomentum();
             _outcome = _world.LastMovementBlockReason.ToString();
             _movementPhase = MovementPhase.Blocked;
             _duration = TurnTicks;
@@ -98,6 +102,7 @@ public sealed partial class TraversalSession
         }
 
         _outcome = result.ToString();
+        _bikeStep = biking;
         _to = _world.Position;
         if (FloorDropAt(position) is null)
             _floorDropRollback = position;
@@ -115,11 +120,13 @@ public sealed partial class TraversalSession
             _world.SaveMusic("MUS_DUMMY");
             Events?.Sounds?.Music("surf-dismount-" + _step, _world.DefaultMusic, "BGM_FADE_TO_DEFAULT");
         }
+        int bikeTicks = biking ? BikeStepTicks() : 0;
         _duration = _movementPhase switch
         {
             MovementPhase.SurfDismount => SourceSurfRules.JumpTicks,
             MovementPhase.LedgeJump => LedgeJumpTicks,
             _ when surfing => SourceSurfRules.StepTicks,
+            _ when biking => bikeTicks,
             _ when running => RunTicks,
             _ => WalkTicks
         };
@@ -167,12 +174,13 @@ public sealed partial class TraversalSession
         bool lostMomentum = _movementPhase == MovementPhase.Blocked;
         bool fastStep = IsRunningStep;
         _movementPhase = MovementPhase.Idle;
+        _bikeStep = false;
         _from = _world.Position;
         _to = _from;
         _checkpoints.Add(Snapshot);
         if ((enteredCell || lostMomentum) && FloorDropAt(_world.Position) is not null)
         {
-            TryBeginFloorDrop(fastStep ? held : null, fastStep && runHeld);
+            TryBeginFloorDrop(enteredCell ? held : null, fastStep && runHeld);
             return;
         }
         if (!enteredCell || TryTrainerSight())

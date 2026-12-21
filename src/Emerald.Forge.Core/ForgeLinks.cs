@@ -67,6 +67,8 @@ public static partial class ForgeWorkspace
 
     public static NativeProject SetFloorDrop(NativeProject project, string mapId, NativeFloorDrop drop)
     {
+        if (!drop.HasValidCrossing)
+            throw new ArgumentException("Choose a valid movement, bicycle and speed requirement.", nameof(drop));
         var map = Map(project, mapId);
         var target = Map(project, drop.Map);
         var from = MaterializeMap(project, mapId);

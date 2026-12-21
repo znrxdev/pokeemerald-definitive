@@ -1,4 +1,5 @@
 using Emerald.Core;
+using Emerald.Content;
 using System.Text.Json.Serialization;
 
 namespace Emerald.Application;
@@ -12,7 +13,11 @@ public sealed record GameSave(string Format, int SchemaVersion, string Compatibi
 
 public sealed record GameSaveState(SavedDomain Domain, PlayerTrainerIdentity? PlayerIdentity,
     InventoryStack[]? BagStacks, CampaignSaveData? Campaign, SavedAbilitySlot[]? AbilitySlots,
-    SavedAbilityKnowledge[]? AbilityKnowledge, uint? FollowerPersonality);
+    SavedAbilityKnowledge[]? AbilityKnowledge, uint? FollowerPersonality)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeBikeKind? MountedBike { get; init; }
+}
 
 public sealed record CampaignSaveData(CampaignTimeline? Timeline, CampaignServicesState? Services,
     CampaignAcquisitionCheckpoint? Acquisition, PokedexSettings? PokedexPreferences, EasyChatProfile? EasyChatProfile,

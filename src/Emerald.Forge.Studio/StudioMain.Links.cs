@@ -7,6 +7,7 @@ namespace Emerald.Forge.Studio;
 public sealed partial class StudioMain : Control
 {
     private Button _editLinks = null!;
+    private Button _editCycling = null!;
     private ConfirmationDialog _linkDialog = null!;
     private OptionButton _linkKind = null!;
     private OptionButton _linkTarget = null!;
@@ -26,7 +27,11 @@ public sealed partial class StudioMain : Control
     private bool LinksDialogOpen => _linkDialog.Visible;
     private bool LinkDoor => _linkKind.Selected == 1;
     private bool LinkDrop => _linkKind.Selected == 2;
-    private CheckButton _allowRunningCrossing = null!;
+    private OptionButton _crossingMode = null!;
+    private OptionButton _crossingBike = null!;
+    private SpinBox _crossingSpeed = null!;
+    private CheckButton _crossingContinuous = null!;
+    private VBoxContainer _crossingFields = null!;
 
     private void BuildLinksDialog()
     {
@@ -74,8 +79,22 @@ public sealed partial class StudioMain : Control
         _toY = Coordinate();
         AddField(_doorFields, "Source cell (X, Y)", Pair(_fromX, _fromY));
         AddField(_doorFields, "Arrival cell (X, Y)", Pair(_toX, _toY));
-        _allowRunningCrossing = new CheckButton { Text = Tr("Allow running across the floor") };
-        _doorFields.AddChild(_allowRunningCrossing);
+        _crossingFields = Column(5);
+        _doorFields.AddChild(_crossingFields);
+        _crossingMode = new OptionButton();
+        foreach (var mode in new[] { "Fall on every entry", "Walking", "Running", "Cycling" })
+            _crossingMode.AddItem(Tr(mode));
+        AddField(_crossingFields, "Cross without falling", _crossingMode);
+        _crossingBike = new OptionButton();
+        foreach (var kind in new[] { "Any bicycle", "Mach Bike", "Acro Bike" })
+            _crossingBike.AddItem(Tr(kind));
+        AddField(_crossingFields, "Required bicycle", _crossingBike);
+        _crossingSpeed = new SpinBox { MinValue = 1, MaxValue = 3, Value = 3, Step = 1 };
+        AddField(_crossingFields, "Minimum cycling speed", _crossingSpeed);
+        _crossingContinuous = new CheckButton { Text = Tr("Keep moving without stopping or turning"), ButtonPressed = true };
+        _crossingFields.AddChild(_crossingContinuous);
+        _crossingMode.ItemSelected += _ => UpdateLinkPreview();
+        _crossingBike.ItemSelected += _ => UpdateLinkPreview();
         _linkError = FormError(form);
         _linkDialog.GetOkButton().Pressed += () => ApplyObjectForm(_linkDialog, _linkError, SaveLink);
         _linkDialog.AddButton(Tr("Remove link"), true, "remove");
@@ -93,7 +112,35 @@ public sealed partial class StudioMain : Control
         return row;
     }
 
-    private void UpdateLinkCommands() => _editLinks.Visible = ActiveMap is not null;
+    private void UpdateLinkCommands()
+    {
+        _editLinks.Visible = ActiveMap is not null;
+        _editCycling.Visible = ActiveMap is not null;
+    }
+
+    private void EditCycling()
+    {
+        if (ActiveMap is not { } map) return;
+        var dialog = new ConfirmationDialog { Title = Tr("Cycling permission") };
+        AddChild(dialog);
+        var options = new OptionButton();
+        foreach (var description in new[] { "Inherit map permission", "Allow bicycles", "Forbid bicycles" })
+            options.AddItem(Tr(description));
+        options.Select(map.AllowCycling is null ? 0 : map.AllowCycling.Value ? 1 : 2);
+        dialog.AddChild(options);
+        dialog.Confirmed += () =>
+        {
+            TryWork(() => CommitObject(ForgeWorkspace.SetCycling(_source!.Project, map.Id, options.Selected switch
+            {
+                1 => true,
+                2 => false,
+                _ => null
+            })));
+            dialog.QueueFree();
+        };
+        dialog.Canceled += dialog.QueueFree;
+        dialog.PopupCentered(new Vector2I(325, 110));
+    }
 
     private void ShowLinks()
     {
@@ -120,7 +167,12 @@ public sealed partial class StudioMain : Control
         _fromY.Value = from.Y;
         var drop = (map.FloorDrops ?? []).FirstOrDefault(item => item.At == from);
         _linkKind.Select(drop is not null ? 2 : existing is not null || instance is not null ? 1 : 0);
-        _allowRunningCrossing.ButtonPressed = drop?.AllowRunningCrossing == true;
+        var crossing = drop?.EffectiveCrossing;
+        _crossingMode.Select(crossing is null ? 0 : (int)crossing.Mode + 1);
+        _crossingBike.Select(crossing?.Bike is { } kind ? (int)kind + 1 : 0);
+        _crossingSpeed.MaxValue = crossing?.Bike == NativeBikeKind.Acro ? 1 : 3;
+        _crossingSpeed.Value = crossing?.Mode == NativeCrossingMode.Cycling ? crossing.MinimumSpeed : 3;
+        _crossingContinuous.ButtonPressed = crossing?.Continuous ?? true;
         _linkDirection.Select(_linkDirection.GetItemIndex((int)NativeFacing.Right));
         _linkOffset.SetValueNoSignal(0);
         if (existing is not null && Array.IndexOf(_linkTargets, existing.Map) is >= 0 and var index) _linkTarget.Select(index);
@@ -162,7 +214,12 @@ public sealed partial class StudioMain : Control
         _doorFields.Visible = LinkDoor || LinkDrop;
         _fromWarp.GetParent<Control>().Visible = LinkDoor;
         _toWarp.GetParent<Control>().Visible = LinkDoor;
-        _allowRunningCrossing.Visible = LinkDrop;
+        _crossingFields.Visible = LinkDrop;
+        bool cycling = LinkDrop && _crossingMode.Selected == (int)NativeCrossingMode.Cycling + 1;
+        _crossingBike.GetParent<Control>().Visible = cycling;
+        _crossingSpeed.GetParent<Control>().Visible = cycling;
+        _crossingSpeed.MaxValue = _crossingBike.Selected == (int)NativeBikeKind.Acro + 1 ? 1 : 3;
+        _crossingContinuous.Visible = LinkDrop && _crossingMode.Selected > 0;
         if (LinkDoor || LinkDrop || _composedMap is not { } map || LinkedTarget() is not { } target) return;
         var direction = (NativeFacing)_linkDirection.GetSelectedId();
         int offset = (int)_linkOffset.Value;
@@ -192,8 +249,17 @@ public sealed partial class StudioMain : Control
         if (_source is not { } source || ActiveMap is not { } map || LinkedTarget() is not { } target) return;
         if (LinkDrop)
         {
+            NativeFloorCrossing? crossing = null;
+            if (_crossingMode.Selected > 0)
+            {
+                var mode = (NativeCrossingMode)(_crossingMode.Selected - 1);
+                bool cycling = mode == NativeCrossingMode.Cycling;
+                NativeBikeKind? bike = cycling && _crossingBike.Selected > 0
+                    ? (NativeBikeKind)(_crossingBike.Selected - 1) : null;
+                crossing = new(mode, bike, cycling ? (int)_crossingSpeed.Value : 0, _crossingContinuous.ButtonPressed);
+            }
             var drop = new NativeFloorDrop(new((int)_fromX.Value, (int)_fromY.Value), target.Id,
-                new((int)_toX.Value, (int)_toY.Value), _allowRunningCrossing.ButtonPressed);
+                new((int)_toX.Value, (int)_toY.Value)) { Crossing = crossing };
             CommitObject(ForgeWorkspace.SetFloorDrop(source.Project, map.Id, drop));
             return;
         }

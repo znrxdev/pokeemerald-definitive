@@ -96,13 +96,19 @@ public sealed record ValidatedItemMetadata(
 /// production item-use services and are not inferred from imported metadata.</summary>
 public static class ItemCatalog
 {
+    // Los objetos exclusivos de campo quedan fuera del enum que Battle usa como universo de objetos.
+    public const ItemId MachBike = (ItemId)707;
+    public const ItemId AcroBike = (ItemId)708;
+
     private static readonly Dictionary<string, ItemId> CampaignItems = new(StringComparer.Ordinal)
     {
         ["TM08"] = MachineCatalog.BulkUpTm,
         ["TM36"] = MachineCatalog.SludgeBombTm,
         ["HM01"] = MachineCatalog.CutHm,
         ["HM05"] = MachineCatalog.FlashHm,
-        ["OLDROD"] = (ItemId)709
+        ["OLDROD"] = (ItemId)709,
+        ["MACHBIKE"] = MachBike,
+        ["ACROBIKE"] = AcroBike
     };
     public static IReadOnlyList<ItemId> DefinedItems { get; } =
         Array.AsReadOnly(Enum.GetValues<ItemId>().Concat(CampaignItems.Values).Order().ToArray());

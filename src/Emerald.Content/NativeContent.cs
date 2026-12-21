@@ -38,7 +38,20 @@ public sealed record NativeActorVisibility(string Flag, bool Value = true)
 }
 public sealed record NativeConnection(NativeFacing Direction, string Map, int Offset = 0, bool OneWay = false);
 public sealed record NativeWarp(string Id, NativePoint At, string Map, string Destination, bool OneWay = false);
-public sealed record NativeFloorDrop(NativePoint At, string Map, NativePoint Arrival, bool AllowRunningCrossing = false);
+public sealed record NativeFloorDrop(NativePoint At, string Map, NativePoint Arrival, bool AllowRunningCrossing = false)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeFloorCrossing? Crossing { get; init; }
+
+    // Los paquetes anteriores aún se pueden abrir sin modificar su huella.
+    [JsonIgnore]
+    public NativeFloorCrossing? EffectiveCrossing => Crossing ??
+        (AllowRunningCrossing ? new(NativeCrossingMode.Running) : null);
+
+    [JsonIgnore]
+    public bool HasValidCrossing => !(AllowRunningCrossing && Crossing is not null) &&
+        (Crossing?.IsValid ?? true);
+}
 public sealed record NativeEvent(string Id, NativeAction[] Actions)
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -344,6 +357,8 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     public NativeWarp[] Warps { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeFloorDrop[]? FloorDrops { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? AllowCycling { get; init; }
     public NativeEvent[] Events { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeStepTrigger[]? StepTriggers { get; init; }

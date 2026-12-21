@@ -33,6 +33,22 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
+            if (phase is "granite-bike" or "granite-bike-reload")
+            {
+                await ProveGraniteBicycle(reload: phase == "granite-bike-reload");
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
+            if (phase == "slateport-shipyard")
+            {
+                await ProveSlateportShipyard();
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase is "granite-floor" or "granite-floor-reload")
             {
                 await ProveGraniteFloor(reload: phase == "granite-floor-reload");

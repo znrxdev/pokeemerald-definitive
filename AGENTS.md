@@ -29,6 +29,10 @@ Pokémon Emerald es la referencia principal visual, espacial, narrativa y funcio
 
 ## Motor, Forge y campaña
 
+- Los hitos delimitan la progresión narrativa, mientras que las capacidades reutilizables del motor pueden desarrollarse antes de que la historia permita obtenerlas. Si una ubicación integrada necesita una mecánica, implementa el subsistema compartido y expón su configuración en Forge cuando corresponda. Usa Developer Mode, escenarios independientes o partidas temporales para comprobarlo y conserva las condiciones legítimas de obtención y utilización durante la campaña. Sustituye las reglas provisionales cuando la capacidad definitiva esté disponible. La congelación de Emerald.Battle sigue vigente mientras el propietario la mantenga.
+- Prioriza la producción de campaña y sus sistemas de exploración. Los experimentos artísticos, rediseños visuales generales, prototipos independientes y proyectos secundarios requieren autorización expresa del propietario. Conserva la rama `experiment/visual-lab` como referencia histórica y la dirección gráfica vigente de campaña.
+- Distingue las pruebas de capacidad con estados preparados de las pruebas narrativas mediante progresión legítima. Un escenario puede adelantar la disponibilidad de un servicio para comprobarlo. La partida ordinaria conserva sus condiciones de historia.
+
 - Para escenas DDG usa el reloj de campo, también para expresiones y grupos. Comprueba los accesos, un bloqueo a mitad de camino, el cruce de borde, la devolución del control y la recarga con el premio recibido sin forzar la posición inicial. Mantén visibles en Forge solo los controles de la acción elegida. Al sustituir un programa, prueba el arranque sin abrir su recurso histórico y conserva el respaldo si lo necesitan proyectos anteriores.
 
 - La colocación de actores, la navegación y la ocupación física tienen responsabilidades distintas. Un NPC de un evento puede aparecer en terreno local no transitable si la casilla está representada. La salida de esa posición valida el destino, la altura y la dirección. Conserva la navegación ordinaria y usa la colocación existente al componer escenas.

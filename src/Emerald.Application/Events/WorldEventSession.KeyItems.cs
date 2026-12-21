@@ -6,6 +6,9 @@ namespace Emerald.Application;
 public sealed partial class WorldEventSession
 {
     internal Func<bool, bool>? CastOldRod { get; set; }
+    internal Func<ItemId, bool>? CanUseBike { get; set; }
+    internal Func<ItemId, bool>? ToggleBike { get; set; }
+    private ItemId? _preparedBike;
     private bool _preparedCast;
     private const string PailEvent = "BerryTree_EventScript_ItemUseWailmerPail";
     private const string NoRegisteredItemEvent = "EventScript_SelectWithoutRegisteredItem";
@@ -23,9 +26,15 @@ public sealed partial class WorldEventSession
 
     private EventCommandResult PrepareKeyItemUse(ItemId item)
     {
-        if (IsActive || _preparedCast || _preparedPail is not null) return Result(false, "KeyItemBusy");
+        if (IsActive || _preparedCast || _preparedPail is not null || _preparedBike.HasValue) return Result(false, "KeyItemBusy");
         if (_keyItemState is null || _keyItemState.Inventory.Count(item) == 0)
             return Result(false, "KeyItemNotOwned");
+        if (TraversalSession.BikeKindOf(item) is not null)
+        {
+            if (CanUseBike?.Invoke(item) != true) return Result(false, "CannotUseHere");
+            _preparedBike = item;
+            return Result(true, "BikePrepared");
+        }
         if (item == ItemCatalog.ResolveRuntimeId("ITEM_OLD_ROD"))
         {
             _preparedCast = CastOldRod?.Invoke(false) == true;
@@ -57,6 +66,12 @@ public sealed partial class WorldEventSession
 
     private EventCommandResult FinishKeyItemUse()
     {
+        if (_preparedBike is { } bike)
+        {
+            _preparedBike = null;
+            bool toggled = ToggleBike?.Invoke(bike) == true;
+            return Result(toggled, toggled ? "BikeToggled" : "CannotUseHere");
+        }
         if (_preparedCast)
         {
             _preparedCast = false;

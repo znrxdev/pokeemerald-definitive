@@ -151,6 +151,8 @@ public sealed partial class TraversalSession : IEventWarpService
         if (Events?.Menus is { } fieldMenu)
         {
             Events.CastOldRod = TryCastOldRod;
+            Events.CanUseBike = CanUseBike;
+            Events.ToggleBike = TryToggleBike;
             fieldMenu.FlashRequest = TryFlash;
             fieldMenu.CutRequest = user => !FieldInputBlocked() && Events.TryFieldMove(user, Emerald.Content.FieldMove.Cut, IsAmbientActorWalking);
             fieldMenu.RockSmashRequest = user => !FieldInputBlocked() && Events.TryFieldMove(user, Emerald.Content.FieldMove.RockSmash, IsAmbientActorWalking);
@@ -200,6 +202,7 @@ public sealed partial class TraversalSession : IEventWarpService
         _authoredAmbientTick = 0;
         _world.ResetMapMetatiles(_world.CurrentMap);
         var map = Catalogue.Find(_world.CurrentMap)!;
+        ReconcileBikeMount(resetSpeed: _movementPhase != MovementPhase.Transition);
         var definitions = ObjectDefinitions(map);
         if (preserveSourceMovement)
             _objects.EnterConnectedMap(map.Id, _world, definitions, Events!.ReferencedMovementActors);
@@ -220,6 +223,12 @@ public sealed partial class TraversalSession : IEventWarpService
     public TraversalSnapshot Tick(Facing? held, bool runHeld = false)
     {
         _tick++;
+        if (_remaining == 0)
+        {
+            ReconcileBikeMount();
+            if (Events?.IsActive == true || Events?.Menus?.IsOpen == true || FieldInputBlocked())
+                ResetBikeMomentum();
+        }
         ReleaseSettledAmbientOrigins();
         if (_followerPersonality.HasValue && FollowerMember is null)
             SetFollower(null);
@@ -298,6 +307,8 @@ public sealed partial class TraversalSession : IEventWarpService
             return Snapshot;
         if (_remaining == 0 && held.HasValue)
             TryCommand(held.Value, runHeld);
+        else if (_remaining == 0 && !FieldInputBlocked() && Events?.IsActive != true && Events?.RequiresNeutralInput != true)
+            TryBrakeBike();
         if (_remaining > 0 && --_remaining == 0)
             FinishMovementPhase(held, runHeld);
         return Snapshot;

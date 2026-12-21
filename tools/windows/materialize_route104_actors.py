@@ -41,6 +41,8 @@ RUSTBORO_INTERIOR_ACTORS = (
     ("SKITTY", "pokemon_old/skitty.png", 1, 16, (0, 1, 2, 0, 0, 1, 1, 2, 2), 16),
 )
 
+BIKE_ACTORS = tuple(f"{avatar}_{bike}_BIKE" for avatar in ("BRENDAN", "MAY") for bike in ("MACH", "ACRO"))
+
 
 def read_source(path):
     return subprocess.check_output(["git", "show", f"{REVISION}:{path}"], cwd=ROOT)
@@ -92,7 +94,50 @@ def island_rows(source):
         yield name, image.split("pics/")[1], palette, height, order or None, width
 
 
-def materialize(output, *, packages=(), base=None, dewford_house=False, dewford_center=False, rustboro_interiors=False):
+def bike_anim_table(source):
+    """Read the ordinary directional sequences shared by both bicycles."""
+    table = source.split("sAnimTable_Standard[] = {", 1)[1].split("};", 1)[0]
+    result = {}
+    for identity, sequence in re.findall(r"\[(ANIM_STD_(?:FACE|GO(?:_FAST|_FASTER|_FASTEST)?)_\w+)\]\s*=\s*(\w+)", table):
+        body = re.search(rf"\b{sequence}\[\]\s*=\s*\{{(.*?)\}};", source, re.S)[1]
+        if not re.fullmatch(r"\s*(?:ANIMCMD_FRAME\(\d+,\s*\d+(?:,\s*\.hFlip = TRUE)?\),\s*)+ANIMCMD_JUMP\(0\),\s*", body):
+            raise ValueError("Unreviewed bike animation grammar: " + sequence)
+        result[identity] = [dict(Frame=int(frame), Ticks=int(ticks), FlipH=bool(flip))
+                            for frame, ticks, flip in re.findall(r"ANIMCMD_FRAME\((\d+),\s*(\d+)(,\s*\.hFlip = TRUE)?\)", body)]
+    if len(result) != 20:
+        raise ValueError("Expected the four source directions at all standard speeds")
+    return result
+
+
+def materialize_bicycles(sources, images, actors):
+    anim_path = "src/data/object_events/object_event_anims.h"
+    table_data = read_source(anim_path)
+    sources[anim_path] = sha256(table_data)
+    animations = bike_anim_table(table_data.decode())
+
+    for identity in BIKE_ACTORS:
+        avatar, variant, _ = identity.lower().split("_")
+        image_path = f"{GRAPHICS}pics/people/{avatar}/{variant}_bike.png"
+        palette_path = f"{GRAPHICS}palettes/{avatar}.pal"
+        raw_image, raw_palette = read_source(image_path), read_source(palette_path)
+        sources[image_path], sources[palette_path] = sha256(raw_image), sha256(raw_palette)
+        with Image.open(BytesIO(raw_image)) as indexed:
+            frames = 9 if variant == "mach" else 27
+            if indexed.size != (32 * frames, 32):
+                raise ValueError("Unexpected reviewed bicycle sheet geometry: " + identity)
+            atlas = apply_palette(indexed, raw_palette)
+        if max(frame["Frame"] for pose in animations.values() for frame in pose) >= frames:
+            raise ValueError("Bicycle animation exceeds source sheet: " + identity)
+        output = BytesIO()
+        atlas.save(output, format="PNG")
+        name = identity.lower() + ".png"
+        images[name] = output.getvalue()
+        actors.append(dict(GraphicsId="OBJ_EVENT_GFX_" + identity, Width=32, Height=32,
+                           FrameCount=frames, Texture=name, Inanimate=False, Animations=animations,
+                           OutputSha256=sha256(images[name])))
+
+
+def materialize(output, *, packages=(), base=None, dewford_house=False, dewford_center=False, rustboro_interiors=False, bicycles=False):
     catalog_path = ROOT / "src/Emerald.Godot/ActorsRustboro005/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     # The Devon employee uses the source sAnimTable_Standard, as do the new
@@ -128,7 +173,10 @@ def materialize(output, *, packages=(), base=None, dewford_house=False, dewford_
             image_bytes = (base / filename).read_bytes()
             if sha256(image_bytes) != actor["OutputSha256"].lower():
                 raise ValueError("Base actor hash mismatch")
-            if filename not in {row[0].lower() + ".png" for row in rows}:
+            replaced = {row[0].lower() + ".png" for row in rows}
+            if bicycles:
+                replaced.update(name.lower() + ".png" for name in BIKE_ACTORS)
+            if filename not in replaced:
                 images[filename] = image_bytes
                 actors.append(actor)
     for name, image, palette, height, frame_order, width in rows:
@@ -160,6 +208,9 @@ def materialize(output, *, packages=(), base=None, dewford_house=False, dewford_
             "FrameCount": len(order), "Texture": file_name, "Inanimate": inanimate,
             "Animations": {} if inanimate else standard, "OutputSha256": sha256(images[file_name]),
         })
+
+    if bicycles:
+        materialize_bicycles(sources, images, actors)
 
     plan = {"Revision": REVISION, "Sources": sources, "Actors": actors}
     manifest = {"Schema": 1, "PlanSha256": sha256(json.dumps(plan, sort_keys=True).encode()), **plan}
@@ -206,12 +257,13 @@ def main():
     parser.add_argument("--dewford-house", action="store_true", help="Include the two reviewed actors from local history")
     parser.add_argument("--dewford-center", action="store_true", help="Include the offline Center attendants")
     parser.add_argument("--rustboro-interiors", action="store_true", help="Include actors for the verified Rustboro interiors")
+    parser.add_argument("--bicycles", action="store_true", help="Include the four original directional bicycle sheets from local history")
     parser.add_argument("--battle-sprites", type=Path, help="Private staged battle-sprites directory")
     args = parser.parse_args()
-    if (args.supplement and not args.base) or (args.base and not (args.supplement or args.dewford_house or args.dewford_center or args.rustboro_interiors)):
+    if (args.supplement and not args.base) or (args.base and not (args.supplement or args.dewford_house or args.dewford_center or args.rustboro_interiors or args.bicycles)):
         parser.error("Use --base with a supplementary actor selection")
     materialize(args.output.resolve(), packages=args.supplement, base=args.base, dewford_house=args.dewford_house, dewford_center=args.dewford_center,
-                rustboro_interiors=args.rustboro_interiors)
+                rustboro_interiors=args.rustboro_interiors, bicycles=args.bicycles)
     if args.battle_sprites:
         install_opponent_frames(args.battle_sprites)
 

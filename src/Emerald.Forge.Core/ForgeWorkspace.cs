@@ -77,6 +77,9 @@ public static partial class ForgeWorkspace
     public static NativeProject Paint(NativeProject project, string mapId, ForgePaint edit) =>
         ReplaceMap(project, PaintMap(project, Map(project, mapId), edit));
 
+    public static NativeProject SetCycling(NativeProject project, string mapId, bool? allowCycling) =>
+        ReplaceMap(project, Map(project, mapId) with { AllowCycling = allowCycling });
+
     public static NativeProject SetShop(NativeProject project, string mapId, NativeShop shop)
     {
         var map = Map(project, mapId);

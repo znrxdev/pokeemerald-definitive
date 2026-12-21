@@ -358,7 +358,7 @@ public sealed partial class WorldState
         }
         if (EffectiveCell(target.Id, x, y) is not { } destination)
             return Block(WorldMovementBlockReason.Boundary);
-        bool jumping = mode == WorldTravelMode.Walking && !connected && TerrainRules.IsLedge(destination.Behavior, direction);
+        bool jumping = mode is WorldTravelMode.Walking or WorldTravelMode.Cycling && !connected && TerrainRules.IsLedge(destination.Behavior, direction);
         if (jumping)
         {
             x += x - Position.X;
@@ -387,7 +387,9 @@ public sealed partial class WorldState
             Behavior = 0,
             Collision = destination.Behavior == 0x69 ? (byte)0 : destination.Collision
         } : destination;
-        var reason = SourceSurfRules.Check(checkedOrigin, checkedDestination, direction, Elevation, mode);
+        var destinationMode = mode == WorldTravelMode.Cycling && connected && !BikeTravelRules.AllowsMap(target)
+            ? WorldTravelMode.Walking : mode;
+        var reason = SourceSurfRules.Check(checkedOrigin, checkedDestination, direction, Elevation, destinationMode);
         if (reason != WorldMovementBlockReason.None)
             return Block(reason);
         // Warps are discovered but unsupported destinations must never teleport or mutate narrative state.

@@ -104,7 +104,8 @@ def attach_floor_drops(upper, lower, layout, behavior):
             raise ValueError(f"Unsafe floor drop at {x},{y}")
         point = dict(x=x, y=y)
         terrain[index] = "walk"
-        drops.append(dict(at=point, map=lower["id"], arrival=point, allowRunningCrossing=True))
+        drops.append(dict(at=point, map=lower["id"], arrival=point,
+                          crossing=dict(mode="cycling", bike="mach", minimumSpeed=3, continuous=True)))
     if not drops:
         raise ValueError("No fragile cells in the verified layout")
     upper.update(terrain=terrain, floorDrops=drops)
@@ -122,6 +123,7 @@ def add_cave(project, source, imported, report, ask, dialogue, texts, *, fragile
         field = maps[header["id"]]
         field["name"] = "Granite Cave"
         field["campaignRegion"] = header["region_map_section"]
+        field["allowCycling"] = header["allow_cycling"]
         if header["requires_flash"]:
             field["lighting"] = dict(radius=24, allowFlash=True)
 

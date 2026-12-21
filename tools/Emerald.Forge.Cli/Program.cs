@@ -46,7 +46,8 @@ internal static class ForgeCli
           map disconnect MAP DIRECTION
           map link-warps MAP WARP TARGET TARGET_WARP --at X,Y --to X,Y
           map unlink-warps MAP WARP
-          map place-floor-drop MAP TARGET --at X,Y --to X,Y [--allow-running]
+          map cycling MAP allow|deny|inherit
+          map place-floor-drop MAP TARGET --at X,Y --to X,Y [--crossing walking|running|cycling [--bike mach|acro] [--minimum-speed 1..3] [--continuous]]
           map remove-floor-drop MAP --at X,Y
           map place-cut-tree MAP ACTOR --at X,Y
           map place-rock MAP ACTOR --at X,Y (--graphics SPRITE | --tile TILE)
@@ -165,6 +166,12 @@ internal static class ForgeCli
                 ForgeWorkspace.SetShop(source.Project, map, Read<NativeShop>(file)), [map]),
             ["map", "lighting", var map, var settings] => Write(fields, source,
                 ForgeWorkspace.SetLighting(source.Project, map, settings == "clear" ? null : Read<NativeLighting>(settings)), [map]),
+            ["map", "cycling", var map, var setting] => Write(fields, source,
+                ForgeWorkspace.SetCycling(source.Project, map, setting switch
+                {
+                    "allow" => true, "deny" => false, "inherit" => null,
+                    _ => throw new ArgumentException("Choose allow, deny or inherit.")
+                }), [map]),
             ["map", "music", var map, var track] => Write(fields, source,
                 ForgeWorkspace.SetCampaignMusic(source.Project, map, track == "clear" ? null : track), [map]),
             ["map", "encounters", var map, var method, var table] => SetEncounterTable(fields, source, map, method, table),
@@ -195,8 +202,7 @@ internal static class ForgeCli
             ["map", "link-warps", var map, var warp, var target, var targetWarp] => Write(fields, source,
                 ForgeWorkspace.LinkWarps(source.Project, map, warp, Point(fields.Require("at")), target, targetWarp, Point(fields.Require("to"))), [map, target]),
             ["map", "place-floor-drop", var map, var target] => Write(fields, source,
-                ForgeWorkspace.SetFloorDrop(source.Project, map, new(Point(fields.Require("at")), target,
-                    Point(fields.Require("to")), fields.Has("allow-running"))), [map]),
+                ForgeWorkspace.SetFloorDrop(source.Project, map, FloorDrop(fields, target)), [map]),
             ["map", "remove-floor-drop", var map] => Write(fields, source,
                 ForgeWorkspace.RemoveFloorDrop(source.Project, map, Point(fields.Require("at"))), [map]),
             ["map", "unlink-warps", var map, var warp] => Write(fields, source, ForgeWorkspace.UnlinkWarps(source.Project, map, warp),
@@ -457,6 +463,32 @@ internal static class ForgeCli
         Enum.GetNames<NativeFacing>().Contains(value, StringComparer.OrdinalIgnoreCase) ? direction :
         throw new ArgumentException("Choose up, down, left or right.");
 
+    private static NativeFloorDrop FloorDrop(Arguments fields, string target)
+    {
+        var drop = new NativeFloorDrop(Point(fields.Require("at")), target, Point(fields.Require("to")));
+        if (fields.Get("crossing") is not { } mode)
+        {
+            if (fields.Has("bike") || fields.Has("minimum-speed") || fields.Has("continuous"))
+                throw new ArgumentException("Provide --crossing before defining its movement requirements.");
+            return fields.Has("allow-running") ? drop with { AllowRunningCrossing = true } : drop;
+        }
+        if (fields.Has("allow-running")) throw new ArgumentException("Choose a single crossing rule.");
+        var kind = mode switch
+        {
+            "walking" => NativeCrossingMode.Walking,
+            "running" => NativeCrossingMode.Running,
+            "cycling" => NativeCrossingMode.Cycling,
+            _ => throw new ArgumentException("Choose walking, running or cycling.")
+        };
+        NativeBikeKind? bicycle = fields.Get("bike") switch
+        {
+            "mach" => NativeBikeKind.Mach, "acro" => NativeBikeKind.Acro, null => null,
+            _ => throw new ArgumentException("Choose mach or acro.")
+        };
+        int speed = fields.Get("minimum-speed") is { } minimum ? Int(minimum) : kind == NativeCrossingMode.Cycling ? 1 : 0;
+        return drop with { Crossing = new NativeFloorCrossing(kind, bicycle, speed, fields.Has("continuous")) };
+    }
+
     private static NativeRegion Region(string value) => value.Split(',').Select(Int).ToArray() switch
     {
         [var x, var y, > 0 and var width, > 0 and var height] => new(x, y, width, height),
@@ -484,9 +516,9 @@ internal static class ForgeCli
 
     private sealed class Arguments
     {
-        private static readonly HashSet<string> Switches = ["json", "dry-run", "grid", "collision", "elevation", "markers", "erase", "allow-running"];
+        private static readonly HashSet<string> Switches = ["json", "dry-run", "grid", "collision", "elevation", "markers", "erase", "allow-running", "continuous"];
         private static readonly HashSet<string> ValueOptions =
-            ["project", "legacy", "tileset", "name", "map", "size", "expected-hash", "output", "crop", "spawn", "game", "at", "region", "anchor", "category", "offset", "to", "previous", "scale", "graphics", "tile"];
+            ["project", "legacy", "tileset", "name", "map", "size", "expected-hash", "output", "crop", "spawn", "game", "at", "region", "anchor", "category", "offset", "to", "previous", "scale", "graphics", "tile", "crossing", "bike", "minimum-speed"];
         private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
         public string[] Positionals { get; }
 
@@ -528,7 +560,7 @@ internal static class ForgeCli
                 ["project", "from-legacy" or "import-legacy" or "adapt-campaign", ..] or
                     ["campaign", "build"] or ["demo", "create" or "ranger-trial"] => ["output"],
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
-                ["map", "lighting" or "music" or "encounters" or "shop", ..] => ["dry-run", "expected-hash"],
+                ["map", "lighting" or "music" or "encounters" or "shop" or "cycling", ..] => ["dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
                 ["map", "place-cut-tree" or "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
                 ["map", "place-rock", ..] => ["at", "graphics", "tile", "dry-run", "expected-hash"],
@@ -537,7 +569,7 @@ internal static class ForgeCli
                 ["map", "connect", ..] => ["offset", "dry-run", "expected-hash"],
                 ["map", "disconnect", ..] => ["dry-run", "expected-hash"],
                 ["map", "link-warps", ..] => ["at", "to", "dry-run", "expected-hash"],
-                ["map", "place-floor-drop", ..] => ["at", "to", "allow-running", "dry-run", "expected-hash"],
+                ["map", "place-floor-drop", ..] => ["at", "to", "allow-running", "crossing", "bike", "minimum-speed", "continuous", "dry-run", "expected-hash"],
                 ["map", "remove-floor-drop", ..] => ["at", "dry-run", "expected-hash"],
                 ["map", "put-actor", ..] => ["previous", "dry-run", "expected-hash"],
                 ["project", "put-trainer", _] or ["map", "entry", _, _] => ["dry-run", "expected-hash"],

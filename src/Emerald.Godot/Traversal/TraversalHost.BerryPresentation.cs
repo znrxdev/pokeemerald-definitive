@@ -15,8 +15,8 @@ public partial class TraversalHost
         string avatar=_session.PlayerGender==0?"BRENDAN":"MAY";
         string graphics=$"OBJ_EVENT_GFX_{avatar}_{(watering?"WATERING":"NORMAL")}";
         if(current.GraphicsId==graphics)return;
-        var catalogue=watering?_campaignWateringActors:_campaignExtendedActors;
-        BindCampaignActor(_avatar,catalogue?.Find(graphics)??throw new InvalidDataException("Original watering avatar missing."));
+        var definition = watering ? _campaignWateringActors?.Find(graphics) : FindCampaignActor(graphics);
+        BindCampaignActor(_avatar, definition ?? throw new InvalidDataException($"Original avatar '{graphics}' is missing."));
     }
 
     private void PresentBerryPlots()

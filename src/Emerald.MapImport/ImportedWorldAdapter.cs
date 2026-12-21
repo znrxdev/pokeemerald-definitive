@@ -27,7 +27,10 @@ public static class ImportedWorldAdapter
         return new WorldMap(Text(header, "id"), map.Name, map.Width, map.Height,
             Array.AsReadOnly(cells), Array.AsReadOnly(Connections(header, horizontalLinksOnly)), Array.AsReadOnly(Objects(map)),
             Array.AsReadOnly(Warps(map)), Array.AsReadOnly(CoordinateEvents(map)),
-            header.GetRawText(), map.Layout.GetRawText(), JsonSerializer.Serialize(map.Sources), metatiles);
+            header.GetRawText(), map.Layout.GetRawText(), JsonSerializer.Serialize(map.Sources), metatiles)
+        {
+            AllowCycling = header.TryGetProperty("allow_cycling", out var cycling) && cycling.ValueKind == JsonValueKind.True
+        };
     }
 
     private static Dictionary<int, WorldMetatile> DecodeMetatiles(ImportedMap map)

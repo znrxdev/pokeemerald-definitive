@@ -37,6 +37,7 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
 {
     public NativeLighting? Lighting { get; init; }
     public IReadOnlyList<NativeFloorDrop> FloorDrops { get; init; } = [];
+    public bool? AllowCycling { get; init; }
     public IReadOnlyList<WorldInteractPoint> InteractPoints { get; init; } = [];
     public IReadOnlyList<string> LightingTrainerFlags { get; init; } = [];
     public IReadOnlyList<SecondaryAccess> SecondaryAccesses { get; init; } = [];

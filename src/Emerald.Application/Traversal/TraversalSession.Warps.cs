@@ -70,6 +70,7 @@ public sealed partial class TraversalSession
 
     private void PrepareWarp(WarpResolution resolution, bool floorDrop = false)
     {
+        ResetBikeMomentum();
         ClearFollowerTrail();
         _pendingWarp = resolution.Warp;
         _warpSequence++;

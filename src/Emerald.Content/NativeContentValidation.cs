@@ -384,6 +384,8 @@ public static partial class NativeContentValidation
                 error("floor-drop-source", location, "Use a unique walkable cell without a spawn, actor, portal or step trigger.");
                 continue;
             }
+            if (!drop.HasValidCrossing)
+                error("floor-drop-crossing", location, "Choose a valid movement mode, compatible bicycle and speed from 1 to 3. Do not mix crossing and the historical running rule.");
             if (drop.Map is null || !maps.TryGetValue(drop.Map, out var lower) || lower.Id == map.Id ||
                 !IsWalkable(lower, drop.Arrival) ||
                 (lower.Actors ?? []).Any(actor => actor is not null && actor.At == drop.Arrival) ||

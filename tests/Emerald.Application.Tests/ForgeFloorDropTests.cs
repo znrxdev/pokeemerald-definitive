@@ -18,9 +18,13 @@ public sealed class ForgeFloorDropTests
     private static NativeMap Map(string id) => new(id, id, 6, 5, "test", new(1, 2),
         new NativeTerrain[30], [new("ground", false, Enumerable.Repeat("tile", 30).ToArray())]);
 
-    private static TraversalSession Start(bool allowRun, bool ready = true, ushort startX = 1)
+    private static TraversalSession Start(bool allowRun, bool ready = true, ushort startX = 1,
+        NativeFloorCrossing? crossing = null, int fragileX = 2)
     {
-        var project = ForgeWorkspace.SetFloorDrop(Project(), Upper, new(new(2, 2), Lower, new(3, 3), allowRun));
+        var source = Project();
+        source.Maps[0] = source.Maps[0] with { AllowCycling = true };
+        var project = ForgeWorkspace.SetFloorDrop(source, Upper,
+            new(new(fragileX, 2), Lower, new(3, 3), allowRun) { Crossing = crossing });
         project = NativeContentFiles.Parse<NativeProject>(NativeContentFiles.Encode(project));
         Assert.Empty(NativeContentValidation.Validate(project, _ => ForgePng.Write(new(16, 16, new byte[16 * 16 * 4]))));
         var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
@@ -28,6 +32,56 @@ public sealed class ForgeFloorDropTests
             startup: new(0, ["FLAG_SYS_B_DASH"], "test", []), eventContent: content.Events,
             gameState: ApplicationGameState.Empty(1),
             warpResources: _ => ready ? WarpResourceStatus.Available : new(false, "Unavailable"));
+    }
+
+    [Theory]
+    [InlineData(null, 4, true, false)]
+    [InlineData(ItemCatalog.AcroBike, 4, false, false)]
+    [InlineData(ItemCatalog.MachBike, 2, false, false)]
+    [InlineData(ItemCatalog.MachBike, 4, false, true)]
+    public void FragileCrossingRequiresTheDeclaredBikeAndMomentum(ItemId? item, int fragile, bool run, bool crosses)
+    {
+        var game = Start(false, crossing: new(NativeCrossingMode.Cycling, NativeBikeKind.Mach, 3), fragileX: fragile);
+        if (item is { } bike)
+        {
+            Assert.False(game.TryToggleBike(bike));
+            Assert.True(game.GameState.Inventory.TryAdd(bike, 1));
+            Assert.True(game.TryToggleBike(bike));
+        }
+        for (int tick = 0; tick < 96 && game.Snapshot.X <= fragile && game.FloorDropPresentation is null; tick++)
+            game.Tick(Facing.Right, run);
+        if (crosses)
+        {
+            Assert.Equal(Upper, game.Snapshot.Map);
+            Assert.Equal(fragile + 1, game.Snapshot.X);
+            Assert.Equal(3, game.BikeSpeed);
+        }
+        else
+        {
+            Assert.Equal(FloorDropStage.Collapse, game.FloorDropPresentation?.Stage);
+            Settle(game);
+            Assert.Equal(Lower, game.Snapshot.Map);
+            Assert.Null(game.MountedBike);
+        }
+    }
+
+    [Fact]
+    public void MountedSaveRestoresOwnershipWithoutMomentumAndStoppingOnFragileGroundFalls()
+    {
+        var game = Start(false, crossing: new(NativeCrossingMode.Cycling, NativeBikeKind.Mach, 3), fragileX: 4);
+        Assert.True(game.GameState.Inventory.TryAdd(ItemCatalog.MachBike, 1));
+        Assert.True(game.TryToggleBike(ItemCatalog.MachBike));
+        var loaded = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
+        Assert.Equal(NativeBikeKind.Mach, loaded.MountedBike);
+        Assert.Equal(0, loaded.BikeSpeed);
+        for (int tick = 0; tick < 96 && loaded.Snapshot.X < 4; tick++) loaded.Tick(Facing.Right);
+        Assert.Equal(4, loaded.Snapshot.X);
+        Assert.Equal(3, loaded.BikeSpeed);
+        loaded.Tick(null);
+        for (int tick = 0; tick < 20 && loaded.FloorDropPresentation is null; tick++) loaded.Tick(null);
+        Assert.Equal(FloorDropStage.Collapse, loaded.FloorDropPresentation?.Stage);
+        Settle(loaded);
+        Assert.Equal(Lower, loaded.Snapshot.Map);
     }
 
     private static void Settle(TraversalSession game)

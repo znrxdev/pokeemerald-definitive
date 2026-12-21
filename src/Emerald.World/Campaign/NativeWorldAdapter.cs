@@ -194,6 +194,7 @@ public static partial class NativeWorldAdapter
         {
             Lighting = map.Lighting,
             FloorDrops = map.FloorDrops ?? [],
+            AllowCycling = map.AllowCycling,
             InteractPoints = (map.InteractPoints ?? []).Select(point =>
                 new WorldInteractPoint(point.At.X, point.At.Y, map.ElevationAt(map.Index(point.At)),
                     EventKey(map.Id, point.Event), point.HideWhenFlag is { } flag ? MapFlag(map, progressPrefix, flag) : null))

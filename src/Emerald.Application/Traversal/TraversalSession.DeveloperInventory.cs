@@ -4,7 +4,8 @@ namespace Emerald.Application;
 
 public sealed partial class TraversalSession
 {
-    private static readonly ItemId[] DeveloperKeyItems = [ItemId.MegaRing, ItemId.WailmerPail, ItemId.EscapeRope];
+    private static readonly ItemId[] DeveloperKeyItems =
+        [ItemId.MegaRing, ItemId.WailmerPail, ItemId.EscapeRope, ItemCatalog.MachBike, ItemCatalog.AcroBike];
 
     public IReadOnlyList<CampaignItemDefinition> DeveloperBagItems() => ItemCatalog.DefinedItems
         .Where(IsDeveloperBagItem).Select(CampaignItemServices.Describe)
@@ -51,6 +52,8 @@ public sealed partial class TraversalSession
             throw new InvalidOperationException(DeveloperText.CannotRemoveItem);
         if (GameState.RegisteredKeyItem == item && GameState.Inventory.Count(item) == 0)
             GameState.RestoreRegisteredKeyItem((ItemId)0);
+        if (MountedBike is { } mounted && BikeKindOf(item) == mounted)
+            ReconcileBikeMount();
     }
 
     public void SetDeveloperMoney(uint amount)

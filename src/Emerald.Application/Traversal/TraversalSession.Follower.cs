@@ -59,7 +59,7 @@ public sealed partial class TraversalSession
     private bool CanFollowOnFoot() => FollowerMember is { IsFainted: false } && !FollowerIsSuppressed();
 
     private bool FollowerIsSuppressed() =>
-        IsSurfing || SurfOwnsInput || EvolutionOwnsInput || RecoveryOwnsInput ||
+        MountedBike is not null || IsSurfing || SurfOwnsInput || EvolutionOwnsInput || RecoveryOwnsInput ||
         WildOwnsInput || _world.IsPlayerHidden || _warpTicks > 0 || _warpNeutral ||
         Truck?.Snapshot.InputLocked == true ||
         // A queued map callback never hides the companion on its own. A

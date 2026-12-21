@@ -1,6 +1,6 @@
 namespace Emerald.World;
 
-public enum WorldTravelMode : byte { Walking, Surfing, EnteringSurf }
+public enum WorldTravelMode : byte { Walking, Surfing, EnteringSurf, Cycling }
 
 /// <summary>Reviewed ordinary-water subset of the source collision predicates.
 /// Special currents, waterfalls and underwater travel require their own phases.</summary>
@@ -37,6 +37,7 @@ public static class SourceSurfRules
         byte elevation,WorldTravelMode mode)
     {
         if(mode==WorldTravelMode.Walking) return TerrainRules.Check(source,target,direction,elevation);
+        if(mode==WorldTravelMode.Cycling) return BikeTravelRules.Check(source,target,direction,elevation);
         if(mode is not (WorldTravelMode.EnteringSurf or WorldTravelMode.Surfing))
             return WorldMovementBlockReason.InvalidCommand;
         var shared=TerrainRules.Check(source,target,direction,elevation);

@@ -1,9 +1,72 @@
 using Emerald.Application;
+using Emerald.Content;
+using Emerald.Core;
 using Emerald.World;
 using Godot;
 
 public partial class TraversalHost
 {
+    private async Task ProveGraniteBicycle(bool reload)
+    {
+        const string upper = "MAP_GRANITE_CAVE_B1F";
+        var start = new MapPosition(upper, 12, 1);
+        var end = new MapPosition(upper, 1, 1);
+        if (reload)
+        {
+            if (_session.WorldSnapshot.Position != end || _session.MountedBike != NativeBikeKind.Mach || _session.BikeSpeed != 0)
+                throw new InvalidOperationException("Continue failed to restore the mounted Mach Bike at rest.");
+            await CaptureForgeViewport("granite-bike-reloaded");
+            return;
+        }
+
+        await PositionOfflineInteriorFixture(start);
+        if (_session.TryToggleBike(ItemCatalog.MachBike))
+            throw new InvalidOperationException("The preparation save unexpectedly had a Mach Bike.");
+        _overworldOwner!.EnableDeveloperAccess();
+        try { _session.AddDeveloperBagItem(ItemCatalog.MachBike, 1); }
+        finally { _overworldOwner.DisableDeveloperAccess(); }
+
+        var menu = _session.Events!.Menus!;
+        await OpenBikeAction();
+        for (int i = 0; i < 4 && menu.Snapshot.Entries[menu.Snapshot.Selection] != "REGISTER"; i++)
+            TrainerProofKey(Key.Right);
+        if (menu.Snapshot.Entries[menu.Snapshot.Selection] != "REGISTER")
+            throw new InvalidOperationException("The bicycle has no BAG registration action.");
+        TrainerProofKey(Key.Z);
+        for (int i = 0; i < 5 && menu.IsOpen; i++) TrainerProofKey(Key.X);
+        await WaitForge(() => !menu.IsOpen && _session.SaveBlockedReason is null, "close the bag after registering");
+        TrainerProofKey(Key.Shift);
+        await WaitForge(() => _session.MountedBike == NativeBikeKind.Mach, "mount with SELECT");
+        TrainerProofKey(Key.Shift);
+        await WaitForge(() => _session.MountedBike is null, "dismount with SELECT");
+        await OpenBikeAction();
+        await WaitForge(() => menu.Snapshot.Entries[menu.Snapshot.Selection] == "USE", "select USE in the bag");
+        TrainerProofKey(Key.Z);
+        await WaitForge(() => !menu.IsOpen && _session.MountedBike == NativeBikeKind.Mach, "mount from the bag");
+        Inject(nameof(Facing.Left));
+        await WaitForge(() => _session.BikeSpeed == 3 && _session.IsBikingStep,
+            "accelerate the Mach Bike before the cracked floor");
+        await CaptureForgeViewport("granite-bike-momentum");
+        await WaitForge(() => _session.WorldSnapshot.Position == end, "cross the full fragile strip", frameLimit: 360);
+        Inject(null);
+        await WaitForge(() => _session.SaveBlockedReason is null && _session.BikeSpeed == 0,
+            "settle at the solid landing");
+        if (_session.WorldSnapshot.Position != end || _session.MountedBike != NativeBikeKind.Mach || _avatar.RegionRect.Size.X != 32)
+            throw new InvalidOperationException("The rider or bicycle artwork did not survive the crossing.");
+        await CaptureForgeViewport("granite-bike-crossed");
+        await SaveForgeCampaignProof(overwrite: true);
+
+        async Task OpenBikeAction()
+        {
+            TrainerProofKey(Key.Enter);
+            await ChoosePokenavEntry(menu, "BAG");
+            for (int i = 0; i < 5 && menu.Snapshot.Pocket != 4; i++) TrainerProofKey(Key.Right);
+            string item = menu.Snapshot.Entries.First(label => label.Contains("Mach Bike", StringComparison.OrdinalIgnoreCase));
+            await ChoosePokenavEntry(menu, item);
+            await WaitForge(() => menu.Page == "BagAction", "open the bicycle actions");
+        }
+    }
+
     private async Task ProveGraniteFloor(bool reload)
     {
         var upper = new MapPosition("MAP_GRANITE_CAVE_B1F", 2, 6);

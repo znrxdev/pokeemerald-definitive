@@ -131,7 +131,8 @@ public sealed partial class TraversalSession
         var masks = SavedAbilityMasks.Capture(owned);
         return new(domain, owner.PlayerIdentity,
             bag.SourceStacks008, campaign,
-            slots.Length == 0 ? null : slots, masks.Length == 0 ? null : masks, FollowerPersonality);
+            slots.Length == 0 ? null : slots, masks.Length == 0 ? null : masks, FollowerPersonality)
+        { MountedBike = MountedBike };
     }
 
     internal TraversalSession CreateGameSaveCandidate(GameSaveState saved, bool advanceBerryTime = true)
@@ -167,6 +168,7 @@ public sealed partial class TraversalSession
             candidate.RestoreProgress(campaign, state);
         }
         candidate.RestoreMapEntry(state, scene, advanceBerryTime && saved.Campaign?.Timeline is not null);
+        candidate.RestoreMountedBike(saved.MountedBike);
 
         // Las habilidades se resuelven por personalidad una vez reconstruidos equipo y cajas.
         if (saved.AbilitySlots is { } slots)

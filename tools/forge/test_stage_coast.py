@@ -76,7 +76,7 @@ class FragileFloorTests(unittest.TestCase):
         self.assertEqual(1, attach_floor_drops(upper, lower, layout, 210))
         self.assertEqual(["walk", "blocked", "blocked"], upper["terrain"])
         self.assertEqual([dict(at=dict(x=0, y=0), map="MAP_LOWER", arrival=dict(x=0, y=0),
-                               allowRunningCrossing=True)], upper["floorDrops"])
+                               crossing=dict(mode="cycling", bike="mach", minimumSpeed=3, continuous=True))], upper["floorDrops"])
 
     def test_rejects_unsafe_landing_without_partial_mutation(self):
         upper = dict(width=2, height=1, terrain=["blocked", "blocked"])
