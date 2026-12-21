@@ -16,8 +16,9 @@ if (!$python) {
 if (!$python) { throw 'Install Python 3 or add python.exe to PATH.' }
 
 $dependencies = @(
-    'data/text/trainers.inc', 'src/data/trainers.party', 'src/data/wild_encounters.json',
-    'data/scripts', 'include/constants', 'src/data/object_events', 'graphics/object_events'
+    'data/text/trainers.inc', 'src/battle_setup.c', 'src/data/trainers.party', 'src/data/wild_encounters.json',
+    'data/scripts', 'include/constants', 'include/config/overworld.h', 'src/item_ball.c',
+    'src/data/object_events', 'graphics/object_events'
 )
 $extra = foreach ($dependency in $dependencies) { '--extra'; $dependency }
 & $python -B (Join-Path $repo 'tools/forge/package_local_maps.py') --source $sourceRoot `

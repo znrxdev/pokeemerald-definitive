@@ -75,6 +75,18 @@ class HandoffTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.build()
 
+    def test_selected_tileset_animation_sources(self):
+        paths = ("data/tilesets/primary/base/anim/sample/0.png",
+                 "data/tilesets/secondary/unused/anim/sample/0.png")
+        for relative in paths:
+            frame = self.source / relative
+            frame.parent.mkdir(parents=True)
+            frame.write_bytes(b"frame")
+        self.assertEqual(0, self.build())
+        _, result = self.contents()
+        self.assertEqual(b"frame", result["source/" + paths[0]])
+        self.assertNotIn("source/" + paths[1], result)
+
     def test_missing_extra_records_relative_error_and_retains_valid_sources(self):
         self.assertEqual(1, self.build(extras=["effects/absent.wav"]))
         index, result = self.contents()

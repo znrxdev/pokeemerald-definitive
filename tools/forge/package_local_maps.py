@@ -149,6 +149,12 @@ def package(source, output, inventory, names, sources, intermediates, extras, li
             issues["extra/" + rel] = "No supported files"
             continue
         supplemental.update(path.relative_to(source).as_posix() for path in files)
+    if sources:
+        used_tilesets = {symbol for _, _, pair in maps.values() for symbol in pair}
+        for symbol in sorted(used_tilesets):
+            relative = f"data/tilesets/{tiles[symbol]}/anim"
+            if (source / relative).exists():
+                supplemental.update(path.relative_to(source).as_posix() for path in selected(source, relative))
     # Keep valid maps when one map fails static checks. Never read through a link.
     valid = {}
     for name, row in maps.items():
