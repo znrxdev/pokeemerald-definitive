@@ -1,11 +1,14 @@
 """Attach a privately imported 1F clinic and its original surface doors."""
 from prepare_local_maps import ROOT, read, sha
+from coast_hall import mount_imported_map
 
 CENTER = "DewfordTown_PokemonCenter_1F"
 
 
-def add_center(project, imported, report, ask, dialogue):
+def add_center(project, imported, output, manifest, report, ask, dialogue):
     center = next(m for m in project["maps"] if m["id"] == "MAP_DEWFORD_TOWN_POKEMON_CENTER_1F")
+    center["campaignBase"] = CENTER
+    mount_imported_map(imported, output, manifest, CENTER)
     layout = read(imported / "catalogue/Imported" / CENTER / "map.json")
     details = report["maps"][CENTER]
     key = "events" if details["events"] else "partial"

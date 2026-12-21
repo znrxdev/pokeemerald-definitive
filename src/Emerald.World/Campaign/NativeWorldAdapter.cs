@@ -81,8 +81,11 @@ public static partial class NativeWorldAdapter
                 Lower([new TrainerBattleAction(sight.Trainer, sight.Defeat, sight.Intro)], operations, dialogues,
                     project.Id, key, location, packageFingerprint, map, formatDialogue, progressPrefix, sources, trainerSight: true, projectMaps: maps);
                 interaction = $"forge://{project.Id}/{map.Id}/{trainer.Event}";
-                operations.Add(new(EventOpCode.ReleaseAll));
-                operations.Add(new(EventOpCode.End));
+                if (!sight.RunInteractionAfterVictory)
+                {
+                    operations.Add(new(EventOpCode.ReleaseAll));
+                    operations.Add(new(EventOpCode.End));
+                }
                 for (int guard = firstGuard; guard <= defeated; guard++)
                     operations[guard] = operations[guard] with { Target = Address(operations.Count) };
             }

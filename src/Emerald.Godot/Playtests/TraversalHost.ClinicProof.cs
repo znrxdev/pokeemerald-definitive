@@ -18,6 +18,9 @@ public partial class TraversalHost
         if (_session.WorldSnapshot.Position.Map != map)
             throw new InvalidOperationException("The Dewford door did not open the clinic.");
         var clinic = _session.Catalogue.Find(map)!;
+        // Imported directional exit tiles are legal arrival cells, but the
+        // ordinary walking route helper excludes their source behavior.
+        await ForgeStep(Facing.Up);
         await WalkForgeRoute(clinic, counter.X, counter.Y);
         Inject(nameof(Facing.Up));
         await WaitForge(() => _session.Snapshot.Facing == Facing.Up, "face the nurse");
@@ -65,7 +68,8 @@ public partial class TraversalHost
         await ForgeStep(Facing.Down);
         if (_session.WorldSnapshot.Position != new MapPosition(map, 7, 5))
             throw new InvalidOperationException("Clinic did not return input to the field.");
-        await WalkForgeRoute(clinic, 7, 8);
+        await WalkForgeRoute(clinic, 7, 7);
+        await CrossInteriorPortal(Facing.Down, doorway.Map);
         if (_session.WorldSnapshot.Position.Map != doorway.Map || _centerHeal is { Visible: true })
             throw new InvalidOperationException("The clinic did not return to Dewford after healing.");
 

@@ -137,6 +137,7 @@ def bind_contacts(source, events, history, event_tool, project):
         actor, = (a for a in field["actors"] if a["id"] == identity)
         event, = (e for e in field["events"] if e["id"] == actor["event"])
         flag = registration_flag(name)
+        actor["trainerSight"]["runInteractionAfterVictory"] = True
         event["story"] = dict(flags=[MATCH_CALL, flag], variables=[])
         event["actions"] = [dict(action="if", condition=dict(type="all", conditions=[
             dict(type="flag", flag=MATCH_CALL),

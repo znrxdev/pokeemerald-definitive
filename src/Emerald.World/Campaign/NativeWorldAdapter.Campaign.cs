@@ -219,7 +219,8 @@ public static partial class NativeWorldAdapter
                 Flag = original.Flag,
                 Elevation = original.X == definition.X && original.Y == definition.Y ? original.Elevation : definition.Elevation,
                 RawJson = original.RawJson,
-                AuthoredScript = entry.Story is not null ? entry.Id : entry.CampaignScript ?? definition.AuthoredScript,
+                AuthoredScript = actor.TrainerSight is not null ? definition.AuthoredScript :
+                    entry.Story is not null ? entry.Id : entry.CampaignScript ?? definition.AuthoredScript,
                 MovementType = keepOrder ? original.MovementType : definition.MovementType,
                 MovementRangeX = stationary ? original.MovementRangeX : definition.MovementRangeX,
                 MovementRangeY = stationary ? original.MovementRangeY : definition.MovementRangeY

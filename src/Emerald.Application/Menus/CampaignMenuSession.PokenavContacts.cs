@@ -9,6 +9,8 @@ public sealed partial class CampaignMenuSession
         Add("WINSTON", "Route 104", "You can find me on the road by the woods.");
         Add("CINDY", "Route 104", "I take my Pokémon to the route to practice.");
         Add("JAMES", "Petalburg Woods", "I'm still watching for Bug Pokémon in the woods.");
+        Add("JERRY", "Route 116", "I am still studying my Pokémon and training on Route 116.");
+        Add("KAREN", "Route 116", "I train with my Pokémon on Route 116.");
         void Add(string name, string location, string message)
         {
             if (Flag("FLAG_POKENAV_CONTACT_" + name))

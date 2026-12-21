@@ -61,6 +61,12 @@ def bind_interior(project, imported, output, report, source, event_tool, manifes
     history["bundles"].append(dict(file=bundle.name, sha256=sha(bundle)))
     write(history_path, history)
 
+    mount_imported_map(imported, output, manifest, name)
+
+
+def mount_imported_map(imported, output, manifest, name):
+    layout = imported / "catalogue/Imported" / name
+    base = manifest.parent.parent
     catalogue = output / "WorldMaps.json"
     world = read(catalogue if catalogue.is_file() else base / "WorldMaps.json")
     if name not in world:

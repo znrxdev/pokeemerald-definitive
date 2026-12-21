@@ -24,20 +24,36 @@ public partial class TraversalHost
         await ForgeStep(Facing.Down);
         await WaitForge(() => _session.Snapshot.Map == town, "return through the second house exit");
 
-        await PositionOfflineInteriorFixture(new(clinic, 2, 6));
-        await ForgeStep(Facing.Left);
-        await WaitForge(() => _session.Snapshot.Map == upstairs, "ascend the Center staircase");
-        await CaptureForgeViewport("dewford-center-upstairs");
-        await PositionOfflineInteriorFixture(new(upstairs, 2, 4));
-        Inject(nameof(Facing.Up));
-        await WaitForge(() => _session.Snapshot.Facing == Facing.Up, "face the wireless desk");
-        Inject(null);
-        await WaitForge(() => _session.SaveBlockedReason is null, "settle at the wireless desk");
-        await AcknowledgeDewfordInteriorInteraction("dewford-center-offline-desk");
-        await PositionOfflineInteriorFixture(new(upstairs, 2, 6));
-        await ForgeStep(Facing.Left);
-        await WaitForge(() => _session.Snapshot.Map == clinic, "descend the Center staircase");
-        await CaptureForgeViewport("dewford-center-stairs-return");
+        if (_session.Catalogue.Find(upstairs) is not null)
+            throw new InvalidOperationException("A connectivity floor was mounted in the single-player campaign.");
+
+        var centers = _session.Catalogue.Maps
+            .Where(map => map.Id.EndsWith("_POKEMON_CENTER_1F", StringComparison.Ordinal)).ToArray();
+        if (centers.All(map => map.Id != clinic))
+            throw new InvalidOperationException("The Dewford Center was not mounted.");
+        foreach (var center in centers)
+        {
+            var stair = center.Warps.Single(warp => warp.DestinationMap.EndsWith("_POKEMON_CENTER_2F", StringComparison.Ordinal));
+            var scientist = center.Objects.Single(actor => actor.LocalId == Emerald.Application.PokemonCenterMaintenance.LocalId);
+            if (scientist.X != stair.X || scientist.Y != stair.Y ||
+                scientist.GraphicsId != Emerald.Application.PokemonCenterMaintenance.GraphicsId)
+                throw new InvalidOperationException("Missing shared maintenance scientist in " + center.Id);
+            foreach (var approach in new[] { (X: stair.X + 1, Y: stair.Y, Toward: Facing.Left),
+                         (X: stair.X, Y: stair.Y + 1, Toward: Facing.Up) })
+            {
+                var at = new MapPosition(center.Id, checked((ushort)approach.X), checked((ushort)approach.Y));
+                await PositionOfflineInteriorFixture(at);
+                Inject(approach.Toward.ToString());
+                await WaitForge(() => _session.Snapshot.Phase == "Blocked", "block the upstairs approach");
+                Inject(null);
+                await WaitForge(() => _session.SaveBlockedReason is null, "settle the blocked approach");
+                if (_session.WorldSnapshot.Position != at)
+                    throw new InvalidOperationException("The maintenance scientist let the player proceed.");
+                await AcknowledgeDewfordInteriorInteraction("center-maintenance-" + center.Id + "-" + approach.Toward);
+            }
+            await ForgeStep(Facing.Right);
+        }
+
     }
 
     private async Task ProveRustboroSecondaryInteriors()

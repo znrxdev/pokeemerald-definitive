@@ -69,6 +69,15 @@ public partial class TraversalHost
                 return;
             }
 
+            if (phase.StartsWith("pokenav-trainer-", StringComparison.Ordinal))
+            {
+                await ProveTrainerContact(phase);
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
+
             if (phase is "pokenav" or "pokenav-reload" or "pokenav-contacts")
             {
                 if (phase == "pokenav-contacts") await ProveAdditionalContacts();

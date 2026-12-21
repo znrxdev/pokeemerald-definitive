@@ -61,6 +61,55 @@ public sealed class ForgeNativeTrainerSightTests
     }
 
     [Fact]
+    public void TrainerCanRunItsInteractionAfterAnOrdinaryVictory()
+    {
+        var project = CreateProject();
+        var actor = project.Maps[0].Actors[0];
+        project.Maps[0].Actors[0] = actor with
+        {
+            TrainerSight = actor.TrainerSight! with { RunInteractionAfterVictory = true }
+        };
+        var session = Start(project);
+        var events = session.Events!;
+        Wait(session, () => events.TrainerBattles?.Phase == TrainerCampaignPhase.Intro, Facing.Up);
+        FinishMessage(session);
+        Win(session);
+        Assert.Equal("That was a good battle.", events.Snapshot.Dialogue?.Text);
+        FinishMessage(session);
+        Wait(session, () => events.Snapshot.Dialogue?.Text == "Enjoy the rest of the trail.");
+        Assert.Contains(DefeatFlag, session.WorldSnapshot.Flags);
+        Assert.NotNull(session.SaveBlockedReason);
+        FinishMessage(session);
+        Wait(session, () => session.SaveBlockedReason is null);
+        Assert.Equal(1, events.Snapshot.ReleaseCount);
+    }
+
+    [Fact]
+    public void ReplacingAnImportedTrainerWithStoryBindingsKeepsItsBattleEntry()
+    {
+        var project = CreateProject();
+        var map = project.Maps[0];
+        const string sourceName = "FixtureRoute";
+        const string script = "FixtureRoute_EventScript_Trainer";
+        const string graphic = "OBJ_EVENT_GFX_YOUNGSTER";
+        var actor = map.Actors[0] with { Event = script, Tile = null, CampaignGraphics = graphic };
+        var entry = map.Events[0] with { Id = script, Story = new StoryBindings([]) };
+        project.Maps[0] = map with { CampaignBase = sourceName, Actors = [actor], Events = [entry] };
+        var cells = Enumerable.Range(0, map.Width * map.Height).Select(index =>
+            new WorldCell(index % map.Width, index / map.Width, 0, 0, 0, 3, 0, 0)).ToArray();
+        var original = new WorldObject(actor.Id, graphic, 4, 2, 3, "MOVEMENT_TYPE_FACE_DOWN", "0",
+            """{"script":"FixtureRoute_EventScript_Trainer"}""");
+        var registered = new WorldMap(Map, sourceName, map.Width, map.Height, cells, [], [original], [], [],
+            """{"layout":"LAYOUT_FIXTURE_ROUTE"}""", """{"id":"LAYOUT_FIXTURE_ROUTE","width":9,"height":9}""", "{}");
+        var catalogue = new EventContentCatalog(new(1, [], [], new string('b', 64)));
+        var world = NativeWorldAdapter.Adapt(project, new string('a', 64), [registered], catalogue);
+        var adapted = Assert.Single(world.Maps.Find(Map)!.Objects);
+        Assert.NotEqual(script, adapted.AuthoredScript);
+        Assert.Contains(world.Events.GetExecutable(adapted.AuthoredScript!).Operations,
+            operation => operation.Code == EventOpCode.StartTrainerBattle);
+    }
+
+    [Fact]
     public void TrainerSightUsesAmbientFacingAndOnlyTheFieldResumesNearbyPatrols()
     {
         var project = CreateProject();

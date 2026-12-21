@@ -297,7 +297,7 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
     project["tilesets"].extend(coast["tilesets"])
     project["maps"].extend(coast["maps"])
     compose(project, source, texts, boat=boat, music=not silent_town)
-    add_center(project, imported, report, ask, dialogue)
+    add_center(project, imported, output, manifest, report, ask, dialogue)
     if cave:
         add_cave(project, source, imported, report, ask, dialogue, texts, fragile_floor=fragile_floor)
     if gym:
@@ -357,7 +357,7 @@ if __name__ == "__main__":
     parser.add_argument("--dewford-house", action="store_true", help="Include the reviewed Dewford family home")
     parser.add_argument("--slateport", action="store_true", help="Allow the letter-gated return trip between Dewford and Route 109")
     parser.add_argument("--pokenav-source", type=Path, help="Owner-supplied source root for the Rustboro Match Call tutorial")
-    parser.add_argument("--dewford-interiors-source", type=Path, help="Owner-supplied offline Dewford dialogue source")
+    parser.add_argument("--dewford-interiors-source", type=Path, help="Owner-supplied second Dewford home dialogue source")
     parser.add_argument("--rustboro-interiors-source", type=Path, help="Owner-supplied Rustboro interior event source")
     args = parser.parse_args()
     build(args.source.resolve(), args.imported.resolve(), args.output.resolve(), build_tools(), args.manifest.resolve(),

@@ -20,6 +20,13 @@ Reserva los identificadores originales para sus mapas y recursos correspondiente
 
 Pokémon Emerald es la referencia principal visual, espacial, narrativa y funcional de la campaña. Usa los materiales originales disponibles y autorizados. Respeta dimensiones, geometría, metatiles, capas, elevaciones, edificios, interiores, conexiones, posiciones de actores y entrenadores, eventos, condiciones, diálogos, recompensas, ambientación y música. No improvises sustitutos de contenido recuperable. Documenta limitaciones técnicas. Las desviaciones deben responder a decisiones de diseño deliberadas. Conserva las extensiones personalizadas aprobadas. En caso de conflicto entre fidelidad y guardados de desarrollo prevalece el diseño.
 
+## Alcance permanente · campaña single-player
+
+- Pokémon Esmeralda Edición Definitiva es una experiencia exclusivamente single-player.
+- Cable Club, Sala Unión, Regalo Misterioso mediante conectividad, intercambios entre jugadores y combates entre jugadores quedan fuera del alcance del proyecto.
+- Todos los Centros Pokémon de campaña deben conservar el científico de mantenimiento bloqueando físicamente la escalera de acceso a la segunda planta. Reutiliza `PokemonCenterMaintenance`, su actor y su diálogo. Comprueba el bloqueo desde las casillas accesibles, la curación y el regreso al campo.
+- Estas exclusiones son decisiones deliberadas de diseño y no constituyen deuda técnica ni pendientes de fidelidad. Los intercambios con NPC en la campaña single-player siguen dentro del alcance.
+
 ## Motor, Forge y campaña
 
 - Para escenas DDG usa el reloj de campo, también para expresiones y grupos. Comprueba los accesos, un bloqueo a mitad de camino, el cruce de borde, la devolución del control y la recarga con el premio recibido sin forzar la posición inicial. Mantén visibles en Forge solo los controles de la acción elegida. Al sustituir un programa, prueba el arranque sin abrir su recurso histórico y conserva el respaldo si lo necesitan proyectos anteriores.
