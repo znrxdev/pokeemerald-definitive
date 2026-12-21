@@ -308,6 +308,10 @@ public static partial class NativeWorldAdapter
                     LowerActionWithUnavailableBranch(new(EventOpCode.AuthoredNicknamePokemon, PokemonGiftKey(package, nickname.Receipt)),
                         nickname.IfUnavailable);
                     break;
+                case PayMoneyAction payment:
+                    LowerActionWithUnavailableBranch(new(EventOpCode.AuthoredPayMoney, Value: checked((int)payment.Amount)),
+                        payment.IfInsufficient);
+                    break;
                 case ExchangeItemAction exchange:
                     LowerActionWithUnavailableBranch(new EventOperation(EventOpCode.AuthoredExchangeItem)
                     {

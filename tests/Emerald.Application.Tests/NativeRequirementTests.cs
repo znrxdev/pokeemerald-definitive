@@ -80,6 +80,20 @@ public sealed class NativeRequirementTests
         Assert.Equal(0, game.GameState.Inventory.Count(ItemId.GreatBall));
     }
 
+    [Theory]
+    [InlineData(49u, 49u, false)]
+    [InlineData(50u, 0u, true)]
+    [InlineData(500u, 450u, true)]
+    public void PaymentIsExactAndFailureRunsOnlyTheAlternative(uint initial, uint remaining, bool paid)
+    {
+        var state = new ApplicationGameState(new(), ApplicationGameState.Empty(1).RandomState, wallet: new(initial));
+        var game = Play(state, new PayMoneyAction(50, [new GiveItemAction((ushort)ItemId.PokeBall, 1)]),
+            new GiveItemAction(Potion, 1));
+        Assert.Equal(remaining, state.Wallet.Money);
+        Assert.Equal(paid ? 1 : 0, game.GameState.Inventory.Count(ItemId.Potion));
+        Assert.Equal(paid ? 0 : 1, game.GameState.Inventory.Count(ItemId.PokeBall));
+    }
+
     [Fact]
     public void ExchangesRegisteredBikeEvenWhenTheBagHasNoFreeSlot()
     {

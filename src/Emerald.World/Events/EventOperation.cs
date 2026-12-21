@@ -94,6 +94,7 @@ public enum EventOpCode : byte
     AuthoredNicknamePokemon = 88,
     AuthoredWildBattle = 89,
     AuthoredChoosePokemon = 90,
+    AuthoredPayMoney = 92,
     AuthoredExchangeItem = 91,
 }
 

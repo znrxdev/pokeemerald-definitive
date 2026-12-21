@@ -21,6 +21,9 @@ internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, Wo
     public bool TryRemoveItem(ushort item, ushort quantity) =>
         item != 0 && ItemCatalog.IsDefined((ItemId)item) && quantity > 0 && state.Inventory.TryRemove((ItemId)item, quantity);
 
+    public bool TryPayMoney(uint amount) =>
+        amount > 0 && amount <= state.Wallet.Money && state.Wallet.RemoveCapped(amount) == amount;
+
     public bool TryExchangeItem(EventItemExchange exchange) => CampaignRewards.TryExchangeItem(state, exchange);
 
     public bool TryGiveItem(ushort item, ushort quantity, string? receipt = null, bool bufferGift = false) =>

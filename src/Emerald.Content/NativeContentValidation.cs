@@ -635,6 +635,12 @@ public static partial class NativeContentValidation
                     if (exchange.IfUnavailable is { } unavailableExchange)
                         ValidateActions(unavailableExchange, location + "/ifUnavailable", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
+                case PayMoneyAction payment:
+                    if (payment.Amount is 0 or > WalletState.MaxMoney)
+                        error("pay-money", location, $"Choose a price from 1 to {WalletState.MaxMoney}.");
+                    if (payment.IfInsufficient is { } insufficientFunds)
+                        ValidateActions(insufficientFunds, location + "/ifInsufficient", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
+                    break;
                 case RemoveItemAction removal:
                     if (removal.Item == 0 || !ItemCatalog.IsDefined((ItemId)removal.Item) || removal.Quantity == 0)
                         error("remove-item", location, "Choose a valid item and a positive quantity.");

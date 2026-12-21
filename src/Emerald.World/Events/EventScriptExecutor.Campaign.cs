@@ -98,6 +98,13 @@ public sealed partial class EventScriptExecutor
         _pc++;
     }
 
+    private void AuthoredPayMoney(EventOperation op, NativeEventServices? services)
+    {
+        var authored = services?.Authored ?? throw new NotSupportedException("Authored wallet unavailable.");
+        int success = NativeTarget(op.Target);
+        _pc = authored.TryPayMoney(checked((uint)op.Value)) ? success : _pc + 1;
+    }
+
     private void AuthoredExchangeItem(EventOperation op, NativeEventServices? services)
     {
         var bag = services?.Authored ?? throw new NotSupportedException("Authored bag unavailable.");

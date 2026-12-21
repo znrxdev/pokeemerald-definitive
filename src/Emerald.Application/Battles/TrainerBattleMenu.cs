@@ -5,7 +5,7 @@ namespace Emerald.Application;
 /// <summary>Presentation commands for the existing trainer session. No combat, reward or RNG rules live here.</summary>
 public sealed class TrainerBattleMenu(WorldEventSession events,PlayerTrainerIdentity? ownerIdentity=null,string? playerName=null,PlayerAvatar avatar=PlayerAvatar.Brendan)
 {
-    private string? _owner;
+    private TrainerBattleSession? _session;
     private string _phase="Actions",_message="";
     private int _action,_move,_selection;
     private bool _megaSelected;
@@ -24,7 +24,17 @@ public sealed class TrainerBattleMenu(WorldEventSession events,PlayerTrainerIden
             if (postBattle && (campaign.Phase is not (TrainerCampaignPhase.DefeatText or TrainerCampaignPhase.Evolving or TrainerCampaignPhase.Lost) ||
                 campaign.Evolutions?.Current is null)) return null;
             string owner=events.Snapshot.ExecutionId!;
-            if(_owner!=owner){_owner=owner;_phase="Actions";_action=_move=0;_megaSelected=false;_bag=new();_partyMenu=null;_revision++;}
+            if (_session != session)
+            {
+                _session = session;
+                _phase = "Actions";
+                _message = "";
+                _action = _move = _selection = 0;
+                _megaSelected = false;
+                _bag = new();
+                _partyMenu = null;
+                _revision++;
+            }
             var battle=session.Battle;
             if(session.Phase==TrainerBattlePhase.AwaitingProgression){_phase="ProgressionGap";_message=session.ProgressionGap??"Trainer progression is blocked.";}
             var moves=battle.PlayerActionMoves.Select(id=>new CampaignMoveView(id,MoveCatalog.Get(id).Name,id==MoveId.Struggle?(byte)1:battle.PlayerPp[id],id==MoveId.Struggle?(byte)1:campaign.Party.Active!.Moves.First(m=>m.MoveId==(int)id).MaxPp){Type=MoveCatalog.Get(id).Type}).ToArray();

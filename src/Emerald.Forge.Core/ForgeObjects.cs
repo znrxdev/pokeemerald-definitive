@@ -116,6 +116,8 @@ public static partial class ForgeWorkspace
                 OnEscape = RenameBranch(battle.OnEscape),
                 OnCapture = RenameBranch(battle.OnCapture)
             },
+            PayMoneyAction { IfInsufficient: { } funds } payment => payment with
+                { IfInsufficient = RenameActorReferences(funds, previous, replacement) },
             RemoveItemAction { IfInsufficient: { } other } removal => removal with
             {
                 IfInsufficient = RenameActorReferences(other, previous, replacement)

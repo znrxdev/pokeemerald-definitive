@@ -112,6 +112,8 @@ Declara `trainers` al nivel del proyecto. Cada entrenador acepta de uno a seis m
 
 Para canjear objetos usa `exchangeItem` con `outgoingItem`, `outgoingQuantity`, `incomingItem` e `incomingQuantity`. El canje comprueba las cantidades y las reglas de la Bolsa. Si falla, restaura el inventario, ejecuta `ifUnavailable` y termina el evento. Si se agota el objeto registrado en SELECT, el registro pasa al objeto recibido cuando es un objeto clave o se limpia en otro caso. En Studio se edita con **Exchange items** y su rama **If unavailable**.
 
+`payMoney` cobra `amount` de la cartera cuando hay fondos suficientes. Si el saldo no alcanza, conserva el importe completo, ejecuta `ifInsufficient` y termina el evento. La rama puede rechazar la entrada o conceder una excepción de campaña. En Studio usa **Charge money** y en CLI consulta `catalog contracts`.
+
 `awardBadge` concede la medalla canónica indicada por un número del 1 al 8 si el guardado registra la victoria contra el entrenador de ese paquete. Puede ir después de `trainerBattle` o en un diálogo posterior. El evento puede usar `giveItem` y su rama de Bolsa llena para manejar la MT como recompensa separada.
 
 ```json

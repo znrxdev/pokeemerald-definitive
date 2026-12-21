@@ -18,7 +18,7 @@ public sealed partial class StudioMain
     {
         GivePokemon, NicknamePokemon, ChoosePokemon, WildBattle, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, ExchangeItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp, UnlockPokedex, Fanfare, WaitFanfare, EditTrend
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, PayMoney, ExchangeItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp, UnlockPokedex, Fanfare, WaitFanfare, EditTrend
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -403,6 +403,7 @@ public sealed partial class StudioMain
             EventActionKind.JumpLedge => new JumpLedgeAction("PLAYER", NativeFacing.Down),
             EventActionKind.Condition => new IfAction(NewRequirement(Requirement.Inventory), []),
             EventActionKind.RemoveItem => new RemoveItemAction((ushort)ItemId.Potion, 1),
+            EventActionKind.PayMoney => new PayMoneyAction(50),
             EventActionKind.ExchangeItem => new ExchangeItemAction((ushort)ItemId.Potion, 1, (ushort)ItemId.PokeBall, 1),
             EventActionKind.GiveItem => new GiveItemAction((ushort)ItemId.Potion, 1),
             _ => new HealPartyAction()
@@ -447,6 +448,7 @@ public sealed partial class StudioMain
         _eventPropertiesScroll.CustomMinimumSize = new Vector2(0, actions.ElementAtOrDefault(index) switch
         {
             IfAction or RemoveItemAction => 280,
+            PayMoneyAction => 300,
             ExchangeItemAction => 400,
             ChoiceAction or ChoosePokemonAction or WildBattleAction => 300,
             ParallelMovementAction => 294,
@@ -662,6 +664,12 @@ public sealed partial class StudioMain
                 break;
             case IfAction conditional:
                 BuildRequirementEditor(index, conditional, []);
+                break;
+            case PayMoneyAction payment:
+                EventInteger("Price", (int)payment.Amount, 1, (int)WalletState.MaxMoney,
+                    value => UpdateEventAction<PayMoneyAction>(index, action => action with { Amount = (uint)value }));
+                AddEventBranches(index, EventBranchKind.Insufficient);
+                _eventProperties.AddChild(TextLabel("Insufficient funds run this branch and end the event.", 12, StudioTheme.Muted));
                 break;
             case ExchangeItemAction exchange:
                 _eventProperties.AddChild(TextLabel("Item surrendered", 12));
@@ -985,6 +993,7 @@ public sealed partial class StudioMain
         EventActionKind.JumpLedge => Tr("Jump ledge"),
         EventActionKind.Condition => Tr("If condition"),
         EventActionKind.RemoveItem => Tr("Remove item"),
+        EventActionKind.PayMoney => Tr("Charge money"),
         EventActionKind.ExchangeItem => Tr("Exchange items"),
         EventActionKind.GiveItem => Tr("Give item"),
         EventActionKind.GivePokemon => Tr("Give Pokémon"),
@@ -1041,6 +1050,7 @@ public sealed partial class StudioMain
         JumpLedgeAction jump => Tr("Jump ledge · {0} · {1}").FormatWith(jump.Actor, jump.Direction),
         IfAction test => Tr("If · {0}").FormatWith(RequirementSummary(test.Condition)),
         RemoveItemAction remove => Tr("Remove · {0} × {1}").FormatWith(ItemName(remove.Item), remove.Quantity),
+        PayMoneyAction payment => Tr("Charge {0}").FormatWith(payment.Amount),
         ExchangeItemAction exchange => Tr("Exchange · {0} → {1}").FormatWith(ItemName(exchange.OutgoingItem), ItemName(exchange.IncomingItem)),
         GivePokemonAction gift => Tr("Give {0} · Lv. {1}").FormatWith(EventSpeciesName(gift.Species), gift.Level),
         NicknamePokemonAction naming => Tr("Nickname gift · {0}").FormatWith(naming.Receipt),
