@@ -13,6 +13,14 @@ public static partial class ForgeWorkspace
         return ForgePng.Read(NativeContentFiles.ReadImage(DirectoryOf(source), tileset.Image));
     }
 
+    public static ForgeImage CharacterFrame(ForgeProjectFile source, string id, NativeFacing facing)
+    {
+        var sprite = (source.Project.CharacterSprites ?? []).Single(candidate => candidate.Id == id);
+        var sheet = ForgePng.Read(NativeContentFiles.ReadImage(DirectoryOf(source), sprite.Image));
+        return Crop(sheet, 0, (int)facing * NativeCharacterSprite.FrameHeight,
+            NativeCharacterSprite.FrameWidth, NativeCharacterSprite.FrameHeight);
+    }
+
     public static ForgeImage Render(ForgeProjectFile source, string mapId, ForgeRenderOptions? options = null)
     {
         var map = MaterializeMap(source.Project, mapId);
@@ -62,10 +70,12 @@ public static partial class ForgeWorkspace
         }
 
         DrawLayers(foreground: false);
-        foreach (var actor in map.Actors ?? [])
+        foreach (var actor in (map.Actors ?? []).Where(actor => actor is not null).OrderBy(actor => actor.At.Y))
         {
             if (actor is null || !map.Contains(actor.At)) continue;
-            if (options?.ActorArtwork?.Invoke(actor) is { } sprite)
+            var artwork = actor.Sprite is { } character ? CharacterFrame(source, character, actor.Facing) :
+                options?.ActorArtwork?.Invoke(actor);
+            if (artwork is { } sprite)
             {
                 int left = actor.At.X * size + (size - sprite.Width) / 2;
                 int top = (actor.At.Y + 1) * size - sprite.Height;

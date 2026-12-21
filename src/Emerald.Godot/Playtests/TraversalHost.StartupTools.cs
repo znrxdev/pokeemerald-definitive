@@ -106,7 +106,9 @@ public partial class TraversalHost
             RunBattlePresentationPlaytest();
             return;
         }
-        GD.Print($"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
+        GD.Print(_forgeLaunch is { Standalone: true }
+            ? $"TRAVERSAL_READY native package; Application→World; maps={_session.Catalogue.Maps.Count()}; fixed ticks=60"
+            : $"TRAVERSAL_READY original avatar; Application→World; maps={_maps.Count}; fixed ticks=60; no Godot collision authority");
         if (_forgeLaunch?.Proof is { } forgeProof)
             RunForgeProof(forgeProof);
         if (NativeCampaignPlaytest.Read(args, _installedNativeCampaign) is { } nativeProof)

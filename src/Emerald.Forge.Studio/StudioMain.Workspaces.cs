@@ -146,7 +146,7 @@ public sealed partial class StudioMain
                     break;
                 }
                 lines.Add(actor.Id);
-                lines.Add(actor.CampaignGraphics ?? actor.Tile ?? "");
+                lines.Add(actor.Sprite ?? actor.CampaignGraphics ?? actor.Tile ?? "");
                 lines.Add(Tr("Facing · {0}").FormatWith(Tr(actor.Facing.ToString())));
                 lines.Add(actor.Movement is { } move ? MovementName(move.Kind) : Tr("Stationary"));
                 if (actor.VisibleWhen is { } condition)

@@ -139,6 +139,32 @@ public sealed partial class StudioMain : Control
             await NextFrame();
             NativeMap map = ActiveMap ?? throw new InvalidDataException("The proof project has no active map.");
             await VerifyMapCreation(map.Id);
+            if (_source?.Project.CharacterSprites is { Length: > 1 } characters &&
+                map.Actors.FirstOrDefault(actor => actor.Sprite is not null) is { } resident)
+            {
+                await SelectWorkspaceProof(Workspace.Actors);
+                await Click(_inspect.GetGlobalRect().GetCenter());
+                await Click(CanvasPoint(resident.At));
+                await Click(_editActor.GetGlobalRect().GetCenter());
+                Require(ActorDialogOpen && _editedActor?.Sprite == resident.Sprite,
+                    "The project character did not reopen in the NPC editor.");
+                string replacement = characters.First(character => character.Id != resident.Sprite).Id;
+                _actorFilter.Text = replacement;
+                _actorFilter.EmitSignal(LineEdit.SignalName.TextChanged, replacement);
+                int index = Enumerable.Range(0, _actorArtList.ItemCount).Single(i =>
+                    _actorArtList.GetItemMetadata(i).AsString() == "character:" + replacement);
+                _actorArtList.Select(index);
+                _actorArtList.EmitSignal(ItemList.SignalName.ItemSelected, index);
+                Require(_actorSprite.Texture is not null, "The original project sprite did not preview.");
+                await Capture(Path.Combine(evidence, "native-character-editor.png"));
+                _actorDialog.GetOkButton().EmitSignal(Button.SignalName.Pressed);
+                Require(!ActorDialogOpen && ActiveMap!.Actors.Single(actor => actor.Id == resident.Id).Sprite == replacement,
+                    $"The project sprite edit did not apply. {_actorError.Text}");
+                Undo();
+                Require(ActiveMap!.Actors.Single(actor => actor.Id == resident.Id).Sprite == resident.Sprite && !Dirty,
+                    "Undo did not restore the original NPC sprite.");
+                await SelectWorkspaceProof(Workspace.Maps);
+            }
             if (_source?.Project.Id == "legacy-route104" && map.Id == "MAP_ROUTE104")
             {
                 await VerifyRoute104Forms(map, Argument(args, "--game="), evidence);
@@ -429,7 +455,8 @@ public sealed partial class StudioMain : Control
         string output = Path.Combine(evidence, "edited-project");
         Directory.CreateDirectory(output);
         string sourceDirectory = Path.GetDirectoryName(original.Path)!;
-        foreach (string image in original.Project.Tilesets.Select(tileset => tileset.Image).Distinct(StringComparer.OrdinalIgnoreCase))
+        foreach (string image in original.Project.Tilesets.Select(tileset => tileset.Image)
+                     .Concat((original.Project.CharacterSprites ?? []).Select(sprite => sprite.Image)).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             string source = Path.GetFullPath(image, sourceDirectory);
             string destination = Path.GetFullPath(image, output);

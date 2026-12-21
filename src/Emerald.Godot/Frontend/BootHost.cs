@@ -22,6 +22,8 @@ public partial class BootHost : Control
         try
         {
             string[] args = OS.GetCmdlineUserArgs();
+            if (OS.HasFeature("standalone_forge"))
+                args = ForgeLaunch.InstalledArguments(args, Path.GetDirectoryName(OS.GetExecutablePath())!);
             _evidence = ReadEvidenceDirectory(args);
             if (ForgeLaunch.Requested(args))
             {
@@ -99,8 +101,10 @@ public partial class BootHost : Control
     private void OpenForgePackage(string[] args)
     {
         var forge = ForgeLaunch.Open(args, ProjectSettings.GlobalizePath("user://"));
+        if (forge.Standalone)
+            GetWindow().Title = forge.Package.Project.Name;
         _overworldOwner = OverworldSessionOwner.ForTree(GetTree());
-        _overworldOwner.InitializeDeveloperAccess(commandLineOptIn: true);
+        _overworldOwner.InitializeDeveloperAccess(commandLineOptIn: !forge.Standalone);
         _overworldOwner.Forge = forge;
         var preferences = LoadFrontendPreferences(new(forge.Storage.PreferencesDirectory), out _);
         _overworldOwner.Options = preferences.EffectiveOptions;

@@ -11,7 +11,9 @@ public partial class TraversalHost
     // This adapter observes the same logical tick at any render rate.
     private void UpdateGrassFieldEffects()
     {
-        if (!_normalCampaign) return;
+        // El paquete autónomo aporta sus propios tiles. El efecto histórico no
+        // debe superponer otro diseño de vegetación a esos recursos.
+        if (!_normalCampaign || _forgeLaunch is { Standalone: true }) return;
         GrassFieldPoses = _grassFieldClock.Sample(_session);
         var live = GrassFieldPoses.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         foreach (string id in _grassFieldSprites.Keys.Where(k => !live.Contains(k)).ToArray())

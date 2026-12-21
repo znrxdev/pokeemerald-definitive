@@ -41,6 +41,7 @@ public sealed partial class StudioMain : Control
     private Label _actorError = null!;
     private NativeActor? _editedActor;
     private string? _actorGraphics;
+    private string? _actorCharacter;
     private string? _artworkRoot;
     private string[] _actorEventIds = [];
     private Dictionary<string, SourceActorDefinition>? _actorArt;
@@ -121,7 +122,7 @@ public sealed partial class StudioMain : Control
         form.AddChild(_actorEventNote);
 
         var tools = Row(8);
-        _actorFilter = new LineEdit { PlaceholderText = Tr("Filter campaign sprites…"), ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        _actorFilter = new LineEdit { PlaceholderText = Tr("Filter sprites…"), ClearButtonEnabled = true, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _actorFilter.TextChanged += _ => RefreshActorList();
         tools.AddChild(_actorFilter);
         Command(tools, "Artwork folder…", () => _artChooser.PopupCentered(new Vector2I(780, 520)), "Choose a local Emerald Engine checkout.");
@@ -129,7 +130,9 @@ public sealed partial class StudioMain : Control
         _actorArtList = new ItemList { CustomMinimumSize = new Vector2(0, 155), SizeFlagsHorizontal = SizeFlags.ExpandFill };
         _actorArtList.ItemSelected += index =>
         {
-            _actorGraphics = _actorArtList.GetItemMetadata((int)index).AsString();
+            string selected = _actorArtList.GetItemMetadata((int)index).AsString();
+            _actorCharacter = selected.StartsWith("character:", StringComparison.Ordinal) ? selected[10..] : null;
+            _actorGraphics = _actorCharacter is null ? selected : null;
             RefreshActorSprite();
         };
         var graphics = Row(8);
@@ -229,6 +232,7 @@ public sealed partial class StudioMain : Control
         _actorSightDefeat.Text = DisplayTrainerSightText(_editedActor?.TrainerSight?.Defeat);
         SetTrainerSightFieldsVisible(_actorHasTrainerSight.ButtonPressed);
         _actorGraphics = _editedActor?.CampaignGraphics;
+        _actorCharacter = _editedActor?.Sprite;
         _actorEventIds = map.Events.Select(entry => entry.Id).Order(StringComparer.Ordinal).ToArray();
         _actorEvent.Clear();
         _actorEvent.AddItem(Tr("New dialogue"));
@@ -389,6 +393,14 @@ public sealed partial class StudioMain : Control
     {
         _actorArtList.Clear();
         string filter = _actorFilter.Text.Trim().Replace(' ', '_');
+        foreach (var character in _source?.Project.CharacterSprites ?? [])
+        {
+            if (!character.Id.Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
+            int index = _actorArtList.AddItem(character.Id + " · " + Tr("Project"));
+            _actorArtList.SetItemMetadata(index, "character:" + character.Id);
+            _actorArtList.SetItemTooltip(index, character.Image);
+            if (character.Id == _actorCharacter) _actorArtList.Select(index);
+        }
         foreach (var actor in _actorArt?.Values ?? Enumerable.Empty<SourceActorDefinition>())
         {
             if (!actor.GraphicsId.Contains(filter, StringComparison.OrdinalIgnoreCase)) continue;
@@ -405,10 +417,13 @@ public sealed partial class StudioMain : Control
     private void RefreshActorSprite()
     {
         _actorSprite.Texture = null;
-        if (_actorGraphics is not { } id) return;
+        if (_actorGraphics is null && _actorCharacter is null) return;
         TryWork(() =>
         {
-            if (ActorFrame(id, (NativeFacing)_actorFacing.GetSelectedId()) is not { } frame) return;
+            var facing = (NativeFacing)_actorFacing.GetSelectedId();
+            var frame = _actorCharacter is { } character ? ForgeWorkspace.CharacterFrame(_source!, character, facing) :
+                ActorFrame(_actorGraphics!, facing);
+            if (frame is null) return;
             using Image pixels = Image.CreateFromData(frame.Width, frame.Height, false, Image.Format.Rgba8, frame.Rgba);
             _actorSprite.Texture = ImageTexture.CreateFromImage(pixels);
         });
@@ -439,8 +454,8 @@ public sealed partial class StudioMain : Control
         if (_editedActor is null && map.Actors.Any(actor => actor.Id.Equals(id, StringComparison.OrdinalIgnoreCase)))
             throw new ArgumentException(Tr("An actor already uses that ID."));
         string? sprite = _actorGraphics;
-        string? tile = sprite is null ? _editedActor?.Tile : null;
-        if (sprite is null && tile is null) throw new ArgumentException(Tr("Choose a campaign sprite."));
+        string? tile = sprite is null && _actorCharacter is null ? _editedActor?.Tile : null;
+        if (sprite is null && tile is null && _actorCharacter is null) throw new ArgumentException(Tr("Choose a sprite."));
         NativeProject edit = source.Project;
         string eventId;
         if (_actorEvent.Selected == 0)
@@ -475,6 +490,7 @@ public sealed partial class StudioMain : Control
         {
             Id = id, At = at, Facing = facing, Tile = tile, Event = eventId,
             CampaignGraphics = sprite,
+            Sprite = _actorCharacter,
             TrainerSight = trainerSight,
             Movement = ReadActorMovement(),
             VisibleWhen = _actorHasVisibility.ButtonPressed

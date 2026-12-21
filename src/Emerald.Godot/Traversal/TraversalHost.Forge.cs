@@ -120,7 +120,9 @@ public partial class TraversalHost
                     Position = new(position.X + actor.X * cell + cell / 2, position.Y + actor.Y * cell + cell),
                     Offset = new(0, -cell / 2), TextureFilter = TextureFilterEnum.Nearest
                 };
-                if (actor.AuthoredStillTile is { } tileId)
+                if (map.Actors.SingleOrDefault(candidate => candidate.Id == actor.LocalId)?.Sprite is { } character)
+                    BindForgeCharacter(sprite, package, character);
+                else if (actor.AuthoredStillTile is { } tileId)
                 {
                     var tile = art.Tiles[tileId];
                     sprite.Texture = art.Texture;

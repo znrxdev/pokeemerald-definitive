@@ -22,8 +22,8 @@ public sealed partial class TraversalSession
     public void ApplyForgeSpawn(MapPosition spawn)
     {
         var map = Catalogue.Find(spawn.Map);
-        if (!IsCampaign || !IsForgeMap(map) || SaveBlockedReason is not null)
-            throw new InvalidOperationException("Forge spawn requires a settled campaign test session and an authored map.");
+        if (!IsForgeMap(map) || SaveBlockedReason is not null)
+            throw new InvalidOperationException("Forge spawn requires a settled test session and an authored map.");
         RelocateDeveloperPlayer(spawn, Facing.Down,
             runMapEntry: map?.AdaptedByPackage is not null && _world.CurrentMap != spawn.Map);
     }

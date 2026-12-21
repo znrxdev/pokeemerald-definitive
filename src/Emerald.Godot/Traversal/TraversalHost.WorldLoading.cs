@@ -21,6 +21,8 @@ public partial class TraversalHost
 
     private WorldMapCatalogue LoadFieldMaps()
     {
+        if (_forgeLaunch is { Standalone: true })
+            return new WorldMapCatalogue([]);
         var extensions = _normalCampaign
             ? ProjectWorldExtensions.Read(Godot.FileAccess.GetFileAsString("res://WorldExtensions.json"))
             : null;
@@ -54,6 +56,18 @@ public partial class TraversalHost
 
     private CampaignResources LoadCampaignResources(WorldMapCatalogue maps)
     {
+        if (_forgeLaunch is { Standalone: true } isolated)
+        {
+            var package = isolated.Package;
+            // El intérprete y sus servicios reciben exclusivamente programas del paquete nativo.
+            var services = new EventContentCatalog(new SourceEventBundle(1, [], [], new string('0', 64)),
+                movementEnabled: true, sceneServicesEnabled: true);
+            var content = NativeWorldAdapter.Adapt(package.Project, package.Fingerprint,
+                campaign: services, formatDialogue: NativeDialogueFormatter());
+            _nativePackages = [package];
+            return new(content.Maps, content.Events, [], [],
+                CaptureWarpResourceValidator(_maps, hasNativePackages: true), NativeLayout.Place(package.Project));
+        }
         IEnumerable<NativePackage> packages = _forgeLaunch is { } run ? [run.Package] :
             _installedNativeCampaign?.Packages ?? [];
         var stories = packages.SelectMany(package => package.Project.Maps)
@@ -103,7 +117,9 @@ public partial class TraversalHost
     private void PlaceFieldMaps(WorldMapCatalogue maps,
         IReadOnlyList<IReadOnlyDictionary<string, NativePoint>> nativePlacements)
     {
-        var placements = new Dictionary<string, MapPlacement>(ConnectedMapLayout.Place(maps, "MAP_LITTLEROOT_TOWN"));
+        var placements = maps.Find("MAP_LITTLEROOT_TOWN") is null
+            ? new Dictionary<string, MapPlacement>(StringComparer.Ordinal)
+            : new Dictionary<string, MapPlacement>(ConnectedMapLayout.Place(maps, "MAP_LITTLEROOT_TOWN"));
         if (nativePlacements.Count > 0)
             AddNativePlacements(nativePlacements, placements);
         foreach (var map in maps.Maps)

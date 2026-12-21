@@ -7,6 +7,7 @@ public sealed record ContentDiagnostic(string Code, string Location, string Mess
 public static partial class NativeContentValidation
 {
     public const int MaxTilesets = 64;
+    public const int MaxCharacterSprites = 64;
     public const int MaxMapExtent = 128;
     public const int MaxAssetBytes = 16 * 1024 * 1024;
     public const int MaxDocumentBytes = 16 * 1024 * 1024;
@@ -93,6 +94,7 @@ public static partial class NativeContentValidation
             }
         }
 
+        var sprites = ValidateCharacterSprites(project, readAsset, imageSizes, imagePaths, Error);
         var usableMaps = new Dictionary<string, NativeMap>(StringComparer.Ordinal);
         foreach (var map in maps.Values)
         {
@@ -150,7 +152,7 @@ public static partial class NativeContentValidation
             if (map.Lighting is { IsValid: false })
                 Error("lighting", at + "/lighting", "Use a radius of 8–112 pixels and 0–64 extra pixels per trainer.");
             ValidateEncounters(map, at, Error);
-            ValidateLocal(map, tiles, trainers, at, Error, project.Maps);
+            ValidateLocal(map, tiles, sprites, trainers, at, Error, project.Maps);
         }
         foreach (var map in usableMaps.Values) ValidateLinks(map, usableMaps, Error);
         if (errors.Count == 0)
@@ -161,7 +163,7 @@ public static partial class NativeContentValidation
         return errors;
     }
 
-    private static void ValidateLocal(NativeMap map, HashSet<string> tiles, IReadOnlyDictionary<string, NativeTrainerDefinition> trainers, string at,
+    private static void ValidateLocal(NativeMap map, HashSet<string> tiles, HashSet<string> sprites, IReadOnlyDictionary<string, NativeTrainerDefinition> trainers, string at,
         Action<string, string, string> error, NativeMap[] maps)
     {
         if (map.Actors is not { Length: <= 64 } || map.Events is not { Length: <= 64 } ||
@@ -199,8 +201,10 @@ public static partial class NativeContentValidation
                 error("actor-identity", location, "Use an actor ID other than PLAYER and a cardinal direction.");
             if (!IsWalkable(map, actor.At) || !occupied.Add(actor.At))
                 error("unsafe-actor", location, "Place the actor on an unoccupied walkable cell.");
-            if (actor.Tile is { } tile && !tiles.Contains(tile) || actor.Tile is null && actor.CampaignGraphics is null)
+            if (actor.Tile is { } tile && !tiles.Contains(tile) || actor.Tile is null && actor.CampaignGraphics is null && actor.Sprite is null)
                 error("unknown-actor-tile", location, $"Actor tile '{actor.Tile}' is not in the map's tileset.");
+            if (actor.Sprite is { } sprite && (!sprites.Contains(sprite) || actor.Tile is not null || actor.CampaignGraphics is not null))
+                error("actor-sprite", location, "Choose one project character sprite without a tile or campaign graphic.");
             if (actor.CampaignGraphics is { } graphics && !IsCatalogId(graphics, "OBJ_EVENT_GFX_"))
                 error("actor-graphics-id", location, "Use an actor graphics ID from the game catalog.");
             if (actor.Event is null || !events.ContainsKey(actor.Event))

@@ -18,10 +18,20 @@ public sealed record NativeTile(string Id, int X, int Y)
 }
 public sealed record NativeTileAnimation(int Frames, int TicksPerFrame);
 public sealed record NativeTileset(string Id, string Image, string Provenance, NativeTile[] Tiles);
+public sealed record NativeCharacterSprite(string Id, string Image, string Provenance)
+{
+    public const int FrameWidth = 16;
+    public const int FrameHeight = 32;
+    public const int Columns = 3;
+    public const int Rows = 4;
+}
+public sealed record NativePlayerSprites(string Male, string Female);
 public sealed record NativeLayer(string Id, bool Foreground, string?[] Tiles);
 public sealed record NativeActor(string Id, NativePoint At, NativeFacing Facing, string? Tile, string Event)
 {
     public string? CampaignGraphics { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Sprite { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeActorVisibility? VisibleWhen { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -394,6 +404,10 @@ public sealed class ElevationArrayConverter : JsonConverter<byte[]>
 
 public sealed record NativeProject(int SchemaVersion, string Id, string Name, NativeTileset[] Tilesets, NativeMap[] Maps)
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeCharacterSprite[]? CharacterSprites { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativePlayerSprites? PlayerSprites { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeTrainerDefinition[]? Trainers { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

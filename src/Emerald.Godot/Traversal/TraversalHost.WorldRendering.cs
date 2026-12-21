@@ -126,8 +126,11 @@ public partial class TraversalHost : Control
             _avatar.Position += new Vector2(0, SourceMovementRules.FarJumpOffsetY(
                 Math.Max(1, s.DurationTicks - s.RemainingTicks)));
         }
-        _avatar.RegionRect = new Rect2(frame * 16, 0, 16, 32);
-        _avatar.FlipH = s.Facing == Facing.Right;
+        if (!_forgeCharacterActors.Contains(_avatar))
+        {
+            _avatar.RegionRect = new Rect2(frame * 16, 0, 16, 32);
+            _avatar.FlipH = s.Facing == Facing.Right;
+        }
         foreach (var pair in _npcs)
         {
             if (_departingActorSprites.Contains(pair.Key))
@@ -144,7 +147,7 @@ public partial class TraversalHost : Control
                 pair.Value.Visible = pair.Value.Visible && !actor.IsInvisible;
                 pair.Value.Position = motion is null ? Pixel(new(actor.Map, actor.X, actor.Y)) : MotionPixel(motion, fraction);
             }
-            if (actor is not null && pair.Value.Texture is not null && !_forgeStillActors.Contains(pair.Value))
+            if (actor is not null && pair.Value.Texture is not null && !_forgeStillActors.Contains(pair.Value) && !_forgeCharacterActors.Contains(pair.Value))
             {
                 int standing = actor.Facing == Facing.Up ? 1 : actor.Facing is Facing.Left or Facing.Right ? 2 : 0;
                 pair.Value.RegionRect = new Rect2(standing * 16, 0, 16, 32);

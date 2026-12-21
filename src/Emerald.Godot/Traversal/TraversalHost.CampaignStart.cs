@@ -70,7 +70,8 @@ public partial class TraversalHost
             _installedActorArt = GodotCampaignActorArt.Open();
         foreach (var package in _nativePackages)
             CheckForgeCampaignGraphics(package.Project);
-        BindCampaignActor(_avatar, _campaignActors.Find(_session.PlayerGender == 0 ? "OBJ_EVENT_GFX_BRENDAN_NORMAL" : "OBJ_EVENT_GFX_MAY_NORMAL")!);
+        if (!BindForgePlayer())
+            BindCampaignActor(_avatar, _campaignActors.Find(_session.PlayerGender == 0 ? "OBJ_EVENT_GFX_BRENDAN_NORMAL" : "OBJ_EVENT_GFX_MAY_NORMAL")!);
         SetupProductUi();
         _cries = new();
         AddChild(_cries);
@@ -202,7 +203,12 @@ public partial class TraversalHost
             _session.Events is not { RequiresNeutralInput: true };
         bool running = moving is null && (_session.IsRunningStep ||
             continuingStep && world.DurationTicks == TraversalSession.RunTicks);
-        if (!PresentSurf(world, playerFacing, playerWalking))
+        if (_forgeCharacterActors.Contains(_avatar))
+        {
+            int elapsed = _campaignActorClocks[_avatar].Sample(world.Tick, playerFacing, playerWalking, continuingStep, running);
+            PoseForgeCharacter(_avatar, playerFacing, playerWalking || continuingStep, elapsed);
+        }
+        else if (!PresentSurf(world, playerFacing, playerWalking))
         {
             BindWateringAvatar();
             int playerElapsed = _campaignActorClocks[_avatar].Sample(world.Tick, playerFacing, playerWalking, continuingStep, running);
@@ -221,6 +227,15 @@ public partial class TraversalHost
             var definition = map.Objects.Single(o => o.LocalId == actor.LocalId);
             if (definition.BerryPlotId.HasValue)
                 continue;
+            if (_forgeCharacterActors.Contains(pair.Value))
+            {
+                var motion = ActorMovementPose(actor.LocalId);
+                var direction = motion?.Facing ?? actor.Facing;
+                bool walk = motion?.Command.StartsWith("walk", StringComparison.Ordinal) == true;
+                int characterElapsed = _campaignActorClocks[pair.Value].Sample(world.Tick, direction, walk);
+                PoseForgeCharacter(pair.Value, direction, walk, characterElapsed);
+                continue;
+            }
             string symbol = _session.ResolveSourceGraphics(definition.GraphicsId);
             var asset = FindCampaignActor(symbol);
             if (asset is null)
@@ -381,6 +396,7 @@ public partial class TraversalHost
 
     private void PresentTruckStep(TraversalSnapshot world, TimedMovementPose? motion, Sprite2D? truck)
     {
+        if (_forgeCharacterActors.Contains(_avatar)) return;
         _avatar.Offset = new Vector2(0, -_campaignActorDefinitions[_avatar].Height / 2f);
         _avatar.ZIndex = 0;
         if (truck is null)

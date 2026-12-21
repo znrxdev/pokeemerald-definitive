@@ -157,7 +157,7 @@ public static partial class NativeWorldAdapter
         };
         var fieldTargets = map.Events.Where(e => e.Actions is [IfAction, ..])
             .ToDictionary(e => e.Id, e => RequiredMove(((IfAction)e.Actions[0]).Condition), StringComparer.Ordinal);
-        var objects = map.Actors.Select(actor => new WorldObject(actor.Id, actor.CampaignGraphics ?? actor.Tile!,
+        var objects = map.Actors.Select(actor => new WorldObject(actor.Id, actor.CampaignGraphics ?? actor.Tile ?? actor.Sprite!,
             (ushort)actor.At.X, (ushort)actor.At.Y, map.ElevationAt(map.Index(actor.At)),
             AmbientMovementType(actor), "0", "{}")
         {

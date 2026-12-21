@@ -81,8 +81,13 @@ public partial class TraversalHost
                 break;
 
             case FieldEntry.NewForgeSession when _forgeLaunch is { } package:
-                _session = CreateCampaign(campaign, new("FORGE", PlayerAvatar.Brendan), TestCampaignSeed);
-                _session.PrepareForgeCampaign(package.Spawn, member => FindFollowerArt(member) is not null);
+                if (package.Standalone)
+                    _session = CreateStandaloneForge(campaign, package);
+                else
+                {
+                    _session = CreateCampaign(campaign, new("FORGE", PlayerAvatar.Brendan), TestCampaignSeed);
+                    _session.PrepareForgeCampaign(package.Spawn, member => FindFollowerArt(member) is not null);
+                }
                 break;
 
             default:
@@ -110,6 +115,8 @@ public partial class TraversalHost
     // La plantilla aporta contenido y servicios al decodificador. Solo se publica el candidato validado.
     private TraversalSession CreateCampaignLoadTemplate(CampaignResources campaign, string[] args)
     {
+        if (_forgeLaunch is { Standalone: true } standalone)
+            return CreateStandaloneForge(campaign, standalone);
         WorldClock? clock = null;
 #if DEBUG
         if (_forgeLaunch is null)
@@ -119,6 +126,17 @@ public partial class TraversalHost
             eventContent: campaign.Events, warpResources: campaign.WarpResources,
             gameState: ApplicationGameState.Empty(0), mapScripts: campaign.Scripts, doors: ReadCampaignDoors(),
             options: _productOptions, deferLifecycle: true, clockState: clock);
+    }
+
+    private TraversalSession CreateStandaloneForge(CampaignResources resources, ForgeLaunch forge)
+    {
+        // El estado vacío no ejecuta el reinicio de Hoenn ni genera Pokémon de prueba.
+        var spawn = forge.Spawn;
+        return new TraversalSession(resources.Maps, spawn.Map, spawn.X, spawn.Y, Facing.Down,
+            eventContent: resources.Events, warpResources: resources.WarpResources,
+            startup: new((int)forge.Avatar, [], "forge-standalone", []),
+            gameState: ApplicationGameState.Empty(TestCampaignSeed), mapScripts: resources.Scripts,
+            options: _productOptions);
     }
 
     private void BindActiveSession(OverworldSessionOwner owner) => owner.BindSession(_session);

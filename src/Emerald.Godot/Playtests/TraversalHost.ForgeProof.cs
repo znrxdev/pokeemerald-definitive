@@ -21,6 +21,11 @@ public partial class TraversalHost
         try
         {
             await WaitForge(() => _session.SaveBlockedReason is null, "settle package spawn");
+            if (mode == "standalone")
+            {
+                await ProveStandaloneForge();
+                return;
+            }
             if (mode == "authored-wild")
             {
                 await ProveAuthoredWildBattle();
@@ -386,6 +391,13 @@ public partial class TraversalHost
 
     private async Task WalkForgeRoute(WorldMap map, int x, int y)
     {
+        var route = FindForgeRoute(map, x, y)
+            ?? throw new InvalidOperationException("No walkable route in the authored fixture.");
+        foreach (var direction in route) await ForgeStep(direction);
+    }
+
+    private Stack<Facing>? FindForgeRoute(WorldMap map, int x, int y)
+    {
         var position = _session.WorldSnapshot.Position;
         if (position.Map != map.Id) throw new InvalidOperationException("Route must start on the expected map.");
         var first = (X: (int)position.X, Y: (int)position.Y);
@@ -406,7 +418,7 @@ public partial class TraversalHost
                 pending.Enqueue(next);
             }
         }
-        if (!previous.ContainsKey(target)) throw new InvalidOperationException("No walkable route in the authored fixture.");
+        if (!previous.ContainsKey(target)) return null;
         var route = new Stack<Facing>();
         for (var step = target; step != first;)
         {
@@ -414,7 +426,7 @@ public partial class TraversalHost
             route.Push(next.Direction);
             step = (next.X, next.Y);
         }
-        foreach (var direction in route) await ForgeStep(direction);
+        return route;
     }
 
     private static bool AllowedForgeStep(WorldCell source, WorldCell target, Facing direction) => TerrainRules.Check(

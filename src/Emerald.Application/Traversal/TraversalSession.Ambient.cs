@@ -32,14 +32,14 @@ public sealed partial class TraversalSession
 
     private void AdvanceAmbientActors()
     {
-        if (!IsCampaign || SurfOwnsInput ||
+        var map = Catalogue.Find(_world.CurrentMap)!;
+        bool authored = map.AuthoredPackageId is not null;
+        if ((!IsCampaign && !authored) || SurfOwnsInput ||
             Events is { IsActive: true } or { RequiresNeutralInput: true } ||
             Events?.Menus?.IsOpen == true ||
             _lifecycle?.Snapshot.InputLocked == true || _warpNeutral)
             return;
 
-        var map = Catalogue.Find(_world.CurrentMap)!;
-        bool authored = map.AuthoredPackageId is not null;
         if (authored && _remaining > 0 && _from.Map != map.Id)
             return;
         AdvanceAmbientWalks(authored);

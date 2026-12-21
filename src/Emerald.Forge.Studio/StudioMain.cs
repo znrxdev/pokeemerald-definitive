@@ -374,7 +374,7 @@ public sealed partial class StudioMain : Control
             AddAuthoringDetails(details, point);
             details.AddRange(map.Actors.Where(actor => actor.At == point)
                 .Select(actor => $"{Tr("Actor")} {actor.Id} · {Tr(actor.Facing.ToString())}\n" +
-                    $"{Tr("Graphics")} {actor.CampaignGraphics ?? actor.Tile}\n{Tr("Event")} {actor.Event}" +
+                    $"{Tr("Graphics")} {actor.Sprite ?? actor.CampaignGraphics ?? actor.Tile}\n{Tr("Event")} {actor.Event}" +
                     (actor.VisibleWhen is { } visibility
                         ? $"\n{Tr("Visible when")} {visibility.Flag} = {visibility.Value}"
                         : "") + (actor.Movement is { } movement
