@@ -7,6 +7,14 @@ from prepare_local_maps import ROOT, read, sha, write
 
 HALL = "DewfordTown_Hall"
 DEWFORD_HOUSE = "DewfordTown_House1"
+RUSTBORO_INTERIORS = {
+    "RustboroCity_House2": ("Rustboro House", "rustboro-house2.json"),
+    "RustboroCity_House3": ("Rustboro House", "rustboro-house3.json"),
+    "RustboroCity_Flat2_1F": ("Rustboro Flats 1F", "rustboro-flats2-1f.json"),
+    "RustboroCity_Flat2_2F": ("Rustboro Flats 2F", "rustboro-flats2-2f.json"),
+    "RustboroCity_Flat2_3F": ("Rustboro Flats 3F", "rustboro-flats2-3f.json"),
+    "RustboroCity_CuttersHouse": ("Cutter's House", "rustboro-cutter.json"),
+}
 
 
 def bind_interior(project, imported, output, report, source, event_tool, manifest, name):
@@ -14,7 +22,7 @@ def bind_interior(project, imported, output, report, source, event_tool, manifes
     header = read(layout / "map.json")["Header"]
     interior = next(field for field in project["maps"] if field["id"] == header["id"])
     title, bundle_name = {HALL: ("Dewford Hall", "dewford-hall.json"),
-                          DEWFORD_HOUSE: ("Dewford House", "dewford-house.json")}[name]
+                          DEWFORD_HOUSE: ("Dewford House", "dewford-house.json"), **RUSTBORO_INTERIORS}[name]
     interior.update(name=title, campaignBase=name)
     # Preserve original movement, source event dispatch and warp indexes in the adapted map.
     interior["inheritedActors"] = [

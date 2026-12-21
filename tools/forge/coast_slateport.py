@@ -2,6 +2,7 @@
 
 import shutil
 
+from coast_beach_services import add_hidden_items
 from coast_cave import give, mark
 from prepare_local_maps import read, write
 
@@ -149,6 +150,7 @@ def add_slateport(project, source, texts, steps, travel, dialogue, ask, dock, *,
                                 visibleWhen=dict(flag=pickup, value=False)))
     beach["events"].append(dict(id=pickup, actions=[*give(28, "Potion"), mark(pickup)]))
 
+    add_hidden_items(beach, headers[BEACH])
 
     city = maps[CITY]
     for name, (identity, label) in SLATEPORT_AMBIENT.items():

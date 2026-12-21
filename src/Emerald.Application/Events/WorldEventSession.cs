@@ -261,6 +261,8 @@ public sealed partial class WorldEventSession
 
     public bool SubmitNickname(string owner, string? name) =>
         _specials?.SubmitNickname(owner, name) ?? _pokemonNaming?.Submit(owner, name) == true;
+    internal bool HasFieldProgram(string id) => _content.HasFieldProgram(id);
+
     public void ValidateProgram(string id) => _content.GetExecutable(id, _world);
     public EventCommandResult RunMapCallback(string map, string id)
         => RunMapCallback(map, id, null);

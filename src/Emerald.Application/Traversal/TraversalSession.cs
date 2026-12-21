@@ -294,6 +294,8 @@ public sealed partial class TraversalSession : IEventWarpService
             return Snapshot;
         if (_remaining == 0 && TryTrainerSight())
             return Snapshot;
+        if (_remaining == 0 && TryDeliverIncomingCall())
+            return Snapshot;
         if (_remaining == 0 && held.HasValue)
             TryCommand(held.Value, runHeld);
         if (_remaining > 0 && --_remaining == 0)

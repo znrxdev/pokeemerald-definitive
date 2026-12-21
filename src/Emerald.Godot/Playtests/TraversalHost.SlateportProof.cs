@@ -19,6 +19,34 @@ public partial class TraversalHost
         await ForgeStep(Facing.Left);
         if (inventory.Count(ItemId.Potion) != before + 1)
             throw new InvalidOperationException("The pickup changed the inventory after it was collected.");
+        var buried = new (ItemId Item, string Receipt, ushort X, ushort Y, Facing Facing)[]
+        {
+            (ItemId.Revive, "route109-hidden-revive", 17, 23, Facing.Left),
+            (ItemId.GreatBall, "route109-hidden-great-ball", 10, 10, Facing.Left),
+            (ItemId.Ether, "route109-hidden-ether", 27, 20, Facing.Right)
+        };
+        foreach (var item in buried)
+        {
+            int quantity = inventory.Count(item.Item);
+            var approach = new MapPosition(beach, item.X, item.Y);
+            await PreparePokenavPosition(approach);
+            await ForgeStep(item.Facing);
+            if (_session.WorldSnapshot.Position == approach || inventory.Count(item.Item) != quantity)
+                throw new InvalidOperationException("A buried pickup blocked the field or was collected by walking.");
+            await PreparePokenavPosition(approach);
+            Inject(item.Facing.ToString());
+            await WaitForge(() => _session.Snapshot.Facing == item.Facing, "face the hidden pickup");
+            Inject(null);
+            await WaitForge(() => _session.SaveBlockedReason is null, "settle the hidden pickup approach");
+            await AcknowledgeDewfordInteriorInteraction(item.Receipt);
+            if (inventory.Count(item.Item) != quantity + 1 ||
+                !_session.WorldSnapshot.Flags.Contains("FLAG_FORGE_legacy-route104:" + item.Receipt))
+                throw new InvalidOperationException($"The hidden {item.Item} did not commit its receipt.");
+            TrainerProofKey(Key.Z);
+            if (_session.Events?.IsActive == true || inventory.Count(item.Item) != quantity + 1)
+                throw new InvalidOperationException($"The hidden {item.Item} could be collected twice.");
+        }
+
     }
 
 

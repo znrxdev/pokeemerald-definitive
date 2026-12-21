@@ -24,7 +24,8 @@ RENDERER_HASHES = {
     "core/gba_export.h": "22c8938ee70c02143982cff71acc50eaab2a3eecd0d77d24da4c8c62f9c1d113",
 }
 SONGS = (("route104", 10), ("petalburg_woods", 9), ("dewford", 10), ("sailing", 9),
-         ("encounter_aqua", 10), ("slateport", 10))
+         ("encounter_aqua", 10), ("slateport", 10), ("register_match_call", 5))
+FANFARE_TICKS = {"register_match_call": 135}
 MIDIS = "sound/songs/midi"
 BANKS = "sound/voicegroups"
 ASSEMBLY = ("asm/macros/bit_width.inc", "asm/macros/m4a.inc", "asm/macros/music_voice.inc",
@@ -185,18 +186,23 @@ def materialize(checkout, renderer, toolchain, output):
         loop_markers = {}
         for index, (name, voices) in enumerate(SONGS):
             raw = scratch / f"{name}.pcm"
+            duration = FANFARE_TICKS.get(name)
+            arguments = [str(duration)] if duration else []
             markers = [int(value) for value in invoke(scratch / "render.exe", "songs.bin", str(index),
-                                                    str(voices), raw, capture=True).split()]
+                                                    str(voices), raw, *arguments, capture=True).split()]
             begin, end, _ = markers
+            frames = begin if duration else end
+            if duration:
+                begin = end = 0
             identifier = f"MUS_{name.upper()}"
             path = stage / f"mus_{name}.wav"
-            write_wave(path, raw.read_bytes(), end)
+            write_wave(path, raw.read_bytes(), frames)
             origin = f"{MIDIS}/mus_{name}.mid"
-            tracks.append({"Id": identifier, "Frames": end, "SampleRate": SAMPLE_RATE, "Looping": True,
+            tracks.append({"Id": identifier, "Frames": frames, "SampleRate": SAMPLE_RATE, "Looping": not duration,
                            "LoopBeginFrame": begin, "LoopEndFrame": end, "Source": f"{REVISION}:{origin}",
                            "SourceSha256": source_hashes[origin], "WavSha256": sha256(path.read_bytes())})
             loop_markers[identifier] = markers
-            print(f"{identifier} loop [{begin}, {end}) at {SAMPLE_RATE} Hz")
+            print(f"{identifier} {frames} PCM frames at {SAMPLE_RATE} Hz")
         write_json(stage / "catalog.json", {"SchemaVersion": 1, "Tracks": tracks})
         write_json(stage / "provenance.json", {
             "SourceRevision": REVISION,

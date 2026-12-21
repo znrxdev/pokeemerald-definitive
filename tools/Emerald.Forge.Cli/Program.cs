@@ -307,7 +307,8 @@ internal static class ForgeCli
             prefabs = source.PrefabInstances.Where(p => ForgeWorkspace.Footprint(ForgeWorkspace.Prefab(project, p.Prefab), p.At).Contains(point)),
             brushes = source.Authoring?.Terrain.Where(t => t.Cells.Contains(point)).Select(t => t.Brush).ToArray() ?? [],
             actors = map.Actors.Where(a => a.At == point), warps = map.Warps.Where(w => w.At == point),
-            stepTriggers = (map.StepTriggers ?? []).Where(trigger => trigger.At == point) };
+            stepTriggers = (map.StepTriggers ?? []).Where(trigger => trigger.At == point),
+            interactPoints = (map.InteractPoints ?? []).Where(entry => entry.At == point) };
     }
 
     private static object InspectPrefab(Arguments fields, ForgeProjectFile source, string id)

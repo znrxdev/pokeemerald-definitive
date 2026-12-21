@@ -43,6 +43,27 @@ Los campos de este incremento son opcionales en `schemaVersion: 1`. Los proyecto
 ]
 ```
 
+
+### Interacción en una casilla sin actor
+
+`interactPoints` enlaza una casilla transitable con un evento nativo del mismo mapa. Se activa al pulsar el botón de interacción mirando hacia la casilla desde una altura compatible. El punto carece de gráficos y ocupación. La acción de caminar sobre la casilla conserva las reglas del terreno. `hideWhenFlag` es opcional y usa el identificador de una bandera del mismo paquete.
+
+```json
+{
+  "interactPoints": [
+    {
+      "id": "buried-supply",
+      "at": { "x": 4, "y": 3 },
+      "event": "collect-supply",
+      "hideWhenFlag": "supply-collected"
+    }
+  ]
+}
+```
+
+El inspector de casillas de Studio y `map cell MAP X Y` muestran el enlace. Edita el evento en **Events** y las coordenadas en el proyecto o con `map apply`. Define `hideWhenFlag` mediante **Set flag** después de una entrega exitosa. Usa la rama de mochila llena y **End** para conservar el punto si falla la entrega. Las reglas de guardado de las banderas nativas preservan el recibo.
+
+
 ## Movimiento ambiental de actores
 
 `actors[*].movement` define el comportamiento de campo del actor. Un actor sin este campo o con `stationary` mantiene su posición y parte de `facing`. Los patrones de giro mantienen la misma casilla. Los de caminata toman `at` como origen.

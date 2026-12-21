@@ -2,6 +2,7 @@
 import json
 import subprocess
 
+from pokenav_contacts import bind_contacts
 from prepare_local_maps import read, sha, write
 
 MAP = "RustboroCity"
@@ -9,7 +10,7 @@ TUTORIAL = "RustboroCity_EventScript_ScientistAddMatchCall"
 TRANSITION = "RustboroCity_OnTransition"
 
 
-def bind_pokenav(source, imported, output, report, event_tool, manifest):
+def bind_pokenav(source, imported, output, report, event_tool, manifest, project):
     base = manifest.parent.parent / "Events"
     events = output / "Events"
     history_path = events / "campaign.json"
@@ -47,4 +48,5 @@ def bind_pokenav(source, imported, output, report, event_tool, manifest):
     lifecycle.write_bytes((json.dumps(callbacks, indent=2, ensure_ascii=False) + "\n").encode())
     history["bundles"].append(dict(file=bundle.name, sha256=sha(bundle)))
     history["scripts"].append(dict(file=lifecycle.name, sha256=sha(lifecycle)))
+    bind_contacts(source, events, history, event_tool, project)
     write(history_path, history)

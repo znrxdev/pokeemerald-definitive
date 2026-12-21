@@ -40,7 +40,7 @@ static bool render(Mp2kPlayer *player, FILE *out, int tracks)
 
 int main(int argc, char **argv)
 {
-    if (argc != 5) return 1;
+    if (argc != 5 && argc != 6) return 1;
     int song = atoi(argv[2]);
     int tracks = atoi(argv[3]);
     if (song < 0 || tracks < 1 || tracks > MP2K_MAX_TRACKS) return 1;
@@ -59,10 +59,28 @@ int main(int argc, char **argv)
 
     Mp2kConfig config = { source, (uint32_t)size, read_offset(source + song * 4), SAMPLE_RATE, 0, 0 };
     Mp2kPlayer *player = mp2k_new(&config);
-    if (!player || mp2k_n_tracks(player) != tracks) return 3;
+    if (!player || mp2k_n_tracks(player) != tracks) {
+        fprintf(stderr, "Unexpected sequence track count: %d (expected %d).\n", player ? mp2k_n_tracks(player) : 0, tracks);
+        return 3;
+    }
     FILE *out = fopen(argv[4], "wb");
     if (!out) return 2;
-    bool rendered = render(player, out, tracks);
+    bool rendered;
+    if (argc == 6) {
+        int ticks = atoi(argv[5]);
+        if (ticks < 1 || ticks > 60 * MAX_RENDER_SECONDS) return 1;
+        int frames = (int)((long)SAMPLE_RATE * ticks / 60);
+        int16_t stereo[2];
+        rendered = true;
+        for (int frame = 0; frame < frames && rendered; ++frame) {
+            /* The renderer writes silence beyond FINE and returns false when it ends. */
+            mp2k_render(player, stereo, 2);
+            rendered = song_loops(player) == 0 && fwrite(stereo, sizeof stereo, 1, out) == 1;
+        }
+        printf("%d 0 0\n", frames);
+    } else {
+        rendered = render(player, out, tracks);
+    }
     int close_error = fclose(out);
     mp2k_delete(player);
     free(source);

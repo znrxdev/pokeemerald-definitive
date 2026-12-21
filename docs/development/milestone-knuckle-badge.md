@@ -12,7 +12,7 @@ La campaña principal termina en la Medalla Puño y permite volver a Cueva Grani
 | Equipos de entrenadores adaptados | El gimnasio de Azuliza utiliza la variante documentada para los ataques sin perfiles o efectos completos, incluidos Patada Baja y Puño Certero. | Restaurar la selección exacta cuando sus requisitos de combate estén soportados. Comparar equipos, recompensas y estados de derrota y victoria. |
 | Bicicletas sobre los suelos agrietados | B1F y B2F admiten la regla actual de carrera a pie y caída. El sistema de bicicletas todavía no está implementado. | Incorporar bicicletas y probar la velocidad, las detenciones y el cambio de planta con la regla específica de cada terreno. |
 
-### Pendientes independientes y fronteras de campaña
+### Pendientes al inicio del incremento de cierre
 
 - La primera vivienda de Azuliza se integra con los dos portales y sus tres habitantes. La segunda vivienda requiere el efecto equipado de Silk Scarf. La Casa de la Playa requiere derrotar a sus tres entrenadores y entregar seis Soda Pop antes de abrir la venta. La curación de Soda Pop en bolsa y en combate comparte el servicio de Emerald.Battle, que todavía excluye ese consumible.
 - El piso superior del Centro Pokémon de Azuliza depende de los servicios de Cable Club y del Regalo Misterioso, incluidas las referencias de sus callbacks y su contenido de enlace. En Férrica, la Escuela Pokémon, Flats2 y las viviendas originales con entradas ocupadas por extensiones necesitan entradas adicionales compatibles con la topología aprobada. Se conserva el acceso a los interiores de las extensiones. Los tres premios ocultos ejecutables de Ruta 109 requieren una interacción invisible y transitable. Los demás dependen también de las definiciones ejecutables de Escama Corazón, Más PP y Arena Fina.
@@ -21,7 +21,7 @@ La campaña principal termina en la Medalla Puño y permite volver a Cueva Grani
 
 
 
-### Integración local de la entrega
+### Integración local de la entrega anterior
 
 Añadir `--dewford-house --slateport --pokenav-source <raíz autorizada>` a la receta privada de costa con Devon y Cueva Granito. La raíz explícita de PokéNav debe contener los scripts y dependencias del tutorial de Férrica, incluida la definición compartida de gráficos del rival. La receta verifica la huella del mapa y el callback de estado 6, compila ambos programas con el importador histórico y monta sus documentos junto al paquete de Forge. La casa usa el materializador de actores con `--dewford-house`. El catálogo de música incluye `MUS_SLATEPORT`.
 
@@ -34,6 +34,37 @@ La candidata de Windows completó la audiencia en Devon, la selección guiada de
 
 El recorrido principal está verificado. El cierre definitivo dentro del alcance actual permanece abierto por las dependencias independientes de los servicios e interacciones enumerados arriba. La campaña de Portual del tercer hito queda intacta.
 
+
+## Cierre de servicios y dependencias del segundo hito
+
+### Completados y verificados
+
+- Match Call usa un contador de pasos exteriores completados y un umbral persistente de 250 después de la Medalla Puño. Un valor en el umbral es una llamada pendiente. Se entrega por el ejecutor de eventos cuando el campo recupera el control tras menús, combates, cambios de mapa y animaciones. La bandera de registro se confirma después del diálogo y la fanfarria. El mismo evento no vuelve a tomar la entrada en el mismo paso si falla. Se verificaron 249 pasos, recarga, entrega y nueva recarga sin duplicados. El recorrido gráfico usa un guardado privado preparado al paso 248 y controles habituales desde entonces.
+- Se registran la madre y el profesor Abedul mediante sus conversaciones de campaña. La primera inscripción y su presencia en Match Call se comprobaron en la exportación de Windows. Se añadieron ramas de registro para Calvin, Haley, Winston, Cindy y James que exigen la derrota legítima del entrenador. Sus correspondientes recorridos gráficos individuales siguen pendientes. El registro del rival conserva su evento de campaña.
+- Las cápsulas invisibles de Ruta 109 entregan Revivir, Super Ball y Éter. Forge usa puntos de interacción que no ocupan terreno. Se comprobó el movimiento sobre la casilla, la recogida única y la ausencia de premio duplicado. La prueba de Application cubre mochila llena, reintento y recarga.
+- Segunda vivienda de Azuliza y planta superior del Centro Pokémon montadas con geometría, actores y diálogos offline. Los tres mostradores comunican las limitaciones de conexión. Se comprobó el cruce de las escaleras, la conversación y el regreso al exterior.
+- Férrica incorpora Casa del Cortador, viviendas 2 y 3 y las tres plantas de Flat2. El recorrido gráfico entró a los originales, comprobó el acceso alternativo a Canal House, recibió una Honor Ball una sola vez y cruzó las escaleras de las tres plantas. La Casa del Cortador conserva la bandera compartida de obtención de Corte. Se conservaron las extensiones.
+- Los paquetes privados se generan con las opciones adicionales `--dewford-interiors-source` y `--rustboro-interiors-source`, ambas con raíz aportada por el propietario, además de `--pokenav-source`. El materializador de actores debe incluir los interiores secundarios y el de música la fanfarria MUS_REGISTER_MATCH_CALL. Los catálogos, atlas y diálogos generados quedan fuera de Git.
+
+### Diferidos por dependencia explícita
+
+| Contenido | Dependencia y condición de retorno |
+| --- | --- |
+| Pañuelo Seda en la segunda vivienda de Azuliza | El objeto equipado requiere su efecto en Emerald.Battle. El NPC informa de que la entrega no está disponible. Habilitar el objeto y verificar entrega única y multiplicador en combate. |
+| Casa de la Playa | El equipo de Simón necesita Azurill y la recompensa de seis Refrescos necesita el servicio de curación compartido por bolsa y Battle, que no reconoce Refresco. Habilitar estos requisitos y comprobar los tres combates, la entrega única y la compra posterior. |
+| Otros objetos ocultos de Ruta 109 | Escama Corazón, Más PP y Arena Fina necesitan representación ejecutable y efectos correspondientes. Mantener sus referencias sin simular recompensas. |
+| Escuela de Férrica | Garra Rápida depende del efecto equipado de Battle y la pizarra precisa un menú de cuadrícula. El evento de Scott también requiere su operación histórica de incremento y coordinación. |
+| Casa 1 de Férrica | El intercambio interno necesita el sistema de intercambio NPC con identidad, validación de especie y propiedad. |
+| Centro Pokémon 2F | Sala Unión, intercambios, combates de enlace y Regalo Misterioso requieren servicios de conectividad. El acceso offline y los mostradores informativos están disponibles. |
+| PokéNav | Condiciones de concurso, Pokécubos y revanchas completas se difieren hasta los sistemas correspondientes. |
+
+### Dependencias de contenido y verificación que siguen abiertas
+
+Los contactos de Jerry y Karen dependen de sus escenas de combate de Ruta 116. El corpus combinado omitió las etiquetas Route116_Text_JerryPostBattle y Route116_Text_KarenPostBattle de data/text/trainers.inc. El directorio histórico autorizado contiene esas etiquetas. La repetición estricta con esa raíz identifica trainerbattle_rematch, register_matchcall y setvar como operaciones incompatibles en ambos programas. Resta adaptar el registro y el retorno de combate sin usar el sistema de revancha. Los contactos de entrenadores añadidos en Ruta 102, Ruta 104 y Bosque Petalia deben comprobarse individualmente en el recorrido real antes de declarar completa la cobertura. Esta entrega completa la llamada prioritaria y los interiores comprobados. No se concede por anticipado ningún estado de entrenador.
+
+
+
+La instalación habitual de Windows pasó las tres fases de Petra, con la fanfarria reproducida mediante audio Dummy. Studio instalado editó y volvió a abrir una copia de Ruta 109, y la CLI instalada recompiló el proyecto. Se verificó por separado la huella SHA-256 de Emerald.Battle en cada producto y la conservación del proyecto personal. Las pruebas de aplicación y del importador pasaron. La escucha manual del audio permanece pendiente.
 
 ## Reimportación privada y recorrido de prueba
 

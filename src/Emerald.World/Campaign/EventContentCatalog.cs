@@ -85,6 +85,9 @@ public sealed class EventContentCatalog
     }
 
     public bool IsAuthoredDialogue(string id) => HasAuthoredPrograms && id.StartsWith("forge:", StringComparison.Ordinal);
+    public bool HasFieldProgram(string id) => _authored.ContainsKey(id) ||
+        _events.TryGetValue(id, out var entry) && entry is { Program: not null, BlockReason: null };
+
     public bool IsAuthoredProgram(string? id) => id is not null && _authored.ContainsKey(id);
     public WorldAuthoredTrainer? AuthoredTrainer(string key) => _trainers.GetValueOrDefault(key);
 

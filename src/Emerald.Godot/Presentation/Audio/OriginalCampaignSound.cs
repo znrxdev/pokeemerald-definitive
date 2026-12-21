@@ -101,6 +101,8 @@ public partial class OriginalCampaignSound : Node
         AddCue("MUS_OBTAIN_BERRY", _fanfare, "BerryOriginal002");
         AddCue("MUS_OBTAIN_ITEM", _fanfare, "AudioMusicOriginal005");
         AddCue("MUS_LEVEL_UP", _fanfare, "AudioMusicOriginal005");
+        if (_installedTracks.TryGetValue("MUS_REGISTER_MATCH_CALL", out var registration) && !registration.Track.Looping)
+            _cues.Add(registration.Track.Id, (PrepareMusic(registration.Track.Id, registration.Track), _fanfare));
         foreach (string cue in new[] { "SE_BALL_THROW", "SE_FALL", "SE_BALL_OPEN", "SE_BALL_BOUNCE_2",
             "SE_BALL_BOUNCE_3", "SE_BALL_BOUNCE_4", "SE_RG_BALL_CLICK" })
             AddCue(cue, _se1, "CaptureOriginal006");

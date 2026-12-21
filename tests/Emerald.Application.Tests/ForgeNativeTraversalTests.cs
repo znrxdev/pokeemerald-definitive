@@ -169,6 +169,49 @@ public sealed class ForgeNativeTraversalTests
         Assert.Empty(NativeContentValidation.Validate(project with { Maps = [multiple] }, ReadFixtureArt));
     }
 
+    [Fact]
+    public void InteractPointIsWalkableAndConsumesItsPickupOnlyAfterInventoryAcceptsIt()
+    {
+        var project = TriggerProject();
+        var map = project.Maps[0] with
+        {
+            StepTriggers = null,
+            InteractPoints = [new("buried-item", new(2, 2), "pickup", "collected")],
+            Events = [new("pickup", [
+                new GiveItemAction((ushort)ItemId.Revive, 1, [new EndEventAction()]),
+                new SetFlagAction("collected")
+            ])]
+        };
+        project = project with { Maps = [map] };
+        Assert.Empty(NativeContentValidation.Validate(project, ReadFixtureArt));
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
+        var game = new TraversalSession(content.Maps, map.Id, 1, 2, Facing.Right, eventContent: content.Events);
+        string receipt = NativeWorldAdapter.FlagKey("collected");
+        Assert.Equal("Revive", CampaignItemServices.Describe(ItemId.Revive).Name);
+        Assert.Equal("Ether", CampaignItemServices.Describe(ItemId.Ether).Name);
+        Assert.Empty(game.Actors);
+        Step(game, Facing.Right);
+        Assert.Equal(new MapPosition(map.Id, 2, 2), game.WorldSnapshot.Position);
+        Assert.Equal(0, game.GameState.Inventory.Count(ItemId.Revive));
+
+        Step(game, Facing.Left);
+        game.TryCommand(Facing.Right);
+        while (game.Snapshot.Phase == "Turning") game.Tick(null);
+        Assert.True(game.GameState.Inventory.TryAdd(ItemId.Revive, ushort.MaxValue));
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        game.Tick(null);
+        Assert.DoesNotContain(receipt, game.WorldSnapshot.Flags);
+        Assert.True(game.GameState.Inventory.TryRemove(ItemId.Revive, ushort.MaxValue));
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        game.Tick(null);
+
+        var loaded = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
+        Assert.Contains(receipt, loaded.WorldSnapshot.Flags);
+        Assert.False(EventProductCommands.Activate(loaded).Accepted);
+        Assert.Equal(1, loaded.GameState.Inventory.Count(ItemId.Revive));
+    }
+
+
     private static NativeProject TriggerProject()
     {
         string?[] tiles = Enumerable.Repeat<string?>("ground", 25).ToArray();

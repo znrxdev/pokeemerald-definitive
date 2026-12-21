@@ -150,6 +150,7 @@ public static partial class NativeWorldAdapter
             AdaptedByPackage = authored.AuthoredPackageId,
             Shop = map.Shop,
             FloorDrops = authored.FloorDrops,
+            InteractPoints = [.. source.InteractPoints, .. authored.InteractPoints],
             AuthoredMusic = map.CampaignMusic,
             Cells = cells is null ? source.Cells : Array.AsReadOnly(cells),
             Objects = objects,

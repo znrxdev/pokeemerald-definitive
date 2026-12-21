@@ -21,13 +21,15 @@ public sealed partial class CampaignItemServices(ApplicationGameState state)
     // Exact effective source projection: items.h Potion498/Antidote819/
     // ParalyzeHeal837/Awakening908, item.h I_PRICE=GEN_LATEST, general.h
     // GEN_LATEST=GEN_9. The old literal-price metadata importer excludes these
-    // four rows; do not silently substitute classic GEN3 prices.
+    // conditional rows, including Revive605 and Ether951.
     private static readonly CampaignItemDefinition[] EarlyMedicine =
     [
         new(ItemId.Potion, "Potion", 200, "POCKET_ITEMS", "Restores the HP of\na Pokémon by\n20 points.", true, "src/data/items.h:498; I_PRICE=GEN9"),
         new((ItemId)43, "Antidote", 200, "POCKET_ITEMS", "Heals a poisoned\nPokémon.", true, "src/data/items.h:819; I_PRICE=GEN9"),
         new(ItemId.ParalyzeHeal, "Paralyze Heal", 200, "POCKET_ITEMS", "Heals a paralyzed\nPokémon.", true, "src/data/items.h:837; I_PRICE=GEN9"),
-        new((ItemId)47, "Awakening", 200, "POCKET_ITEMS", "Awakens a sleeping\nPokémon.", true, "src/data/items.h:908; I_PRICE=GEN9")
+        new((ItemId)47, "Awakening", 200, "POCKET_ITEMS", "Awakens a sleeping\nPokémon.", true, "src/data/items.h:908; I_PRICE=GEN9"),
+        new(ItemId.Revive, "Revive", 2000, "POCKET_ITEMS", "Revives a fainted\nPokémon with half\nits HP.", true, "src/data/items.h:605; I_PRICE=GEN9"),
+        new(ItemId.Ether, "Ether", 1200, "POCKET_ITEMS", "Restores the PP\nof a selected move\nby 10.", true, "src/data/items.h:951; I_PRICE=GEN9")
     ];
 
     // Effective Expansion configuration is GEN9. The source clerk retains its

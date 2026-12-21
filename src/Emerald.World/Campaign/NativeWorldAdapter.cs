@@ -49,12 +49,12 @@ public static partial class NativeWorldAdapter
         foreach (var map in project.Maps)
         {
             foreach (var entry in map.Events.Where(entry => entry.CampaignScript is null))
-                AddProgram(map, entry.Story is null ? EventKey(map.Id, entry.Id) : entry.Id,
+                AddProgram(map, entry.Story is null || map.CampaignBase is null ? EventKey(map.Id, entry.Id) : entry.Id,
                     entry.Id, entry.Actions, story: entry.Story);
             foreach (var actor in map.Actors.Where(actor => actor.TrainerSight is not null))
             {
                 var revisit = map.Events.Single(entry => entry.Id == actor.Event);
-                AddProgram(map, TrainerSightEventKey(map.Id, actor.Id), $"actors/{actor.Id}", revisit.Actions, actor);
+                AddProgram(map, TrainerSightEventKey(map.Id, actor.Id), $"actors/{actor.Id}", revisit.Actions, actor, revisit.Story);
             }
         }
         if (revisions.Count > 0)
@@ -191,6 +191,10 @@ public static partial class NativeWorldAdapter
         {
             Lighting = map.Lighting,
             FloorDrops = map.FloorDrops ?? [],
+            InteractPoints = (map.InteractPoints ?? []).Select(point =>
+                new WorldInteractPoint(point.At.X, point.At.Y, map.ElevationAt(map.Index(point.At)),
+                    EventKey(map.Id, point.Event), point.HideWhenFlag is { } flag ? MapFlag(map, progressPrefix, flag) : null))
+                .ToArray(),
             LightingTrainerFlags = map.Lighting is { PixelsPerVictory: > 0 }
                 ? map.Actors.Where(actor => actor.TrainerSight != null)
                     .Select(actor => TrainerDefeatFlag(project.Id, actor.TrainerSight!.Trainer)).Distinct().ToArray()

@@ -381,6 +381,8 @@ public sealed partial class StudioMain : Control
                         ? $"\n{Tr("Movement")} {MovementName(movement.Kind)}" : "")));
             details.AddRange((map.FloorDrops ?? []).Where(drop => drop.At == point).Select(drop =>
                 $"Floor drop → {drop.Map} ({drop.Arrival.X}, {drop.Arrival.Y})"));
+            details.AddRange((map.InteractPoints ?? []).Where(entry => entry.At == point).Select(entry =>
+                Tr("Interact point {0} → {1}").FormatWith(entry.Id, entry.Event)));
             details.AddRange((map.StepTriggers ?? []).Where(trigger => trigger.At == point).Select(trigger =>
                 Tr("Step trigger {0} → {1}\n{2} = {3}").FormatWith(trigger.Id, trigger.Event, trigger.Variable, trigger.Value)));
         }

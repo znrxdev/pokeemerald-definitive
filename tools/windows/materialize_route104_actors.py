@@ -32,6 +32,16 @@ DEWFORD_HOUSE_ACTORS = (
 )
 
 
+DEWFORD_CENTER_ACTOR = ("TEALA", "people/teala.png", 1, 32, None, 16)
+RUSTBORO_INTERIOR_ACTORS = (
+    ("OLD_MAN", "people/old_man.png", 4, 32, (0, 1, 2, 0, 0, 1, 1, 2, 2), 16),
+    ("OLD_WOMAN", "people/old_woman.png", 3, 32, None, 16),
+    ("WOMAN_1", "people/woman_1.png", 1, 32, None, 16),
+    ("PIKACHU", "pokemon_old/pikachu.png", 2, 16, (0, 1, 2, 0, 0, 1, 1, 2, 2), 16),
+    ("SKITTY", "pokemon_old/skitty.png", 1, 16, (0, 1, 2, 0, 0, 1, 1, 2, 2), 16),
+)
+
+
 def read_source(path):
     return subprocess.check_output(["git", "show", f"{REVISION}:{path}"], cwd=ROOT)
 
@@ -82,7 +92,7 @@ def island_rows(source):
         yield name, image.split("pics/")[1], palette, height, order or None, width
 
 
-def materialize(output, *, packages=(), base=None, dewford_house=False):
+def materialize(output, *, packages=(), base=None, dewford_house=False, dewford_center=False, rustboro_interiors=False):
     catalog_path = ROOT / "src/Emerald.Godot/ActorsRustboro005/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     # The Devon employee uses the source sAnimTable_Standard, as do the new
@@ -101,7 +111,11 @@ def materialize(output, *, packages=(), base=None, dewford_house=False):
         sources.update({k: sha256(v) for k, v in source.items() if k.startswith("src/")})
     if dewford_house:
         rows.extend(DEWFORD_HOUSE_ACTORS)
-    historical_actors = {row[0] for row in DEWFORD_HOUSE_ACTORS}
+    if dewford_center:
+        rows.append(DEWFORD_CENTER_ACTOR)
+    if rustboro_interiors:
+        rows.extend(RUSTBORO_INTERIOR_ACTORS)
+    historical_actors = {row[0] for row in (*DEWFORD_HOUSE_ACTORS, DEWFORD_CENTER_ACTOR, *RUSTBORO_INTERIOR_ACTORS)}
     if base:
         original = json.loads((base / "catalog.json").read_text())
         if original["Revision"] != REVISION:
@@ -190,11 +204,14 @@ def main():
     parser.add_argument("--supplement", action="append", type=Path)
     parser.add_argument("--base", type=Path)
     parser.add_argument("--dewford-house", action="store_true", help="Include the two reviewed actors from local history")
+    parser.add_argument("--dewford-center", action="store_true", help="Include the offline Center attendants")
+    parser.add_argument("--rustboro-interiors", action="store_true", help="Include actors for the verified Rustboro interiors")
     parser.add_argument("--battle-sprites", type=Path, help="Private staged battle-sprites directory")
     args = parser.parse_args()
-    if (args.supplement and not args.base) or (args.base and not (args.supplement or args.dewford_house)):
-        parser.error("Use --base with --supplement or --dewford-house")
-    materialize(args.output.resolve(), packages=args.supplement, base=args.base, dewford_house=args.dewford_house)
+    if (args.supplement and not args.base) or (args.base and not (args.supplement or args.dewford_house or args.dewford_center or args.rustboro_interiors)):
+        parser.error("Use --base with a supplementary actor selection")
+    materialize(args.output.resolve(), packages=args.supplement, base=args.base, dewford_house=args.dewford_house, dewford_center=args.dewford_center,
+                rustboro_interiors=args.rustboro_interiors)
     if args.battle_sprites:
         install_opponent_frames(args.battle_sprites)
 

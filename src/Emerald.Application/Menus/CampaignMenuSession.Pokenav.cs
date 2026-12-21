@@ -53,6 +53,7 @@ public sealed partial class CampaignMenuSession
             contacts.Add(new("ROXANNE", "Rustboro City", "Have you visited the Trainers' School? You'll find field advice there."));
         if (Flag("FLAG_ENABLE_BRAWLY_MATCH_CALL") || CoastFlag("registered-brawly-pokenav"))
             contacts.Add(new("BRAWLY", "Dewford Town", "Stay on your feet and keep training. It takes practice to find your rhythm."));
+        AddTrainerContacts(contacts);
         return contacts.ToArray();
     }
 

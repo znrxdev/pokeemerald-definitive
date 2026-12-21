@@ -7,12 +7,14 @@ import re
 import shutil
 import subprocess
 
+from coast_incoming_calls import bind_roxanne_call
 from coast_pokenav import bind_pokenav
 from coast_cave import CAVES, STEVEN_TEXTS, add_cave, verified_rocks
 from coast_fishing import add_fishing
 from coast_gym import GYM, GYM_TEXTS, add_gym
 from coast_center import CENTER, add_center
-from coast_hall import DEWFORD_HOUSE, HALL, bind_interior
+from coast_dewford_offline import OFFLINE_INTERIORS, add_offline_interiors
+from coast_hall import DEWFORD_HOUSE, HALL, RUSTBORO_INTERIORS, bind_interior
 from coast_slateport import SLATEPORT_MAPS, SLATEPORT_TEXTS, add_slateport, slateport_catalogue
 from prepare_local_maps import ROOT, build_tools, check_paths, read, sha, write
 
@@ -243,7 +245,9 @@ def overlay(package, manifest, output):
     write(installed.parent / "campaign-packages.json", campaign)
 
 
-def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False, boat=False, fishing_zip=None, fragile_floor=False, rock_zip=None, hall_source=None, dewford_house=False, slateport=False, pokenav_source=None):
+def build(source, imported, output, tools, manifest, *, silent_town=False, cave=False, gym=False, level_moves=False, boat=False, fishing_zip=None, fragile_floor=False, rock_zip=None, hall_source=None, dewford_house=False, slateport=False, pokenav_source=None, offline_source=None, rustboro_interiors_source=None):
+    if offline_source and not (dewford_house and hall_source and gym):
+        raise ValueError("--dewford-interiors-source requires --dewford-house, --hall-source and --gym")
     if dewford_house and not (hall_source and gym):
         raise ValueError("--dewford-house requires --hall-source and --gym to preserve Dewford's original warp indexes")
     if pokenav_source and not cave:
@@ -256,8 +260,10 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
     check_paths(imported, output)
     report = read(imported / "report.json")
     interiors = [name for name, include in ((HALL, hall_source), (DEWFORD_HOUSE, dewford_house)) if include]
+    if rustboro_interiors_source:
+        interiors.extend(RUSTBORO_INTERIORS)
     maps = (*COAST, *(CAVES if cave else ()), *((GYM,) if gym else ()), *interiors,
-            *(SLATEPORT_MAPS if slateport else ()))
+            *(SLATEPORT_MAPS if slateport else ()), *(OFFLINE_INTERIORS if offline_source else ()))
     labels = TEXTS + (STEVEN_TEXTS if cave else []) + (GYM_TEXTS if gym else []) + (SLATEPORT_TEXTS if slateport else [])
     for name in (*maps, "Route104", "Route104_MrBrineysHouse"):
         for kind in ("scripts.inc", "map.json"):
@@ -300,6 +306,8 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
         write(output / "fishing-input.json", add_fishing(project, fishing_zip))
     if slateport:
         add_slateport(project, source, texts, steps, travel, dialogue, ask, dock, boat=boat, music=not silent_town)
+    if offline_source:
+        add_offline_interiors(project, source, offline_source, output, tools["events"], dialogue)
     if silent_town:
         town = next(field for field in project["maps"] if field["id"] == TOWN)
         missing = town.pop("campaignMusic")
@@ -314,9 +322,11 @@ def build(source, imported, output, tools, manifest, *, silent_town=False, cave=
     if cave:
         bind_devon_letter(manifest, output, project["id"])
     if pokenav_source:
-        bind_pokenav(pokenav_source, imported, output, report, tools["events"], manifest)
+        bind_pokenav(pokenav_source, imported, output, report, tools["events"], manifest, project)
+        bind_roxanne_call(pokenav_source, output, report, tools["events"])
     for name in interiors:
-        interior_source = hall_source if name == HALL else source
+        interior_source = hall_source if name == HALL else (
+            rustboro_interiors_source if name in RUSTBORO_INTERIORS else source)
         bind_interior(project, imported, output, report, interior_source, tools["events"], manifest, name)
     write(path, project)
     if rock_zip:
@@ -347,8 +357,11 @@ if __name__ == "__main__":
     parser.add_argument("--dewford-house", action="store_true", help="Include the reviewed Dewford family home")
     parser.add_argument("--slateport", action="store_true", help="Allow the letter-gated return trip between Dewford and Route 109")
     parser.add_argument("--pokenav-source", type=Path, help="Owner-supplied source root for the Rustboro Match Call tutorial")
+    parser.add_argument("--dewford-interiors-source", type=Path, help="Owner-supplied offline Dewford dialogue source")
+    parser.add_argument("--rustboro-interiors-source", type=Path, help="Owner-supplied Rustboro interior event source")
     args = parser.parse_args()
     build(args.source.resolve(), args.imported.resolve(), args.output.resolve(), build_tools(), args.manifest.resolve(),
           silent_town=args.silent_town, cave=args.cave, gym=args.gym, level_moves=args.level_moves, boat=args.boat, fishing_zip=args.fishing_zip,
           fragile_floor=args.fragile_floor, rock_zip=args.rock_zip, hall_source=args.hall_source,
-          dewford_house=args.dewford_house, slateport=args.slateport, pokenav_source=args.pokenav_source)
+          dewford_house=args.dewford_house, slateport=args.slateport, pokenav_source=args.pokenav_source, offline_source=args.dewford_interiors_source,
+          rustboro_interiors_source=args.rustboro_interiors_source)

@@ -226,6 +226,18 @@ public static partial class NativeContentValidation
         if (map.Terrain.Count(t => t == NativeTerrain.Portal) != portalCells.Count)
             error("orphan-portal", at, "Each portal terrain cell needs a warp.");
         ValidateStepTriggers(map, events, actors.Values.Select(actor => actor.At).ToHashSet(), at, error);
+        var interactCells = new HashSet<NativePoint>();
+        foreach (var point in Index(map.InteractPoints ?? [], point => point.Id, $"{at}/interactPoints", error).Values)
+        {
+            string location = $"{at}/interactPoints/{point.Id}";
+            if (!IsWalkable(map, point.At) || !interactCells.Add(point.At) || occupied.Contains(point.At))
+                error("unsafe-interact-point", location, "Choose a unique, walkable cell without an actor.");
+            if (point.Event is null || !events.TryGetValue(point.Event, out var program) ||
+                program.CampaignScript is not null || program.Story is not null)
+                error("unknown-interact-event", location, "Choose a native event on this map.");
+            if (point.HideWhenFlag is { } flag && !IsId(flag))
+                error("interact-point-flag", location, "Provide a valid world flag.");
+        }
         var directions = new HashSet<NativeFacing>();
         foreach (var connection in map.Connections)
         {
@@ -312,7 +324,9 @@ public static partial class NativeContentValidation
                  entry.Story.Variables?.Contains(activation.Variable) != true || !activations.Add(activation)))
                 error("story-activation", $"{at}/events/{entry.Id}/story/activation",
                     "Choose a unique phase, campaign variable and value without a coordinate binding.");
-            if (entry.Story is { } story && (map.CampaignBase is null ||
+            // A native actor may share declared campaign flags without adopting historical callbacks.
+            if (entry.Story is { } story && (map.CampaignBase is null &&
+                (story.Step is not null || story.Activation is not null || story.Variables?.Length > 0) ||
                 (story.Activation is null && story.Step is null && !actors.Values.Any(actor => actor.Event == entry.Id)) ||
                 (story.Step is { } step && (step.Tiles().Any(tile => !map.Contains(tile)) ||
                     step.Tiles().Distinct().Count() != step.Tiles().Count() || story.Variables?.Contains(step.Variable) != true)) ||

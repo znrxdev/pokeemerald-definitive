@@ -83,6 +83,12 @@ public sealed partial class WorldEventSession
             return Result(false, "NoFieldMoveTarget");
 
         var map = _world.Maps.Find(_world.CurrentMap)!;
+        var interactPoint = map.InteractPoints.FirstOrDefault(point => point.X == x && point.Y == y &&
+            TerrainRules.ElevationsMeet(_world.Elevation, point.Elevation) &&
+            (point.HideWhenFlag is null || !_world.HasFlag(point.HideWhenFlag)));
+        if (interactPoint is not null)
+            return Begin(interactPoint.Script, null, "Field");
+
         if (map.AuthoredPackageId is not null)
         {
             if (_content.SceneServicesEnabled && _surfCheck?.Invoke().Allowed == true)

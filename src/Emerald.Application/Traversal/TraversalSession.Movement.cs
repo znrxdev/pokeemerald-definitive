@@ -146,6 +146,7 @@ public sealed partial class TraversalSession
             if (_followerPersonality.HasValue)
                 FinishFollowerStep();
             RecordTelevisionStep();
+            RecordIncomingCallStep();
             _signals.Add(new(_tick, _step, "PositionEntered", _to.Map, _to.X, _to.Y, "Completed logical step"));
             if (_movementPhase == MovementPhase.Transition)
                 _signals.Add(new(_tick, _step, "MapTransitioned", _to.Map, _to.X, _to.Y,

@@ -15,7 +15,7 @@ public partial class TraversalHost
                 _overworldOwner?.DeveloperAccessEnabled != false || _developerScenario is not null || _forgeLaunch is not null)
                 throw new InvalidOperationException("The package did not load through the locked normal Continue path.");
 
-            if (phase.StartsWith("rustboro-", StringComparison.Ordinal))
+            if (phase is "rustboro-services" or "rustboro-services-reload")
             {
                 await ProveRustboro(phase);
                 return;
@@ -60,9 +60,19 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
-            if (phase is "pokenav" or "pokenav-reload")
+            if (phase.StartsWith("roxanne-", StringComparison.Ordinal))
             {
-                await ProvePokenav(reload: phase == "pokenav-reload");
+                await ProveRoxanneCall(phase);
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
+
+            if (phase is "pokenav" or "pokenav-reload" or "pokenav-contacts")
+            {
+                if (phase == "pokenav-contacts") await ProveAdditionalContacts();
+                else await ProvePokenav(reload: phase == "pokenav-reload");
                 GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
                 _sourceSounds?.PrepareProcessShutdown();
                 GetTree().Quit();
@@ -77,10 +87,12 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
-            if (phase is "dewford-hall" or "dewford-house")
+            if (phase is "dewford-hall" or "dewford-house" or "dewford-offline-interiors" or "rustboro-original-interiors")
             {
                 if (phase == "dewford-hall") await ProveDewfordHall();
-                else await ProveDewfordHouse();
+                else if (phase == "dewford-house") await ProveDewfordHouse();
+                else if (phase == "dewford-offline-interiors") await ProveDewfordOfflineInteriors();
+                else await ProveRustboroSecondaryInteriors();
                 GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
                 _sourceSounds?.PrepareProcessShutdown();
                 GetTree().Quit();

@@ -62,6 +62,7 @@ public sealed record NativeConditionalDialogue(string Flag, string Before, strin
 {
     public static bool Supports(string flag) => flag is "FLAG_ADVENTURE_STARTED" or "FLAG_SYS_POKEDEX_GET";
 }
+public sealed record NativeInteractPoint(string Id, NativePoint At, string Event, string? HideWhenFlag = null);
 public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, string Variable, ushort Value);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]
@@ -346,6 +347,8 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     public NativeEvent[] Events { get; init; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeStepTrigger[]? StepTriggers { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeInteractPoint[]? InteractPoints { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? CampaignRegion { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

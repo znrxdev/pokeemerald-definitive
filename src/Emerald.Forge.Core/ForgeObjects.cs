@@ -62,8 +62,9 @@ public static partial class ForgeWorkspace
         if (!map.Events.Any(item => item.Id == id)) throw new KeyNotFoundException($"Unknown event '{id}'.");
         if (map.Events.Any(entry => entry.Id == id && entry.Story?.Step is not null))
             throw new InvalidOperationException($"Campaign tiles still trigger event '{id}'.");
-        if (map.Actors.Any(item => item.Event == id) || map.StepTriggers?.Any(item => item.Event == id) == true)
-            throw new InvalidOperationException($"Reassign the actors and step triggers that use event '{id}' before removing it.");
+        if (map.Actors.Any(item => item.Event == id) || map.StepTriggers?.Any(item => item.Event == id) == true ||
+            map.InteractPoints?.Any(item => item.Event == id) == true)
+            throw new InvalidOperationException($"Reassign the actors and triggers that use event '{id}' before removing it.");
         return ReplaceMap(project, map with { Events = map.Events.Where(item => item.Id != id).ToArray() });
     }
 
