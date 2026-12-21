@@ -72,7 +72,7 @@ def island_sources(packages):
     return source
 
 
-def island_rows(source):
+def supplemental_rows(source, selection):
     info = source["src/data/object_events/object_event_graphics_info.h"].decode()
     frames = source["src/data/object_events/object_event_pic_tables.h"].decode()
     names = ("HIKER", "STEVEN", "BLACK_BELT", "SAILOR", "BRAWLY", "MR_BRINEYS_BOAT")
@@ -80,7 +80,7 @@ def island_rows(source):
         names += ("BREAKABLE_ROCK",)
     if f"{GRAPHICS}pics/people/psychic_m.png" in source:
         names += ("PSYCHIC_M",)
-    for name in names:
+    for name in selection or names:
         label = name.title().replace("_", "")
         block = info.split("gObjectEventGraphicsInfo_" + label + " = {")[1].split("};")[0]
         palette = int(re.search(r"paletteTag = OBJ_EVENT_PAL_TAG_NPC_(\d+)", block)[1])
@@ -137,7 +137,7 @@ def materialize_bicycles(sources, images, actors):
                            OutputSha256=sha256(images[name])))
 
 
-def materialize(output, *, packages=(), base=None, dewford_house=False, dewford_center=False, rustboro_interiors=False, bicycles=False):
+def materialize(output, *, packages=(), selection=(), base=None, dewford_house=False, dewford_center=False, rustboro_interiors=False, bicycles=False):
     catalog_path = ROOT / "src/Emerald.Godot/ActorsRustboro005/catalog.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     # The Devon employee uses the source sAnimTable_Standard, as do the new
@@ -152,7 +152,7 @@ def materialize(output, *, packages=(), base=None, dewford_house=False, dewford_
     source = {}
     if packages:
         source = island_sources(packages)
-        rows = list(island_rows(source))
+        rows = list(supplemental_rows(source, selection))
         sources.update({k: sha256(v) for k, v in source.items() if k.startswith("src/")})
     if dewford_house:
         rows.extend(DEWFORD_HOUSE_ACTORS)
@@ -254,15 +254,19 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--supplement", action="append", type=Path)
     parser.add_argument("--base", type=Path)
+    parser.add_argument("--actor", action="append", metavar="SYMBOL",
+                        help="Select an actor from the verified supplement by its ID without OBJ_EVENT_GFX_")
     parser.add_argument("--dewford-house", action="store_true", help="Include the two reviewed actors from local history")
     parser.add_argument("--dewford-center", action="store_true", help="Include the offline Center attendants")
     parser.add_argument("--rustboro-interiors", action="store_true", help="Include actors for the verified Rustboro interiors")
     parser.add_argument("--bicycles", action="store_true", help="Include the four original directional bicycle sheets from local history")
     parser.add_argument("--battle-sprites", type=Path, help="Private staged battle-sprites directory")
     args = parser.parse_args()
+    if args.actor and (not args.supplement or any(not re.fullmatch(r"[A-Z0-9_]+", name) for name in args.actor)):
+        parser.error("Use --actor with --supplement and an uppercase graphics ID")
     if (args.supplement and not args.base) or (args.base and not (args.supplement or args.dewford_house or args.dewford_center or args.rustboro_interiors or args.bicycles)):
         parser.error("Use --base with a supplementary actor selection")
-    materialize(args.output.resolve(), packages=args.supplement, base=args.base, dewford_house=args.dewford_house, dewford_center=args.dewford_center,
+    materialize(args.output.resolve(), packages=args.supplement, selection=tuple(dict.fromkeys(args.actor or ())), base=args.base, dewford_house=args.dewford_house, dewford_center=args.dewford_center,
                 rustboro_interiors=args.rustboro_interiors, bicycles=args.bicycles)
     if args.battle_sprites:
         install_opponent_frames(args.battle_sprites)

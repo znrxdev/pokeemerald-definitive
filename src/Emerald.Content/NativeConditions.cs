@@ -33,6 +33,8 @@ public sealed record AnyCondition(NativeCondition[] Conditions) : NativeConditio
 public sealed record NotCondition(NativeCondition Condition) : NativeCondition;
 public sealed record IfAction(NativeCondition Condition, NativeAction[] Then, NativeAction[]? Otherwise = null) : NativeAction;
 public sealed record RemoveItemAction(ushort Item, ushort Quantity, NativeAction[]? IfInsufficient = null) : NativeAction;
+public sealed record ExchangeItemAction(ushort OutgoingItem, ushort OutgoingQuantity, ushort IncomingItem,
+    ushort IncomingQuantity, NativeAction[]? IfUnavailable = null) : NativeAction;
 
 public static partial class NativeContentValidation
 {

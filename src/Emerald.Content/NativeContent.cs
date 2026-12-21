@@ -90,6 +90,7 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(ChoiceAction), "choice")]
 [JsonDerivedType(typeof(IfAction), "if")]
 [JsonDerivedType(typeof(RemoveItemAction), "removeItem")]
+[JsonDerivedType(typeof(ExchangeItemAction), "exchangeItem")]
 [JsonDerivedType(typeof(GivePokemonAction), "givePokemon")]
 [JsonDerivedType(typeof(NicknamePokemonAction), "nicknamePokemon")]
 [JsonDerivedType(typeof(CampaignMessageAction), "campaignMessage")]

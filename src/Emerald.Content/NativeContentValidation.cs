@@ -627,6 +627,14 @@ public static partial class NativeContentValidation
                     if (nickname.IfUnavailable is { } missing)
                         ValidateActions(missing, location + "/ifUnavailable", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
+                case ExchangeItemAction exchange:
+                    if (exchange.OutgoingItem == 0 || !ItemCatalog.IsDefined((ItemId)exchange.OutgoingItem) ||
+                        exchange.IncomingItem == 0 || !ItemCatalog.IsDefined((ItemId)exchange.IncomingItem) ||
+                        exchange.OutgoingItem == exchange.IncomingItem || exchange.OutgoingQuantity == 0 || exchange.IncomingQuantity == 0)
+                        error("exchange-item", location, "Choose two different valid items and positive quantities.");
+                    if (exchange.IfUnavailable is { } unavailableExchange)
+                        ValidateActions(unavailableExchange, location + "/ifUnavailable", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
+                    break;
                 case RemoveItemAction removal:
                     if (removal.Item == 0 || !ItemCatalog.IsDefined((ItemId)removal.Item) || removal.Quantity == 0)
                         error("remove-item", location, "Choose a valid item and a positive quantity.");

@@ -18,7 +18,7 @@ public sealed partial class StudioMain
     {
         GivePokemon, NicknamePokemon, ChoosePokemon, WildBattle, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp, UnlockPokedex, Fanfare, WaitFanfare, EditTrend
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, ExchangeItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp, UnlockPokedex, Fanfare, WaitFanfare, EditTrend
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -403,6 +403,7 @@ public sealed partial class StudioMain
             EventActionKind.JumpLedge => new JumpLedgeAction("PLAYER", NativeFacing.Down),
             EventActionKind.Condition => new IfAction(NewRequirement(Requirement.Inventory), []),
             EventActionKind.RemoveItem => new RemoveItemAction((ushort)ItemId.Potion, 1),
+            EventActionKind.ExchangeItem => new ExchangeItemAction((ushort)ItemId.Potion, 1, (ushort)ItemId.PokeBall, 1),
             EventActionKind.GiveItem => new GiveItemAction((ushort)ItemId.Potion, 1),
             _ => new HealPartyAction()
         };
@@ -446,6 +447,7 @@ public sealed partial class StudioMain
         _eventPropertiesScroll.CustomMinimumSize = new Vector2(0, actions.ElementAtOrDefault(index) switch
         {
             IfAction or RemoveItemAction => 280,
+            ExchangeItemAction => 400,
             ChoiceAction or ChoosePokemonAction or WildBattleAction => 300,
             ParallelMovementAction => 294,
             MoveActorAction => 252,
@@ -660,6 +662,20 @@ public sealed partial class StudioMain
                 break;
             case IfAction conditional:
                 BuildRequirementEditor(index, conditional, []);
+                break;
+            case ExchangeItemAction exchange:
+                _eventProperties.AddChild(TextLabel("Item surrendered", 12));
+                EventItemChoice(exchange.OutgoingItem,
+                    value => UpdateEventAction<ExchangeItemAction>(index, action => action with { OutgoingItem = value }), false);
+                EventNumber("Quantity surrendered", exchange.OutgoingQuantity, 1,
+                    value => UpdateEventAction<ExchangeItemAction>(index, action => action with { OutgoingQuantity = value }));
+                _eventProperties.AddChild(TextLabel("Item received", 12));
+                EventItemChoice(exchange.IncomingItem,
+                    value => UpdateEventAction<ExchangeItemAction>(index, action => action with { IncomingItem = value }), false);
+                EventNumber("Quantity received", exchange.IncomingQuantity, 1,
+                    value => UpdateEventAction<ExchangeItemAction>(index, action => action with { IncomingQuantity = value }));
+                AddEventBranches(index, EventBranchKind.Unavailable);
+                _eventProperties.AddChild(TextLabel("If either transfer fails, this branch runs and ends the event.", 12, StudioTheme.Muted));
                 break;
             case RemoveItemAction remove:
                 EventItemChoice(remove.Item,
@@ -969,6 +985,7 @@ public sealed partial class StudioMain
         EventActionKind.JumpLedge => Tr("Jump ledge"),
         EventActionKind.Condition => Tr("If condition"),
         EventActionKind.RemoveItem => Tr("Remove item"),
+        EventActionKind.ExchangeItem => Tr("Exchange items"),
         EventActionKind.GiveItem => Tr("Give item"),
         EventActionKind.GivePokemon => Tr("Give Pokémon"),
         EventActionKind.NicknamePokemon => Tr("Nickname a gifted Pokémon"),
@@ -1024,6 +1041,7 @@ public sealed partial class StudioMain
         JumpLedgeAction jump => Tr("Jump ledge · {0} · {1}").FormatWith(jump.Actor, jump.Direction),
         IfAction test => Tr("If · {0}").FormatWith(RequirementSummary(test.Condition)),
         RemoveItemAction remove => Tr("Remove · {0} × {1}").FormatWith(ItemName(remove.Item), remove.Quantity),
+        ExchangeItemAction exchange => Tr("Exchange · {0} → {1}").FormatWith(ItemName(exchange.OutgoingItem), ItemName(exchange.IncomingItem)),
         GivePokemonAction gift => Tr("Give {0} · Lv. {1}").FormatWith(EventSpeciesName(gift.Species), gift.Level),
         NicknamePokemonAction naming => Tr("Nickname gift · {0}").FormatWith(naming.Receipt),
         GiveItemAction give => Tr("Give · {0} × {1}").FormatWith(ItemName(give.Item), give.Quantity),

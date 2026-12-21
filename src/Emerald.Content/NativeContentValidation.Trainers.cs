@@ -52,12 +52,23 @@ public static partial class NativeContentValidation
 
     private static void ValidateMember(NativeTrainerMember? member, string at, Action<string, string, string> error)
     {
-        if (member is null || member.Level is < 1 or > 100 || !SpeciesCatalog.TryGetMetadata(member.Species, out _))
+        if (member is null || member.Level is < 1 or > 100)
         {
             error("trainer-member", at, "Provide a supported species at level 1 to 100.");
             return;
         }
-        if (member.Ability is { } ability && (ability == 0 || !SpeciesCatalog.Get((SpeciesId)member.Species).Abilities.Contains((int)ability)))
+        var species = (SpeciesId)member.Species;
+        SpeciesData data;
+        try
+        {
+            data = SpeciesCatalog.Get(species);
+        }
+        catch (KeyNotFoundException)
+        {
+            error("trainer-member", at, "Provide a supported species at level 1 to 100.");
+            return;
+        }
+        if (member.Ability is { } ability && (ability == 0 || !data.Abilities.Contains((int)ability)))
             error("trainer-ability", at, "Choose one of this species' abilities.");
         if (member.HeldItem is { } item && !IsHealingBerry((ItemId)item) && (!Enum.IsDefined((ItemId)item) || !ItemCatalog.TryGet(item, out var held) ||
             !held.OrdinaryTransferReviewed || held.Pocket is not ("POCKET_ITEMS" or "POCKET_BERRIES") ||
@@ -71,9 +82,9 @@ public static partial class NativeContentValidation
 
         try
         {
-            _ = SourceProgressionRules.Yield((SpeciesId)member.Species);
+            _ = SourceProgressionRules.Yield(species);
             var selected = member.Moves is { } specified ? specified.Select(move => (MoveId)move) :
-                SourceProgressionRules.InitialMoves((SpeciesId)member.Species, member.Level);
+                SourceProgressionRules.InitialMoves(species, member.Level);
             foreach (var move in selected)
             {
                 if (!BattleState.HasPrimaryHandler(move))

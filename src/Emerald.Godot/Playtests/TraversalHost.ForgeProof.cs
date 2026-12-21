@@ -21,6 +21,11 @@ public partial class TraversalHost
         try
         {
             await WaitForge(() => _session.SaveBlockedReason is null, "settle package spawn");
+            if (mode is "bike-shop" or "bike-shop-reload")
+            {
+                await ProveBikeShop(mode == "bike-shop-reload");
+                return;
+            }
             if (mode == "authored-wild")
             {
                 await ProveAuthoredWildBattle();

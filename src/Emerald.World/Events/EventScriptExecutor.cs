@@ -112,6 +112,9 @@ public sealed partial class EventScriptExecutor
             case EventOpCode.FadeScreen when services?.Specials is { } specials:
                 FadeScreen(specials, op);
                 break;
+            case EventOpCode.AuthoredExchangeItem:
+                AuthoredExchangeItem(op, services);
+                break;
             case EventOpCode.AuthoredRemoveItem:
                 AuthoredRemoveItem(op, services);
                 break;

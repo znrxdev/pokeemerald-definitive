@@ -98,6 +98,14 @@ public sealed partial class EventScriptExecutor
         _pc++;
     }
 
+    private void AuthoredExchangeItem(EventOperation op, NativeEventServices? services)
+    {
+        var bag = services?.Authored ?? throw new NotSupportedException("Authored bag unavailable.");
+        var exchange = op.ItemExchange ?? throw new InvalidDataException("Missing authored item exchange.");
+        int success = NativeTarget(op.Target);
+        _pc = bag.TryExchangeItem(exchange) ? success : _pc + 1;
+    }
+
     private void AuthoredRemoveItem(EventOperation op, NativeEventServices? services)
     {
         if (services?.Authored is not { } bag)

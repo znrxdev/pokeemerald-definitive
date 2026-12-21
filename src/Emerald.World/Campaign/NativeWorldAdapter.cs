@@ -301,12 +301,19 @@ public static partial class NativeWorldAdapter
                     Branch(new(EventOpCode.BranchUnless) { Condition = Bind(test.Condition) }, test.Then, test.Otherwise);
                     break;
                 case GivePokemonAction pokemon when NativeContentValidation.IsId(pokemon.Receipt):
-                    LowerPokemonAction(new(EventOpCode.AuthoredGivePokemon, PokemonGiftKey(package, pokemon.Receipt),
+                    LowerActionWithUnavailableBranch(new(EventOpCode.AuthoredGivePokemon, PokemonGiftKey(package, pokemon.Receipt),
                         pokemon.Species, Value2: pokemon.Level), pokemon.IfUnavailable);
                     break;
                 case NicknamePokemonAction nickname when NativeContentValidation.IsPokemonReceipt(nickname.Receipt):
-                    LowerPokemonAction(new(EventOpCode.AuthoredNicknamePokemon, PokemonGiftKey(package, nickname.Receipt)),
+                    LowerActionWithUnavailableBranch(new(EventOpCode.AuthoredNicknamePokemon, PokemonGiftKey(package, nickname.Receipt)),
                         nickname.IfUnavailable);
+                    break;
+                case ExchangeItemAction exchange:
+                    LowerActionWithUnavailableBranch(new EventOperation(EventOpCode.AuthoredExchangeItem)
+                    {
+                        ItemExchange = new(exchange.OutgoingItem, exchange.OutgoingQuantity, exchange.IncomingItem,
+                            exchange.IncomingQuantity)
+                    }, exchange.IfUnavailable);
                     break;
                 case RemoveItemAction remove when remove.Item != 0 && ItemCatalog.IsDefined((ItemId)remove.Item) && remove.Quantity > 0:
                     int attempt = operations.Count;
@@ -525,7 +532,7 @@ public static partial class NativeWorldAdapter
             }
         }
 
-        void LowerPokemonAction(EventOperation operation, NativeAction[]? unavailable)
+        void LowerActionWithUnavailableBranch(EventOperation operation, NativeAction[]? unavailable)
         {
             int attempt = operations.Count;
             operations.Add(operation);

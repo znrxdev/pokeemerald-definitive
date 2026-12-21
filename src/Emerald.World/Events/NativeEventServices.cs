@@ -103,6 +103,7 @@ public interface IAuthoredPartyEvents
     EventPokemonNamingStatus NamePokemon(string execution, string receipt);
     void CancelNaming(string execution);
     bool TryRemoveItem(ushort item, ushort quantity);
+    bool TryExchangeItem(EventItemExchange exchange);
     bool TryGiveItem(ushort item, ushort quantity, string? receipt = null, bool bufferGift = false);
     void UnlockPokedex();
     void HealParty();

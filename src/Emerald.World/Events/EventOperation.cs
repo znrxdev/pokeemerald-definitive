@@ -94,6 +94,7 @@ public enum EventOpCode : byte
     AuthoredNicknamePokemon = 88,
     AuthoredWildBattle = 89,
     AuthoredChoosePokemon = 90,
+    AuthoredExchangeItem = 91,
 }
 
 public enum SourceComparisonOperator : byte
@@ -108,6 +109,8 @@ public enum SourceComparisonOperator : byte
 
 public sealed record EventChoiceOption(string Label, int Target);
 public sealed record EventChoiceMenu(EventChoiceOption[] Options, int? CancelIndex);
+
+public sealed record EventItemExchange(ushort OutgoingItem, ushort OutgoingQuantity, ushort IncomingItem, ushort IncomingQuantity);
 
 public readonly record struct EventOperation(EventOpCode Code, string Argument = "", int Value = 0, string Target = "PLAYER", int Value2 = 0, string Argument2 = "")
 {
@@ -125,4 +128,7 @@ public readonly record struct EventOperation(EventOpCode Code, string Argument =
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EventSpeciesBinding? SpeciesBinding { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EventItemExchange? ItemExchange { get; init; }
 }

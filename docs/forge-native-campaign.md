@@ -110,6 +110,8 @@ Declara `trainers` al nivel del proyecto. Cada entrenador acepta de uno a seis m
 
 `trainerBattle` suspende el evento y abre el combate individual del juego. `intro` es opcional. `defeat` es el diálogo del rival al perder. El evento continúa después de ganar, confirmar el texto y resolver EXP, aprendizaje y evolución cuando correspondan. Si el jugador pierde, la campaña usa su recuperación ordinaria y cancela las acciones pendientes. La derrota confirmada del rival queda guardada por ID de paquete y entrenador.
 
+Para canjear objetos usa `exchangeItem` con `outgoingItem`, `outgoingQuantity`, `incomingItem` e `incomingQuantity`. El canje comprueba las cantidades y las reglas de la Bolsa. Si falla, restaura el inventario, ejecuta `ifUnavailable` y termina el evento. Si se agota el objeto registrado en SELECT, el registro pasa al objeto recibido cuando es un objeto clave o se limpia en otro caso. En Studio se edita con **Exchange items** y su rama **If unavailable**.
+
 `awardBadge` concede la medalla canónica indicada por un número del 1 al 8 si el guardado registra la victoria contra el entrenador de ese paquete. Puede ir después de `trainerBattle` o en un diálogo posterior. El evento puede usar `giveItem` y su rama de Bolsa llena para manejar la MT como recompensa separada.
 
 ```json

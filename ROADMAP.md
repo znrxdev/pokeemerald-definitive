@@ -4,7 +4,7 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Tercera medalla · en desarrollo
 
-El primer incremento prepara las bicicletas y la condición definitiva de los suelos frágiles de Cueva Granito. La integración de Portual parte del viaje anticipado existente y continúa por el Astillero. El Museo Oceánico, Ruta 110, Malvalona y el gimnasio requieren el complemento de contenido de este hito. [Continuidad de la Medalla Dinamo](docs/development/milestone-dynamo-badge.md)
+El primer incremento prepara las bicicletas y la condición definitiva de los suelos frágiles de Cueva Granito. La integración de Portual parte del viaje anticipado existente y continúa por el Astillero. El complemento aportado ya produjo la geometría editable de los mapas. La entrega en el Museo Oceánico, el paso por Ruta 110 y el gimnasio siguen pendientes de integración en la campaña. La entrega y el canje de bicicletas funcionan en el proyecto local de la tienda. [Continuidad de la Medalla Dinamo](docs/development/milestone-dynamo-badge.md)
 
 ## Segunda medalla · cierre dentro del alcance vigente
 

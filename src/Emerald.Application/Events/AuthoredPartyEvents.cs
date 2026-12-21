@@ -21,6 +21,8 @@ internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, Wo
     public bool TryRemoveItem(ushort item, ushort quantity) =>
         item != 0 && ItemCatalog.IsDefined((ItemId)item) && quantity > 0 && state.Inventory.TryRemove((ItemId)item, quantity);
 
+    public bool TryExchangeItem(EventItemExchange exchange) => CampaignRewards.TryExchangeItem(state, exchange);
+
     public bool TryGiveItem(ushort item, ushort quantity, string? receipt = null, bool bufferGift = false) =>
         CampaignRewards.TryGiveItem(state, world, item, quantity, receipt, bufferGift);
 
@@ -30,6 +32,31 @@ internal sealed partial class AuthoredPartyEvents(ApplicationGameState state, Wo
 
 internal static class CampaignRewards
 {
+    public static bool TryExchangeItem(ApplicationGameState state, EventItemExchange exchange)
+    {
+        var outgoing = (ItemId)exchange.OutgoingItem;
+        var incoming = (ItemId)exchange.IncomingItem;
+        if (outgoing == incoming || !ItemCatalog.IsDefined(outgoing) || !ItemCatalog.IsDefined(incoming) ||
+            exchange.OutgoingQuantity == 0 || exchange.IncomingQuantity == 0)
+            return false;
+
+        var inventory = state.Inventory;
+        var before = inventory.CaptureCheckpoint();
+        bool changeRegistration = state.RegisteredKeyItem == outgoing && inventory.Count(outgoing) == exchange.OutgoingQuantity;
+        var replacement = changeRegistration && CampaignItemServices.Describe(incoming).Pocket == "POCKET_KEY_ITEMS"
+            ? incoming : (ItemId)0;
+        if (!inventory.TryRemove(outgoing, exchange.OutgoingQuantity))
+            return false;
+        if (!inventory.TryAdd(incoming, exchange.IncomingQuantity))
+        {
+            inventory.RestoreCheckpointInPlace(before);
+            return false;
+        }
+        if (changeRegistration)
+            state.RestoreRegisteredKeyItem(replacement);
+        return true;
+    }
+
     public static bool TryGiveItem(ApplicationGameState state, WorldState world, ushort item, ushort quantity, string? receipt, bool bufferGift = false)
     {
         if (receipt is null && !bufferGift) return state.Inventory.TryAdd((ItemId)item, quantity);

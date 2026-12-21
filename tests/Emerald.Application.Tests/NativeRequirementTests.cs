@@ -20,14 +20,16 @@ public sealed class NativeRequirementTests
     private static IReadOnlyList<ContentDiagnostic> Validate(NativeProject project) =>
         NativeContentValidation.Validate(project, image => NativeContentFiles.ReadImage(Fixture, image));
 
-    private static TraversalSession Play(params NativeAction[] actions)
+    private static TraversalSession Play(params NativeAction[] actions) => Play(ApplicationGameState.Empty(1), actions);
+
+    private static TraversalSession Play(ApplicationGameState state, params NativeAction[] actions)
     {
         var project = Project(actions);
         Assert.Empty(Validate(project));
         var content = NativeWorldAdapter.Adapt(project, new string('d', 64), scopeProgressToPackage: true);
         var game = new TraversalSession(content.Maps, project.Maps[0].Id, 3, 5, Facing.Up,
             startup: new(0, ["FLAG_BADGE01_GET", "FLAG_BADGE07_GET"], "Test", []),
-            eventContent: content.Events, gameState: ApplicationGameState.Empty(1));
+            eventContent: content.Events, gameState: state);
         for (int tick = 0; tick < 60 && !game.Events!.IsActive; tick++) game.Tick(Facing.Up);
         for (int tick = 0; tick < 180 && game.Events!.IsActive; tick++) game.Tick(null);
         Assert.False(game.Events!.Snapshot.InputLocked);
@@ -76,6 +78,42 @@ public sealed class NativeRequirementTests
         Assert.Equal(1, game.GameState.Inventory.Count(ItemId.Potion));
         Assert.Equal(withNotice ? 1 : 0, game.GameState.Inventory.Count(ItemId.PokeBall));
         Assert.Equal(0, game.GameState.Inventory.Count(ItemId.GreatBall));
+    }
+
+    [Fact]
+    public void ExchangesRegisteredBikeEvenWhenTheBagHasNoFreeSlot()
+    {
+        var bag = new InventoryState(1);
+        var state = new ApplicationGameState(new(), ApplicationGameState.Empty(1).RandomState, inventory: bag);
+        Assert.True(bag.TryAdd(ItemCatalog.MachBike, 1));
+        state.ToggleRegisteredKeyItem(ItemCatalog.MachBike);
+
+        Play(state, new ExchangeItemAction((ushort)ItemCatalog.MachBike, 1, (ushort)ItemCatalog.AcroBike, 1));
+
+        Assert.Equal(0, bag.Count(ItemCatalog.MachBike));
+        Assert.Equal(1, bag.Count(ItemCatalog.AcroBike));
+        Assert.Equal(ItemCatalog.AcroBike, state.RegisteredKeyItem);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void UnavailableExchangeRetainsItemsAndRunsOnlyTheFailureBranch(ushort stock)
+    {
+        var bag = new InventoryState(1);
+        var state = new ApplicationGameState(new(), ApplicationGameState.Empty(1).RandomState, inventory: bag);
+        Assert.True(bag.TryAdd(ItemCatalog.MachBike, stock));
+        if (stock > 0)
+            state.ToggleRegisteredKeyItem(ItemCatalog.MachBike);
+
+        var game = Play(state, new ExchangeItemAction((ushort)ItemCatalog.MachBike, 1, (ushort)ItemCatalog.AcroBike, 1,
+                [new SetFlagAction("exchange_failed")]), new SetFlagAction("exchange_succeeded"));
+
+        Assert.Equal(stock, bag.Count(ItemCatalog.MachBike));
+        Assert.Equal(0, bag.Count(ItemCatalog.AcroBike));
+        Assert.Equal(stock > 0 ? ItemCatalog.MachBike : null, state.RegisteredKeyItem);
+        Assert.Contains(game.WorldSnapshot.Flags, flag => flag.EndsWith("exchange_failed", StringComparison.Ordinal));
+        Assert.DoesNotContain(game.WorldSnapshot.Flags, flag => flag.EndsWith("exchange_succeeded", StringComparison.Ordinal));
     }
 
     [Fact]

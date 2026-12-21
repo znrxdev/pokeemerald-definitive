@@ -13,6 +13,34 @@ public sealed class ForgeNativeCampaignTests
     private static NativeProject Project() => NativeContentFiles.Parse<NativeProject>(
         File.ReadAllBytes(Path.Combine(Fixture, "native-campaign.json")));
 
+    [Theory]
+    [InlineData(SpeciesId.Carvanha, MoveId.Bite)]
+    [InlineData(SpeciesId.Zubat, MoveId.Astonish)]
+    public void TrainerWithAnExecutableRuntimeProfileDoesNotRequireAuthoringMetadata(SpeciesId species, MoveId move)
+    {
+        var project = Project();
+        var trainer = Assert.Single(project.Trainers!);
+        project.Trainers![0] = trainer with { Party = [new((ushort)species, 14, [(ushort)move])] };
+        Assert.Empty(Validate(project));
+        var game = Start(project, 3);
+        var events = game.Events!;
+        var campaign = events.TrainerBattles!;
+        Wait(game, () => events.Snapshot.Dialogue is not null, () => game.Tick(Facing.Up));
+        Confirm(game);
+        Wait(game, () => campaign.Phase == TrainerCampaignPhase.Intro);
+        Confirm(game);
+        var encounter = campaign.ActiveSession!;
+        var turn = encounter.Battle;
+        Assert.Equal(MoveCatalog.Get(move).Pp, turn.OpponentPp[move]);
+        var menu = new TrainerBattleMenu(events);
+        foreach (var command in new[] { CampaignBattleCommand.Confirm, CampaignBattleCommand.Confirm })
+        {
+            var view = menu.Snapshot!;
+            Assert.True(menu.Handle(view.ExecutionId, view.Revision, command));
+        }
+        Assert.NotNull(encounter.LastResolvedTurn);
+    }
+
     [Fact]
     public void TrainerDrainContinuesAfterTheFirstFaintAndAnUnsupportedMoveCanBeRetried()
     {
