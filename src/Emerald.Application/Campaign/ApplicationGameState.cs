@@ -11,6 +11,7 @@ public sealed partial class ApplicationGameState
     public PartyState Party { get; }
     public WalletState Wallet { get; }
     public InventoryState Inventory { get; }
+    public DayCareTraining DayCare { get; }
 
     public CampaignServicesStateOwner? CampaignServices { get; internal set; }
     // Ambos PC comparten el almacén. La fábrica añade la poción inicial una sola vez.
@@ -23,6 +24,7 @@ public sealed partial class ApplicationGameState
         Party = party ?? throw new ArgumentNullException(nameof(party));
         Wallet = wallet ?? new();
         Inventory = inventory ?? new();
+        DayCare = new(this);
         _random.Restore(random);
     }
 

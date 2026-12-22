@@ -18,7 +18,7 @@ public sealed partial class StudioMain
     {
         GivePokemon, NicknamePokemon, ChoosePokemon, WildBattle, CameraMove, CameraFocus, CameraRestore, PositionActor, Door, FadeScreen, Transfer, Dialogue, CloseDialogue, SetFlag, CheckFlag, SetVariable, CheckVariable, CheckFacing,
         FaceActor, FacePlayer, RestoreFacing, Emote, MoveActor, ParallelMovement, Wait, SetActorVisible, SceneMusic,
-        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, PayMoney, ExchangeItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp, UnlockPokedex, Fanfare, WaitFanfare, EditTrend
+        TrainerBattle, CheckTrainerDefeated, GiveItem, HealParty, EndEvent, Condition, RemoveItem, PayMoney, ExchangeItem, CampaignBattle, JumpLedge, AwardBadge, CheckAvatar, CheckStarter, Choice, ChooseStarter, CampaignMessage, CampaignWarp, UnlockPokedex, Fanfare, WaitFanfare, EditTrend, DayCare
     }
 
     private ConfirmationDialog _eventDialog = null!;
@@ -380,6 +380,7 @@ public sealed partial class StudioMain
             EventActionKind.Fanfare => new FanfareAction("MUS_OBTAIN_ITEM"),
             EventActionKind.WaitFanfare => new WaitFanfareAction(),
             EventActionKind.EditTrend => new EditTrendAction("trend-result"),
+            EventActionKind.DayCare => new DayCareAction(),
             EventActionKind.EndEvent => new EndEventAction(),
             EventActionKind.SetFlag => new SetFlagAction(""),
             EventActionKind.CheckFlag => new IfFlagAction("", true, []),
@@ -755,6 +756,9 @@ public sealed partial class StudioMain
                     action => action with { Nurse = selected == 0 ? null : nurseIds[(int)selected - 1] });
                 AddField(_eventProperties, Tr("Healing animation"), nurses);
                 break;
+            case DayCareAction:
+                _eventProperties.AddChild(TextLabel(Tr("Open the campaign Day Care training service."), 13, StudioTheme.Muted));
+                break;
             default:
                 _eventProperties.AddChild(TextLabel("This action is read-only. Other edits preserve its data.", 13, StudioTheme.Muted));
                 break;
@@ -969,6 +973,7 @@ public sealed partial class StudioMain
         EventActionKind.Fanfare => Tr("Play fanfare"),
         EventActionKind.WaitFanfare => Tr("Wait for fanfare"),
         EventActionKind.EditTrend => Tr("Edit trendy phrase"),
+        EventActionKind.DayCare => Tr("Open Day Care"),
         EventActionKind.UnlockPokedex => Tr("Unlock Pokédex"),
         EventActionKind.EndEvent => Tr("End event"),
         EventActionKind.SetFlag => Tr("Set flag"),
@@ -1057,6 +1062,7 @@ public sealed partial class StudioMain
         GiveItemAction give => Tr("Give · {0} × {1}").FormatWith(ItemName(give.Item), give.Quantity),
         HealPartyAction => EventActionName(EventActionKind.HealParty),
         EditTrendAction => EventActionName(EventActionKind.EditTrend),
+        DayCareAction => EventActionName(EventActionKind.DayCare),
         AwardBadgeAction badge => Tr("Award {0} · {1}").FormatWith(BadgeNames.ElementAtOrDefault(badge.Badge - 1) ?? "?", badge.Trainer),
         _ => Tr("Unsupported action (read-only)")
     };

@@ -94,6 +94,9 @@ public sealed partial class EventScriptExecutor
     {
         switch (op.Code)
         {
+            case EventOpCode.AuthoredDayCare:
+                OpenDayCare(services, choiceProvider);
+                break;
             case EventOpCode.AuthoredWildBattle:
                 UpdateWildBattle(op, services);
                 break;
@@ -422,6 +425,7 @@ public sealed partial class EventScriptExecutor
         services?.Authored?.CancelNaming(ExecutionId);
         services?.WildBattles?.Cancel(ExecutionId);
         services?.PokemonSelection?.Close(ExecutionId);
+        services?.DayCare?.Cancel(ExecutionId);
         services?.Sounds?.CancelCry(ExecutionId);
         services?.TrainerBattles?.Cancel(ExecutionId);
         services?.Fanfare?.Cancel(ExecutionId);

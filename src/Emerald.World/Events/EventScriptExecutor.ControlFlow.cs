@@ -2,6 +2,18 @@ namespace Emerald.World;
 
 public sealed partial class EventScriptExecutor
 {
+    private void OpenDayCare(NativeEventServices? services, Func<string, int?>? choiceProvider)
+    {
+        var dayCare = services?.DayCare ?? throw new InvalidOperationException("The Day Care needs a campaign party.");
+        Context.PendingChoiceMenu = dayCare.Continue(ExecutionId, choiceProvider?.Invoke("dayCare"));
+        if (Context.PendingChoiceMenu is not null)
+        {
+            Context.Phase = WorldEventPhase.SuspendedForChoice;
+            return;
+        }
+        _pc++;
+    }
+
     private void ChoosePokemon(EventPokemonMenu pokemonMenu, NativeEventServices? services)
     {
         var picker = services?.PokemonSelection ?? throw new NotSupportedException("Pokémon selection unavailable.");

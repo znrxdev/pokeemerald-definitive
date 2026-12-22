@@ -118,6 +118,12 @@ public interface IEventCamera
     void Restore(string execution);
 }
 
+public interface IEventDayCare
+{
+    EventChoiceMenu? Continue(string execution, int? selection);
+    void Cancel(string execution);
+}
+
 public sealed class NativeEventServices
 {
     public IDialogueService Dialogue { get; }
@@ -135,6 +141,7 @@ public sealed class NativeEventServices
     public IEventCamera? Camera { get; init; }
     public IEventWildBattles? WildBattles { get; init; }
     public IEventPokemonSelection? PokemonSelection { get; init; }
+    public IEventDayCare? DayCare { get; init; }
     public IAuthoredPartyEvents? Authored { get; init; }
     public EventContentCatalog? Content { get; init; }
 

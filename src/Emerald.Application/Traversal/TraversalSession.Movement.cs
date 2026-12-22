@@ -154,6 +154,7 @@ public sealed partial class TraversalSession
                 FinishFollowerStep();
             RecordTelevisionStep();
             RecordIncomingCallStep();
+            if (IsCampaign) GameState.DayCare.CountStep();
             _signals.Add(new(_tick, _step, "PositionEntered", _to.Map, _to.X, _to.Y, "Completed logical step"));
             if (_movementPhase == MovementPhase.Transition)
                 _signals.Add(new(_tick, _step, "MapTransitioned", _to.Map, _to.X, _to.Y,

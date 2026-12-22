@@ -130,6 +130,7 @@ public sealed partial class WorldEventSession
             Camera = _camera,
             WildBattles = wildBattles,
             PokemonSelection = _pokemonSelection,
+            DayCare = state is null ? null : new DayCareEvent(state),
             Authored = content.HasAuthoredPrograms ? new AuthoredPartyEvents(state ??
                 throw new InvalidOperationException("Authored events require an Application state owner."), world, _pokemonNaming!) : null
         };

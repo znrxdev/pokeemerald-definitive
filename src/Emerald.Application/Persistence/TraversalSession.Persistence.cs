@@ -116,11 +116,12 @@ public sealed partial class TraversalSession
                 services?.Acquisition?.Capture(), owner.PokedexPreferences, services?.EasyChatProfile, mail,
                 owner.RegisteredKeyItem, clock.LastBerryUpdateSeconds, services?.Questionnaire,
                 owner.DailyState is { } daily ? SavedDailyState.Capture(daily) : null,
-                owner.Television is { } tv ? new(TelevisionState.Contract, tv.Shows.ToArray()) : null);
+                owner.Television is { } tv ? new(TelevisionState.Contract, tv.Shows.ToArray()) : null)
+            { DayCare = CaptureDayCare() };
         }
         else if (services is not null || owner.DailyState is not null || owner.Television is not null ||
                  owner.RegisteredKeyItem is not null || owner.PokedexPreferences is not null ||
-                 Party.Slots.Any(m => m?.HeldMail002 is not null))
+                 Party.Slots.Any(m => m?.HeldMail002 is not null) || owner.DayCare.Capture().Any())
             throw new InvalidDataException("Campaign data requires an active campaign.");
 
         // Solo una mochila con pilas físicas conocidas debe restaurarse como tal.
@@ -231,12 +232,13 @@ public sealed partial class TraversalSession
         if (progress.Services is null)
         {
             if (progress.Acquisition is not null || progress.Questionnaire is not null ||
-                progress.EasyChatProfile is not null || progress.WrittenMail is not null)
+                progress.EasyChatProfile is not null || progress.WrittenMail is not null || progress.DayCare is not null)
                 throw new InvalidDataException("Campaign services are missing.");
             return;
         }
 
         RestoreCampaignServices(progress.Services);
+        if (progress.DayCare is { } deposits) RestoreDayCare(deposits);
         var services = GameState.CampaignServices!;
         if (progress.Questionnaire is { } questionnaire)
         {
@@ -255,6 +257,40 @@ public sealed partial class TraversalSession
         if (progress.Acquisition is { } history)
             services.Acquisition = CampaignAcquisitionState.FromCheckpoint(history,
                 domain.World.Flags.Contains("FLAG_SYS_POKEDEX_GET"));
+    }
+
+    private SavedDayCarePokemon[]? CaptureDayCare()
+    {
+        var deposits = GameState.DayCare.Capture().ToArray();
+        if (deposits.Length == 0) return null;
+        if (GameState.CampaignServices is null)
+            throw new InvalidDataException("Day Care requires campaign services.");
+        if (GameState.CaptureOwnedMembers().Any(member =>
+                deposits.Any(deposit => deposit.Pokemon.Personality == member.Personality)))
+            throw new InvalidDataException("A Day Care resident is simultaneously in the party or PC.");
+        return deposits.Select(deposit => new SavedDayCarePokemon(deposit.Slot, ToSaved(deposit.Pokemon)!,
+            deposit.Experience, deposit.Pokemon.OriginalTrainerId, deposit.Pokemon.Origin005,
+            deposit.Pokemon.AbilitySlot105, deposit.Pokemon.AbilitySlotMask107)).ToArray();
+    }
+
+    private void RestoreDayCare(SavedDayCarePokemon[] deposits)
+    {
+        if (deposits.Length is < 1 or > DayCareTraining.Capacity)
+            throw new InvalidDataException("Invalid Day Care occupancy.");
+        foreach (var deposit in deposits)
+        {
+            if (deposit?.Pokemon is not { } saved)
+                throw new InvalidDataException("Missing Day Care Pokémon.");
+            GameSaveValidation.ValidatePokemon(saved);
+            var member = FromSaved(saved)! with
+            {
+                OriginalTrainerId = deposit.OriginalTrainerId,
+                Origin005 = deposit.Origin,
+                AbilitySlot105 = deposit.AbilitySlot,
+                AbilitySlotMask107 = deposit.AbilityMask
+            };
+            GameState.DayCare.Restore(deposit.Slot, member, deposit.TrainingExperience);
+        }
     }
 
     private static InventoryState RestoreInventory(

@@ -125,6 +125,7 @@ public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, 
 [JsonDerivedType(typeof(FanfareAction), "fanfare")]
 [JsonDerivedType(typeof(WaitFanfareAction), "waitFanfare")]
 [JsonDerivedType(typeof(HealPartyAction), "healParty")]
+[JsonDerivedType(typeof(DayCareAction), "dayCare")]
 [JsonDerivedType(typeof(EditTrendAction), "editTrend")]
 public abstract record NativeAction;
 public sealed record StoryStep(NativePoint At, string Variable, ushort Value)
@@ -326,6 +327,7 @@ public sealed record GiveItemAction(ushort Item, ushort Quantity, NativeAction[]
     public string? Receipt { get; init; }
 }
 public sealed record EditTrendAction(string ResultVariable) : NativeAction;
+public sealed record DayCareAction : NativeAction;
 public sealed record HealPartyAction : NativeAction
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

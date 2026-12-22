@@ -13,7 +13,7 @@ public sealed partial class WorldEventSession
     private int _authoredChoiceSelection;
 
     public AuthoredChoiceSnapshot? AuthoredChoice => IsActive && _executor?.Context.PendingChoiceMenu is { } menu
-        ? new(_executor.ExecutionId, _choiceRevision, _dialogue.LastText, menu.Options,
+        ? new(_executor.ExecutionId, _choiceRevision, menu.Prompt ?? _dialogue.LastText, menu.Options,
             _authoredChoiceSelection, menu.CancelIndex is not null)
         : null;
 

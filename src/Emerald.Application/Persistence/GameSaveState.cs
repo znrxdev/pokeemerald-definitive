@@ -39,6 +39,9 @@ public sealed record SavedAbilitySlot(uint Personality, byte Slot);
 public sealed record SavedBoxPokemon(int Box, int Position, SavedPokemon Pokemon,
     uint? OriginalTrainerId, PokemonOrigin? Origin);
 
+public sealed record SavedDayCarePokemon(int Slot, SavedPokemon Pokemon, uint TrainingExperience,
+    uint? OriginalTrainerId, PokemonOrigin? Origin, byte? AbilitySlot, byte? AbilityMask);
+
 public sealed record CampaignServicesState(PokemonOrigin?[] PartyOrigins, ushort[] BagOrder,
     int CurrentBox, string[] BoxNames, byte[] Wallpapers, SavedBoxPokemon[] BoxPokemon)
 {

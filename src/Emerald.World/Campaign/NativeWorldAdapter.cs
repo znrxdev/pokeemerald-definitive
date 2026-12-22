@@ -498,6 +498,9 @@ public static partial class NativeWorldAdapter
                     }
                     operations.Add(new(EventOpCode.AuthoredHealParty));
                     break;
+                case DayCareAction:
+                    operations.Add(new(EventOpCode.AuthoredDayCare));
+                    break;
                 default:
                     throw new InvalidDataException($"Invalid or unsupported action at {origin}.");
             }

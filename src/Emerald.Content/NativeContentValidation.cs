@@ -678,6 +678,7 @@ public static partial class NativeContentValidation
                 case FanfareAction fanfare when FanfareCatalog.Supports(fanfare.Track):
                 case WaitFanfareAction:
                 case EditTrendAction trend when IsId(trend.ResultVariable):
+                case DayCareAction:
                 case HealPartyAction { Nurse: null }:
                     break;
                 case HealPartyAction heal:

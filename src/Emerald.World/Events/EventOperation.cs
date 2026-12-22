@@ -96,6 +96,7 @@ public enum EventOpCode : byte
     AuthoredChoosePokemon = 90,
     AuthoredPayMoney = 92,
     AuthoredExchangeItem = 91,
+    AuthoredDayCare = 93,
 }
 
 public enum SourceComparisonOperator : byte
@@ -109,7 +110,11 @@ public enum SourceComparisonOperator : byte
 }
 
 public sealed record EventChoiceOption(string Label, int Target);
-public sealed record EventChoiceMenu(EventChoiceOption[] Options, int? CancelIndex);
+public sealed record EventChoiceMenu(EventChoiceOption[] Options, int? CancelIndex)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Prompt { get; init; }
+}
 
 public sealed record EventItemExchange(ushort OutgoingItem, ushort OutgoingQuantity, ushort IncomingItem, ushort IncomingQuantity);
 
