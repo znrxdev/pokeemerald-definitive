@@ -35,7 +35,7 @@ internal static class GodotBattleSpriteCatalog
             var keys = new HashSet<(ushort Species, string Direction, string? Gender, bool Shiny)>();
             foreach (var entry in catalog.Sprites)
             {
-                if (entry is null || !SpeciesCatalog.TryGetMetadata(entry.Species, out _) ||
+                if (entry is null || !SupportsAppearance(entry) ||
                     entry.Direction is not ("front" or "back") || entry.Gender is not (null or "female") ||
                     string.IsNullOrWhiteSpace(entry.Image) || string.IsNullOrWhiteSpace(entry.Provenance) ||
                     !Regex.IsMatch(entry.Image, @"^[A-Za-z0-9][A-Za-z0-9_-]*\.png$") ||
@@ -55,6 +55,9 @@ internal static class GodotBattleSpriteCatalog
             return [];
         }
     }
+
+    private static bool SupportsAppearance(Entry entry) => SpeciesCatalog.TryGetMetadata(entry.Species, out _) ||
+        entry.Direction == "front" && SourceSpeciesFacts.Entries.ContainsKey((SpeciesId)entry.Species);
 
     public static Texture2D? LoadFrame(string resource)
     {

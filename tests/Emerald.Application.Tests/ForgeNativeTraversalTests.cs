@@ -212,6 +212,28 @@ public sealed class ForgeNativeTraversalTests
     }
 
 
+    [Fact]
+    public void AStatueCanBeReadFromItsAdjacentCellWhileItStillBlocksWalking()
+    {
+        var project = TriggerProject();
+        var map = project.Maps[0] with
+        {
+            StepTriggers = null,
+            InteractPoints = [new("statue", new(2, 2), "read-statue")],
+            Events = [new("read-statue", [new SetFlagAction("read")])]
+        };
+        map.Terrain[map.Index(new(2, 2))] = NativeTerrain.Blocked;
+        project = project with { Maps = [map] };
+        Assert.Empty(NativeContentValidation.Validate(project, ReadFixtureArt));
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
+        var game = new TraversalSession(content.Maps, map.Id, 1, 2, Facing.Right, eventContent: content.Events);
+        Assert.Equal((byte)1, game.EffectiveCell(2, 2)!.Collision);
+        Assert.True(EventProductCommands.Activate(game).Accepted);
+        game.Tick(null);
+        Assert.Contains(NativeWorldAdapter.FlagKey("read"), game.WorldSnapshot.Flags);
+        Assert.Equal(new MapPosition(map.Id, 1, 2), game.WorldSnapshot.Position);
+    }
+
     private static NativeProject TriggerProject()
     {
         string?[] tiles = Enumerable.Repeat<string?>("ground", 25).ToArray();

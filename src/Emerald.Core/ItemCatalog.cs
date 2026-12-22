@@ -141,6 +141,7 @@ public static class ItemCatalog
             "HMFLASH" => "HM05",
             "TMBULKUP" => "TM08",
             "TMSLUDGEBOMB" => "TM36",
+            "TM34" or "TMSHOCKWAVE" => nameof(ItemId.ShockWaveTm).ToUpperInvariant(),
             "TM47" or "TMSTEELWING" => nameof(ItemId.SteelWingTm).ToUpperInvariant(),
             "TM39" or "TMROCKTOMB" => nameof(ItemId.RockTombTm).ToUpperInvariant(),
             var name => name

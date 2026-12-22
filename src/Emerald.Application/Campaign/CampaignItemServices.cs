@@ -69,6 +69,9 @@ public sealed partial class CampaignItemServices(ApplicationGameState state)
         if (item == ItemId.SteelWingTm)
             return new(item, "TM47 Steel Wing", 0, "POCKET_TM_HM", "A wing attack that\nmay raise Defense.",
                 false, "include/constants/items.h:ITEM_TM47");
+        if (item == ItemId.ShockWaveTm)
+            return new(item, "TM34 Shock Wave", 0, "POCKET_TM_HM", "An electric attack\nthat never misses.",
+                false, "include/constants/items.h:ITEM_TM34");
         if (item == ItemId.RockTombTm)
             return new(item, "TM39 Rock Tomb", 0, "POCKET_TM_HM", "Rock Tomb lowers\nthe target's Speed.",
                 false, "include/constants/items.h:ITEM_TM39");

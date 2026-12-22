@@ -54,6 +54,8 @@ public static class BattleLayout
         // rather than exposed as a supposedly complete pair of feet.
         int supportX = player ? 72 : OpponentPlatform.X + OpponentPlatform.Width / 2;
         int supportY = player ? Commands.Y + 2 : OpponentPlatform.Y + OpponentPlatform.Height / 2;
+        // A tall front sprite can use the lower part of the platform before reaching the HUD.
+        if (!player) supportY = Math.Max(supportY, area.Y + ink.Height);
         int x = supportX - ink.Width / 2, y = supportY - ink.Height;
         var fullInk = new BattleRect(x, y, ink.Width, ink.Height);
         var visible = fullInk with { Height = Math.Min(fullInk.Bottom, Commands.Y) - y };

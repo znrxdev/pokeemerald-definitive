@@ -24,6 +24,8 @@ internal static class BagPocketRules
     private const string HeldRewardFingerprint = "BFE4CA8D2474C0C285C64B5ED7718664DA68FBB95E541F538A3E53FC7C802F3B";
     private const int HeldRewardCount = 815;
     private const string HallMachineFingerprint = "33B17A9656228A99D4E176819B0BE8AF9ADD448AE7E2F2F900429BAB4FB1C151";
+    private const int HallMachineCount = 816;
+    private const string DynamoMachineFingerprint = "D57F3A45C4DF21466BB8903356F7F1CFDB191E1F9EB2F308A4BF6C8330D307B7";
     private const int BerryCount = 809;
     private const string BerryFingerprint = "CB73C9E35D6C77F34502BEF306622C78479AE7317FB38855007517A50130C58E";
 
@@ -35,6 +37,7 @@ internal static class BagPocketRules
     public static string Fingerprint(IEnumerable<ItemId> items) =>
         items.Select(item => Positions[(ushort)item]).DefaultIfEmpty(-1).Max() switch
         {
+            >= HallMachineCount => DynamoMachineFingerprint,
             >= HeldRewardCount => HallMachineFingerprint,
             >= CoastalCount => HeldRewardFingerprint,
             >= MachineCount => CoastalFingerprint,
@@ -54,7 +57,8 @@ internal static class BagPocketRules
             MachineFingerprint => MachineCount,
             CoastalFingerprint => CoastalCount,
             HeldRewardFingerprint => HeldRewardCount,
-            HallMachineFingerprint => Data.Items.Length,
+            HallMachineFingerprint => HallMachineCount,
+            DynamoMachineFingerprint => Data.Items.Length,
             _ => 0
         };
         bool Allowed(ItemId id) => Positions.TryGetValue((ushort)id, out int index) && index < limit;
@@ -84,7 +88,7 @@ internal static class BagPocketRules
         // Freeze the original identity ranges independently of formatting or provenance edits.
         string rows = string.Concat(p.Items.Select(row => FormattableString.Invariant($"{row.Id}:{row.Pocket}\n")));
         if (Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(rows))) !=
-            HallMachineFingerprint)
+            DynamoMachineFingerprint)
             throw new InvalidDataException("Bag identities changed without a new save profile.");
         return p;
     }

@@ -231,8 +231,10 @@ public static partial class NativeContentValidation
         foreach (var point in Index(map.InteractPoints ?? [], point => point.Id, $"{at}/interactPoints", error).Values)
         {
             string location = $"{at}/interactPoints/{point.Id}";
-            if (!IsWalkable(map, point.At) || !interactCells.Add(point.At) || occupied.Contains(point.At))
-                error("unsafe-interact-point", location, "Choose a unique, walkable cell without an actor.");
+            bool readableObstacle = TryReadCell(map, point.At, out var terrain, out byte elevation) &&
+                terrain is NativeTerrain.Blocked or NativeTerrain.Counter && elevation < 15;
+            if ((!readableObstacle && !IsWalkable(map, point.At)) || !interactCells.Add(point.At) || occupied.Contains(point.At))
+                error("unsafe-interact-point", location, "Choose a unique ground or obstacle cell without an actor.");
             if (point.Event is null || !events.TryGetValue(point.Event, out var program) ||
                 program.CampaignScript is not null || program.Story is not null)
                 error("unknown-interact-event", location, "Choose a native event on this map.");

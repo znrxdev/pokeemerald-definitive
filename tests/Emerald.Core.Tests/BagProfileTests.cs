@@ -8,6 +8,7 @@ namespace Emerald.Core.Tests;
 public sealed class BagProfileTests
 {
     private const string HeldReward = "BFE4CA8D2474C0C285C64B5ED7718664DA68FBB95E541F538A3E53FC7C802F3B";
+    private const string DynamoMachine = "D57F3A45C4DF21466BB8903356F7F1CFDB191E1F9EB2F308A4BF6C8330D307B7";
     private const string HallMachine = "33B17A9656228A99D4E176819B0BE8AF9ADD448AE7E2F2F900429BAB4FB1C151";
     private const string Coastal = "61E3F7C0AC281E016A8903CB5DA3F54777A2BCE00D81A75483E9ED32AECE4F89";
     private const string Machines = "1BE712D9E77D02F24E8E8B3A79F226BF8309F501184A72168ED0EFB5A937597A";
@@ -27,12 +28,13 @@ public sealed class BagProfileTests
     [InlineData(Coastal, 814, Coastal)]
     [InlineData(HeldReward, 815, HeldReward)]
     [InlineData(HallMachine, 816, HallMachine)]
+    [InlineData(DynamoMachine, 817, DynamoMachine)]
     public void HistoricalProfilesRestoreOnlyTheirExactItemSet(string fingerprint, int count, string digest)
     {
         using var stream = typeof(InventoryState).Assembly.GetManifestResourceStream("Emerald.Core.Data.bag-pockets.json")!;
         using var document = JsonDocument.Parse(stream);
         var rows = document.RootElement.GetProperty("Items").EnumerateArray().ToArray();
-        Assert.Equal(816, rows.Length);
+        Assert.Equal(817, rows.Length);
         var pairs = new StringBuilder();
         for (int i = 0; i < rows.Length; i++)
         {
@@ -56,7 +58,8 @@ public sealed class BagProfileTests
                 < 812 => Machines,
                 < 814 => Coastal,
                 < 815 => HeldReward,
-                _ => HallMachine
+                < 816 => HallMachine,
+                _ => DynamoMachine
             };
             Assert.Equal(expected, bag.CaptureCheckpoint().SourcePocketProfile133);
             pairs.Append(FormattableString.Invariant($"{(ushort)id}:{pocket}\n"));

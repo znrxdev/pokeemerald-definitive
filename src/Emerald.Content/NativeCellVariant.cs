@@ -24,12 +24,12 @@ public static partial class NativeContentValidation
             if (variants[index] is not { } variant || !map.Contains(variant.At) || !seen.Add((variant.At, variant.Flag, variant.WhenSet)) ||
                 variant.At == map.Spawn || map.Terrain[map.Index(variant.At)] is not (NativeTerrain.Walk or NativeTerrain.Blocked) ||
                 variant.Terrain is not (NativeTerrain.Walk or NativeTerrain.Blocked) ||
-                (map.Actors ?? []).Any(actor => actor is not null && actor.At == variant.At) ||
-                (map.StepTriggers ?? []).Any(trigger => trigger is not null && trigger.At == variant.At &&
-                    (variant.Terrain != NativeTerrain.Walk || map.Terrain[map.Index(variant.At)] != NativeTerrain.Walk)) ||
+                (variant.Terrain != NativeTerrain.Walk || map.Terrain[map.Index(variant.At)] != NativeTerrain.Walk) &&
+                    ((map.Actors ?? []).Any(actor => actor is not null && actor.At == variant.At) ||
+                     (map.StepTriggers ?? []).Any(trigger => trigger is not null && trigger.At == variant.At)) ||
                 (map.InteractPoints ?? []).Any(point => point is not null && point.At == variant.At))
             {
-                error("cell-variant-position", at, "Choose an unused ordinary floor or blocked cell and a walk or blocked variant.");
+                error("cell-variant-position", at, "Choose an ordinary floor or blocked cell. Actors and step triggers require walkable terrain in every state.");
                 continue;
             }
 

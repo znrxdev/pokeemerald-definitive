@@ -52,6 +52,16 @@ public sealed class BattlePresentation001Tests
         Assert.Throws<NotSupportedException>(()=>BattleLayout.Place(new(0,0,110,70),true));
         Assert.Throws<ArgumentException>(()=>BattleLayout.Place(new(0,0,0,20),false));
     }
+
+    [Fact]
+    public void TallOpponentFrontUsesThePlatformWithoutClippingOrScaling()
+    {
+        var placement = BattleLayout.Place(new(7, 1, 49, 61), player: false);
+        Assert.Equal(BattleLayout.OpponentArea.Y, placement.Visible.Y);
+        Assert.Equal(61, placement.Visible.Height);
+        Assert.True(BattleLayout.OpponentArea.Contains(placement.Visible));
+        Assert.False(placement.Visible.Intersects(BattleLayout.PlayerHud));
+    }
     [Theory]
     [InlineData(73,73,98)]
     [InlineData(36,73,48)]

@@ -228,13 +228,13 @@ def materialize(output, *, packages=(), selection=(), base=None, dewford_house=F
         target.write("\n")
 
 
-def install_opponent_frames(directory):
+def install_opponent_frames(directory, species_ids=(66, 296, 307)):
     """Add verified original front frames to a private installation, never to back slots."""
     root = ROOT / "src/Emerald.Godot/PokedexOriginal002"
     manifest = json.loads((root / "manifest-source.json").read_text())
     path = directory / "catalog.json"
     catalog = json.loads(path.read_text())
-    for species in (66, 296, 307):
+    for species in species_ids:
         key = f"species/{species}.png"
         origin = manifest["Sprites"][str(species)]["Front"]
         frame = (root / key).read_bytes()
@@ -264,7 +264,10 @@ def main():
     parser.add_argument("--rustboro-interiors", action="store_true", help="Include actors for the verified Rustboro interiors")
     parser.add_argument("--bicycles", action="store_true", help="Include the four original directional bicycle sheets from local history")
     parser.add_argument("--battle-sprites", type=Path, help="Private staged battle-sprites directory")
+    parser.add_argument("--opponent-front", type=int, action="append", help="Species ID for a verified front frame")
     args = parser.parse_args()
+    if args.opponent_front and not args.battle_sprites:
+        parser.error("--opponent-front requires --battle-sprites")
     if args.actor and (not args.supplement or any(not re.fullmatch(r"[A-Z0-9_]+", name) for name in args.actor)):
         parser.error("Use --actor with --supplement and an uppercase graphics ID")
     if (args.supplement and not args.base) or (args.base and not (args.supplement or args.dewford_house or args.dewford_center or args.rustboro_interiors or args.bicycles)):
@@ -272,7 +275,10 @@ def main():
     materialize(args.output.resolve(), packages=args.supplement, selection=tuple(dict.fromkeys(args.actor or ())), base=args.base, dewford_house=args.dewford_house, dewford_center=args.dewford_center,
                 rustboro_interiors=args.rustboro_interiors, bicycles=args.bicycles)
     if args.battle_sprites:
-        install_opponent_frames(args.battle_sprites)
+        if args.opponent_front:
+            install_opponent_frames(args.battle_sprites, dict.fromkeys(args.opponent_front))
+        else:
+            install_opponent_frames(args.battle_sprites)
 
 
 if __name__ == "__main__":
