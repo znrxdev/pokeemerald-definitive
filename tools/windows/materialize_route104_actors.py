@@ -94,17 +94,18 @@ def supplemental_rows(source, selection):
         yield name, image.split("pics/")[1], palette, height, order or None, width
 
 
-def bike_anim_table(source):
+def bike_anim_table(source, acro=False):
     """Read the ordinary directional sequences shared by both bicycles."""
-    table = source.split("sAnimTable_Standard[] = {", 1)[1].split("};", 1)[0]
+    name = "sAnimTable_AcroBike" if acro else "sAnimTable_Standard"
+    table = source.split(name + "[] = {", 1)[1].split("};", 1)[0]
     result = {}
-    for identity, sequence in re.findall(r"\[(ANIM_STD_(?:FACE|GO(?:_FAST|_FASTER|_FASTEST)?)_\w+)\]\s*=\s*(\w+)", table):
+    for identity, sequence in re.findall(r"\[(ANIM_(?:STD_(?:FACE|GO(?:_FAST|_FASTER|_FASTEST)?)|BUNNY_HOP_(?:BACK|FRONT)_WHEEL|STANDING_WHEELIE_(?:BACK|FRONT)_WHEEL|MOVING_WHEELIE)_\w+)\]\s*=\s*(\w+)", table):
         body = re.search(rf"\b{sequence}\[\]\s*=\s*\{{(.*?)\}};", source, re.S)[1]
-        if not re.fullmatch(r"\s*(?:ANIMCMD_FRAME\(\d+,\s*\d+(?:,\s*\.hFlip = TRUE)?\),\s*)+ANIMCMD_JUMP\(0\),\s*", body):
+        if not re.fullmatch(r"\s*(?:ANIMCMD_FRAME\(\d+,\s*\d+(?:,\s*\.hFlip = TRUE)?\),\s*)+(?:ANIMCMD_JUMP\(0\)|ANIMCMD_END),\s*", body):
             raise ValueError("Unreviewed bike animation grammar: " + sequence)
         result[identity] = [dict(Frame=int(frame), Ticks=int(ticks), FlipH=bool(flip))
                             for frame, ticks, flip in re.findall(r"ANIMCMD_FRAME\((\d+),\s*(\d+)(,\s*\.hFlip = TRUE)?\)", body)]
-    if len(result) != 20:
+    if len(result) != (40 if acro else 20):
         raise ValueError("Expected the four source directions at all standard speeds")
     return result
 
@@ -113,10 +114,12 @@ def materialize_bicycles(sources, images, actors):
     anim_path = "src/data/object_events/object_event_anims.h"
     table_data = read_source(anim_path)
     sources[anim_path] = sha256(table_data)
-    animations = bike_anim_table(table_data.decode())
+    standard = bike_anim_table(table_data.decode())
+    acro = bike_anim_table(table_data.decode(), acro=True)
 
     for identity in BIKE_ACTORS:
         avatar, variant, _ = identity.lower().split("_")
+        animations = acro if variant == "acro" else standard
         image_path = f"{GRAPHICS}pics/people/{avatar}/{variant}_bike.png"
         palette_path = f"{GRAPHICS}palettes/{avatar}.pal"
         raw_image, raw_palette = read_source(image_path), read_source(palette_path)

@@ -11,7 +11,7 @@ public static class ConnectedMapLayout
             var map=catalogue.Find(id)!;var p=positions[id];
             foreach(var c in map.Connections)
             {
-                if(catalogue.Find(c.DestinationMap) is not {} dest)continue;
+                if(c.SeparateView || catalogue.Find(c.DestinationMap) is not {} dest)continue;
                 var next=c.Direction switch
                 {
                     Facing.Up=>new MapPlacement(dest.Id,p.X+c.Offset*16,p.Y-dest.Height*16),

@@ -38,6 +38,10 @@ public sealed partial class TraversalSession : IEventWarpService
         get;
     }
     public PartyState Party => GameState.Party;
+    public bool IsAuthoredCellVariantActive(string map, int x, int y) =>
+        Catalogue.Find(map)?.CellVariants?.TryGetValue((x, y), out var variant) == true &&
+        _world.HasFlag(variant.Flag) == variant.WhenSet;
+
     public Emerald.World.WorldStateSnapshot WorldSnapshot => _world.Snapshot();
     public string PlayerName => _world.PlayerName;
     public string SourceMapMusic => IsSurfing || SurfOwnsInput ? "MUS_SURF" : _world.DefaultMusic;
@@ -223,6 +227,8 @@ public sealed partial class TraversalSession : IEventWarpService
     public TraversalSnapshot Tick(Facing? held, bool runHeld = false)
     {
         _tick++;
+        UpdateAcroTrick(runHeld, EvolutionOwnsInput || SurfOwnsInput || RecoveryOwnsInput || WildOwnsInput ||
+            _warpTicks > 0 || _warpNeutral || Events?.IsActive == true || Events?.Menus?.IsOpen == true);
         if (_remaining == 0)
         {
             ReconcileBikeMount();

@@ -177,11 +177,21 @@ public partial class TraversalHost
         new(DeveloperText.Badges, DeveloperText.ProgressionDetails, () => ShowDeveloperFlags(DeveloperText.Badges,
             flag => flag.StartsWith("FLAG_BADGE", StringComparison.Ordinal) ||
                 flag is "FLAG_SYS_B_DASH" or "FLAG_SYS_POKEDEX_GET" or "FLAG_ADVENTURE_STARTED")),
+        new(DeveloperText.GrantFieldBadge, DeveloperText.GrantFieldBadgeDetails, ShowDeveloperFieldBadges),
         new(DeveloperText.WorldFlags, DeveloperText.ActiveFlag, () => ShowDeveloperFlags(DeveloperText.WorldFlags, _ => true)),
         new(DeveloperText.WorldVariables, DeveloperText.CampaignVariable, ShowDeveloperVariables),
         new(DeveloperText.TrainerStates, DeveloperText.ProgressionDetails, ShowDeveloperTrainers),
         new(DeveloperText.EventState, DeveloperText.ProgressionDetails, ShowDeveloperEvent)
     ], ShowDeveloperTools);
+
+    private void ShowDeveloperFieldBadges() => _developerFieldMenu!.ShowEntries(DeveloperText.GrantFieldBadge,
+        Enumerable.Range(1, 8).Select(badge => new DeveloperMenuEntry(
+            $"Badge {badge}", DeveloperText.GrantFieldBadgeDetails, () =>
+            {
+                _session.GrantDeveloperFieldBadge(badge);
+                ShowDeveloperProgression();
+                _developerFieldMenu.Status(DeveloperText.FieldBadgeGranted);
+            })).ToArray(), ShowDeveloperProgression);
 
     private void ShowDeveloperFlags(string title, Func<string, bool> include) => _developerFieldMenu!.ShowEntries(title,
         _session.WorldSnapshot.Flags.Where(include).Order(StringComparer.Ordinal)

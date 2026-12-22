@@ -7,7 +7,8 @@ public enum NativeTerrain
 {
     Walk, Blocked, Grass, Water, Portal,
     LedgeRight, LedgeLeft, LedgeUp, LedgeDown,
-    OceanWater, DeepWater, BridgeDeck, Counter, EncounterGround
+    OceanWater, DeepWater, BridgeDeck, Counter, EncounterGround,
+    BumpySlope, VerticalBikeRail, HorizontalBikeRail, IsolatedVerticalBikeRail, IsolatedHorizontalBikeRail
 }
 public enum NativeFacing { Down, Up, Left, Right }
 public readonly record struct NativePoint(int X, int Y);
@@ -372,6 +373,8 @@ public sealed record NativeMap(string Id, string Name, int Width, int Height, st
     public NativeCampaignMapType? CampaignMapType { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeWildEncounterTable[]? Encounters { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public NativeCellVariant[]? CellVariants { get; init; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public NativeMapAuthoring? Authoring { get; init; }
     [JsonIgnore]

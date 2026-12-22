@@ -65,6 +65,8 @@ public sealed partial class StudioMain : Control
             Callable.From(() => StartAuthoringProof(authoringProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-rock-proof=") is { } rockProof)
             Callable.From(() => StartRockProof(rockProof, args)).CallDeferred();
+        else if (Argument(args, "--forge-studio-variants-proof=") is { } variantsProof)
+            Callable.From(() => StartVariantsProof(variantsProof, args)).CallDeferred();
         else if (proof is not null)
             Callable.From(() => StartProof(proof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-legacy-proof=") is { } legacyProof)

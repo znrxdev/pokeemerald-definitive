@@ -139,6 +139,11 @@ public static partial class NativeWorldAdapter
                 NativeTerrain.OceanWater => (0, 0x15), NativeTerrain.DeepWater => (0, 0x12),
                 NativeTerrain.BridgeDeck => (0, TerrainRules.BridgeDeckBehavior),
                 NativeTerrain.EncounterGround => (0, TerrainRules.EncounterGroundBehavior),
+                NativeTerrain.BumpySlope => (0, BikeTravelRules.BumpySlope),
+                NativeTerrain.VerticalBikeRail => (0, BikeTravelRules.VerticalRail),
+                NativeTerrain.HorizontalBikeRail => (0, BikeTravelRules.HorizontalRail),
+                NativeTerrain.IsolatedVerticalBikeRail => (0, BikeTravelRules.IsolatedVerticalRail),
+                NativeTerrain.IsolatedHorizontalBikeRail => (0, BikeTravelRules.IsolatedHorizontalRail),
                 _ => throw new InvalidDataException("Unknown Forge terrain.")
             };
             byte elevation = map.ElevationAt(index);
@@ -192,6 +197,7 @@ public static partial class NativeWorldAdapter
             Array.AsReadOnly(objects), Array.AsReadOnly(warps), Array.AsReadOnly(triggers), JsonSerializer.Serialize(header),
             "{}", JsonSerializer.Serialize(new { package = project.Id }))
         {
+            CellVariants = AdaptCellVariants(map, progressPrefix),
             Lighting = map.Lighting,
             FloorDrops = map.FloorDrops ?? [],
             AllowCycling = map.AllowCycling,
@@ -412,6 +418,7 @@ public static partial class NativeWorldAdapter
                     {
                         "$playerFacing" => "VAR_FACING",
                         "$playerGender" => "VAR_RESULT",
+                        "$starterChoice" => "VAR_STARTER_MON",
                         _ => Variable(variable.Variable)
                     };
                     Branch(new(EventOpCode.BranchIfNot, variableId, variable.Value), variable.Then, variable.Otherwise);

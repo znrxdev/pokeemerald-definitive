@@ -170,6 +170,14 @@ public sealed partial class TraversalSession
         _developerAccess = developerAccess ?? throw new ArgumentNullException(nameof(developerAccess));
     }
 
+    public void GrantDeveloperFieldBadge(int badge)
+    {
+        RequireDeveloperField();
+        if (badge is < 1 or > 8)
+            throw new ArgumentOutOfRangeException(nameof(badge));
+        _world.SetFlag($"FLAG_BADGE{badge:D2}_GET");
+    }
+
     public void SupplyDeveloperParty()
     {
         RequireDeveloperField();

@@ -2,6 +2,9 @@ namespace Emerald.Application;
 
 public static partial class DeveloperText
 {
+    public const string GrantFieldBadge = "Grant Field Badge";
+    public const string GrantFieldBadgeDetails = "Sets the selected badge in this test game. This changes save progression.";
+    public const string FieldBadgeGranted = "Badge granted.";
     public const string EnterCode = "Enter Code";
     public const string EnterCodePrompt = "Type a code and press Enter.";
     public const string CodePlaceholder = "Code";

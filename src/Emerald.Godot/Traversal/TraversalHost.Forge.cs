@@ -10,6 +10,33 @@ public partial class TraversalHost
     private IReadOnlyList<NativePackage> _nativePackages = [];
     private Dictionary<string, IReadOnlyDictionary<string, MapPlacement>>? _forgeComponents;
     private readonly HashSet<Sprite2D> _forgeStillActors = [];
+    private readonly List<ForgeVariantView> _forgeVariantViews = [];
+    private sealed class ForgeVariantView(string map, NativeCellVariant variant, TileMapLayer layer,
+        Vector2I baseTile, Vector2I alternateTile)
+    {
+        public string Map { get; } = map;
+        public NativeCellVariant Variant { get; } = variant;
+        public TileMapLayer Layer { get; } = layer;
+        public Vector2I BaseTile { get; } = baseTile;
+        public Vector2I AlternateTile { get; } = alternateTile;
+        public bool? Active { get; set; }
+    }
+
+    private void RefreshForgeVariants()
+    {
+        foreach (var view in _forgeVariantViews)
+        {
+            var at = view.Variant.At;
+            bool active = _session.IsAuthoredCellVariantActive(view.Map, at.X, at.Y);
+            if (view.Active == active) continue;
+            view.Active = active;
+            var tile = active ? view.AlternateTile : view.BaseTile;
+            if (tile == new Vector2I(-1, -1))
+                view.Layer.EraseCell(new(at.X, at.Y));
+            else
+                view.Layer.SetCell(new(at.X, at.Y), 0, tile);
+        }
+    }
 
     private static Func<string, string> NativeDialogueFormatter()
     {
@@ -110,6 +137,13 @@ public partial class TraversalHost
                     var tile = art.Tiles[id];
                     view.SetCell(new(tileIndex % map.Width, tileIndex / map.Width), 0, new(tile.X / cell, tile.Y / cell));
                 }
+                foreach (var variant in map.CellVariants ?? [])
+                {
+                    Vector2I Coordinate(string? id) => id is null ? new(-1, -1) :
+                        new(art.Tiles[id].X / cell, art.Tiles[id].Y / cell);
+                    _forgeVariantViews.Add(new(map.Id, variant, view,
+                        Coordinate(layer.Tiles[map.Index(variant.At)]), Coordinate(variant.Tiles[index])));
+                }
             }
             if (changed is not null)
                 continue;
@@ -149,6 +183,8 @@ public partial class TraversalHost
                 map.Layers.Skip(split ? 2 : 1).Any(layer => layer.Tiles[index] is not null))
                 changed.Add(index);
         }
+        foreach (var variant in map.CellVariants ?? [])
+            changed.Add(map.Index(variant.At));
         return changed;
     }
 

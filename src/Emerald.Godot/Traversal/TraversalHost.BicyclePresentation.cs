@@ -36,6 +36,14 @@ public partial class TraversalHost
             _ => "ANIM_STD_GO_FAST_"
         } : "ANIM_STD_FACE_";
         int elapsed = _campaignActorClocks[_avatar].Sample(world.Tick, facing, pedaling);
+        if (bike == NativeBikeKind.Acro && _session.AcroWheelie)
+        {
+            animation = _session.AcroHopping ? "ANIM_BUNNY_HOP_BACK_WHEEL_" :
+                pedaling ? "ANIM_MOVING_WHEELIE_" : "ANIM_STANDING_WHEELIE_BACK_WHEEL_";
+            elapsed = (int)(world.Tick % 16);
+            if (_session.AcroHopping)
+                _avatar.Position += new Vector2(0, Math.Abs((elapsed % 16) - 8) - 8);
+        }
         var frame = SourceActorCatalog.PoseAnimation(actor, animation + direction, elapsed);
         _avatar.RegionRect = new(frame.Frame * actor.Width, 0, actor.Width, actor.Height);
         _avatar.FlipH = frame.FlipH;

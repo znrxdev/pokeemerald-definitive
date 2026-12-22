@@ -66,9 +66,16 @@ public sealed partial class WorldState
     }
     public WorldCell? EffectiveCell(string map, int x, int y)
     {
-        var cell = Maps.Find(map)?.Cell(x, y);
+        var field = Maps.Find(map);
+        var cell = field?.Cell(x, y);
         if (cell is null)
             return null;
+        if (field!.CellVariants?.TryGetValue((x, y), out var variant) == true &&
+            HasFlag(variant.Flag) == variant.WhenSet)
+        {
+            int collision = variant.Blocked ? 1 : 0;
+            return cell with { Collision = (byte)collision, Raw = (ushort)((cell.Raw & ~0x0C00) | (collision << 10)) };
+        }
         if (!_sourceMetatiles.TryGetValue(new(map, (ushort)x, (ushort)y), out var change))
             return cell;
         var meta = Maps.Find(map)!.Metatiles![change.MetatileId];
@@ -358,7 +365,7 @@ public sealed partial class WorldState
         }
         if (EffectiveCell(target.Id, x, y) is not { } destination)
             return Block(WorldMovementBlockReason.Boundary);
-        bool jumping = mode is WorldTravelMode.Walking or WorldTravelMode.Cycling && !connected && TerrainRules.IsLedge(destination.Behavior, direction);
+        bool jumping = (mode == WorldTravelMode.Walking || BikeTravelRules.IsCycling(mode)) && !connected && TerrainRules.IsLedge(destination.Behavior, direction);
         if (jumping)
         {
             x += x - Position.X;
@@ -387,7 +394,7 @@ public sealed partial class WorldState
             Behavior = 0,
             Collision = destination.Behavior == 0x69 ? (byte)0 : destination.Collision
         } : destination;
-        var destinationMode = mode == WorldTravelMode.Cycling && connected && !BikeTravelRules.AllowsMap(target)
+        var destinationMode = BikeTravelRules.IsCycling(mode) && connected && !BikeTravelRules.AllowsMap(target)
             ? WorldTravelMode.Walking : mode;
         var reason = SourceSurfRules.Check(checkedOrigin, checkedDestination, direction, Elevation, destinationMode);
         if (reason != WorldMovementBlockReason.None)

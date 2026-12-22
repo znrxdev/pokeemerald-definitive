@@ -1,0 +1,88 @@
+using Emerald.Content;
+using Emerald.Core;
+using Emerald.Forge.Core;
+using Emerald.World;
+using Xunit;
+
+namespace Emerald.Application.Tests;
+
+public sealed class AcroTerrainTests
+{
+    private static NativeProject Project(NativeTerrain terrain)
+    {
+        var cells = new NativeTerrain[30];
+        cells[2 * 6 + 2] = terrain;
+        var map = new NativeMap("MAP_TRICKS", "Tricks", 6, 5, "test", new(2, 3),
+            cells, [new("ground", false, Enumerable.Repeat("tile", 30).ToArray())])
+        {
+            AllowCycling = true,
+            Elevations = Enumerable.Repeat((byte)3, 30).ToArray()
+        };
+        return new(NativeContentJson.SchemaVersion, "acro-test", "Acro test",
+            [new("test", "test.png", "Synthetic fixture", [new("tile", 0, 0)])], [map]);
+    }
+
+    private static TraversalSession Start(NativeTerrain terrain, ItemId? item)
+    {
+        var project = Project(terrain);
+        Assert.Empty(NativeContentValidation.Validate(project, _ => ForgePng.Write(new(16, 16, new byte[1024]))));
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
+        var game = new TraversalSession(content.Maps, "MAP_TRICKS", 2, 3, Facing.Up,
+            eventContent: content.Events, gameState: ApplicationGameState.Empty(1));
+        if (item is { } bike)
+        {
+            Assert.True(game.GameState.Inventory.TryAdd(bike, 1));
+            Assert.True(game.TryToggleBike(bike));
+        }
+        return game;
+    }
+
+    [Theory]
+    [InlineData(null, false, false)]
+    [InlineData(ItemCatalog.MachBike, true, false)]
+    [InlineData(ItemCatalog.AcroBike, false, false)]
+    [InlineData(ItemCatalog.AcroBike, true, true)]
+    public void BumpySlopeRequiresAnAcroHop(ItemId? item, bool trickHeld, bool crosses)
+    {
+        var game = Start(NativeTerrain.BumpySlope, item);
+        for (int tick = 0; tick < TraversalSession.AcroHopDelay; tick++) game.Tick(null, trickHeld);
+        Assert.Equal(trickHeld && item == ItemCatalog.AcroBike, game.AcroHopping);
+        for (int tick = 0; tick < 8; tick++) game.Tick(Facing.Up, trickHeld);
+        Assert.Equal(crosses ? 2 : 3, game.Snapshot.Y);
+        if (crosses)
+        {
+            Assert.False(game.TryToggleBike(ItemCatalog.AcroBike));
+            var loaded = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
+            Assert.Equal(NativeBikeKind.Acro, loaded.MountedBike);
+            Assert.False(loaded.AcroHopping);
+        }
+    }
+
+    [Theory]
+    [InlineData(NativeTerrain.VerticalBikeRail, true)]
+    [InlineData(NativeTerrain.HorizontalBikeRail, false)]
+    [InlineData(NativeTerrain.IsolatedVerticalBikeRail, false)]
+    public void RailRequiresTheCorrectAxisAndMode(NativeTerrain terrain, bool crosses)
+    {
+        var game = Start(terrain, ItemCatalog.AcroBike);
+        for (int tick = 0; tick < 8; tick++) game.Tick(Facing.Up);
+        Assert.Equal(crosses ? 2 : 3, game.Snapshot.Y);
+    }
+
+    [Fact]
+    public void FlagDrivenCollisionUsesThePersistentFlagAndTheDeclaredLayer()
+    {
+        var project = Project(NativeTerrain.Blocked);
+        var map = project.Maps[0];
+        project = ForgeWorkspace.SetCellVariants(project, map.Id,
+            [new(new(2, 2), "switch-on", true, NativeTerrain.Walk, ["tile"])]);
+        Assert.Empty(NativeContentValidation.Validate(project, _ => ForgePng.Write(new(16, 16, new byte[1024]))));
+        project = NativeContentFiles.Parse<NativeProject>(NativeContentFiles.Encode(project));
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64), scopeProgressToPackage: true);
+        var world = new WorldState(map.Id, 2, 3, Facing.Up, content.Maps);
+        Assert.Equal(WorldMovementResult.BlockedByBoundary, world.Move(Facing.Up));
+        world.SetFlag(NativeWorldAdapter.FlagKey($"{project.Id}:switch-on"));
+        Assert.Equal(WorldMovementResult.Moved, world.Move(Facing.Up));
+        Assert.Equal((byte)0, world.EffectiveCell(map.Id, 2, 2)!.Collision);
+    }
+}

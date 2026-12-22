@@ -61,8 +61,8 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
                 throw new InvalidDataException($"Campaign connection from '{origin.Id}' to '{to.Id}' would replace or duplicate an existing edge.");
             if (!CanCross(origin, to, direction, link.Offset))
                 throw new InvalidDataException($"Campaign connection from '{origin.Id}' to '{to.Id}' has no mutually walkable edge.");
-            maps[origin.Id] = origin with { Connections = [..origin.Connections, new(to.Id, direction, link.Offset)] };
-            maps[to.Id] = to with { Connections = [..to.Connections, new(origin.Id, opposite, -link.Offset)] };
+            maps[origin.Id] = origin with { Connections = [..origin.Connections, new(to.Id, direction, link.Offset) { SeparateView = link.SeparateView }] };
+            maps[to.Id] = to with { Connections = [..to.Connections, new(origin.Id, opposite, -link.Offset) { SeparateView = link.SeparateView }] };
         }
         foreach (var link in installation.Manifest.Warps)
         {
@@ -205,7 +205,7 @@ public sealed record NativeCampaignWorld(WorldMapCatalogue Maps, EventContentCat
 
         foreach (var map in maps.Values.Where(map => members.Contains(map.Id)))
             yield return new(map.Id, map.Width, map.Height, map.Connections
-                .Where(link => members.Contains(link.DestinationMap))
+                .Where(link => !link.SeparateView && members.Contains(link.DestinationMap))
                 .Select(link => new NativeConnection(Direction(link.Direction), link.DestinationMap, link.Offset)).ToArray());
     }
 

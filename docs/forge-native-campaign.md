@@ -241,3 +241,13 @@ La [entrada mínima de regresión](../tests/fixtures/forge/survey-garden/native-
 ### Edición de la frase de moda
 
 `editTrend` abre Easy Chat para dos palabras usando la tendencia guardada. El campo `resultVariable` recibe 0 al cancelar, 1 al adoptar la propuesta como tendencia principal o 2 cuando no alcanza el primer puesto. Una propuesta nueva usa la clasificación y RNG del estado diario. `{DEWFORD_TREND}` en un diálogo nativo muestra la tendencia principal. El editor de eventos de Studio permite seleccionar la acción y escribir la variable de resultado. CLI la conserva al guardar y generar el paquete.
+
+## Variantes de terreno y enlaces de campaña
+
+`cellVariants` define una alternativa de colisión y arte para una casilla ordinaria del mapa. Cada entrada incluye `at`, `flag`, `whenSet`, `terrain` (`walk` o `blocked`) y `tiles` (un ID o `null` por capa visual, en su orden). La bandera se evalúa durante la navegación y la presentación, y se conserva en el guardado. Studio ofrece **Variants** en Maps. CLI permite `map cell-variants MAP`, `map cell-variants MAP VARIANTS.json` y `map cell-variants MAP clear`. Los eventos utilizan `setFlag` para modificar la variante. La validación rechaza posiciones repetidas, entradas, actores, disparadores y puntos de interacción.
+
+Los terrenos específicos de Acro Bike son `bumpySlope`, `verticalBikeRail`, `horizontalBikeRail`, `isolatedVerticalBikeRail` e `isolatedHorizontalBikeRail`. Se configuran con los mismos editores de terreno y respetan la colisión, elevación y el permiso `allowCycling`. En la versión actual las pendientes verticales y las barandillas aisladas requieren mantener el salto de Acro. Las barandillas restringen el desplazamiento a su eje.
+
+En el manifiesto de campaña, `connections[].separateView: true` conserva el cruce recíproco validado pero excluye ese enlace de la composición espacial continua. Se reserva para uniones entre disposiciones incompatibles ya integradas; el cambio de encuadre conserva el control de transición. Las conexiones ordinarias siguen rechazando intersecciones y posiciones contradictorias.
+
+`ifVariable` admite `$starterChoice` como lectura de la selección inicial de campaña: 0, 1 o 2. Se conserva directamente el valor histórico `VAR_STARTER_MON`, sin crear otra variable de progreso.

@@ -9,6 +9,13 @@ public sealed partial class TraversalSession
     public NativeBikeKind? MountedBike { get; private set; }
     public int BikeSpeed { get; private set; }
     private bool _bikeStep, _bikeBraking;
+    private int _acroTrickTicks;
+    public bool AcroWheelie => _acroTrickTicks > 0;
+    public bool AcroHopping => _acroTrickTicks >= AcroHopDelay;
+    public const int AcroHopDelay = 40;
+    private WorldTravelMode BikeMode => MountedBike == NativeBikeKind.Acro
+        ? AcroHopping ? WorldTravelMode.AcroHop : WorldTravelMode.Acro
+        : WorldTravelMode.Cycling;
 
     public bool IsBikingStep => _bikeStep && _movementPhase is MovementPhase.Walking or MovementPhase.Transition or MovementPhase.LedgeJump;
 
@@ -26,18 +33,20 @@ public sealed partial class TraversalSession
         _ => throw new InvalidDataException("Unknown bicycle.")
     };
 
-    private bool CanMountBike() => !IsSurfing && !SurfOwnsInput &&
+    private bool CanMountBike(NativeBikeKind? kind = null) => !IsSurfing && !SurfOwnsInput &&
         BikeTravelRules.AllowsMap(Catalogue.Find(_world.CurrentMap)!) &&
         EffectiveCell(_world.Position.X, _world.Position.Y) is { } cell &&
-        BikeTravelRules.AllowsCell(cell, _world.Elevation);
+        BikeTravelRules.AllowsCell(cell, _world.Elevation, kind == NativeBikeKind.Acro ? WorldTravelMode.Acro : BikeMode);
 
     private bool CanUseBike(ItemId item) => BikeKindOf(item) is not null && GameState.Inventory.Count(item) == 1 &&
-        (MountedBike is not null || CanMountBike());
+        (MountedBike is not null || CanMountBike(BikeKindOf(item)));
 
     public bool TryToggleBike(ItemId item)
     {
         if (FieldInputBlocked() || Events is { IsActive: true } or { RequiresNeutralInput: true } ||
-            FloorDropAt(_world.Position) is not null || !CanUseBike(item)) return false;
+            FloorDropAt(_world.Position) is not null || !CanUseBike(item) ||
+            MountedBike is not null && EffectiveCell(_world.Position.X, _world.Position.Y) is { } cell &&
+            BikeTravelRules.ProjectTerrain(cell.Behavior) is not null) return false;
         SetMountedBike(MountedBike is null ? BikeKindOf(item) : null);
         return true;
     }
@@ -45,6 +54,7 @@ public sealed partial class TraversalSession
     private void SetMountedBike(NativeBikeKind? kind)
     {
         MountedBike = kind;
+        _acroTrickTicks = 0;
         ResetBikeMomentum();
         ClearFollowerTrail();
         _signals.Add(new(_tick, _step, kind is null ? "BikeDismounted" : "BikeMounted",
@@ -60,6 +70,14 @@ public sealed partial class TraversalSession
             SetMountedBike(null);
         else if (resetSpeed)
             ResetBikeMomentum();
+    }
+
+    private void UpdateAcroTrick(bool held, bool blocked)
+    {
+        if (MountedBike != NativeBikeKind.Acro || !held || blocked)
+            _acroTrickTicks = 0;
+        else if (_acroTrickTicks < AcroHopDelay)
+            _acroTrickTicks++;
     }
 
     private int BikeStepTicks()
@@ -93,7 +111,7 @@ public sealed partial class TraversalSession
     private void RestoreMountedBike(NativeBikeKind? kind)
     {
         if (kind is not { } mounted) return;
-        if (GameState.Inventory.Count(BikeItem(mounted)) != 1 || !CanMountBike())
+        if (GameState.Inventory.Count(BikeItem(mounted)) != 1 || !CanMountBike(mounted))
             throw new InvalidDataException("The saved bicycle is not owned or cannot be ridden here.");
         SetMountedBike(kind);
     }

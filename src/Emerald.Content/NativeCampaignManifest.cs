@@ -4,7 +4,12 @@ public sealed record NativeCampaignPackageReference(string Id, string Manifest, 
 {
     public string[] AdaptMaps { get; init; } = [];
 }
-public sealed record NativeCampaignConnection(string From, string To, NativeFacing Direction, int Offset = 0);
+public sealed record NativeCampaignConnection(string From, string To, NativeFacing Direction, int Offset = 0)
+{
+    // An explicitly declared crossing between differently placed landscape frames.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SeparateView { get; init; }
+}
 public sealed record NativeCampaignPortal(string Map, NativePoint At);
 public sealed record NativeCampaignVariableCondition(string Package, string Variable, int Value);
 public sealed record NativeCampaignWarp(NativeCampaignPortal From, NativeCampaignPortal To)

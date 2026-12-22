@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Emerald.Content;
 
 namespace Emerald.World;
 
@@ -13,14 +14,64 @@ public static class BikeTravelRules
             cycling.ValueKind == JsonValueKind.True;
     }
 
-    public static bool AllowsCell(WorldCell cell, byte elevation) =>
-        TerrainRules.SupportsWalking(cell) && TerrainRules.AllowsRunning(cell.Behavior, elevation);
+    public const int BumpySlope = 0xD1;
+    public const int IsolatedVerticalRail = 0xD3;
+    public const int IsolatedHorizontalRail = 0xD4;
+    public const int VerticalRail = 0xD5;
+    public const int HorizontalRail = 0xD6;
 
-    public static WorldMovementBlockReason Check(WorldCell source, WorldCell destination, Facing direction, byte elevation)
+    public static bool IsCycling(WorldTravelMode mode) =>
+        mode is WorldTravelMode.Cycling or WorldTravelMode.Acro or WorldTravelMode.AcroHop;
+
+    public static NativeTerrain? ProjectTerrain(int behavior) => behavior switch
     {
+        BumpySlope => NativeTerrain.BumpySlope,
+        IsolatedVerticalRail => NativeTerrain.IsolatedVerticalBikeRail,
+        IsolatedHorizontalRail => NativeTerrain.IsolatedHorizontalBikeRail,
+        VerticalRail => NativeTerrain.VerticalBikeRail,
+        HorizontalRail => NativeTerrain.HorizontalBikeRail,
+        _ => null
+    };
+
+    public static bool AllowsCell(WorldCell cell, byte elevation, WorldTravelMode mode = WorldTravelMode.Cycling) =>
+        cell.Collision == 0 && (ProjectTerrain(cell.Behavior) is not null
+            ? mode is WorldTravelMode.Acro or WorldTravelMode.AcroHop
+            : TerrainRules.SupportsWalking(cell) && TerrainRules.AllowsRunning(cell.Behavior, elevation));
+
+    public static WorldMovementBlockReason Check(WorldCell source, WorldCell destination, Facing direction,
+        byte elevation, WorldTravelMode mode = WorldTravelMode.Cycling)
+    {
+        var origin = ProjectTerrain(source.Behavior);
+        var arrival = ProjectTerrain(destination.Behavior);
+        if (origin is not null || arrival is not null)
+        {
+            if (!AllowsCell(source, elevation, mode) || !AllowsCell(destination, elevation, mode))
+                return WorldMovementBlockReason.UnsupportedMode;
+            if (!AllowsDirection(origin, direction, mode) || !AllowsDirection(arrival, direction, mode))
+                return WorldMovementBlockReason.Directional;
+
+            // The vehicle-specific terrain check owns the special behaviors.
+            // Collision and elevation still use the ordinary movement predicate.
+            if (origin is not null) source = source with { Behavior = 0 };
+            if (arrival is not null) destination = destination with { Behavior = 0 };
+        }
         var ordinary = TerrainRules.Check(source, destination, direction, elevation);
         return ordinary == WorldMovementBlockReason.None &&
-            (!AllowsCell(source, elevation) || !AllowsCell(destination, elevation))
+            (!AllowsCell(source, elevation, mode) || !AllowsCell(destination, elevation, mode))
             ? WorldMovementBlockReason.UnsupportedMode : ordinary;
+    }
+
+    private static bool AllowsDirection(NativeTerrain? terrain, Facing direction, WorldTravelMode mode)
+    {
+        bool vertical = direction is Facing.Up or Facing.Down;
+        return terrain switch
+        {
+            NativeTerrain.BumpySlope => mode == WorldTravelMode.AcroHop && vertical,
+            NativeTerrain.VerticalBikeRail => vertical,
+            NativeTerrain.HorizontalBikeRail => !vertical,
+            NativeTerrain.IsolatedVerticalBikeRail => mode == WorldTravelMode.AcroHop && vertical,
+            NativeTerrain.IsolatedHorizontalBikeRail => mode == WorldTravelMode.AcroHop && !vertical,
+            _ => true
+        };
     }
 }

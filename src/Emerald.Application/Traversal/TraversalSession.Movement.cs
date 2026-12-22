@@ -75,7 +75,7 @@ public sealed partial class TraversalSession
         bool running = !biking && !surfing && runHeld && _world.HasFlag(RunningShoesFlag) &&
             _world.EffectiveCell(position.Map, position.X, position.Y) is { } current &&
             TerrainRules.AllowsRunning(current.Behavior, _world.Elevation);
-        var mode = surfing ? WorldTravelMode.Surfing : biking ? WorldTravelMode.Cycling : WorldTravelMode.Walking;
+        var mode = surfing ? WorldTravelMode.Surfing : biking ? BikeMode : WorldTravelMode.Walking;
         var result = _world.Move(direction, mode);
         if (result == WorldMovementResult.BlockedByBoundary)
         {

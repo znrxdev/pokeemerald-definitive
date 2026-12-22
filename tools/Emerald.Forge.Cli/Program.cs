@@ -46,6 +46,7 @@ internal static class ForgeCli
           map disconnect MAP DIRECTION
           map link-warps MAP WARP TARGET TARGET_WARP --at X,Y --to X,Y
           map unlink-warps MAP WARP
+          map cell-variants MAP [JSON|clear]
           map cycling MAP allow|deny|inherit
           map place-floor-drop MAP TARGET --at X,Y --to X,Y [--crossing walking|running|cycling [--bike mach|acro] [--minimum-speed 1..3] [--continuous]]
           map remove-floor-drop MAP --at X,Y
@@ -166,6 +167,9 @@ internal static class ForgeCli
                 ForgeWorkspace.SetShop(source.Project, map, Read<NativeShop>(file)), [map]),
             ["map", "lighting", var map, var settings] => Write(fields, source,
                 ForgeWorkspace.SetLighting(source.Project, map, settings == "clear" ? null : Read<NativeLighting>(settings)), [map]),
+            ["map", "cell-variants", var map] => new { variants = ForgeWorkspace.Map(source.Project, map).CellVariants },
+            ["map", "cell-variants", var map, var file] => Write(fields, source,
+                ForgeWorkspace.SetCellVariants(source.Project, map, file == "clear" ? null : Read<NativeCellVariant[]>(file)), [map]),
             ["map", "cycling", var map, var setting] => Write(fields, source,
                 ForgeWorkspace.SetCycling(source.Project, map, setting switch
                 {
@@ -560,7 +564,7 @@ internal static class ForgeCli
                 ["project", "from-legacy" or "import-legacy" or "adapt-campaign", ..] or
                     ["campaign", "build"] or ["demo", "create" or "ranger-trial"] => ["output"],
                 ["map", "create", ..] => ["tileset", "name", "size", "dry-run", "expected-hash"],
-                ["map", "lighting" or "music" or "encounters" or "shop" or "cycling", ..] => ["dry-run", "expected-hash"],
+                ["map", "lighting" or "music" or "encounters" or "shop" or "cycling" or "cell-variants", ..] => ["dry-run", "expected-hash"],
                 ["map", "apply", ..] or ["world", "apply", ..] => ["dry-run", "expected-hash"],
                 ["map", "place-cut-tree" or "place-prefab" or "move-prefab" or "clear-overrides", ..] => ["at", "dry-run", "expected-hash"],
                 ["map", "place-rock", ..] => ["at", "graphics", "tile", "dry-run", "expected-hash"],

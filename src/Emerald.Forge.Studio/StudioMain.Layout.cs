@@ -148,6 +148,7 @@ public sealed partial class StudioMain : Control
         var commands = Row(5);
         _linkSection.AddChild(commands);
         _editLinks = Command(commands, "Links…", ShowLinks, "Pair map edges or place and link two door cells.");
+        Command(commands, "Variants", EditCellVariants, "Edit flag-driven terrain and layer variants.");
         _editCycling = Command(commands, "Cycling…", EditCycling, "Set the map's bicycle permission.");
         BuildMusicCommands(commands);
         _lightingButton = Command(commands, "Light…", EditLighting, "Set ambient darkness, Flash and growth per sight trainer.");

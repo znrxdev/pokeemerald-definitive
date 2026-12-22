@@ -1,5 +1,6 @@
 param(
     [Parameter(Mandatory)][string]$Source,
+    [switch]$FieldDependenciesOnly,
     [string]$Output = (Join-Path $env:LOCALAPPDATA 'EmeraldForge\m3\owner-input')
 )
 
@@ -20,8 +21,14 @@ $dependencies = @(
     'data/scripts', 'include/constants', 'include/config/overworld.h', 'src/item_ball.c',
     'src/data/object_events', 'graphics/object_events'
 )
+$selection = @()
+if ($FieldDependenciesOnly) {
+    $selection = @('--map', 'MauvilleCity_Gym')
+    $dependencies = @('src/field_specials.c', 'src/bike.c',
+        'data/tilesets/secondary/mauville_gym/anim/electric_gates')
+}
 $extra = foreach ($dependency in $dependencies) { '--extra'; $dependency }
 & $python -B (Join-Path $repo 'tools/forge/package_local_maps.py') --source $sourceRoot `
-    --inventory (Join-Path $repo 'docs/development/dynamo-resources.md') --output $Output --include-sources @extra
+    --inventory (Join-Path $repo 'docs/development/dynamo-resources.md') --output $Output --include-sources @selection @extra
 if ($LASTEXITCODE -ne 0) { throw "Packaging failed. Review $Output\report.json." }
 Get-ChildItem -LiteralPath (Join-Path $Output 'zip') -Filter '*.zip' -File | Select-Object -ExpandProperty FullName

@@ -127,6 +127,7 @@ public static partial class NativeContentValidation
                 Error("unknown-tileset", at, $"Tileset '{map.Tileset}' is missing or invalid.");
                 continue;
             }
+            ValidateCellVariants(map, tiles, at, Error);
             if (map.Layers is not { Length: > 0 and <= 12 })
                 Error("layer-count", at, "Provide 1 to 12 map layers.");
             else
@@ -756,6 +757,7 @@ public static partial class NativeContentValidation
                     break;
                 case IfVariableAction branch when IsId(branch.Variable) ||
                     branch is { Variable: "$playerGender", Value: <= 1 } ||
+                    branch is { Variable: "$starterChoice", Value: <= 2 } ||
                     branch is { Variable: "$playerFacing", Value: >= 1 and <= 4 }:
                     ValidateActions(branch.Then, $"{location}/then", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     if (branch.Otherwise is { } fallback)

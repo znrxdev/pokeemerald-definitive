@@ -80,6 +80,9 @@ public static partial class ForgeWorkspace
     public static NativeProject SetCycling(NativeProject project, string mapId, bool? allowCycling) =>
         ReplaceMap(project, Map(project, mapId) with { AllowCycling = allowCycling });
 
+    public static NativeProject SetCellVariants(NativeProject project, string mapId, NativeCellVariant[]? variants) =>
+        ReplaceMap(project, Map(project, mapId) with { CellVariants = variants });
+
     public static NativeProject SetShop(NativeProject project, string mapId, NativeShop shop)
     {
         var map = Map(project, mapId);

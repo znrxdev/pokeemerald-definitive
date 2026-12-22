@@ -45,9 +45,15 @@ public partial class TraversalHost : Control
         PoseCampaignActor(_cameraSubject, definition, shot.SubjectFacing, false, 0);
     }
 
+    private bool SeparateViewCrossing(MapPosition from, MapPosition to) =>
+        from.Map != to.Map && _session.Catalogue.Find(from.Map)?.Connections.Any(edge =>
+            edge.DestinationMap == to.Map && edge.SeparateView) == true;
+
     private void UpdateVisual(float fraction)
     {
         var s = _session.Snapshot;
+        bool separateView = s.Phase == "Transition" && SeparateViewCrossing(s.From, s.To);
+        RefreshForgeVariants();
         _renderActors.Clear();
         foreach (var actor in _session.Actors)
             _renderActors.Add(actor.Map + ":" + actor.LocalId, actor);
@@ -62,7 +68,7 @@ public partial class TraversalHost : Control
             _departingActorSprites.Clear();
             // Walking across a connected edge does not replace the whole camera view.
             // Keep the outgoing poses as presentation only while that map scrolls away.
-            if (_normalCampaign && s.Phase == "Transition" && s.From.Map == _visibleMap && s.To.Map == s.Map)
+            if (_normalCampaign && !separateView && s.Phase == "Transition" && s.From.Map == _visibleMap && s.To.Map == s.Map)
                 foreach (var npc in _npcs)
                     if (npc.Value.Visible && npc.Key.StartsWith(s.From.Map + ":", StringComparison.Ordinal))
                         _departingActorSprites.Add(npc.Key);
@@ -99,7 +105,8 @@ public partial class TraversalHost : Control
         int stepElapsed = s.DurationTicks - s.RemainingTicks;
         float progress = s.Phase is "Walking" or "Transition" or "LedgeJump"
             ? Math.Clamp((stepElapsed + fraction) / s.DurationTicks, 0, 1) : 1;
-        _avatar.Position = surfJump
+        if (separateView) _warpShade.Color = new Color(0, 0, 0, (1 - progress) * .7f);
+        _avatar.Position = separateView ? Pixel(s.To) : surfJump
             ? Pixel(s.From).MoveToward(Pixel(s.To), SourceMovementRules.SpecialJumpPixels(stepElapsed))
             : Pixel(s.From).Lerp(Pixel(s.To), progress).Round();
         var playerMotion = _session.Events?.MovementPoses.FirstOrDefault(p => p.ObjectId == "PLAYER");

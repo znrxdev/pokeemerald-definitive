@@ -118,6 +118,49 @@ public sealed partial class StudioMain : Control
         _editCycling.Visible = ActiveMap is not null;
     }
 
+    private void EditCellVariants()
+    {
+        if (ActiveMap is not { } map) return;
+        var dialog = new ConfirmationDialog { Name = "CellVariantsDialog", Title = Tr("Flag-driven cell variants") };
+        var content = new VBoxContainer();
+        content.AddChild(TextLabel("Set one tile per visual layer. Use null to erase a layer tile.", 12));
+        var editor = new TextEdit
+        {
+            Name = "CellVariantsEditor",
+            CustomMinimumSize = new Vector2(540, 270),
+            Text = System.Text.Json.JsonSerializer.Serialize(map.CellVariants ?? [], NativeContentJson.Options)
+        };
+        content.AddChild(editor);
+        var error = new Label();
+        content.AddChild(error);
+        dialog.AddChild(content);
+        dialog.GetOkButton().Text = Tr("Apply");
+        dialog.DialogHideOnOk = false;
+        AddChild(dialog);
+        dialog.Confirmed += () =>
+        {
+            try
+            {
+                var variants = NativeContentFiles.Parse<NativeCellVariant[]>(System.Text.Encoding.UTF8.GetBytes(editor.Text));
+                var edited = ForgeWorkspace.SetCellVariants(_source!.Project, map.Id, variants.Length == 0 ? null : variants);
+                var diagnostics = ForgeWorkspace.Validate(_source with { Project = edited });
+                if (diagnostics.Count > 0)
+                {
+                    error.Text = diagnostics[0].Message;
+                    return;
+                }
+                CommitObject(edited);
+                dialog.QueueFree();
+            }
+            catch (Exception exception) when (exception is System.Text.Json.JsonException or InvalidDataException)
+            {
+                error.Text = exception.Message;
+            }
+        };
+        dialog.Canceled += dialog.QueueFree;
+        dialog.PopupCentered(new Vector2I(600, 380));
+    }
+
     private void EditCycling()
     {
         if (ActiveMap is not { } map) return;

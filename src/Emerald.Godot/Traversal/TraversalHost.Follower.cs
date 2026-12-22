@@ -44,7 +44,7 @@ public partial class TraversalHost
 
         var pose = follower.Pose;
         bool moving = pose.From != pose.To;
-        var feet = Pixel(pose.From).Lerp(Pixel(pose.To), progress);
+        var feet = SeparateViewCrossing(pose.From, pose.To) ? Pixel(pose.To) : Pixel(pose.From).Lerp(Pixel(pose.To), progress);
         if (pose.Facing is Facing.Up or Facing.Down && pose.From == world.To && pose.To == world.From)
         {
             // A head-on vertical swap would tuck the smaller sprite completely

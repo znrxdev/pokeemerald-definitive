@@ -37,3 +37,23 @@ El propietario puede ejecutarlo sobre el directorio local y adjuntar los ZIP gen
 ```powershell
 & 'C:\Users\PC\.codex\worktrees\em-main\pokeemerald-definitive\tools\windows\Prepare-DynamoSupplement.ps1' -Source 'C:\Users\PC\Desktop\emerald-historic-source'
 ```
+
+## Incremento de Surf, Acro Bike y mecanismos de campo
+
+Se verificó la conexión recíproca Ruta 103–Ruta 110 con desplazamiento vertical -60 desde el oeste. El circuito costero aprobado tiene una disposición global incompatible con ese borde. El manifiesto marca este enlace como `separateView`, conserva las coordenadas y la navegación de ambos extremos y cambia el encuadre con un fundido breve. Los demás enlaces mantienen la comprobación geométrica normal. La receta privada `stage_dynamo_museum.py` retira la antigua referencia unilateral y declara el enlace explícito.
+
+En una partida temporal abierta por Continue, se concedió mediante acceso de desarrollo la quinta medalla y se preparó un Pokémon con Surf. Después se usó el diálogo ordinario de Surf, se cruzó el río, se desmontó en la orilla y se transitó entre las dos rutas en ambos sentidos. La Acro Bike muestra las secuencias del actor aportado al mantener B: caballito y salto repetido. El umbral de 40 ticks es provisional hasta disponer de la implementación de referencia. El dominio reconoce pendientes y barandillas direccionales e impide el acceso incompatible y desmontar en ellas. El salto lateral entre barandillas separadas y la verificación visual en terrenos específicos siguen pendientes. Se comprobó guardar y recargar con la Acro Bike montada y sin conservar el truco. La prueba de capacidad no adelanta el desbloqueo narrativo de Surf.
+
+Forge admite `cellVariants` con una bandera persistente, colisión alternativa y una casilla de atlas por capa. La CLI permite editar la variante y Studio permite editarla, guardar, reabrir y empaquetar. Los ensayos de colisión usan una habitación sintética. Se preparó el mecanismo genérico para los interruptores del gimnasio; sus estados, secuencias eléctricas y recorridos reales quedan pendientes.
+
+`stage_dynamo_rival.py` genera en un proyecto privado tres disparadores y seis equipos condicionales según el avatar y el inicial de la partida. Usa especies y niveles del material aportado con movimientos admitidos por Battle. Los datos pasan la validación y el empaquetado privado, pero todavía requieren verificar la escena y sus resultados completos antes de activar el paquete. El servicio de búsqueda del Itemfinder permanece pendiente.
+
+### Dependencias concretas del gimnasio y Acro Bike
+
+El complemento aportado contiene geometría, actores y scripts del gimnasio. Faltan `src/field_specials.c` (especiales del interruptor y desactivación), `data/tilesets/secondary/mauville_gym/anim/electric_gates/0.png`, `1.png` y `src/bike.c` (comportamiento de saltos y barandillas). El propietario puede preparar únicamente esas dependencias con el procedimiento existente, sin volver a reunir los 27 mapas:
+
+```powershell
+& 'C:\Users\PC\.codex\worktrees\em-main\pokeemerald-definitive\tools\windows\Prepare-DynamoSupplement.ps1' -Source 'C:\Users\PC\Desktop\emerald-historic-source' -FieldDependenciesOnly -Output "$env:LOCALAPPDATA\EmeraldForge\m3\field-owner-input"
+```
+
+Los ZIP quedan en `%LOCALAPPDATA%\EmeraldForge\m3\field-owner-input\zip`. El equipo original del líder presenta incompatibilidades con el Battle congelado (Magneton carece de perfil ejecutable y Autodestrucción no tiene la resolución necesaria). La adaptación de equipos, los recorridos del gimnasio y la recompensa de la tercera medalla todavía no se han validado. Continúan asimismo los encuentros, los interiores pendientes, Guardería, intercambios con NPC, actividades secundarias, PokéNav y el uso del Itemfinder. El hito permanece abierto.

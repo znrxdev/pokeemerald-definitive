@@ -96,6 +96,27 @@ public sealed class NativeCampaignWorldTests
     }
 
     [Fact]
+    public void SeparateViewCrossingKeepsReciprocalFieldCoordinatesWithoutJoiningLayouts()
+    {
+        using var files = new Installation();
+        var reference = files.Add("first", NativeMapId);
+        var installed = files.Install(new(1, [reference])
+        {
+            Connections = [new NativeCampaignConnection(LegacyMapId, NativeMapId, NativeFacing.Right, 1)
+                { SeparateView = true }]
+        });
+        var mount = NativeCampaignWorld.Mount(new([LegacyMap()]), Events(), installed);
+        Assert.Equal(2, mount.ConnectedComponents.Count);
+        Assert.Single(ConnectedMapLayout.Place(mount.Maps, LegacyMapId));
+        Assert.True(Assert.Single(mount.Maps.Find(NativeMapId)!.Connections).SeparateView);
+        var game = Session(mount, LegacyMapId, 6, 4, Facing.Right);
+        Step(game, Facing.Right);
+        Assert.Equal(new MapPosition(NativeMapId, 0, 3), game.WorldSnapshot.Position);
+        Step(game, Facing.Left);
+        Assert.Equal(new MapPosition(LegacyMapId, 6, 4), game.WorldSnapshot.Position);
+    }
+
+    [Fact]
     public void CampaignWarpsAreReciprocalAndKeepExistingWarpIndices()
     {
         using var files = new Installation();

@@ -178,9 +178,13 @@ def connect_museum(city, lower, city_header, lower_header):
                                    map=CITY, destination=f"warp-{source_index}"))
 
 
-def defer_route103_crossing(host, output):
-    # This legacy edge had no loaded destination. Keep it inactive until the
-    # reciprocal Surf route has been authored and verified.
+def normalize_route103_crossing(host, output, source):
+    # Move the original one-sided legacy edge to the campaign manifest,
+    # which mounts and validates both directions together.
+    reverse = [link for link in read(source / "data/maps/Route110/map.json")["connections"]
+               if link["map"] == "MAP_ROUTE103"]
+    if reverse != [dict(map="MAP_ROUTE103", direction="left", offset=60)]:
+        raise ValueError("Review the supplied Route110 reciprocal crossing")
     relative = Path("Imported/Route103/map.json")
     route = read(host / relative)
     links = route["Header"]["connections"]
@@ -265,12 +269,19 @@ def stage(base, source, imported, output, route=None, host=None):
         from stage_dynamo_route_link import attach_route
         attach_route(workspace, project, route, source, tools=tools, available_music={"MUS_RUSTBORO"})
         if host is not None:
-            defer_route103_crossing(host, output)
+            normalize_route103_crossing(host, output, source)
     write(project_file, project)
     print(run("dotnet", tools["forge"], "world", "validate", "--project", project_file, "--json"))
     package = output / "package"
     print(run("dotnet", tools["forge"], "content", "build", "--project", project_file, "--output", package, "--json"))
     overlay(package, base / "NativeCampaign/campaign-packages.json", output)
+    if route:
+        path = output / "NativeCampaign/campaign-packages.json"
+        manifest = read(path)
+        edge = dict(from_="MAP_ROUTE103", to="MAP_ROUTE110", direction="right", offset=-60, separateView=True)
+        edge["from"] = edge.pop("from_")
+        manifest.setdefault("connections", []).append(edge)
+        write(path, manifest)
 
 
 if __name__ == "__main__":

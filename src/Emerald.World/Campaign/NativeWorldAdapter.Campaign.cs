@@ -14,6 +14,7 @@ public static partial class NativeWorldAdapter
         cell.Behavior == 2 ? NativeTerrain.Grass :
         cell.Behavior == TerrainRules.EncounterGroundBehavior ? NativeTerrain.EncounterGround :
         TerrainRules.IsBridgeDeck(cell) ? NativeTerrain.BridgeDeck :
+        BikeTravelRules.ProjectTerrain(cell.Behavior) is { } bikeTerrain ? bikeTerrain :
         TerrainRules.SupportedWalkBehavior(cell.Behavior) ? NativeTerrain.Walk : NativeTerrain.Blocked;
 
     public static string? SingleConversation(UnifiedSourceProgram program) =>
@@ -148,6 +149,7 @@ public static partial class NativeWorldAdapter
         return source with
         {
             AdaptedByPackage = authored.AuthoredPackageId,
+            CellVariants = authored.CellVariants,
             Shop = map.Shop,
             FloorDrops = authored.FloorDrops,
             AllowCycling = authored.AllowCycling ?? source.AllowCycling,
