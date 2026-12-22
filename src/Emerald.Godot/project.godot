@@ -1,31 +1,41 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
 config_version=5
 
 [application]
+
 config/name="Pokémon Esmeralda · Beta Frontend 003"
 run/main_scene="res://BootHost.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
 
 [autoload]
+
 PerformanceOverlay102="*res://PerformanceOverlay102.cs"
 
 [display]
+
 window/size/viewport_width=1240
 window/size/viewport_height=900
+window/size/no_focus=true
 window/size/window_width_override=1240
 window/size/window_height_override=900
-window/size/resizable=true
-window/size/mode=0
-window/size/no_focus=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/size/window_min_width=980
 window/size/window_min_height=820
 
 [dotnet]
+
 project/assembly_name="Emerald.Godot"
 
 [rendering]
+
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
-environment/defaults/default_clear_color=Color(0,0,0,1)
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)
