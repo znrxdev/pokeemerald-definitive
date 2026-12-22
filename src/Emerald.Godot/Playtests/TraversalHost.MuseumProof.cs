@@ -143,9 +143,22 @@ public partial class TraversalHost
             (Facing.Up, 1), (Facing.Left, 26), (Facing.Up, 1), (Facing.Left, 1), (Facing.Up, 19),
             (Facing.Right, 2), (Facing.Up, 1), (Facing.Right, 5), (Facing.Up, 18)
         ];
+        bool rivalIntegrated = _session.Catalogue.Find(routeId)!.CoordEvents.Any(trigger =>
+            trigger.Script.EndsWith(":route110-rival-1", StringComparison.Ordinal));
         foreach (var (direction, length) in footpath)
-            for (int step = 0; step < length; step++)
-                await ForgeStep(direction);
+        for (int step = 0; step < length; step++)
+        {
+            if (rivalIntegrated && direction == Facing.Up && _session.WorldSnapshot.Position == new MapPosition(routeId, 33, 57))
+            {
+                Inject(nameof(Facing.Up));
+                await WaitForge(() => events.IsActive, "trigger the rival on the normal road north");
+                Inject(null);
+                await ResolveDynamoRival();
+            }
+            else await ForgeStep(direction);
+        }
+        if (rivalIntegrated && _session.GameState.Inventory.Count(ItemId.DowsingMachine) != 1)
+            throw new InvalidOperationException("The ordinary route did not deliver the rival reward.");
         if (_session.WorldSnapshot.Position != new MapPosition(routeId, 12, 0))
             throw new InvalidOperationException($"The Route 110 footpath changed: {_session.WorldSnapshot.Position}.");
         await CaptureForgeViewport("museum-route110-north");

@@ -140,6 +140,27 @@ public sealed class NativeRequirementTests
         Assert.Equal(Facing.Down, game.Snapshot.Facing);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void StarterChoiceReadsTheExistingCampaignVariable(int choice)
+    {
+        var project = Project(new IfVariableAction("$starterChoice", 0, [new SetFlagAction("treecko")],
+            [new IfVariableAction("$starterChoice", 1, [new SetFlagAction("torchic")], [new SetFlagAction("mudkip")])]));
+        Assert.Empty(Validate(project));
+        var content = NativeWorldAdapter.Adapt(project, new string('d', 64), scopeProgressToPackage: true);
+        var game = new TraversalSession(content.Maps, project.Maps[0].Id, 3, 5, Facing.Up,
+            diagnosticVariables: new Dictionary<string, int> { ["VAR_STARTER_MON"] = choice },
+            eventContent: content.Events, gameState: ApplicationGameState.Empty(1));
+        for (int tick = 0; tick < 60 && !game.Events!.IsActive; tick++) game.Tick(Facing.Up);
+        for (int tick = 0; tick < 180 && game.Events!.IsActive; tick++) game.Tick(null);
+        var expected = new[] { "treecko", "torchic", "mudkip" };
+        for (int index = 0; index < expected.Length; index++)
+            Assert.Equal(index == choice, game.WorldSnapshot.Flags.Contains(NativeWorldAdapter.FlagKey($"{project.Id}:{expected[index]}")));
+        Assert.Equal(choice, game.WorldSnapshot.Vars["VAR_STARTER_MON"]);
+    }
+
     [Fact]
     public void DeepestSupportedConditionsRoundTripInsideNestedActions()
     {

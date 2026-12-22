@@ -41,6 +41,14 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
+            if (phase is "dynamo-rival" or "dynamo-rival-reload")
+            {
+                await ProveDynamoRival(reload: phase == "dynamo-rival-reload");
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase is "dynamo-field" or "dynamo-field-reload")
             {
                 await ProveDynamoField(reload: phase == "dynamo-field-reload");
