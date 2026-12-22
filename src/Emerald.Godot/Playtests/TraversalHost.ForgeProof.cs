@@ -389,7 +389,7 @@ public partial class TraversalHost
         await WaitForge(() => _session.SaveBlockedReason is null, $"settle {direction} step");
     }
 
-    private async Task WalkForgeRoute(WorldMap map, int x, int y)
+    private async Task WalkForgeRoute(WorldMap map, int x, int y, Func<Facing, Task>? stepInput = null)
     {
         var position = _session.WorldSnapshot.Position;
         if (position.Map != map.Id) throw new InvalidOperationException("Route must start on the expected map.");
@@ -419,7 +419,7 @@ public partial class TraversalHost
             route.Push(next.Direction);
             step = (next.X, next.Y);
         }
-        foreach (var direction in route) await ForgeStep(direction);
+        foreach (var direction in route) await (stepInput ?? ForgeStep)(direction);
     }
 
     private static bool AllowedForgeStep(WorldCell source, WorldCell target, Facing direction) => TerrainRules.Check(

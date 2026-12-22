@@ -41,6 +41,14 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
+            if (phase is "slateport-museum" or "slateport-museum-reload")
+            {
+                await ProveSlateportMuseum(reload: phase == "slateport-museum-reload");
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase == "slateport-shipyard")
             {
                 await ProveSlateportShipyard();

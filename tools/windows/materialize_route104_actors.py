@@ -197,8 +197,8 @@ def materialize(output, *, packages=(), selection=(), base=None, dewford_house=F
         if max(order) >= source_frames or not inanimate and len(order) != frames_needed:
             raise ValueError(f"Invalid source frame table for {name}.")
         atlas = Image.new("RGBA", (width * len(order), height))
-        for index, source in enumerate(order):
-            atlas.paste(color.crop((width * source, 0, width * (source + 1), height)), (width * index, 0))
+        for index, source_frame in enumerate(order):
+            atlas.paste(color.crop((width * source_frame, 0, width * (source_frame + 1), height)), (width * index, 0))
         buffer = BytesIO()
         atlas.save(buffer, format="PNG")
         file_name = name.lower() + ".png"

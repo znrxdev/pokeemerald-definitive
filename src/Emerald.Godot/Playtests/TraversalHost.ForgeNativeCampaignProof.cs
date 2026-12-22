@@ -170,7 +170,7 @@ public partial class TraversalHost
             throw new InvalidOperationException("The trial stage and actor departures were not committed.");
     }
 
-    private async Task WinForgeTrainerBattle(WorldEventSession events, MoveId move, string defeatText, string label)
+    private async Task WinForgeTrainerBattle(WorldEventSession events, MoveId move, string? defeatText, string label)
     {
         bool playedMove = false;
         for (int frame = 0; frame < 4800; frame++)
@@ -185,7 +185,8 @@ public partial class TraversalHost
             if (events.TrainerBattles!.Phase == TrainerCampaignPhase.DefeatText)
             {
                 if (!playedMove) throw new InvalidOperationException("The trainer resolved without a selected move.");
-                await AcknowledgeForgeDialogue(defeatText, $"{label}-victory", settle: false);
+                await WaitForge(() => events.Snapshot.Dialogue is not null, "show the trainer defeat line");
+                await AcknowledgeForgeDialogue(defeatText ?? events.Snapshot.Dialogue!.RawText, $"{label}-victory", settle: false);
                 return;
             }
             if (_trainerMenu?.Snapshot is not { } battle)
@@ -204,7 +205,11 @@ public partial class TraversalHost
                 }
                 else TrainerProofKey(Key.Right); // General Forge start has Mega Drain and Quick Attack in that order.
             }
-            else throw new InvalidOperationException($"Unexpected trainer input phase {battle.Phase}.");
+            else if (battle is { Phase: "Message", Message: "The turn has resolved." } &&
+                     events.TrainerBattles.ActiveSession?.LastResolvedTurn is not null)
+                TrainerProofKey(Key.Z);
+            else
+                throw new InvalidOperationException($"Unexpected trainer input phase {battle.Phase}: {battle.Message} ({label}).");
         }
         throw new InvalidOperationException($"Timed out waiting for the trainer result in {events.TrainerBattles!.Phase}.");
     }

@@ -41,6 +41,29 @@ public sealed class ForgeNativeCampaignTests
         Assert.NotNull(encounter.LastResolvedTurn);
     }
 
+    [Theory]
+    [InlineData(MoveId.Supersonic)]
+    [InlineData(MoveId.Astonish)]
+    public void TrainerCanResolveTheFirstTurnOfAMixedRoster(MoveId opponentMove)
+    {
+        var project = Project();
+        var trainer = Assert.Single(project.Trainers!);
+        project.Trainers![0] = trainer with
+        {
+            Party = [new((ushort)SpeciesId.Zubat, 14, [(ushort)opponentMove]),
+                new((ushort)SpeciesId.Carvanha, 14, [(ushort)MoveId.Bite])]
+        };
+        var game = Start(project, 3);
+        game.Party.UpdateSlot(0, member => member with { Moves = [BattleMove(MoveId.Thunderbolt)] });
+        var events = game.Events!;
+        Wait(game, () => events.Snapshot.Dialogue is not null, () => game.Tick(Facing.Up));
+        Confirm(game);
+        Wait(game, () => events.TrainerBattles!.Phase == TrainerCampaignPhase.Intro);
+        Confirm(game);
+        var turn = events.SubmitTrainerMove(events.Snapshot.ExecutionId!, MoveId.Thunderbolt, false, out var rejected);
+        Assert.True(turn is not null, rejected ?? events.Snapshot.LastResult);
+    }
+
     [Fact]
     public void TrainerDrainContinuesAfterTheFirstFaintAndAnUnsupportedMoveCanBeRetried()
     {
