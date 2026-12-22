@@ -4,6 +4,8 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Tercera medalla · en desarrollo
 
+Las capacidades que bloquean o alteran combates de campaña se mantienen en el [registro de dependencias de combate](docs/development/campaign-battle-backlog.md).
+
 La campaña parte del viaje a Portual desde Azuliza. El recorrido comprobado en campaña conecta el Astillero, el Museo Oceánico, Ruta 110, Malvalona y la tienda de bicicletas. En pruebas de capacidad se verificó Surf en Ruta 103, su conexión recíproca con Ruta 110 y los primeros trucos de Acro Bike. Forge admite variantes de casillas por bandera para mecanismos de campo. El rival de Ruta 110 entrega Itemfinder tras la victoria y el recorrido continúa hasta la tienda de Malvalona. El gimnasio de Malvalona, su rompecabezas eléctrico, los cinco entrenadores y Erico ya están en campaña. La victoria contra Erico entrega la Medalla Dinamo y la MT34. Los servicios y contenidos secundarios del hito siguen pendientes. [Continuidad de la Medalla Dinamo](docs/development/milestone-dynamo-badge.md)
 
 ## Segunda medalla · cierre dentro del alcance vigente
