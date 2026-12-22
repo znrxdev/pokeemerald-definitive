@@ -38,9 +38,7 @@ public sealed partial class TraversalSession : IEventWarpService
         get;
     }
     public PartyState Party => GameState.Party;
-    public bool IsAuthoredCellVariantActive(string map, int x, int y) =>
-        Catalogue.Find(map)?.CellVariants?.TryGetValue((x, y), out var variant) == true &&
-        _world.HasFlag(variant.Flag) == variant.WhenSet;
+    public int AuthoredCellVariantIndex(string map, int x, int y) => _world.AuthoredCellVariantIndex(map, x, y);
 
     public Emerald.World.WorldStateSnapshot WorldSnapshot => _world.Snapshot();
     public string PlayerName => _world.PlayerName;

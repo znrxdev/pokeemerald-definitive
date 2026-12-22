@@ -39,7 +39,7 @@ public sealed record WorldMap(string Id,string Name,int Width,int Height,
     IReadOnlyList<WorldCell> Cells,IReadOnlyList<WorldConnection> Connections,IReadOnlyList<WorldObject> Objects,
     IReadOnlyList<WorldWarp> Warps,IReadOnlyList<WorldCoordEvent> CoordEvents,string OriginalHeaderJson,string OriginalLayoutJson,string ProvenanceJson,IReadOnlyDictionary<int,WorldMetatile>? Metatiles=null)
 {
-    public IReadOnlyDictionary<(int X, int Y), WorldCellVariant>? CellVariants { get; init; }
+    public IReadOnlyDictionary<(int X, int Y), WorldCellVariant[]>? CellVariants { get; init; }
     public NativeLighting? Lighting { get; init; }
     public IReadOnlyList<NativeFloorDrop> FloorDrops { get; init; } = [];
     public bool? AllowCycling { get; init; }

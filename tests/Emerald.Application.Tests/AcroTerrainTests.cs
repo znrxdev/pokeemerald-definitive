@@ -52,8 +52,12 @@ public sealed class AcroTerrainTests
         if (crosses)
         {
             Assert.False(game.TryToggleBike(ItemCatalog.AcroBike));
+            game.Tick(null, false);
+            Assert.True(game.AcroWheelie);
+            Assert.False(game.AcroHopping);
             var loaded = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
             Assert.Equal(NativeBikeKind.Acro, loaded.MountedBike);
+            Assert.True(loaded.AcroWheelie);
             Assert.False(loaded.AcroHopping);
         }
     }
@@ -75,13 +79,19 @@ public sealed class AcroTerrainTests
         var project = Project(NativeTerrain.Blocked);
         var map = project.Maps[0];
         project = ForgeWorkspace.SetCellVariants(project, map.Id,
-            [new(new(2, 2), "switch-on", true, NativeTerrain.Walk, ["tile"])]);
+            [new(new(2, 2), "puzzle-disabled", true, NativeTerrain.Walk, ["tile"]),
+             new(new(2, 2), "switch-on", true, NativeTerrain.Blocked, [null]),
+             new(new(2, 2), "switch-on", false, NativeTerrain.Walk, ["tile"])]);
         Assert.Empty(NativeContentValidation.Validate(project, _ => ForgePng.Write(new(16, 16, new byte[1024]))));
         project = NativeContentFiles.Parse<NativeProject>(NativeContentFiles.Encode(project));
         var content = NativeWorldAdapter.Adapt(project, new string('a', 64), scopeProgressToPackage: true);
         var world = new WorldState(map.Id, 2, 3, Facing.Up, content.Maps);
-        Assert.Equal(WorldMovementResult.BlockedByBoundary, world.Move(Facing.Up));
+        Assert.Equal(2, world.AuthoredCellVariantIndex(map.Id, 2, 2));
         world.SetFlag(NativeWorldAdapter.FlagKey($"{project.Id}:switch-on"));
+        Assert.Equal(1, world.AuthoredCellVariantIndex(map.Id, 2, 2));
+        Assert.Equal(WorldMovementResult.BlockedByBoundary, world.Move(Facing.Up));
+        world.SetFlag(NativeWorldAdapter.FlagKey($"{project.Id}:puzzle-disabled"));
+        Assert.Equal(0, world.AuthoredCellVariantIndex(map.Id, 2, 2));
         Assert.Equal(WorldMovementResult.Moved, world.Move(Facing.Up));
         Assert.Equal((byte)0, world.EffectiveCell(map.Id, 2, 2)!.Collision);
     }

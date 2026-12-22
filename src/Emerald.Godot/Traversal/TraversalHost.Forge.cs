@@ -11,26 +11,26 @@ public partial class TraversalHost
     private Dictionary<string, IReadOnlyDictionary<string, MapPlacement>>? _forgeComponents;
     private readonly HashSet<Sprite2D> _forgeStillActors = [];
     private readonly List<ForgeVariantView> _forgeVariantViews = [];
-    private sealed class ForgeVariantView(string map, NativeCellVariant variant, TileMapLayer layer,
-        Vector2I baseTile, Vector2I alternateTile)
+    private sealed class ForgeVariantView(string map, NativePoint at, TileMapLayer layer,
+        Vector2I baseTile, Vector2I[] alternateTiles)
     {
         public string Map { get; } = map;
-        public NativeCellVariant Variant { get; } = variant;
+        public NativePoint At { get; } = at;
         public TileMapLayer Layer { get; } = layer;
         public Vector2I BaseTile { get; } = baseTile;
-        public Vector2I AlternateTile { get; } = alternateTile;
-        public bool? Active { get; set; }
+        public Vector2I[] AlternateTiles { get; } = alternateTiles;
+        public int? Active { get; set; }
     }
 
     private void RefreshForgeVariants()
     {
         foreach (var view in _forgeVariantViews)
         {
-            var at = view.Variant.At;
-            bool active = _session.IsAuthoredCellVariantActive(view.Map, at.X, at.Y);
+            var at = view.At;
+            int active = _session.AuthoredCellVariantIndex(view.Map, at.X, at.Y);
             if (view.Active == active) continue;
             view.Active = active;
-            var tile = active ? view.AlternateTile : view.BaseTile;
+            var tile = active < 0 ? view.BaseTile : view.AlternateTiles[active];
             if (tile == new Vector2I(-1, -1))
                 view.Layer.EraseCell(new(at.X, at.Y));
             else
@@ -137,12 +137,12 @@ public partial class TraversalHost
                     var tile = art.Tiles[id];
                     view.SetCell(new(tileIndex % map.Width, tileIndex / map.Width), 0, new(tile.X / cell, tile.Y / cell));
                 }
-                foreach (var variant in map.CellVariants ?? [])
+                foreach (var variants in (map.CellVariants ?? []).GroupBy(variant => variant.At))
                 {
                     Vector2I Coordinate(string? id) => id is null ? new(-1, -1) :
                         new(art.Tiles[id].X / cell, art.Tiles[id].Y / cell);
-                    _forgeVariantViews.Add(new(map.Id, variant, view,
-                        Coordinate(layer.Tiles[map.Index(variant.At)]), Coordinate(variant.Tiles[index])));
+                    _forgeVariantViews.Add(new(map.Id, variants.Key, view, Coordinate(layer.Tiles[map.Index(variants.Key)]),
+                        variants.Select(variant => Coordinate(variant.Tiles[index])).ToArray()));
                 }
             }
             if (changed is not null)

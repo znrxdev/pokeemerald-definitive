@@ -64,16 +64,21 @@ public sealed partial class WorldState
         var key = new MapPosition(CurrentMap, x, y);
         _sourceMetatiles[key] = new(key, id, collision);
     }
+    public int AuthoredCellVariantIndex(string map, int x, int y) =>
+        Maps.Find(map)?.CellVariants?.TryGetValue((x, y), out var variants) == true ? MatchingVariant(variants) : -1;
+
+    private int MatchingVariant(WorldCellVariant[] variants) =>
+        Array.FindIndex(variants, variant => HasFlag(variant.Flag) == variant.WhenSet);
+
     public WorldCell? EffectiveCell(string map, int x, int y)
     {
         var field = Maps.Find(map);
         var cell = field?.Cell(x, y);
         if (cell is null)
             return null;
-        if (field!.CellVariants?.TryGetValue((x, y), out var variant) == true &&
-            HasFlag(variant.Flag) == variant.WhenSet)
+        if (field!.CellVariants?.TryGetValue((x, y), out var variants) == true && MatchingVariant(variants) is >= 0 and var variant)
         {
-            int collision = variant.Blocked ? 1 : 0;
+            int collision = variants[variant].Blocked ? 1 : 0;
             return cell with { Collision = (byte)collision, Raw = (ushort)((cell.Raw & ~0x0C00) | (collision << 10)) };
         }
         if (!_sourceMetatiles.TryGetValue(new(map, (ushort)x, (ushort)y), out var change))

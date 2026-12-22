@@ -4,7 +4,7 @@ La recuperación usa como base la versión existente de Pokémon Esmeralda Edici
 
 ## Tercera medalla · en desarrollo
 
-La campaña parte del viaje a Portual desde Azuliza. El recorrido comprobado en campaña conecta el Astillero, el Museo Oceánico, Ruta 110, Malvalona y la tienda de bicicletas. En pruebas de capacidad se verificó Surf en Ruta 103, su conexión recíproca con Ruta 110 y los primeros trucos de Acro Bike. Forge admite variantes de casillas por bandera para mecanismos de campo. El rival de Ruta 110 entrega Itemfinder tras la victoria y el recorrido continúa hasta la tienda de Malvalona. El gimnasio, la tercera medalla y los servicios secundarios siguen pendientes. [Continuidad de la Medalla Dinamo](docs/development/milestone-dynamo-badge.md)
+La campaña parte del viaje a Portual desde Azuliza. El recorrido comprobado en campaña conecta el Astillero, el Museo Oceánico, Ruta 110, Malvalona y la tienda de bicicletas. En pruebas de capacidad se verificó Surf en Ruta 103, su conexión recíproca con Ruta 110 y los primeros trucos de Acro Bike. Forge admite variantes de casillas por bandera para mecanismos de campo. El rival de Ruta 110 entrega Itemfinder tras la victoria y el recorrido continúa hasta la tienda de Malvalona. El rompecabezas eléctrico del gimnasio se verificó en un paquete privado de Forge. Su integración en campaña, la tercera medalla y los servicios secundarios siguen pendientes. [Continuidad de la Medalla Dinamo](docs/development/milestone-dynamo-badge.md)
 
 ## Segunda medalla · cierre dentro del alcance vigente
 

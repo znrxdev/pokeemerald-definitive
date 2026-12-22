@@ -10,7 +10,8 @@ public sealed partial class TraversalSession
     public int BikeSpeed { get; private set; }
     private bool _bikeStep, _bikeBraking;
     private int _acroTrickTicks;
-    public bool AcroWheelie => _acroTrickTicks > 0;
+    public bool AcroWheelie => MountedBike == NativeBikeKind.Acro &&
+        (_acroTrickTicks > 0 || EffectiveCell(_world.Position.X, _world.Position.Y)?.Behavior == BikeTravelRules.BumpySlope);
     public bool AcroHopping => _acroTrickTicks >= AcroHopDelay;
     public const int AcroHopDelay = 40;
     private WorldTravelMode BikeMode => MountedBike == NativeBikeKind.Acro

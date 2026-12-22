@@ -21,6 +21,11 @@ public partial class TraversalHost
         try
         {
             await WaitForge(() => _session.SaveBlockedReason is null, "settle package spawn");
+            if (mode is "dynamo-gym-switches" or "dynamo-gym-switches-reload")
+            {
+                await ProveDynamoGymSwitches(mode.EndsWith("-reload", StringComparison.Ordinal));
+                return;
+            }
             if (mode is "bike-shop" or "bike-shop-reload")
             {
                 await ProveBikeShop(mode == "bike-shop-reload");
