@@ -155,18 +155,25 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
-            if (phase == "dewford-clinic")
+            if (phase is "dewford-clinic" or "mauville-clinic")
             {
-                await ProveDewfordClinic();
+                await ProveCampaignClinic(mauville: phase == "mauville-clinic");
                 GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
                 _sourceSounds?.PrepareProcessShutdown();
                 GetTree().Quit();
                 return;
             }
-            if (phase == "fishing-local")
+            if (phase is "fishing-local" or "dynamo-route-fishing" or "dynamo-port-fishing")
             {
-                await ProveFishingLocal();
-                GD.Print("FISHING_PASS");
+                MapPosition? shore = phase switch
+                {
+                    "dynamo-route-fishing" => new("MAP_ROUTE110", 11, 73),
+                    "dynamo-port-fishing" => new("MAP_SLATEPORT_CITY", 38, 55),
+                    _ => null
+                };
+                await ProveFishingLocal(shore);
+                if (shore is { } water) await ProveDynamoWater(water);
+                GD.Print($"FISHING_PASS {phase}");
                 _sourceSounds?.PrepareProcessShutdown();
                 GetTree().Quit();
                 return;

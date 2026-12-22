@@ -6,6 +6,69 @@ using Godot;
 
 public partial class TraversalHost
 {
+    private async Task ProveDynamoWater(MapPosition shore)
+    {
+        await PositionOfflineInteriorFixture(shore);
+        _overworldOwner!.EnableDeveloperAccess();
+        try
+        {
+            _session.GrantDeveloperFieldBadge(5);
+            _session.SetDeveloperLevel(_session.Party.ActiveSlot, 55);
+        }
+        finally { _overworldOwner.DisableDeveloperAccess(); }
+        byte pp = MoveCatalog.Get(MoveId.Surf).Pp;
+        _session.Party.UpdateSlot(_session.Party.ActiveSlot, member => member with
+        {
+            Moves = [new MoveState((int)MoveId.Surf, pp, pp)]
+        });
+
+        if (_session.Catalogue.Find(shore.Map)?.WaterEncounters is not { } table)
+            throw new InvalidOperationException("No authored Surf table.");
+        await ForgeCollision(nameof(Facing.Right), "Elevation");
+        TrainerProofKey(Key.Z);
+        var events = _session.Events!;
+        for (int frame = 0; frame < 900 && (!_session.IsSurfing || _session.SaveBlockedReason is not null); frame++)
+        {
+            if (frame % 8 == 0 && (events.Choice is not null || events.Snapshot.Dialogue is not null))
+                TrainerProofKey(Key.Z);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        }
+        if (!_session.IsSurfing || _session.SaveBlockedReason is not null)
+            throw new InvalidOperationException($"Surf did not mount at {shore}. {_session.InspectSurf().Reason}");
+        await CaptureForgeViewport("dynamo-water-mounted");
+
+        for (int step = 0; step < 220 && !_session.WildOwnsInput; step++)
+        {
+            long before = _session.Snapshot.StepId;
+            Inject(step % 2 == 0 ? nameof(Facing.Down) : nameof(Facing.Up));
+            await WaitForge(() => _session.Snapshot.StepId > before, "begin Surf step");
+            Inject(null);
+            await WaitForge(() => _session.WildOwnsInput || events.IsActive || _session.SaveBlockedReason is null,
+                "settle Surf step");
+            if (events.IsActive)
+            {
+                if (events.Snapshot.EventId != "EventScript_SprayWoreOff")
+                    throw new InvalidOperationException($"Unexpected Surf event: {events.Snapshot.EventId}");
+                await AdvanceMuseumUntil(() => _session.SaveBlockedReason is null && !events.RequiresNeutralInput,
+                    "acknowledge the expired Repel while surfing");
+            }
+            if (!_session.IsSurfing || _session.WildFailure is not null)
+                throw new InvalidOperationException($"Surf encounter failed. {_session.WildFailure}");
+        }
+
+        await WaitForWildActions();
+        var battle = _session.WildMenu!.Snapshot;
+        if (!table.Slots.Any(slot => slot.Species == battle.Opponent &&
+            battle.OpponentLevel >= slot.MinLevel && battle.OpponentLevel <= slot.MaxLevel))
+            throw new InvalidOperationException("The Surf encounter did not match the authored table.");
+        await CaptureForgeViewport("dynamo-water-battle");
+        await FleeProofEncounter();
+        await ForgeStep(Facing.Left);
+        if (_session.IsSurfing || _session.WorldSnapshot.Position.X != shore.X)
+            throw new InvalidOperationException("The player could not dismount after escaping.");
+        await CaptureForgeViewport("dynamo-water-return");
+    }
+
     private async Task ProveDynamoField(bool reload)
     {
         const string west = "MAP_ROUTE103";

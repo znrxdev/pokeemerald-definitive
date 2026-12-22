@@ -6,18 +6,31 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from local_encounters import add_land, land_tables
+from local_encounters import add_land, encounter_tables, land_tables
 
 
 class LocalEncounterTests(unittest.TestCase):
     def archive(self, directory, corrupt=False):
         path = "source/src/data/wild_encounters.json"
         data = {"wild_encounter_groups": [{
-            "for_maps": True, "fields": [{"type": "land_mons", "encounter_rates": [55, 45]}],
-            "encounters": [{"map": "MAP_TEST", "land_mons": {"encounter_rate": 12, "mons": [
-                {"species": "SPECIES_TEST", "min_level": 2, "max_level": 4},
-                {"species": "SPECIES_OTHER", "min_level": 4, "max_level": 4}
-            ]}}]
+            "for_maps": True,
+            "fields": [
+                {"type": "land_mons", "encounter_rates": [55, 45]},
+                {"type": "fishing_mons", "encounter_rates": [30, 100, 70],
+                 "groups": {"old_rod": [2, 0]}}
+            ],
+            "encounters": [{
+                "map": "MAP_TEST",
+                "land_mons": {"encounter_rate": 12, "mons": [
+                    {"species": "SPECIES_TEST", "min_level": 2, "max_level": 4},
+                    {"species": "SPECIES_OTHER", "min_level": 4, "max_level": 4}
+                ]},
+                "fishing_mons": {"encounter_rate": 30, "mons": [
+                    {"species": "SPECIES_TEST", "min_level": 8, "max_level": 10},
+                    {"species": "SPECIES_UNUSED", "min_level": 20, "max_level": 30},
+                    {"species": "SPECIES_OTHER", "min_level": 5, "max_level": 7}
+                ]}
+            }]
         }]}
         raw = json.dumps(data).encode()
         manifest = {"sourceRevision": "fixture", "files": [{"path": path,
@@ -44,6 +57,15 @@ class LocalEncounterTests(unittest.TestCase):
             archive = self.archive(directory, corrupt=True)
             with self.assertRaisesRegex(ValueError, "checksum"):
                 land_tables(archive, ["MAP_TEST"], {})
+
+    def test_old_rod_uses_source_group_order_and_weights(self):
+        with TemporaryDirectory() as directory:
+            result = encounter_tables(self.archive(directory), ["MAP_TEST"], "oldRod",
+                                      {"SPECIES_TEST": 901, "SPECIES_OTHER": 902})["maps"]["MAP_TEST"]
+            self.assertEqual(result, dict(method="oldRod", rate=30, slots=[
+                dict(species=902, minLevel=5, maxLevel=7, weight=70),
+                dict(species=901, minLevel=8, maxLevel=10, weight=30)
+            ]))
 
     def test_unknown_identity_rejected(self):
         with TemporaryDirectory() as directory:

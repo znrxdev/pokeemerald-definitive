@@ -1,24 +1,15 @@
 """Attach the Old Rod slots from an explicitly supplied encounter archive."""
-from local_encounters import read_archive
-
-SPECIES = {"SPECIES_MAGIKARP": 129, "SPECIES_TENTACOOL": 72}
+from local_encounters import encounter_tables
 
 
-def add_fishing(project, archive):
-    group, provenance = read_archive(archive)
-    method, = [f for f in group["fields"] if f["type"] == "fishing_mons"]
-    selected = {}
-    for field in project["maps"]:
-        if field["id"] not in ("MAP_ROUTE104", "MAP_ROUTE105", "MAP_ROUTE106", "MAP_DEWFORD_TOWN"):
-            continue
-        record, = [e for e in group["encounters"] if e["map"] == field["id"]]
-        fishing = record["fishing_mons"]
-        slots = []
-        for index in method["groups"]["old_rod"]:
-            row = fishing["mons"][index]
-            slots.append(dict(species=SPECIES[row["species"]], minLevel=row["min_level"],
-                              maxLevel=row["max_level"], weight=method["encounter_rates"][index]))
-        table = dict(method="oldRod", rate=fishing["encounter_rate"], slots=slots)
-        field.setdefault("encounters", []).append(table)
-        selected[field["id"]] = table
-    return dict(**provenance, maps=selected)
+COAST = ("MAP_ROUTE104", "MAP_ROUTE105", "MAP_ROUTE106", "MAP_DEWFORD_TOWN")
+
+
+def add_fishing(project, archive, map_ids=COAST):
+    selected = [field for field in project["maps"] if field["id"] in map_ids]
+    report = encounter_tables(archive, [field["id"] for field in selected], "oldRod")
+    if any(table["method"] == "oldRod" for field in selected for table in field.get("encounters") or []):
+        raise ValueError("A selected map already has an Old Rod table")
+    for field in selected:
+        field["encounters"] = [*(field.get("encounters") or []), report["maps"][field["id"]]]
+    return report

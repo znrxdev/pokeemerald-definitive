@@ -101,6 +101,7 @@ public partial class BootHost : Control
         var forge = ForgeLaunch.Open(args, ProjectSettings.GlobalizePath("user://"));
         _overworldOwner = OverworldSessionOwner.ForTree(GetTree());
         _overworldOwner.InitializeDeveloperAccess(commandLineOptIn: true);
+        _overworldOwner.ResolveNativeCampaign();
         _overworldOwner.Forge = forge;
         var preferences = LoadFrontendPreferences(new(forge.Storage.PreferencesDirectory), out _);
         _overworldOwner.Options = preferences.EffectiveOptions;

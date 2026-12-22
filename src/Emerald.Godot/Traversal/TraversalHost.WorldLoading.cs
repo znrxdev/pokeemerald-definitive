@@ -64,7 +64,9 @@ public partial class TraversalHost
                 stories.Add(map.CampaignBase + "_OnTransition");
         var history = HistoricalCampaign.Load(ReadEventResource, stories);
         var bundles = history.Bundles;
-        var centers = ProjectPokemonCenters.Bind(maps, history.CenterBindings, bundles);
+        // The campaign bindings also load during standalone Forge previews.
+        var campaignMaps = (_installedNativeCampaign?.Packages ?? []).SelectMany(package => package.Project.Maps);
+        var centers = ProjectPokemonCenters.Bind(maps, history.CenterBindings, bundles, campaignMaps);
         var events = history.CreateCatalog(centers.Bundle, PokemonCenterMaintenance.Content());
         SourceMapScriptDefinition[] scripts = [.. history.Scripts, .. centers.MapScripts];
 

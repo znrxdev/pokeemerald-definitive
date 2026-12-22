@@ -28,21 +28,32 @@ def species_symbols():
 
 
 def land_tables(archive, map_ids, species=None):
+    return encounter_tables(archive, map_ids, "land", species)
+
+
+def encounter_tables(archive, map_ids, kind, species=None):
     group, provenance = read_archive(archive)
     species = species_symbols() if species is None else species
-    method, = [f for f in group["fields"] if f["type"] == "land_mons"]
-    weights = method["encounter_rates"]
-    if not 1 <= len(weights) <= 32 or any(not isinstance(w, int) or w < 1 for w in weights) or sum(weights) != 100:
-        raise ValueError("Unsupported land slot weights")
+    field = {"land": "land_mons", "water": "water_mons", "oldRod": "fishing_mons"}[kind]
+    method, = [entry for entry in group["fields"] if entry["type"] == field]
+    rates = method["encounter_rates"]
+    indices = method["groups"]["old_rod"] if kind == "oldRod" else range(len(rates))
+    if not 1 <= len(indices) <= 32 or len(set(indices)) != len(indices) or any(
+            not isinstance(index, int) or not 0 <= index < len(rates) for index in indices):
+        raise ValueError(f"Unsupported {kind} slot indexes")
+    weights = [rates[index] for index in indices]
+    if any(not isinstance(weight, int) or weight < 1 for weight in weights) or sum(weights) != 100:
+        raise ValueError(f"Unsupported {kind} slot weights")
     result = {}
     for map_id in map_ids:
-        record, = [e for e in group["encounters"] if e["map"] == map_id]
-        table = record["land_mons"]
+        record, = [entry for entry in group["encounters"] if entry["map"] == map_id]
+        table = record[field]
         rate = table["encounter_rate"]
-        if not isinstance(rate, int) or not 1 <= rate <= 180 or len(table["mons"]) != len(weights):
-            raise ValueError(f"Invalid land table for {map_id}")
+        if not isinstance(rate, int) or not 1 <= rate <= 180 or len(table["mons"]) != len(rates):
+            raise ValueError(f"Invalid {kind} table for {map_id}")
         slots = []
-        for index, (row, weight) in enumerate(zip(table["mons"], weights, strict=True)):
+        for index, weight in zip(indices, weights, strict=True):
+            row = table["mons"][index]
             symbol = row["species"]
             if symbol not in species:
                 raise ValueError(f"{map_id} slot {index} has unknown species symbol {symbol}")
@@ -50,7 +61,7 @@ def land_tables(archive, map_ids, species=None):
             if not isinstance(low, int) or not isinstance(high, int) or not 1 <= low <= high <= 100:
                 raise ValueError(f"{map_id} slot {index} has invalid levels")
             slots.append(dict(species=species[symbol], minLevel=low, maxLevel=high, weight=weight))
-        result[map_id] = dict(method="land", rate=rate, slots=slots)
+        result[map_id] = dict(method=kind, rate=rate, slots=slots)
     return dict(**provenance, maps=result)
 
 

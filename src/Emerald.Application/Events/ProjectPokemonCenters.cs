@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Emerald.Content;
 using Emerald.World;
 
 namespace Emerald.Application;
@@ -22,7 +23,8 @@ public static class ProjectPokemonCenters
     }
 
     public static (SourceEventBundle Bundle, SourceMapScriptDefinition[] MapScripts) Bind(
-        WorldMapCatalogue maps, string manifestJson, IEnumerable<SourceEventBundle> campaignBundles)
+        WorldMapCatalogue maps, string manifestJson, IEnumerable<SourceEventBundle> campaignBundles,
+        IEnumerable<NativeMap>? nativeMaps = null)
     {
         var manifest = JsonSerializer.Deserialize<Manifest>(manifestJson);
         if (manifest is not { Schema: 1, HealLocations.Length: > 0 } ||
@@ -38,16 +40,21 @@ public static class ProjectPokemonCenters
 
         var bindings = new List<SourceEventEntry>();
         var scripts = new List<SourceMapScriptDefinition>();
+        var authoredExteriors = (nativeMaps ?? []).Where(map => map.CampaignBase is null)
+            .ToLookup(map => map.Id, StringComparer.Ordinal);
         foreach (string location in manifest.HealLocations)
         {
             var destination = SourceWhiteoutRules.Destination(location);
             var arrival = destination.Arrival;
             var exterior = maps.Find(destination.SavedLocation.Map);
             var map = maps.Find(arrival.Map);
+            bool hasEntrance = exterior?.Warps.Any(warp => warp.DestinationMap == arrival.Map)
+                ?? authoredExteriors[destination.SavedLocation.Map]
+                    .Any(field => field.Warps.Any(warp => warp.Map == arrival.Map));
             if (!destination.IsPokemonCenter || map is null || !SourceWhiteoutRules.IsStandardCenter(map) ||
                 map.Cell(arrival.X, arrival.Y) is not { Collision: 0 } ||
                 map.Objects.Any(actor => actor.X == arrival.X && actor.Y == arrival.Y) ||
-                exterior is null || !exterior.Warps.Any(warp => warp.DestinationMap == map.Id))
+                !hasEntrance)
                 throw new InvalidDataException("Center recovery location lacks a valid map or entrance: " + location);
 
             var nurse = map.Objects.SingleOrDefault(actor => actor.LocalId == destination.Healer);

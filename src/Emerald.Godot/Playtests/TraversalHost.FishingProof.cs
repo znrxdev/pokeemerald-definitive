@@ -5,15 +5,21 @@ using Emerald.World;
 
 public partial class TraversalHost
 {
-    private async Task ProveFishingLocal()
+    private async Task ProveFishingLocal(MapPosition? location = null)
     {
         await WaitForge(() => _session.SaveBlockedReason is null, "settle");
         _overworldOwner!.EnableDeveloperAccess();
-        try { _session.TravelForDevelopment(new("MAP_DEWFORD_TOWN", 13, 9)); }
+        try
+        {
+            _session.TravelForDevelopment(location ?? new("MAP_DEWFORD_TOWN", 13, 9));
+            if (location is not null) _session.SetDeveloperLevel(_session.Party.ActiveSlot, 55);
+        }
         finally { _overworldOwner.DisableDeveloperAccess(); }
         await WaitForge(() => _session.SaveBlockedReason is null, "arrive");
         var rod = ItemCatalog.ResolveRuntimeId("ITEM_OLD_ROD");
         if (_session.GameState.Inventory.Count(rod) == 0 && !_session.GameState.Inventory.TryAdd(rod, 1)) throw new InvalidOperationException("rod");
+        if (location is not null && _session.Catalogue.Find(location.Value.Map)?.OldRodEncounters is null)
+            throw new InvalidOperationException("No authored Old Rod table.");
 
         if (_session.Snapshot.Facing != Facing.Right)
         {
@@ -55,14 +61,28 @@ public partial class TraversalHost
         await WaitForge(() => _session.Fishing?.Phase == FishingPhase.Bite, "find bite");
         await CaptureForgeViewport("bite");
         TrainerProofKey(Key.Z);
+        await WaitForWildActions();
+        if (location is not null && _session.WildMenu!.Snapshot is not
+            { Opponent: (SpeciesId)129 or (SpeciesId)72, OpponentLevel: >= 5 and <= 10 })
+            throw new InvalidOperationException("The Old Rod encounter did not match the authored species and levels.");
+        await CaptureForgeViewport("battle");
+        await FleeProofEncounter();
+        await CaptureForgeViewport("returned");
+    }
+
+    private async Task WaitForWildActions()
+    {
         for (int frame = 0; frame < 750 && (_battleVisual.Busy || _session.WildMenu?.Snapshot.Phase != "Actions"); frame++)
         {
             if (frame % 12 == 0 && _battleVisual.WaitingForConfirmation) TrainerProofKey(Key.Z);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         }
         if (_battleVisual.Busy || _session.WildMenu?.Snapshot.Phase != "Actions") throw new InvalidOperationException("battle menu");
-        await CaptureForgeViewport("battle");
-        var shore = _session.WorldSnapshot.Position;
+    }
+
+    private async Task FleeProofEncounter()
+    {
+        var position = _session.WorldSnapshot.Position;
         for (int frame = 0; frame < 1000 && _session.SaveBlockedReason is not null; frame++)
         {
             if (frame % 12 == 0)
@@ -76,7 +96,7 @@ public partial class TraversalHost
             }
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
         }
-        if (_session.SaveBlockedReason is not null || _session.WorldSnapshot.Position != shore) throw new InvalidOperationException("return");
-        await CaptureForgeViewport("returned");
+        if (_session.SaveBlockedReason is not null || _session.WorldSnapshot.Position != position)
+            throw new InvalidOperationException("The wild battle did not return control to the same cell.");
     }
 }
