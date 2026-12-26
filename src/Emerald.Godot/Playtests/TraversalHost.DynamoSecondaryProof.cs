@@ -7,6 +7,47 @@ using MapPosition = Emerald.World.MapPosition;
 
 public partial class TraversalHost
 {
+    private async Task ProveDayCareCompatibility()
+    {
+        const string care = "MAP_ROUTE117_POKEMON_DAY_CARE";
+        var game = _session.GameState;
+        var events = _session.Events!;
+        var random = new Sfc32Random(117);
+        uint trainer = game.PlayerIdentity!.OriginalTrainerId;
+        foreach (var gender in new[] { BattleDisplayGender.Female, BattleDisplayGender.Male })
+        {
+            PartyPokemon parent;
+            do
+            {
+                parent = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Treecko, 5, ref random);
+            }
+            while (BattleCardData.Gender(parent.Personality, SpeciesCatalog.Get(SpeciesId.Treecko).GenderRatio) != gender);
+            _session.Party.Add(parent with { OriginalTrainerId = trainer });
+        }
+
+        await PositionOfflineInteriorFixture(new(care, 2, 4));
+        Inject(nameof(Facing.Up));
+        await WaitForge(() => _session.Snapshot.Facing == Facing.Up, "face Day Care counter");
+        Inject(null);
+        await WaitForge(() => _session.SaveBlockedReason is null, "settle before training");
+        TrainerProofKey(Key.Z);
+
+        for (int parent = 0; parent < 2; parent++)
+        {
+            await PickDayCareOption(0);
+            await PickDayCareOption(1);
+            await PickDayCareOption(0);
+        }
+
+        if (game.DayCare.Compatibility != BreedingCompatibility.Medium ||
+            events.AuthoredChoice?.Prompt.Contains("seem to get along", StringComparison.Ordinal) != true)
+            throw new InvalidOperationException("The Day Care did not report the compatibility of its residents.");
+        await CaptureForgeViewport("day-care-compatibility");
+        await PickDayCareOption(2);
+        await WaitForge(() => _session.SaveBlockedReason is null && !events.RequiresNeutralInput, "release the Day Care counter");
+        await ForgeStep(Facing.Right);
+    }
+
     private async Task ProveDynamoSecondary(bool reload)
     {
         const string route = "MAP_ROUTE117";
@@ -71,24 +112,24 @@ public partial class TraversalHost
         Inject(null);
         await WaitForge(() => _session.SaveBlockedReason is null, "settle the counter approach");
         TrainerProofKey(Key.Z);
-        await Pick(reload ? 1 : 0);
+        await PickDayCareOption(reload ? 1 : 0);
         uint before = game.Wallet.Money;
         if (reload)
         {
             var resident = game.DayCare.Slots.OfType<DayCareResident>().Single();
             if (resident.Pokemon.Nickname != "Trail") throw new InvalidOperationException("The training save lost the resident.");
-            await Pick(0);
-            await Pick(0);
+            await PickDayCareOption(0);
+            await PickDayCareOption(0);
             if (game.Wallet.Money != before - resident.Cost || !_session.Party.Slots.Any(m => m?.Personality == resident.Pokemon.Personality))
                 throw new InvalidOperationException("The Day Care did not return the resident for the confirmed fee.");
         }
         else
         {
-            await Pick(_session.Party.Count - 1);
+            await PickDayCareOption(_session.Party.Count - 1);
             if (game.DayCare.Slots[0]?.Pokemon.Nickname != "Trail" || game.Wallet.Money != before)
                 throw new InvalidOperationException("The deposit was not recorded correctly.");
         }
-        await Pick(1);
+        await PickDayCareOption(1);
         await WaitForge(() => _session.SaveBlockedReason is null, "release field input at the Day Care");
         await ForgeStep(Facing.Right);
         await ForgeStep(Facing.Left);
@@ -99,19 +140,20 @@ public partial class TraversalHost
             await WalkForgeRoute(_session.Catalogue.Find(care)!, 2, 7);
             await CrossInteriorPortal(Facing.Down, route);
         }
+    }
 
-        async Task Pick(int option)
+    private async Task PickDayCareOption(int option)
+    {
+        var events = _session.Events!;
+        await WaitForge(() => events.AuthoredChoice is not null, "open the Day Care menu");
+        for (int index = 0; index < option; index++)
         {
-            await WaitForge(() => events.AuthoredChoice is not null, "open the Day Care menu");
-            for (int index = 0; index < option; index++)
-            {
-                int previous = events.AuthoredChoice!.Selection;
-                TrainerProofKey(Key.Down);
-                await WaitForge(() => events.AuthoredChoice?.Selection != previous, "move the Day Care cursor");
-            }
-            long revision = events.AuthoredChoice!.Revision;
-            TrainerProofKey(Key.Z);
-            await WaitForge(() => events.AuthoredChoice?.Revision != revision, "confirm the Day Care choice");
+            int previous = events.AuthoredChoice!.Selection;
+            TrainerProofKey(Key.Down);
+            await WaitForge(() => events.AuthoredChoice?.Selection != previous, "move the Day Care cursor");
         }
+        long revision = events.AuthoredChoice!.Revision;
+        TrainerProofKey(Key.Z);
+        await WaitForge(() => events.AuthoredChoice?.Revision != revision, "confirm the Day Care choice");
     }
 }

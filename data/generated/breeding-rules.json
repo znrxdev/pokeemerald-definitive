@@ -1,0 +1,529 @@
+{
+  "Schema": 1,
+  "SourceRevision": "e3ecd96adac04644015918cc891cd3261617b74e",
+  "SourceHashes": {
+    "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
+    "include/config/general.h": "270073678c6849e9d16816bc6dcaecdd1124988353a1e7d0dc2552e13e187fd5",
+    "include/constants/pokemon.h": "9718b67e727a1ff1882f2ffb0239fe57705aa9d11adf9c8769440cb503b6eb2f",
+    "include/constants/daycare.h": "6591c50025005d5556564d00f58235a6988f55c531299efd250acabefcca07dd",
+    "src/daycare.c": "713692590b2b7474196895f0e987e553f25308fddc702a39d4daaa5d711a7db8",
+    "src/data/pokemon/species_info/gen_1_families.h": "17a6eaa188036905ecb88b2aeb69d27a46dd035bb33ed4de8b81a02bcc411f1e",
+    "src/data/pokemon/species_info/gen_2_families.h": "96a6ca09868a7e63f581fc85582af44b4cdf4e1dbbfc96f911f2f0ba8aa0fc9c",
+    "src/data/pokemon/species_info/gen_3_families.h": "d170eba0c1aa2ed8d4c613868b4734b05fb85bd0288c7539c98968f7637bcd7e",
+    "src/data/pokemon/species_info/gen_4_families.h": "3b6b6c30d7b1aa12e0576fc530e37b3885131fd601fcd9e4353ca19c1b0e3cae",
+    "src/data/pokemon/species_info/gen_5_families.h": "d4d8412de615d6cc957256c6d3074bef590eee636d99ccee3259d131a89232ad",
+    "src/data/pokemon/species_info/gen_6_families.h": "c3fa6a32b8b56f4aee9c597d5e580fc2fa7c5d01136be39743dd6b85db380d3c",
+    "src/data/pokemon/species_info/gen_7_families.h": "7787ed38063fef3b363b3a24a937e32132db2ad21c529fbcf469b9e5708ff96f",
+    "src/data/pokemon/species_info/gen_8_families.h": "eba507ea0e8d3f5101266335384bff7818dd3223bef0c909d36b25220910b798",
+    "src/data/pokemon/species_info/gen_9_families.h": "652cb3d1bbf2968d2e91a8ff7cad7274b15ac8fce3708efc3158c261b23217c1"
+  },
+  "Species": [
+    {
+      "Id": 41,
+      "Identifier": "ZUBAT",
+      "Groups": [
+        4
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_1_families.h"
+    },
+    {
+      "Id": 66,
+      "Identifier": "MACHOP",
+      "Groups": [
+        8
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_1_families.h"
+    },
+    {
+      "Id": 72,
+      "Identifier": "TENTACOOL",
+      "Groups": [
+        9
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_1_families.h"
+    },
+    {
+      "Id": 81,
+      "Identifier": "MAGNEMITE",
+      "Groups": [
+        10
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_1_families.h"
+    },
+    {
+      "Id": 100,
+      "Identifier": "VOLTORB",
+      "Groups": [
+        10
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_1_families.h"
+    },
+    {
+      "Id": 118,
+      "Identifier": "GOLDEEN",
+      "Groups": [
+        12
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_1_families.h"
+    },
+    {
+      "Id": 129,
+      "Identifier": "MAGIKARP",
+      "Groups": [
+        12,
+        14
+      ],
+      "HatchCycles": 5,
+      "Source": "src/data/pokemon/species_info/gen_1_families.h"
+    },
+    {
+      "Id": 130,
+      "Identifier": "GYARADOS",
+      "Groups": [
+        12,
+        14
+      ],
+      "HatchCycles": 5,
+      "Source": "src/data/pokemon/species_info/gen_1_families.h"
+    },
+    {
+      "Id": 183,
+      "Identifier": "MARILL",
+      "Groups": [
+        2,
+        6
+      ],
+      "HatchCycles": 10,
+      "Source": "src/data/pokemon/species_info/gen_2_families.h"
+    },
+    {
+      "Id": 218,
+      "Identifier": "SLUGMA",
+      "Groups": [
+        11
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_2_families.h"
+    },
+    {
+      "Id": 252,
+      "Identifier": "TREECKO",
+      "Groups": [
+        1,
+        14
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 253,
+      "Identifier": "GROVYLE",
+      "Groups": [
+        1,
+        14
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 254,
+      "Identifier": "SCEPTILE",
+      "Groups": [
+        1,
+        14
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 255,
+      "Identifier": "TORCHIC",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 256,
+      "Identifier": "COMBUSKEN",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 257,
+      "Identifier": "BLAZIKEN",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 258,
+      "Identifier": "MUDKIP",
+      "Groups": [
+        1,
+        2
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 259,
+      "Identifier": "MARSHTOMP",
+      "Groups": [
+        1,
+        2
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 260,
+      "Identifier": "SWAMPERT",
+      "Groups": [
+        1,
+        2
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 261,
+      "Identifier": "POOCHYENA",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 262,
+      "Identifier": "MIGHTYENA",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 263,
+      "Identifier": "ZIGZAGOON",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 264,
+      "Identifier": "LINOONE",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 265,
+      "Identifier": "WURMPLE",
+      "Groups": [
+        3
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 266,
+      "Identifier": "SILCOON",
+      "Groups": [
+        3
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 267,
+      "Identifier": "BEAUTIFLY",
+      "Groups": [
+        3
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 268,
+      "Identifier": "CASCOON",
+      "Groups": [
+        3
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 269,
+      "Identifier": "DUSTOX",
+      "Groups": [
+        3
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 270,
+      "Identifier": "LOTAD",
+      "Groups": [
+        2,
+        7
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 271,
+      "Identifier": "LOMBRE",
+      "Groups": [
+        2,
+        7
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 273,
+      "Identifier": "SEEDOT",
+      "Groups": [
+        5,
+        7
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 274,
+      "Identifier": "NUZLEAF",
+      "Groups": [
+        5,
+        7
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 276,
+      "Identifier": "TAILLOW",
+      "Groups": [
+        4
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 278,
+      "Identifier": "WINGULL",
+      "Groups": [
+        2,
+        4
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 279,
+      "Identifier": "PELIPPER",
+      "Groups": [
+        2,
+        4
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 280,
+      "Identifier": "RALTS",
+      "Groups": [
+        8,
+        11
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 281,
+      "Identifier": "KIRLIA",
+      "Groups": [
+        8,
+        11
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 282,
+      "Identifier": "GARDEVOIR",
+      "Groups": [
+        8,
+        11
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 285,
+      "Identifier": "SHROOMISH",
+      "Groups": [
+        6,
+        7
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 287,
+      "Identifier": "SLAKOTH",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 288,
+      "Identifier": "VIGOROTH",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 289,
+      "Identifier": "SLAKING",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 290,
+      "Identifier": "NINCADA",
+      "Groups": [
+        3
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 291,
+      "Identifier": "NINJASK",
+      "Groups": [
+        3
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 296,
+      "Identifier": "MAKUHITA",
+      "Groups": [
+        8
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 299,
+      "Identifier": "NOSEPASS",
+      "Groups": [
+        10
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 307,
+      "Identifier": "MEDITITE",
+      "Groups": [
+        8
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 309,
+      "Identifier": "ELECTRIKE",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 310,
+      "Identifier": "MANECTRIC",
+      "Groups": [
+        5
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 313,
+      "Identifier": "VOLBEAT",
+      "Groups": [
+        3,
+        8
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 314,
+      "Identifier": "ILLUMISE",
+      "Groups": [
+        3,
+        8
+      ],
+      "HatchCycles": 15,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 316,
+      "Identifier": "GULPIN",
+      "Groups": [
+        11
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 318,
+      "Identifier": "CARVANHA",
+      "Groups": [
+        12
+      ],
+      "HatchCycles": 20,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    },
+    {
+      "Id": 355,
+      "Identifier": "DUSKULL",
+      "Groups": [
+        11
+      ],
+      "HatchCycles": 25,
+      "Source": "src/data/pokemon/species_info/gen_3_families.h"
+    }
+  ]
+}

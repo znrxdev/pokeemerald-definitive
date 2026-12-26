@@ -65,6 +65,39 @@ public sealed class DayCareTrainingTests
     }
 
     [Fact]
+    public void CompatibilityUsesSpeciesSexAndActualTrainerIdentity()
+    {
+        var game = LegalNewGameTests.New();
+        LegalNewGameTests.SettleTruck(game);
+        var state = game.GameState;
+        var female = AddPokemon(state, 2, "Fern") with { Personality = 0x100u };
+        var male = AddPokemon(state, 3, "Moss") with { Personality = 0x1ffu };
+        state.Party.UpdateSlot(0, _ => female);
+        state.Party.UpdateSlot(1, _ => male);
+        AddPokemon(state, 4, "Leaf");
+
+        Assert.Equal((byte)20, BreedingRules.Find(SpeciesId.Treecko)!.HatchCycles);
+        Assert.Equal(new ushort[] { 1, 14 }, BreedingRules.Find(SpeciesId.Treecko)!.Groups);
+        Assert.Equal(BreedingCompatibility.Medium, BreedingRules.Compatibility(female, male));
+        Assert.Equal(BreedingCompatibility.High, BreedingRules.Compatibility(female, male with { OriginalTrainerId = male.OriginalTrainerId + 1 }));
+        Assert.Equal(BreedingCompatibility.Unknown, BreedingRules.Compatibility(female, male with { OriginalTrainerId = null }));
+        Assert.Equal(BreedingCompatibility.Incompatible, BreedingRules.Compatibility(female, male with { Personality = 0x200u }));
+
+        var random = new Sfc32Random(4);
+        var wingull = SourceProgressionRules.CreateOrdinaryWild(SpeciesId.Wingull, 5, ref random) with { Personality = 0x2ffu };
+        Assert.Equal(BreedingCompatibility.Incompatible, BreedingRules.Compatibility(female, wingull));
+
+        Assert.Null(state.DayCare.Compatibility);
+        Assert.Equal(DayCareResult.Success, state.DayCare.Deposit(0));
+        Assert.Equal(DayCareResult.Success, state.DayCare.Deposit(0));
+        Assert.Equal(BreedingCompatibility.Medium, state.DayCare.Compatibility);
+        var restored = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)), advanceBerryTime: false).GameState;
+        Assert.Equal(BreedingCompatibility.Medium, restored.DayCare.Compatibility);
+        Assert.Equal(DayCareResult.Success, restored.DayCare.Withdraw(0));
+        Assert.Null(restored.DayCare.Compatibility);
+    }
+
+    [Fact]
     public void AuthoredCounterCancelsAndReturnsFieldControl()
     {
         var map = new NativeMap("MAP_TRAINING", "Training", 4, 4, "test", new(1, 2),

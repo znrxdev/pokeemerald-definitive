@@ -81,6 +81,14 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
+            if (phase == "dynamo-day-care-compatibility")
+            {
+                await ProveDayCareCompatibility();
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase is "slateport-museum" or "slateport-museum-reload")
             {
                 await ProveSlateportMuseum(reload: phase == "slateport-museum-reload");

@@ -5,6 +5,7 @@
     <EmbeddedResource Include="../../data/generated/bag-pockets.json" Link="Data\bag-pockets.json" LogicalName="Emerald.Core.Data.bag-pockets.json" />
     <EmbeddedResource Include="../../data/generated/berry-items.json" Link="Data\berry-items.json" LogicalName="Emerald.Core.Data.berry-items.json" />
     <EmbeddedResource Include="../../data/generated/berry-rules.json" Link="Data\berry-rules.json" LogicalName="Emerald.Core.Data.berry-rules.json" />
+    <EmbeddedResource Include="../../data/generated/breeding-rules.json" Link="Data\breeding-rules.json" LogicalName="Emerald.Core.Data.breeding-rules.json" />
     <EmbeddedResource Include="../../data/generated/campaign-shop-catalog.json" Link="Data\campaign-shop-catalog.json" LogicalName="Emerald.Core.Data.campaign-shop-catalog.json" />
     <EmbeddedResource Include="../../data/generated/daily-calendar-rules.json" Link="Data\daily-calendar-rules.json" LogicalName="Emerald.Core.Data.daily-calendar-rules.json" />
     <EmbeddedResource Include="../../data/generated/daily-trends-rules.json" Link="Data\daily-trends-rules.json" LogicalName="Emerald.Core.Data.daily-trends-rules.json" />

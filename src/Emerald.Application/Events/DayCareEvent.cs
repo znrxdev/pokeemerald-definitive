@@ -57,9 +57,20 @@ internal sealed class DayCareEvent(ApplicationGameState game) : IEventDayCare
         return null;
     }
 
-    private EventChoiceMenu Services() => Show(Page.Services,
-        "We train Pokémon as you walk. Egg services are unavailable.",
-        [new("Leave a Pokémon", 0), new("Take a Pokémon back", 1), new("Exit", -1)]);
+    private EventChoiceMenu Services()
+    {
+        string relationship = game.DayCare.Compatibility switch
+        {
+            BreedingCompatibility.High => "They get along very well.",
+            BreedingCompatibility.Medium => "They seem to get along.",
+            BreedingCompatibility.Low => "They don't get along well.",
+            BreedingCompatibility.Incompatible => "They prefer to play apart.",
+            BreedingCompatibility.Unknown => "Compatibility unknown.",
+            _ => "We train Pokémon as you walk."
+        };
+        return Show(Page.Services, relationship + "\nEgg services unavailable.",
+            [new("Leave a Pokémon", 0), new("Take a Pokémon back", 1), new("Exit", -1)]);
+    }
 
     private EventChoiceMenu DepositChoices()
     {

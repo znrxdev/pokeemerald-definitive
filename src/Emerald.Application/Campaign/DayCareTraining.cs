@@ -31,6 +31,8 @@ public sealed class DayCareTraining
     internal DayCareTraining(ApplicationGameState game) => _game = game;
 
     public IReadOnlyList<DayCareResident?> Slots => _slots.Select(entry => entry?.Describe()).ToArray();
+    public BreedingCompatibility? Compatibility => _slots[0] is { } first && _slots[1] is { } second
+        ? BreedingRules.Compatibility(first.Pokemon, second.Pokemon) : null;
 
     internal bool Contains(uint personality) => _slots.Any(entry => entry?.Pokemon.Personality == personality);
 
