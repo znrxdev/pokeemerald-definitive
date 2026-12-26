@@ -100,7 +100,9 @@ Todas las filas admiten JSON directo. La columna **Studio** indica los controles
 | campaignWarp | Sí | Events | map put-event | Última acción de historia. Entrega la llegada al mapa de campaña y sus callbacks |
 | trainerBattle, awardBadge, equipo local y detección | Sí | Events, Battles, Actors | project put-trainer, map put-actor, map put-event | Equipo individual. Medalla condicionada a victoria |
 | campaignBattle | Sí | Events | map put-event, catalog trainers | Equipo integrado por símbolo, sin redefinirlo |
-| onTransition | Sí | Editor de entrada | map entry | Mapa adaptado, posiciones y símbolos válidos. Se conserva la tabla de callbacks |
+| onTransition | Sí | Editor de entrada | map entry | Mapas nativos y adaptados, posiciones y símbolos válidos. Un callback por mapa |
+| dayCare | Sí | Events → Open Day Care | map put-event | Abre el entrenamiento de la campaña y conserva el control de entrada hasta salir |
+| interactPoints.detectableHiddenItem | Sí | Inspección de casilla; edición JSON | map apply | Requiere punto transitable y `hideWhenFlag`; el Buscaobjetos ignora puntos ordinarios y ya recogidos |
 | stepTriggers | Sí | Step triggers | map apply con stepTriggers | El arreglo sustituye los disparadores nativos del mapa |
 | story, story.step | Sí | Selección de referencias vinculadas, sin edición completa de IDs | map put-event | El montaje verifica la coincidencia con la campaña original |
 

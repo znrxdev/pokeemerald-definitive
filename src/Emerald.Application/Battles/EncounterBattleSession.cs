@@ -150,7 +150,7 @@ public sealed partial class EncounterBattleSession
             if(action.Kind is not(EncounterActionKind.SendCapturedToPc or EncounterActionKind.SwapCapturedIntoParty))return Reject("Choose where the caught Pokémon goes");
             if(!Storage.TryFindFree(out var destination))return Reject("The PC storage is full");
             var caught=_pendingCaught!;
-            if(Storage.Contains(caught.Personality)||Party.Slots.Any(m=>m?.Personality==caught.Personality))return Reject("Caught identity already exists");
+            if (_state.OwnsPokemon(caught.Personality)) return Reject("Caught identity already exists");
             if(action.Kind==EncounterActionKind.SwapCapturedIntoParty)
             {
                 if(!PokemonStorageRules.SwapIntoParty||action.Slot<0||action.Slot>=PartyState.MaxPartySize||Party.Slots[action.Slot] is not{} selected)return Reject("Select a party member to send to the PC");
@@ -236,6 +236,7 @@ public sealed partial class EncounterBattleSession
                     if(Party.Count>=PartyState.MaxPartySize&&!Storage.TryFindFree(out _))return Reject("Party and PC storage are full");
                     if(Party.Slots.Any(member=>member?.Personality==_opponent.Personality))return Reject("Encounter identity already exists");
                     if(Storage.Contains(_opponent.Personality))return Reject("Encounter identity already exists in PC storage");
+                    if (_state.DayCare.Contains(_opponent.Personality)) return Reject("Encounter identity already exists in the Day Care");
                     if(Battle.OpponentHeldItem!=_opponent.HeldItem || Battle.Opponent.Species!=_opponent.Pokemon.Species ||
                         Battle.OpponentPp.Keys.Any(move=>!_opponent.Moves.Any(original=>original.MoveId==(int)move)))
                         return Reject("Capture after a changed wild item, form or copied moves requires its source restoration contract; nothing consumed.");

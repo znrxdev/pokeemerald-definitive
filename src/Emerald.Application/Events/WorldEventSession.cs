@@ -299,14 +299,14 @@ public sealed partial class WorldEventSession
     }
 
     private EventCommandResult Begin(string id, SourceObjectEvent? selected, string speaker,
-        string? healer = null, IReadOnlyList<EventOperation>? prelude = null)
+        string? healer = null, IReadOnlyList<EventOperation>? prelude = null, UnifiedSourceProgram? fieldProgram = null)
     {
         if (IsActive)
             return Result(false, "EventAlreadyActive");
 
         try
         {
-            var program = _content.GetExecutable(id, _world);
+            var program = fieldProgram ?? _content.GetExecutable(id, _world);
             if (program.Label == SourceQuestionnaireLowering.Entry &&
                 program.SourcePath == SourceQuestionnaireLowering.PathInSource)
             {

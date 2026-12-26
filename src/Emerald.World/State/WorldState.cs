@@ -348,13 +348,19 @@ public sealed partial class WorldState
         var source = Maps.Find(CurrentMap);
         if (source is null || EffectiveCell(CurrentMap, Position.X, Position.Y) is not { } origin)
             return Block(WorldMovementBlockReason.UnsupportedMetadata);
-        Facing = direction;
+        bool sideHop = mode == WorldTravelMode.AcroSideHop;
+        if (sideHop && (!BikeTravelRules.IsPerpendicular(Facing, direction) || !BikeTravelRules.AllowsMap(source)))
+            return Block(WorldMovementBlockReason.UnsupportedMode);
+        if (!sideHop)
+            Facing = direction;
         int x = Position.X + (direction == Facing.Left ? -1 : direction == Facing.Right ? 1 : 0);
         int y = Position.Y + (direction == Facing.Up ? -1 : direction == Facing.Down ? 1 : 0);
         var target = source;
         bool connected = x < 0 || y < 0 || x >= source.Width || y >= source.Height;
         if (connected)
         {
+            if (sideHop)
+                return Block(WorldMovementBlockReason.Boundary);
             var connection = source.Connections.SingleOrDefault(c => c.Direction == direction);
             if (connection is null)
                 return Block(WorldMovementBlockReason.Boundary);
@@ -370,7 +376,8 @@ public sealed partial class WorldState
         }
         if (EffectiveCell(target.Id, x, y) is not { } destination)
             return Block(WorldMovementBlockReason.Boundary);
-        bool jumping = (mode == WorldTravelMode.Walking || BikeTravelRules.IsCycling(mode)) && !connected && TerrainRules.IsLedge(destination.Behavior, direction);
+        bool jumping = !sideHop && (mode == WorldTravelMode.Walking || BikeTravelRules.IsCycling(mode)) &&
+            !connected && TerrainRules.IsLedge(destination.Behavior, direction);
         if (jumping)
         {
             x += x - Position.X;
@@ -386,6 +393,8 @@ public sealed partial class WorldState
         // rejects a real layer mismatch before anything can be committed.
         byte enteredElevation = destination.Elevation is 0 or 15 || origin.Elevation == 15 ? Elevation : destination.Elevation;
         bool targetWarp = WorldWarpResolver.Find(target, x, y, enteredElevation) >= 0;
+        if (sideHop && target.Warps.Any(warp => warp.X == x && warp.Y == y))
+            return Block(WorldMovementBlockReason.UnsupportedDestination);
         bool supportedWarp = EnableInteriorWarps && targetWarp && WorldWarpResolver.IsSupported(destination.Behavior);
         if (supportedWarp && destination.Behavior == 0x69 && direction != Facing.Up)
             return Block(WorldMovementBlockReason.Directional);
@@ -417,7 +426,7 @@ public sealed partial class WorldState
         if (origin.Elevation != 15 && destination.Elevation is not (0 or 15))
             Elevation = destination.Elevation;
         if (!connected)
-            return jumping ? WorldMovementResult.JumpedLedge : WorldMovementResult.Moved;
+            return sideHop ? WorldMovementResult.AcroSideHop : jumping ? WorldMovementResult.JumpedLedge : WorldMovementResult.Moved;
         LastWarp = new WarpTransition(previous.Map, previous.X, previous.Y, target.Id, -1, (ushort)x, (ushort)y);
         _warpCount++;
         return WorldMovementResult.Warped;

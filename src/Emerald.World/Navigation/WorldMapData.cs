@@ -33,7 +33,10 @@ public sealed record WorldWarp(int X,int Y,string DestinationMap,int Destination
     public WorldWarpCondition? Condition { get; init; }
 }
 public sealed record WorldCoordEvent(int Index,int X,int Y,int Elevation,string Variable,int Value,string Script,string RawJson);
-public sealed record WorldInteractPoint(int X, int Y, byte Elevation, string Script, string? HideWhenFlag);
+public sealed record WorldInteractPoint(int X, int Y, byte Elevation, string Script, string? HideWhenFlag)
+{
+    public bool DetectableHiddenItem { get; init; }
+}
 public sealed record WorldMetatile(int Behavior,ushort RawAttributes);
 public sealed record WorldMap(string Id,string Name,int Width,int Height,
     IReadOnlyList<WorldCell> Cells,IReadOnlyList<WorldConnection> Connections,IReadOnlyList<WorldObject> Objects,

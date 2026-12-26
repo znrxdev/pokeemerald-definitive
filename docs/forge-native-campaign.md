@@ -63,6 +63,8 @@ Los campos de este incremento son opcionales en `schemaVersion: 1`. Los proyecto
 
 El inspector de casillas de Studio y `map cell MAP X Y` muestran el enlace. Edita el evento en **Events** y las coordenadas en el proyecto o con `map apply`. Define `hideWhenFlag` mediante **Set flag** después de una entrega exitosa. Usa la rama de mochila llena y **End** para conservar el punto si falla la entrega. Las reglas de guardado de las banderas nativas preservan el recibo.
 
+Marca `detectableHiddenItem: true` y declara `hideWhenFlag` para un objeto enterrado que pueda localizar el Buscaobjetos. El motor busca estos puntos visibles en el marco de campo y excluye los ya recogidos. Las señales ordinarias y otros puntos de interacción conservan su semántica. La búsqueda orienta y avisa al jugador; la recogida sigue siendo una interacción independiente. La propiedad se puede editar mediante JSON o `map apply`.
+
 
 ## Movimiento ambiental de actores
 

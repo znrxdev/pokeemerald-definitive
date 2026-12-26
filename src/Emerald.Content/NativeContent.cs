@@ -76,7 +76,10 @@ public sealed record NativeConditionalDialogue(string Flag, string Before, strin
 {
     public static bool Supports(string flag) => flag is "FLAG_ADVENTURE_STARTED" or "FLAG_SYS_POKEDEX_GET";
 }
-public sealed record NativeInteractPoint(string Id, NativePoint At, string Event, string? HideWhenFlag = null);
+public sealed record NativeInteractPoint(string Id, NativePoint At, string Event, string? HideWhenFlag = null)
+{
+    public bool DetectableHiddenItem { get; init; }
+}
 public sealed record NativeStepTrigger(string Id, NativePoint At, string Event, string Variable, ushort Value);
 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "action")]

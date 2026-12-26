@@ -19,7 +19,7 @@ def add_hidden_items(field, header):
         if item["item"] != symbol or elevation != item["elevation"] or identity in selected:
             raise ValueError("Review changed hidden-item source: " + item["flag"])
         selected[identity] = dict(id=identity, at=dict(x=item["x"], y=item["y"]), event=identity,
-                                  hideWhenFlag=identity)
+                                  hideWhenFlag=identity, detectableHiddenItem=True)
         field["events"].append(dict(id=identity, actions=[*give(number, label), mark(identity)]))
     if len(selected) != len(HIDDEN_ITEMS):
         raise ValueError("The reviewed shoreline hidden-item references changed")

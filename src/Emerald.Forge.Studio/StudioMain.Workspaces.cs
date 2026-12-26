@@ -109,7 +109,7 @@ public sealed partial class StudioMain
         _cellCommands.Visible = maps;
         _actorCommands.Visible = actors;
         _eventCommands.Visible = events;
-        _mapEntryButton.Visible = ActiveMap?.CampaignBase is not null;
+        _mapEntryButton.Visible = ActiveMap is not null;
         _battleCommands.Visible = battles;
         _servicesButton.Visible = _workspace == Workspace.Services;
         _selectionPanel.Visible = actors || events;

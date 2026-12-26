@@ -11,7 +11,7 @@ public sealed partial class StudioMain
 
     private void ShowMapEntry()
     {
-        if (_source is not { } source || ActiveMap is not { CampaignBase: not null } map) return;
+        if (_source is not { } source || ActiveMap is not { } map) return;
         var dialog = new ConfirmationDialog
         {
             Title = Tr("Map entry") + " · " + map.Name,

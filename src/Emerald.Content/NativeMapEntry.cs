@@ -14,8 +14,8 @@ public static partial class NativeContentValidation
     public static string? EntryError(NativeMap map)
     {
         if (map.OnTransition is not { } entry) return null;
-        if (map.CampaignBase is null || map.Events.Any(e => e?.Id == map.CampaignBase + "_OnTransition"))
-            return "Use a campaign map with one transition callback.";
+        if (map.Events.Any(e => e?.Id == (map.CampaignBase ?? map.Id) + "_OnTransition"))
+            return "Use one transition callback per map.";
         if (entry.VisitedFlag is { } visited && !IsCatalogId(visited, "FLAG_"))
             return "Use a valid campaign visited flag.";
         if (entry.Placements is not { Length: <= 64 } || entry.Variables is not { Length: <= 64 })

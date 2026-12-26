@@ -54,6 +54,7 @@ public sealed class MachineTeachingTests
     [InlineData(ItemId.RockTombTm, MoveId.RockTomb, 0)]
     [InlineData(MachineCatalog.BulkUpTm, MoveId.BulkUp, 0, SpeciesId.Combusken)]
     [InlineData(ItemId.SteelWingTm, MoveId.SteelWing, 0, SpeciesId.Wingull)]
+    [InlineData(ItemId.ShockWaveTm, MoveId.ShockWave, 0, SpeciesId.Electrike)]
     public void TeachIntoFreeSlotAndReload(ItemId item, MoveId move, int remaining, SpeciesId species = SpeciesId.Treecko)
     {
         var member = Open(item, species, MoveId.Growl);
@@ -93,6 +94,19 @@ public sealed class MachineTeachingTests
         Assert.Equal("ItemTarget", Menu.Page);
         Assert.Same(member, _session.Party.Active);
         Assert.Equal(1, Bag.Count(MachineCatalog.CutHm));
+    }
+
+    [Theory]
+    [InlineData(SpeciesId.Treecko, MoveId.Leer)]
+    [InlineData(SpeciesId.Electrike, MoveId.ShockWave)]
+    public void ShockWaveTmRejectsAnIncompatibleOrAlreadyTaughtPokemon(SpeciesId species, MoveId known)
+    {
+        var member = Open(ItemId.ShockWaveTm, species, known);
+        Assert.Equal("Notice", Menu.Page);
+        Press();
+        Assert.Equal("ItemTarget", Menu.Page);
+        Assert.Same(member, _session.Party.Active);
+        Assert.Equal(1, Bag.Count(ItemId.ShockWaveTm));
     }
 
     [Theory]

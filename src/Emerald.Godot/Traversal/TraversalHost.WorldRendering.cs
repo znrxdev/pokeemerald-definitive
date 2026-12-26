@@ -103,7 +103,7 @@ public partial class TraversalHost : Control
         _warpShade.Color = new Color(0, 0, 0, _session.WarpSnapshot.InputLocked ? .7f : 0);
         bool surfJump = s.Phase is "SurfMount" or "SurfDismount";
         int stepElapsed = s.DurationTicks - s.RemainingTicks;
-        float progress = s.Phase is "Walking" or "Transition" or "LedgeJump"
+        float progress = s.Phase is "Walking" or "Transition" or "LedgeJump" or "AcroSideHop"
             ? Math.Clamp((stepElapsed + fraction) / s.DurationTicks, 0, 1) : 1;
         if (separateView) _warpShade.Color = new Color(0, 0, 0, (1 - progress) * .7f);
         _avatar.Position = separateView ? Pixel(s.To) : surfJump
@@ -133,6 +133,8 @@ public partial class TraversalHost : Control
             _avatar.Position += new Vector2(0, SourceMovementRules.FarJumpOffsetY(
                 Math.Max(1, s.DurationTicks - s.RemainingTicks)));
         }
+        else if (s.Phase == "AcroSideHop" && stepElapsed > 0)
+            _avatar.Position += new Vector2(0, SourceMovementRules.NormalJumpOffsetY(stepElapsed));
         _avatar.RegionRect = new Rect2(frame * 16, 0, 16, 32);
         _avatar.FlipH = s.Facing == Facing.Right;
         foreach (var pair in _npcs)

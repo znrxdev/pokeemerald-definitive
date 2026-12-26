@@ -13,6 +13,7 @@ public sealed partial class TraversalSession
         Blocked,
         Transition,
         LedgeJump,
+        AcroSideHop,
         SurfMount,
         SurfDismount
     }
@@ -45,8 +46,12 @@ public sealed partial class TraversalSession
         _to = position;
         _fromBeforeStep = position;
         _bikeStep = false;
-        if (direction != _world.Facing)
+        bool sideHop = MountedBike == Emerald.Content.NativeBikeKind.Acro && runHeld &&
+            _acroTrickTicks is > 0 and <= 4 && BikeTravelRules.IsPerpendicular(_world.Facing, direction);
+        if (direction != _world.Facing && !sideHop)
         {
+            if (MountedBike == Emerald.Content.NativeBikeKind.Acro && EffectiveCell(position.X, position.Y) is { } rail &&
+                !BikeTravelRules.CanFaceOnRail(rail.Behavior, direction)) return false;
             ResetBikeMomentum();
             _world.Face(direction);
             _movementPhase = MovementPhase.Turning;
@@ -75,7 +80,7 @@ public sealed partial class TraversalSession
         bool running = !biking && !surfing && runHeld && _world.HasFlag(RunningShoesFlag) &&
             _world.EffectiveCell(position.Map, position.X, position.Y) is { } current &&
             TerrainRules.AllowsRunning(current.Behavior, _world.Elevation);
-        var mode = surfing ? WorldTravelMode.Surfing : biking ? BikeMode : WorldTravelMode.Walking;
+        var mode = sideHop ? WorldTravelMode.AcroSideHop : surfing ? WorldTravelMode.Surfing : biking ? BikeMode : WorldTravelMode.Walking;
         var result = _world.Move(direction, mode);
         if (result == WorldMovementResult.BlockedByBoundary)
         {
@@ -112,6 +117,7 @@ public sealed partial class TraversalSession
         {
             WorldMovementResult.Warped => MovementPhase.Transition,
             WorldMovementResult.JumpedLedge => MovementPhase.LedgeJump,
+            WorldMovementResult.AcroSideHop => MovementPhase.AcroSideHop,
             _ => MovementPhase.Walking
         };
         if (surfing && !IsSurfing)
@@ -125,6 +131,7 @@ public sealed partial class TraversalSession
         {
             MovementPhase.SurfDismount => SourceSurfRules.JumpTicks,
             MovementPhase.LedgeJump => LedgeJumpTicks,
+            MovementPhase.AcroSideHop => WalkTicks,
             _ when surfing => SourceSurfRules.StepTicks,
             _ when biking => bikeTicks,
             _ when running => RunTicks,
@@ -145,7 +152,7 @@ public sealed partial class TraversalSession
     private void FinishMovementPhase(Facing? held, bool runHeld)
     {
         bool enteredCell = _movementPhase is MovementPhase.Walking or MovementPhase.Transition or
-            MovementPhase.LedgeJump or MovementPhase.SurfMount or MovementPhase.SurfDismount;
+            MovementPhase.LedgeJump or MovementPhase.AcroSideHop or MovementPhase.SurfMount or MovementPhase.SurfDismount;
         bool surfTransfer = _movementPhase is MovementPhase.SurfMount or MovementPhase.SurfDismount;
         if (enteredCell)
         {

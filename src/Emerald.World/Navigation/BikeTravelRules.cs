@@ -21,7 +21,7 @@ public static class BikeTravelRules
     public const int HorizontalRail = 0xD6;
 
     public static bool IsCycling(WorldTravelMode mode) =>
-        mode is WorldTravelMode.Cycling or WorldTravelMode.Acro or WorldTravelMode.AcroHop;
+        mode is WorldTravelMode.Cycling or WorldTravelMode.Acro or WorldTravelMode.AcroHop or WorldTravelMode.AcroSideHop;
 
     public static NativeTerrain? ProjectTerrain(int behavior) => behavior switch
     {
@@ -35,7 +35,7 @@ public static class BikeTravelRules
 
     public static bool AllowsCell(WorldCell cell, byte elevation, WorldTravelMode mode = WorldTravelMode.Cycling) =>
         cell.Collision == 0 && (ProjectTerrain(cell.Behavior) is not null
-            ? mode is WorldTravelMode.Acro or WorldTravelMode.AcroHop
+            ? mode is WorldTravelMode.Acro or WorldTravelMode.AcroHop or WorldTravelMode.AcroSideHop
             : TerrainRules.SupportsWalking(cell) && TerrainRules.AllowsRunning(cell.Behavior, elevation));
 
     public static WorldMovementBlockReason Check(WorldCell source, WorldCell destination, Facing direction,
@@ -63,7 +63,19 @@ public static class BikeTravelRules
 
     private static bool AllowsDirection(NativeTerrain? terrain, Facing direction, WorldTravelMode mode)
     {
-        bool vertical = direction is Facing.Up or Facing.Down;
+        bool vertical = IsVertical(direction);
+        if (mode == WorldTravelMode.AcroSideHop)
+        {
+            // El salto conserva la orientación. En una barandilla el avance
+            // lateral cruza su eje, mientras la bicicleta sigue paralela a él.
+            return terrain switch
+            {
+                NativeTerrain.VerticalBikeRail or NativeTerrain.IsolatedVerticalBikeRail => !vertical,
+                NativeTerrain.HorizontalBikeRail or NativeTerrain.IsolatedHorizontalBikeRail => vertical,
+                NativeTerrain.BumpySlope => false,
+                _ => true
+            };
+        }
         return terrain switch
         {
             NativeTerrain.BumpySlope => mode == WorldTravelMode.AcroHop && vertical,
@@ -74,4 +86,15 @@ public static class BikeTravelRules
             _ => true
         };
     }
+
+    public static bool CanFaceOnRail(int behavior, Facing direction) => behavior switch
+    {
+        VerticalRail or IsolatedVerticalRail => IsVertical(direction),
+        HorizontalRail or IsolatedHorizontalRail => !IsVertical(direction),
+        _ => true
+    };
+
+    public static bool IsPerpendicular(Facing facing, Facing direction) => IsVertical(facing) != IsVertical(direction);
+
+    private static bool IsVertical(Facing direction) => direction is Facing.Up or Facing.Down;
 }

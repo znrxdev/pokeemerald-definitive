@@ -24,6 +24,19 @@ public sealed class MachineCatalogTests
         Assert.False(machine.CanTeach((SpeciesId)ushort.MaxValue));
     }
 
+    [Fact]
+    public void ShockWaveTmUsesTheProjectedCompatibilityAndSingleUseRules()
+    {
+        var machine = Assert.IsType<MoveMachine>(MachineCatalog.Find(ItemId.ShockWaveTm));
+        Assert.Equal(351, machine.MoveId);
+        Assert.True(machine.Consumable);
+        Assert.False(machine.IsHidden);
+        Assert.True(machine.CanTeach(SpeciesId.Magnemite));
+        Assert.True(machine.CanTeach(SpeciesId.Ralts));
+        Assert.True(machine.CanTeach((SpeciesId)151));
+        Assert.False(machine.CanTeach(SpeciesId.Treecko));
+    }
+
     [Theory]
     [InlineData("ITEM_HM01", MachineCatalog.CutHm)]
     [InlineData("ITEM_HM05", MachineCatalog.FlashHm)]

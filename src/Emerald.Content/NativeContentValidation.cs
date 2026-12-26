@@ -240,6 +240,8 @@ public static partial class NativeContentValidation
                 error("unknown-interact-event", location, "Choose a native event on this map.");
             if (point.HideWhenFlag is { } flag && !IsId(flag))
                 error("interact-point-flag", location, "Provide a valid world flag.");
+            if (point.DetectableHiddenItem && (point.HideWhenFlag is null || !IsWalkable(map, point.At)))
+                error("detectable-hidden-item", location, "Choose walkable ground and a flag set when the item is collected.");
         }
         var directions = new HashSet<NativeFacing>();
         foreach (var connection in map.Connections)

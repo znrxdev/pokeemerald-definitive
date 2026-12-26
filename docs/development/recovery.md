@@ -4,10 +4,16 @@
 
 1. Clona `https://github.com/znrxdev/pokeemerald-definitive.git` y lee [AGENTS.md](../../AGENTS.md), [BUILD-AND-RUN.md](../../BUILD-AND-RUN.md) y [ROADMAP.md](../../ROADMAP.md). Las skills se versionan bajo `.agents/skills`.
 2. La revisión jugable es `5a4262f5d` en `main`. Incluye la Medalla Dinamo, el Centro Pokémon de Malvalona y pesca y Surf en Ruta 110 y Ciudad Portual. Consulta la [continuidad de Milestone 03](milestone-dynamo-badge.md) para las comprobaciones y el contenido pendiente.
-3. Recupera el trabajo siguiente con `git switch --create resume/milestone03 --track origin/codex/backup-post-format-milestone03-wip`. El punto de respaldo es `a667336f50571c41f47c1617c4add55190419a48`. Compiló el host de Godot. La receta de integración todavía falla antes de validar el proyecto completo. Mantén el trabajo en una rama de desarrollo hasta probarlo en la campaña ordinaria.
+3. El respaldo `a667336f50571c41f47c1617c4add55190419a48` se retomó en `resume/milestone03` junto con la documentación refinada de `main`. El proyecto inicial ya compilaba y la receta de integración tenía pendiente la recompensa de Alyssa. Consulta la continuidad actual antes de retomar el trabajo desde ese respaldo.
 4. `feature/options-tabs` y `feature/audio-volume-controls` conservan sus commits locales. `experiment/visual-lab`, `content/route104-petalburg-woods` y `feature/forge-content-tooling` conservan su historial publicado. Las ramas `codex/backup-post-format-desktop-checkout`, `codex/backup-post-format-options-tabs-worktree` y `codex/backup-post-format-volume-controls-worktree` guardan también los ajustes locales de Godot de esos worktrees.
 
 ## Datos locales para reconstruir Windows
+
+En la reanudación actual, el propietario aportó una carpeta histórica hermana del checkout (`../pokeemerald-definitive-historical`). El PCK de `pokeemerald-definitive/build/windows-x64` de esa carpeta contiene el paquete Dinamo de 35 mapas. Se verificaron sus manifiestos y 33 atlas. La fuente local `emerald-historic-source` proporciona los insumos para Ruta 117 y las clases de entrenador. No es necesario repetir las importaciones del paquete aceptado.
+
+Activa las herramientas locales con `& "$env:LOCALAPPDATA/Programs/EmeraldDev/Enter-EmeraldDev.ps1"`. El proyecto recuperado está bajo `%LOCALAPPDATA%/EmeraldForge/milestone03-recovery/project` y la candidata de 37 mapas bajo `secondary-final/project`. Ambos permanecen privados. Para repetir la extracción desde el PCK, usa `tools/forge/recover_dynamo_project.py PCK DIRECTORIO_NUEVO`. El comando recupera los atlas por huella y los JSON/paquetes de la instalación. Las escenas y texturas de los mapas importados que falten en el checkout deben recuperarse del mismo PCK mediante Godot; se reutilizaron 17 mapas importados de la copia respaldada.
+
+La tabla siguiente conserva la estructura de la copia prevista al registrar la recuperación inicial.
 
 GitHub conserva el código y las recetas. La copia privada `Emerald-Respaldo` conserva la distribución y las dependencias autorizadas que se cargan localmente. La versión publicada en Git es suficiente para reanudar el código. La verificación de la campaña completa también necesita los datos de esa copia.
 
@@ -26,7 +32,7 @@ Instala el SDK .NET 10 estable, el runtime .NET 8 y Godot 4.7.2 .NET. Si necesit
 ## Primer incremento pendiente
 
 - **Guardería de Ruta 117.** El trabajo en curso incluye dominio de entrenamiento, dos plazas, EXP por pasos, retiro de pago, persistencia y el evento `dayCare` de Forge. Aún hay que verificar el portal desde Malvalona, el acceso desde el mostrador, depósito, cancelación, cobro, guardado, recarga y salida. La cría, los huevos y su eclosión quedan pendientes de los contratos de origen, compatibilidad y progresión. El código de entrenamiento conserva la retirada cuando el siguiente movimiento carece de soporte.
-- **Entrenadores secundarios.** La receta intenta montar a Alyssa y Joseph con los equipos suministrados. El primer fallo reproducido es `KeyError: TRAINER_CLASS_TRIATHLETE` en la resolución de la recompensa de Alyssa. Revisa la clase de origen y su catálogo antes de cambiar la fórmula. El motor admite sus equipos y los de Anthony, Abigail y Benjamin. Estos tres últimos requieren los portales y la elevación de la Senda de Bicis. Conserva la tabla de equipos de la [continuidad](milestone-dynamo-badge.md) y las dependencias concretas del [registro de Battle](campaign-battle-backlog.md).
+- **Entrenadores secundarios.** La receta resolvió `TRAINER_CLASS_TRIATHLETE` mediante los metadatos de la fuente local, con la fórmula de pago individual ordinario. Alyssa entrega 600 y Joseph 448. Los equipos de Anthony, Abigail y Benjamin requieren aún los portales y la elevación de la Senda de Bicis. Consulta la [continuidad](milestone-dynamo-badge.md) y el [registro de Battle](campaign-battle-backlog.md).
 - **Verificación.** Ejecuta primero Forge CLI sobre una copia privada y prueba la edición y el empaquetado con Studio. Después usa el ejecutable de Windows con partidas temporales en el escritorio Win32 privado. Para cada entrenador confirma el resultado, el retorno al campo y la persistencia de la victoria tras recargar. Mantén `Emerald.Battle` congelado y Milestone 04 fuera del alcance.
 
 ```powershell
@@ -34,4 +40,4 @@ $backup = 'D:/Emerald-Respaldo'
 python -B tools/forge/stage_dynamo_secondary.py --base "$backup/campaign/project" --source "$backup/campaign/owner-input/combined-source" --imported "$backup/campaign/owner-input/rechecked-imports" --manifest "$backup/campaign/host-overlay/NativeCampaign/campaign-packages.json" --output "$env:LOCALAPPDATA/EmeraldForge/secondary-resume" --day-care
 ```
 
-Ejecuta ese comando desde la rama de respaldo después de corregir la resolución de recompensas. El directorio de salida debe ser nuevo. Desde esa rama puedes volver a leer esta guía con `git show origin/main:docs/development/recovery.md`.
+Este comando corresponde al diseño inicial del respaldo. En la instalación actual, `--base` apunta al proyecto recuperado, `--source` al árbol local autorizado, `--imported` a `route117-reviewed` y `--manifest` a `host-overlay/NativeCampaign/campaign-packages.json`. Si la raíz de mapas no contiene las tablas de entrenadores y recompensas, pasa `--trainer-source` con la raíz autorizada. Usa un directorio de salida nuevo.

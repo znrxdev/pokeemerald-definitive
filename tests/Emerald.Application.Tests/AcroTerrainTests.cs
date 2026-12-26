@@ -74,6 +74,25 @@ public sealed class AcroTerrainTests
     }
 
     [Fact]
+    public void AcroSideHopEntersAnIsolatedRailWithoutChangingFacing()
+    {
+        var project = Project(NativeTerrain.Walk);
+        project.Maps[0].Terrain[3 * 6 + 3] = NativeTerrain.IsolatedVerticalBikeRail;
+        var content = NativeWorldAdapter.Adapt(project, new string('a', 64));
+        var game = new TraversalSession(content.Maps, "MAP_TRICKS", 2, 3, Facing.Up,
+            eventContent: content.Events, gameState: ApplicationGameState.Empty(1));
+        Assert.True(game.GameState.Inventory.TryAdd(ItemCatalog.AcroBike, 1));
+        Assert.True(game.TryToggleBike(ItemCatalog.AcroBike));
+        game.Tick(Facing.Right, true);
+        Assert.Equal("AcroSideHop", game.Snapshot.Phase);
+        for (int tick = 0; tick < 16; tick++) game.Tick(null);
+        Assert.Equal(3, game.Snapshot.X);
+        Assert.Equal(Facing.Up, game.Snapshot.Facing);
+        Assert.Equal(1, game.Snapshot.CompletedSteps);
+        Assert.False(game.TryToggleBike(ItemCatalog.AcroBike));
+    }
+
+    [Fact]
     public void FlagDrivenCollisionUsesThePersistentFlagAndTheDeclaredLayer()
     {
         var project = Project(NativeTerrain.Blocked);

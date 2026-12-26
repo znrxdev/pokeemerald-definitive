@@ -59,6 +59,8 @@ public sealed partial class StudioMain : Control
             Callable.From(() => StartPathProof(pathProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-services-proof=") is { } servicesProof)
             Callable.From(() => StartServicesProof(servicesProof, args)).CallDeferred();
+        else if (Argument(args, "--forge-studio-day-care-proof=") is { } dayCareProof)
+            Callable.From(() => StartDayCareProof(dayCareProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-dialogue-proof=") is { } dialogueProof)
             Callable.From(() => StartDialogueProof(dialogueProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-authoring-proof=") is { } authoringProof)
@@ -384,7 +386,8 @@ public sealed partial class StudioMain : Control
             details.AddRange((map.FloorDrops ?? []).Where(drop => drop.At == point).Select(drop =>
                 $"Floor drop → {drop.Map} ({drop.Arrival.X}, {drop.Arrival.Y})"));
             details.AddRange((map.InteractPoints ?? []).Where(entry => entry.At == point).Select(entry =>
-                Tr("Interact point {0} → {1}").FormatWith(entry.Id, entry.Event)));
+                Tr("Interact point {0} → {1}").FormatWith(entry.Id, entry.Event) +
+                (entry.DetectableHiddenItem ? "\n" + Tr("Hidden item · {0}").FormatWith(entry.HideWhenFlag ?? "") : "")));
             details.AddRange((map.StepTriggers ?? []).Where(trigger => trigger.At == point).Select(trigger =>
                 Tr("Step trigger {0} → {1}\n{2} = {3}").FormatWith(trigger.Id, trigger.Event, trigger.Variable, trigger.Value)));
         }

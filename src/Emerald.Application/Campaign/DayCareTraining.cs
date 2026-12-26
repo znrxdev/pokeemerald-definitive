@@ -32,6 +32,8 @@ public sealed class DayCareTraining
 
     public IReadOnlyList<DayCareResident?> Slots => _slots.Select(entry => entry?.Describe()).ToArray();
 
+    internal bool Contains(uint personality) => _slots.Any(entry => entry?.Pokemon.Personality == personality);
+
     public DayCareResult Deposit(int partySlot)
     {
         if (partySlot < 0 || partySlot >= PartyState.MaxPartySize || _game.Party.Slots[partySlot] is not { } member)
@@ -40,7 +42,8 @@ public sealed class DayCareTraining
             return DayCareResult.UnsupportedPokemon;
         int slot = Array.FindIndex(_slots, entry => entry is null);
         if (slot < 0) return DayCareResult.DayCareFull;
-        if (!_game.Party.UsableSlots().Any(other => other != partySlot))
+        if (!_game.Party.UsableSlots().Any(other => other != partySlot &&
+                _game.Party.Slots[other]!.Origin005?.IsEgg != true))
             return DayCareResult.LastUsablePokemon;
         DepositEntry entry;
         try { entry = Prepare(member); }
@@ -102,9 +105,9 @@ public sealed class DayCareTraining
 
     internal void Restore(int slot, PartyPokemon member, uint experience)
     {
-        if (slot < 0 || slot >= Capacity || _slots[slot] is not null ||
+        if (slot < 0 || slot >= Capacity || _slots[slot] is not null || member.Origin005?.IsEgg == true ||
             _game.CaptureOwnedMembers().Any(existing => existing.Personality == member.Personality) ||
-            _slots.Any(entry => entry?.Pokemon.Personality == member.Personality))
+            Contains(member.Personality))
             throw new InvalidDataException("Invalid or duplicate Day Care deposit.");
         var restored = Prepare(member.Validate());
         if (experience > restored.Limit)
@@ -122,8 +125,7 @@ public sealed class DayCareTraining
         foreach (var learn in SourceProgressionRules.Learnset(pokemon.Species).Where(move => move.Level > pokemon.Level))
         {
             if (moves.Contains(learn.Move)) continue;
-            try { _ = MoveCatalog.Get(learn.Move); }
-            catch (Exception error) when (error is KeyNotFoundException or NotSupportedException)
+            if (!MoveCatalog.TryGet(learn.Move, out _) || !BattleState.HasPrimaryHandler(learn.Move))
             {
                 // Stop before a level that would introduce a non-playable move.
                 // The player can always reclaim the Pokémon with the EXP it earned.

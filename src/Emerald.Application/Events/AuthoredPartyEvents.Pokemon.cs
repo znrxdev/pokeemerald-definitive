@@ -60,14 +60,12 @@ internal static class PartyAcquisition
     public static PartyPokemon Prepare(ApplicationGameState state, WorldState world, SpeciesId species,
         byte level, ref Sfc32Random random)
     {
-        var storage = state.CampaignServices?.Storage;
         PartyPokemon member;
         do
         {
             member = SourceProgressionRules.CreateOrdinaryWild(species, level, ref random);
         }
-        while (state.Party.Slots.Any(other => other?.Personality == member.Personality) ||
-            storage?.Contains(member.Personality) == true);
+        while (state.OwnsPokemon(member.Personality));
 
         if (world.IsFreshNewGame && state.PlayerIdentity is { } owner)
         {

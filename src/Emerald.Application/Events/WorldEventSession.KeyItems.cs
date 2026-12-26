@@ -10,6 +10,7 @@ public sealed partial class WorldEventSession
     internal Func<ItemId, bool>? ToggleBike { get; set; }
     private ItemId? _preparedBike;
     private bool _preparedCast;
+    private bool _preparedItemfinder;
     private const string PailEvent = "BerryTree_EventScript_ItemUseWailmerPail";
     private const string NoRegisteredItemEvent = "EventScript_SelectWithoutRegisteredItem";
     private const string DadsAdviceEvent = "ItemUseOnField_DadsAdvice003";
@@ -26,7 +27,7 @@ public sealed partial class WorldEventSession
 
     private EventCommandResult PrepareKeyItemUse(ItemId item)
     {
-        if (IsActive || _preparedCast || _preparedPail is not null || _preparedBike.HasValue) return Result(false, "KeyItemBusy");
+        if (IsActive || _preparedCast || _preparedItemfinder || _preparedPail is not null || _preparedBike.HasValue) return Result(false, "KeyItemBusy");
         if (_keyItemState is null || _keyItemState.Inventory.Count(item) == 0)
             return Result(false, "KeyItemNotOwned");
         if (TraversalSession.BikeKindOf(item) is not null)
@@ -39,6 +40,11 @@ public sealed partial class WorldEventSession
         {
             _preparedCast = CastOldRod?.Invoke(false) == true;
             return Result(_preparedCast, _preparedCast ? "CastPrepared" : "CannotUseHere");
+        }
+        if (item == ItemId.DowsingMachine)
+        {
+            _preparedItemfinder = true;
+            return Result(true, "ItemfinderPrepared");
         }
         if (item != ItemId.WailmerPail) return Result(false, "UnsupportedKeyItemFieldUse");
         int x = _world.Position.X + (_world.Facing == Facing.Left ? -1 : _world.Facing == Facing.Right ? 1 : 0);
@@ -66,6 +72,12 @@ public sealed partial class WorldEventSession
 
     private EventCommandResult FinishKeyItemUse()
     {
+        if (_preparedItemfinder)
+        {
+            _preparedItemfinder = false;
+            if (_keyItemState?.Inventory.Count(ItemId.DowsingMachine) == 0) return Result(false, "KeyItemNotOwned");
+            return UseItemfinder();
+        }
         if (_preparedBike is { } bike)
         {
             _preparedBike = null;
@@ -87,6 +99,31 @@ public sealed partial class WorldEventSession
                 _world.SetBerryPlot(prepared.Plot, prepared.Before);
         }
         return result;
+    }
+
+    private EventCommandResult UseItemfinder()
+    {
+        const string id = "Field_Itemfinder";
+        var origin = _world.Position;
+        var target = _world.FindNearbyHiddenItem();
+        var steps = new List<EventOperation> { new(EventOpCode.LockAll) };
+        string text = "The Itemfinder found nothing nearby.";
+        if (target is { } found)
+        {
+            int dx = found.X - origin.X, dy = found.Y - origin.Y;
+            if (dx == 0 && dy == 0) text = "The Itemfinder is reacting right beneath you!";
+            else
+            {
+                Facing direction = Math.Abs(dx) > Math.Abs(dy)
+                    ? dx < 0 ? Facing.Left : Facing.Right
+                    : dy < 0 ? Facing.Up : Facing.Down;
+                steps.Add(new(EventOpCode.Face, direction.ToString()));
+                text = "The Itemfinder detected something nearby!";
+            }
+        }
+        _dialogue.FieldNotice = new(1, id, "campaign://itemfinder", 0, new string('0', 64), text, text, []);
+        steps.AddRange([new(EventOpCode.Message, id), new(EventOpCode.CloseMessage), new(EventOpCode.ReleaseAll), new(EventOpCode.End)]);
+        return Begin(id, null, "Itemfinder", fieldProgram: new(id, "campaign", "campaign://itemfinder", 0, new string('0', 64), steps, []));
     }
 
     private EventCommandResult? CheckKeyItemProgram(string id)

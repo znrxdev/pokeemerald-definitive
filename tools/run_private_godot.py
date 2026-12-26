@@ -112,7 +112,8 @@ def finish_session(token, paths):
     if set(paths.values()) != set(targets) or any(p.resolve() != p or not p.is_dir() for p in targets):
         raise ValueError("Las rutas de la sesión cambiaron. Se conserva completa.")
     for target in targets:
-        shutil.rmtree(target)
+        # Godot shader caches can exceed MAX_PATH inside an otherwise short session root.
+        shutil.rmtree("\\\\?\\" + str(target) if os.name == "nt" else target)
     marker.unlink()
 
 

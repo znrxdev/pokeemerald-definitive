@@ -113,8 +113,7 @@ public sealed partial class TraversalSession
         uint personality;
         do { personality = GameState.Random.Next32(); }
         while (setup.Gender is { } gender && BattleCardData.Gender(personality, species.GenderRatio) != gender ||
-            Party.Slots.Any(member => member?.Personality == personality) ||
-            GameState.CampaignServices!.Storage.Contains(personality));
+            GameState.OwnsPokemon(personality));
         var pokemon = new PersistentPokemon(setup.Species, setup.Level, ExperienceTables.For(species.GrowthRate, setup.Level),
             setup.Nature ?? (NatureId)(personality % 25), setup.IVs, setup.EVs, (ushort)species.Abilities[ability]);
         return (PartyPokemon.Create(personality, pokemon, moves, heldItem: setup.HeldItem) with

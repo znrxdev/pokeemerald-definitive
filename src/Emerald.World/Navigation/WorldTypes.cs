@@ -22,7 +22,7 @@ public readonly record struct MetatileOverrideSnapshot(ushort X, ushort Y, strin
 
 public enum WorldMovementResult : byte
 {
-    Moved, Warped, BlockedByBoundary, JumpedLedge
+    Moved, Warped, BlockedByBoundary, JumpedLedge, AcroSideHop
 }
 public enum WorldMovementBlockReason : byte
 {

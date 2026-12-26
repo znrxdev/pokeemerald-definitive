@@ -195,7 +195,9 @@ internal sealed class EventDialogueService(EventContentCatalog content, WorldSta
     }
 
     public void Show(string id)
-        => Begin(content.Dialogue(id), autoPrint: false);
+        => Begin(id == FieldNotice?.Id ? FieldNotice : content.Dialogue(id), autoPrint: false);
+
+    internal SourceDialogueEntry? FieldNotice { get; set; }
 
     internal void ShowAutomatically(SourceDialogueEntry entry)
     {

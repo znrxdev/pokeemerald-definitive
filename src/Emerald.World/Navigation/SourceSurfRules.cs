@@ -1,6 +1,6 @@
 namespace Emerald.World;
 
-public enum WorldTravelMode : byte { Walking, Surfing, EnteringSurf, Cycling, Acro, AcroHop }
+public enum WorldTravelMode : byte { Walking, Surfing, EnteringSurf, Cycling, Acro, AcroHop, AcroSideHop }
 
 /// <summary>Reviewed ordinary-water subset of the source collision predicates.
 /// Special currents, waterfalls and underwater travel require their own phases.</summary>

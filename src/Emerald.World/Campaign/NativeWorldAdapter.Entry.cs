@@ -18,9 +18,9 @@ public static partial class NativeWorldAdapter
             };
             conditions.Add(new(kind, activation.Variable, activation.Value, entry.Id));
         }
-        if (conditions.Count == 0) return null;
+        if (conditions.Count == 0 && (map.OnTransition is null || map.CampaignBase is not null)) return null;
         SourceMapCallback[] callbacks = map.OnTransition is null ? [] :
-            [new("MAP_SCRIPT_ON_TRANSITION", map.CampaignBase + "_OnTransition")];
+            [new("MAP_SCRIPT_ON_TRANSITION", TransitionCallback(map))];
         return new(map.Id, $"forge://{package}/{map.Id}/activation", fingerprint, callbacks, conditions.ToArray());
     }
 
@@ -73,7 +73,9 @@ public static partial class NativeWorldAdapter
             Emit(path, new(EventOpCode.SetVar, assignment.Variable, assignment.Value));
         }
         Emit("end", new(EventOpCode.End));
-        return new(map.CampaignBase + "_OnTransition", "forge-native-v1", origin, 0, fingerprint,
+        return new(TransitionCallback(map), "forge-native-v1", origin, 0, fingerprint,
             operations.AsReadOnly(), []) { ActionSources = sources.AsReadOnly() };
     }
+
+    private static string TransitionCallback(NativeMap map) => (map.CampaignBase ?? map.Id) + "_OnTransition";
 }

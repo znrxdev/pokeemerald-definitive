@@ -24,7 +24,7 @@ public static partial class NativeWorldAdapter
         {
             var authored = AdaptMap(project, map, maps, progressPrefix);
             if (map.CampaignBase is null)
-                integrated.Add(map.Id, authored);
+                integrated.Add(map.Id, authored with { AuthoredLifecycle = CompileLifecycle(map, project.Id, packageFingerprint) });
             else
             {
                 var source = integrated.GetValueOrDefault(map.Id);
@@ -35,8 +35,6 @@ public static partial class NativeWorldAdapter
                     LightingTrainerFlags = authored.LightingTrainerFlags,
                     AuthoredLifecycle = CompileLifecycle(map, project.Id, packageFingerprint)
                 };
-                if (map.OnTransition is { } entryRules)
-                    programs.Add(CompileEntry(map, entryRules, project.Id, packageFingerprint));
                 foreach (var center in map.Events.Where(entry => entry.PokemonCenter is not null))
                     BindPokemonCenter(source!, map, center, campaign!, programs, dialogues, project.Id, packageFingerprint);
                 foreach (var conversation in map.Events.Where(entry => entry.ConditionalDialogue is not null))
@@ -44,6 +42,8 @@ public static partial class NativeWorldAdapter
                 foreach (var entry in map.Events.Where(entry => entry.Scene is not null))
                     BindScene(map, entry, campaign!, programs, revisions, project.Id, packageFingerprint);
             }
+            if (map.OnTransition is { } entryRules)
+                programs.Add(CompileEntry(map, entryRules, project.Id, packageFingerprint));
         }
         var catalogue = new WorldMapCatalogue(integrated.Values);
         foreach (var map in project.Maps)
@@ -203,7 +203,8 @@ public static partial class NativeWorldAdapter
             AllowCycling = map.AllowCycling,
             InteractPoints = (map.InteractPoints ?? []).Select(point =>
                 new WorldInteractPoint(point.At.X, point.At.Y, map.ElevationAt(map.Index(point.At)),
-                    EventKey(map.Id, point.Event), point.HideWhenFlag is { } flag ? MapFlag(map, progressPrefix, flag) : null))
+                    EventKey(map.Id, point.Event), point.HideWhenFlag is { } flag ? MapFlag(map, progressPrefix, flag) : null)
+                    { DetectableHiddenItem = point.DetectableHiddenItem })
                 .ToArray(),
             LightingTrainerFlags = map.Lighting is { PixelsPerVictory: > 0 }
                 ? map.Actors.Where(actor => actor.TrainerSight != null)

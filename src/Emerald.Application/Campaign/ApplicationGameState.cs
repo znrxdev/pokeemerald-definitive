@@ -50,6 +50,9 @@ public sealed partial class ApplicationGameState
         return members;
     }
 
+    internal bool OwnsPokemon(uint personality) => Party.Slots.Any(member => member?.Personality == personality) ||
+        CampaignServices?.Storage.Contains(personality) == true || DayCare.Contains(personality);
+
     internal BattleRollback CaptureBattleRollback() => new(
         Party.Slots.Select(p => p is null ? null : p with { Moves = p.Moves.ToArray() }).ToArray(),
         Party.ActiveSlot, RandomState, Inventory.CaptureCheckpoint(),
