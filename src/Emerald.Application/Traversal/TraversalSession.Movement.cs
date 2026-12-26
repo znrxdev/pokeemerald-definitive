@@ -14,6 +14,7 @@ public sealed partial class TraversalSession
         Transition,
         LedgeJump,
         AcroSideHop,
+        AcroTurnJump,
         SurfMount,
         SurfDismount
     }
@@ -46,8 +47,17 @@ public sealed partial class TraversalSession
         _to = position;
         _fromBeforeStep = position;
         _bikeStep = false;
-        bool sideHop = MountedBike == Emerald.Content.NativeBikeKind.Acro && runHeld &&
-            _acroTrickTicks is > 0 and <= 4 && BikeTravelRules.IsPerpendicular(_world.Facing, direction);
+        bool acroJump = IsAcroJump(direction, runHeld);
+        bool sideHop = acroJump && BikeTravelRules.IsPerpendicular(_world.Facing, direction);
+        if (acroJump && direction == TerrainRules.Opposite(_world.Facing))
+        {
+            ResetBikeMomentum();
+            _movementPhase = MovementPhase.AcroTurnJump;
+            _duration = _remaining = SourceMovementRules.NormalJumpTicks;
+            _outcome = "AcroTurnJump";
+            _signals.Add(new(_tick, _step, "AcroTurnJump", position.Map, position.X, position.Y, direction.ToString()));
+            return true;
+        }
         if (direction != _world.Facing && !sideHop)
         {
             if (MountedBike == Emerald.Content.NativeBikeKind.Acro && EffectiveCell(position.X, position.Y) is { } rail &&
@@ -63,7 +73,7 @@ public sealed partial class TraversalSession
         }
 
         var map = Catalogue.Find(position.Map)!;
-        if (_warpResources is not null && WorldWarpResolver.ArrowDirection(map.Cell(position.X, position.Y)!.Behavior) == direction)
+        if (!sideHop && _warpResources is not null && WorldWarpResolver.ArrowDirection(map.Cell(position.X, position.Y)!.Behavior) == direction)
         {
             if (HasCoordinateCandidate())
             {

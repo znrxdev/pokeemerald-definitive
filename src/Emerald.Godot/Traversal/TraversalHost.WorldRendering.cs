@@ -133,7 +133,7 @@ public partial class TraversalHost : Control
             _avatar.Position += new Vector2(0, SourceMovementRules.FarJumpOffsetY(
                 Math.Max(1, s.DurationTicks - s.RemainingTicks)));
         }
-        else if (s.Phase == "AcroSideHop" && stepElapsed > 0)
+        else if (s.Phase is "AcroSideHop" or "AcroTurnJump" && stepElapsed > 0)
             _avatar.Position += new Vector2(0, SourceMovementRules.NormalJumpOffsetY(stepElapsed));
         _avatar.RegionRect = new Rect2(frame * 16, 0, 16, 32);
         _avatar.FlipH = s.Facing == Facing.Right;

@@ -225,8 +225,8 @@ public sealed partial class TraversalSession : IEventWarpService
     public TraversalSnapshot Tick(Facing? held, bool runHeld = false)
     {
         _tick++;
-        UpdateAcroTrick(runHeld, EvolutionOwnsInput || SurfOwnsInput || RecoveryOwnsInput || WildOwnsInput ||
-            _warpTicks > 0 || _warpNeutral || Events?.IsActive == true || Events?.Menus?.IsOpen == true);
+        UpdateAcroTrick(held, runHeld, FishingOwnsInput || EvolutionOwnsInput || SurfOwnsInput || RecoveryOwnsInput || WildOwnsInput ||
+            _warpTicks > 0 || _warpNeutral || Events is { IsActive: true } or { RequiresNeutralInput: true } || Events?.Menus?.IsOpen == true);
         if (_remaining == 0)
         {
             ReconcileBikeMount();
@@ -309,12 +309,19 @@ public sealed partial class TraversalSession : IEventWarpService
             return Snapshot;
         if (_remaining == 0 && TryDeliverIncomingCall())
             return Snapshot;
-        if (_remaining == 0 && held.HasValue)
-            TryCommand(held.Value, runHeld);
+        if (_remaining == 0 && !FieldInputBlocked() && Events is not ({ IsActive: true } or { RequiresNeutralInput: true }) &&
+            AcroTurnInput(held, runHeld) is { } direction)
+            TryCommand(direction, runHeld);
         else if (_remaining == 0 && !FieldInputBlocked() && Events?.IsActive != true && Events?.RequiresNeutralInput != true)
             TryBrakeBike();
-        if (_remaining > 0 && --_remaining == 0)
-            FinishMovementPhase(held, runHeld);
+        if (_remaining > 0)
+        {
+            _remaining--;
+            if (_movementPhase == MovementPhase.AcroTurnJump && _remaining == _duration / 2)
+                _world.Face(TerrainRules.Opposite(_world.Facing));
+            if (_remaining == 0)
+                FinishMovementPhase(held, runHeld);
+        }
         return Snapshot;
     }
 

@@ -10,6 +10,10 @@ public sealed partial class TraversalSession
     public int BikeSpeed { get; private set; }
     private bool _bikeStep, _bikeBraking;
     private int _acroTrickTicks;
+    private Facing? _acroDirection, _acroPendingTurn;
+    private int _acroDirectionTicks, _acroPendingTurnTicks;
+    private const int AcroGestureTicks = 4;
+    private const int AcroTurnWaitTicks = 6;
     public bool AcroWheelie => MountedBike == NativeBikeKind.Acro &&
         (_acroTrickTicks > 0 || EffectiveCell(_world.Position.X, _world.Position.Y)?.Behavior == BikeTravelRules.BumpySlope);
     public bool AcroHopping => _acroTrickTicks >= AcroHopDelay;
@@ -55,7 +59,7 @@ public sealed partial class TraversalSession
     private void SetMountedBike(NativeBikeKind? kind)
     {
         MountedBike = kind;
-        _acroTrickTicks = 0;
+        ResetAcroInput();
         ResetBikeMomentum();
         ClearFollowerTrail();
         _signals.Add(new(_tick, _step, kind is null ? "BikeDismounted" : "BikeMounted",
@@ -73,12 +77,57 @@ public sealed partial class TraversalSession
             ResetBikeMomentum();
     }
 
-    private void UpdateAcroTrick(bool held, bool blocked)
+    private void ResetAcroInput()
     {
-        if (MountedBike != NativeBikeKind.Acro || !held || blocked)
+        _acroTrickTicks = 0;
+        _acroDirection = _acroPendingTurn = null;
+        _acroDirectionTicks = _acroPendingTurnTicks = 0;
+    }
+
+    private void UpdateAcroTrick(Facing? direction, bool held, bool blocked)
+    {
+        if (MountedBike != NativeBikeKind.Acro || blocked)
+        {
+            ResetAcroInput();
+            return;
+        }
+        if (direction != _acroDirection)
+        {
+            _acroDirection = direction;
+            _acroDirectionTicks = 1;
+        }
+        else if (_acroDirectionTicks <= AcroGestureTicks)
+            _acroDirectionTicks++;
+        if (!held)
             _acroTrickTicks = 0;
         else if (_acroTrickTicks < AcroHopDelay)
             _acroTrickTicks++;
+    }
+
+    private bool IsAcroJump(Facing direction, bool held) => MountedBike == NativeBikeKind.Acro && held &&
+        _acroTrickTicks is > 0 and <= AcroGestureTicks && _acroDirection == direction &&
+        _acroDirectionTicks <= AcroGestureTicks && direction != _world.Facing;
+
+    private Facing? AcroTurnInput(Facing? held, bool runHeld)
+    {
+        if (MountedBike != NativeBikeKind.Acro || held == _world.Facing)
+        {
+            _acroPendingTurn = null;
+            return held;
+        }
+        if (held is { } direction && direction != _acroPendingTurn)
+        {
+            _acroPendingTurn = direction;
+            _acroPendingTurnTicks = 0;
+        }
+        if (_acroPendingTurn is not { } turn)
+            return null;
+
+        // La dirección queda pendiente mientras ambas entradas pueden formar un salto.
+        if (!IsAcroJump(turn, runHeld) && ++_acroPendingTurnTicks <= AcroTurnWaitTicks)
+            return null;
+        _acroPendingTurn = null;
+        return turn;
     }
 
     private int BikeStepTicks()

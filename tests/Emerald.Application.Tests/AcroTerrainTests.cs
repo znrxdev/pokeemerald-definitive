@@ -92,6 +92,38 @@ public sealed class AcroTerrainTests
         Assert.False(game.TryToggleBike(ItemCatalog.AcroBike));
     }
 
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(3, 0, true)]
+    [InlineData(0, 3, true)]
+    [InlineData(4, 0, false)]
+    [InlineData(0, 4, false)]
+    public void AcroTurnJumpRequiresTwoRecentInputsAndPreservesTheCell(int directionFirst, int buttonFirst, bool jumps)
+    {
+        var game = Start(NativeTerrain.Walk, ItemCatalog.AcroBike);
+        for (int tick = 0; tick < directionFirst; tick++) game.Tick(Facing.Down);
+        for (int tick = 0; tick < buttonFirst; tick++) game.Tick(null, true);
+
+        game.Tick(Facing.Down, true);
+        Assert.Equal(jumps, game.Snapshot.Phase == "AcroTurnJump");
+        if (!jumps)
+        {
+            for (int tick = 0; tick < 6; tick++) game.Tick(null);
+            Assert.Equal(Facing.Down, game.Snapshot.Facing);
+            Assert.Equal(0, game.Snapshot.CompletedSteps);
+            return;
+        }
+
+        Assert.Equal(Facing.Up, game.Snapshot.Facing);
+        Assert.NotNull(game.SaveBlockedReason);
+        for (int tick = 0; tick < 16; tick++) game.Tick(null);
+        Assert.Equal(Facing.Down, game.Snapshot.Facing);
+        Assert.Equal(2, game.Snapshot.X);
+        Assert.Equal(3, game.Snapshot.Y);
+        Assert.Equal(0, game.Snapshot.CompletedSteps);
+        Assert.Null(game.SaveBlockedReason);
+    }
+
     [Fact]
     public void FlagDrivenCollisionUsesThePersistentFlagAndTheDeclaredLayer()
     {

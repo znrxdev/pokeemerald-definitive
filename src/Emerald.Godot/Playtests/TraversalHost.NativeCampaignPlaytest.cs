@@ -89,6 +89,14 @@ public partial class TraversalHost
                 GetTree().Quit();
                 return;
             }
+            if (phase == "dynamo-acro-tricks")
+            {
+                await ProveAcroTricks();
+                GD.Print($"NATIVE_CAMPAIGN_PASS {phase}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (phase is "slateport-museum" or "slateport-museum-reload")
             {
                 await ProveSlateportMuseum(reload: phase == "slateport-museum-reload");
