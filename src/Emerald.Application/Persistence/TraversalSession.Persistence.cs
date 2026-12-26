@@ -117,11 +117,12 @@ public sealed partial class TraversalSession
                 owner.RegisteredKeyItem, clock.LastBerryUpdateSeconds, services?.Questionnaire,
                 owner.DailyState is { } daily ? SavedDailyState.Capture(daily) : null,
                 owner.Television is { } tv ? new(TelevisionState.Contract, tv.Shows.ToArray()) : null)
-            { DayCare = CaptureDayCare() };
+            { DayCare = CaptureDayCare(), Breeding = owner.DayCare.CaptureBreeding() };
         }
         else if (services is not null || owner.DailyState is not null || owner.Television is not null ||
                  owner.RegisteredKeyItem is not null || owner.PokedexPreferences is not null ||
-                 Party.Slots.Any(m => m?.HeldMail002 is not null) || owner.DayCare.Capture().Any())
+                 Party.Slots.Any(m => m?.HeldMail002 is not null) || owner.DayCare.Capture().Any() ||
+                 owner.DayCare.CaptureBreeding() is not null)
             throw new InvalidDataException("Campaign data requires an active campaign.");
 
         // Solo una mochila con pilas físicas conocidas debe restaurarse como tal.
@@ -199,7 +200,7 @@ public sealed partial class TraversalSession
         if (campaign.Timeline is null && (campaign.LastBerryUpdateSeconds is not null ||
             campaign.DailyState is not null || campaign.RegisteredKeyItem is not null ||
             campaign.PokedexPreferences is not null || campaign.Questionnaire is not null ||
-            campaign.WrittenMail is not null || campaign.EasyChatProfile is not null))
+            campaign.WrittenMail is not null || campaign.EasyChatProfile is not null || campaign.Breeding is not null))
             throw new InvalidDataException("Campaign extensions require the absolute clock.");
 
         game.DailyState = campaign.DailyState?.Restore();
@@ -232,13 +233,16 @@ public sealed partial class TraversalSession
         if (progress.Services is null)
         {
             if (progress.Acquisition is not null || progress.Questionnaire is not null ||
-                progress.EasyChatProfile is not null || progress.WrittenMail is not null || progress.DayCare is not null)
+                progress.EasyChatProfile is not null || progress.WrittenMail is not null || progress.DayCare is not null ||
+                progress.Breeding is not null)
                 throw new InvalidDataException("Campaign services are missing.");
             return;
         }
 
         RestoreCampaignServices(progress.Services);
         if (progress.DayCare is { } deposits) RestoreDayCare(deposits);
+        if (progress.Breeding is { } breeding)
+            GameState.DayCare.RestoreBreeding(breeding);
         var services = GameState.CampaignServices!;
         if (progress.Questionnaire is { } questionnaire)
         {

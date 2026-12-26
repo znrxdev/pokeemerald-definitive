@@ -27,6 +27,9 @@ public sealed record CampaignSaveData(CampaignTimeline? Timeline, CampaignServic
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public SavedDayCarePokemon[]? DayCare { get; init; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SavedBreeding? Breeding { get; init; }
+
     // Antes del reloj absoluto solo se conocían los minutos del día. World aplica esa
     // conversión al restaurar la escena con el reloj local de la sesión candidata.
     [JsonIgnore]

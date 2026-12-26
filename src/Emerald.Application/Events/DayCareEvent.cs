@@ -6,7 +6,7 @@ namespace Emerald.Application;
 /// <summary>Owns the Day Care interaction while the event holds field input.</summary>
 internal sealed class DayCareEvent(ApplicationGameState game) : IEventDayCare
 {
-    private enum Page { Services, Deposit, Withdraw, ConfirmWithdrawal, Receipt }
+    private enum Page { Services, Deposit, Withdraw, ConfirmWithdrawal, ConfirmEgg, Receipt }
     private string? _execution;
     private Page _page;
     private EventChoiceMenu? _menu;
@@ -33,12 +33,15 @@ internal sealed class DayCareEvent(ApplicationGameState game) : IEventDayCare
             {
                 0 => DepositChoices(),
                 1 => WithdrawalChoices(),
+                2 => Show(Page.ConfirmEgg, "Will you take the Egg?", [new("Take it", 0), new("Leave it here", -1)]),
                 _ => Leave(execution)
             },
             Page.Deposit => target < 0 ? Services() : Receipt(game.DayCare.Deposit(target), "Pokémon left for training."),
             Page.Withdraw => target < 0 ? Services() : ConfirmWithdrawal(target),
             Page.ConfirmWithdrawal => target < 0 ? WithdrawalChoices() :
                 Receipt(game.DayCare.Withdraw(_withdrawalSlot), "Your Pokémon returned to the party."),
+            Page.ConfirmEgg => target < 0 ? Services() :
+                Receipt(game.DayCare.CollectEgg(), "You received an Egg!\nTake it along as you walk."),
             Page.Receipt => target < 0 ? Leave(execution) : Services(),
             _ => throw new InvalidOperationException("Unknown Day Care page.")
         };
@@ -68,8 +71,19 @@ internal sealed class DayCareEvent(ApplicationGameState game) : IEventDayCare
             BreedingCompatibility.Unknown => "Compatibility unknown.",
             _ => "We train Pokémon as you walk."
         };
-        return Show(Page.Services, relationship + "\nEgg services unavailable.",
-            [new("Leave a Pokémon", 0), new("Take a Pokémon back", 1), new("Exit", -1)]);
+        var options = new List<EventChoiceOption> { new("Leave a Pokémon", 0), new("Take a Pokémon back", 1) };
+        if (game.DayCare.PendingEgg is not null)
+            options.Add(new("Collect Egg", 2));
+        options.Add(new("Exit", -1));
+        string status = game.DayCare switch
+        {
+            { Incubation.Ready: true } => "Make space for the hatchling.",
+            { Incubation: { } egg } => egg.Cycles <= 1 ? "Your Egg is about to hatch!" : "Your Egg is growing.",
+            { PendingEgg: not null } => "We found an Egg!",
+            { Compatibility: > BreedingCompatibility.Incompatible, CanProduceEgg: false } => "No supported offspring.",
+            _ => ""
+        };
+        return Show(Page.Services, status.Length == 0 ? relationship : relationship + "\n" + status, options.ToArray());
     }
 
     private EventChoiceMenu DepositChoices()
@@ -109,6 +123,8 @@ internal sealed class DayCareEvent(ApplicationGameState game) : IEventDayCare
         DayCareResult.PartyFull => "Make space in your party first.",
         DayCareResult.NotEnoughMoney => "You don't have enough money.",
         DayCareResult.UnsupportedPokemon => "We can't train that Pokémon here.",
+        DayCareResult.NoEgg => "There is no Egg to collect.",
+        DayCareResult.AlreadyCarrying => "You already have an Egg.",
         _ => throw new ArgumentOutOfRangeException(nameof(result))
     }, [new("Continue", 0), new("Exit", -1)]);
 

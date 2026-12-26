@@ -5,13 +5,14 @@ namespace Emerald.Application;
 
 public enum DayCareResult
 {
-    Success, NoPokemon, DayCareFull, LastUsablePokemon, PartyFull, NotEnoughMoney, UnsupportedPokemon
+    Success, NoPokemon, DayCareFull, LastUsablePokemon, PartyFull, NotEnoughMoney, UnsupportedPokemon,
+    NoEgg, AlreadyCarrying
 }
 
 public sealed record DayCareResident(PartyPokemon Pokemon, byte LevelsGained, uint Cost, MoveId? BlockedMove);
 
 /// <summary>Two training slots, with one point of experience per completed field step.</summary>
-public sealed class DayCareTraining
+public sealed partial class DayCareTraining
 {
     internal const int Capacity = 2;
     private readonly DepositEntry?[] _slots = new DepositEntry?[Capacity];
@@ -34,7 +35,8 @@ public sealed class DayCareTraining
     public BreedingCompatibility? Compatibility => _slots[0] is { } first && _slots[1] is { } second
         ? BreedingRules.Compatibility(first.Pokemon, second.Pokemon) : null;
 
-    internal bool Contains(uint personality) => _slots.Any(entry => entry?.Pokemon.Personality == personality);
+    internal bool Contains(uint personality) => _slots.Any(entry => entry?.Pokemon.Personality == personality) ||
+        PendingEgg?.Personality == personality || CarriedEgg?.Personality == personality;
 
     public DayCareResult Deposit(int partySlot)
     {
@@ -55,6 +57,7 @@ public sealed class DayCareTraining
         }
         _game.Party.RemoveAndCompact(partySlot);
         _slots[slot] = entry;
+        _pairSteps = 0;
         return DayCareResult.Success;
     }
 
@@ -87,6 +90,7 @@ public sealed class DayCareTraining
         });
         _game.Wallet.RemoveCapped(cost);
         _slots[dayCareSlot] = null;
+        _pairSteps = 0;
         if (_game.Party.Active is null && _game.Party.UsableSlots().Contains(partySlot))
             _game.Party.SelectActive(partySlot);
         return DayCareResult.Success;
@@ -96,6 +100,7 @@ public sealed class DayCareTraining
     {
         foreach (var entry in _slots)
             if (entry is not null && entry.Experience < entry.Limit) entry.Experience++;
+        AdvanceBreeding();
     }
 
     internal IEnumerable<(int Slot, PartyPokemon Pokemon, uint Experience)> Capture()

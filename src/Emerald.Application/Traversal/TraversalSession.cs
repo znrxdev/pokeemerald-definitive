@@ -307,7 +307,7 @@ public sealed partial class TraversalSession : IEventWarpService
             return Snapshot;
         if (_remaining == 0 && TryTrainerSight())
             return Snapshot;
-        if (_remaining == 0 && TryDeliverIncomingCall())
+        if (_remaining == 0 && (TryHatchEgg() || TryDeliverIncomingCall()))
             return Snapshot;
         if (_remaining == 0 && !FieldInputBlocked() && Events is not ({ IsActive: true } or { RequiresNeutralInput: true }) &&
             AcroTurnInput(held, runHeld) is { } direction)

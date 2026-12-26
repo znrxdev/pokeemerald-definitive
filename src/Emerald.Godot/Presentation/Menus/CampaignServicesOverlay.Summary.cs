@@ -123,7 +123,10 @@ public partial class CampaignServicesOverlay
             SummaryText("Acquisition data absent\nin this legacy save.",88,113,0,144);
             return;
         }
-        string memo=CampaignSummaryMetadata.Instance.Text(summary.MemoTemplate)
+        string template = origin.Hatched
+            ? "{DYNAMIC 2} nature.\nHatched " + (summary.MetLocation is null ? "somewhere." : "at\n{DYNAMIC 4}.")
+            : CampaignSummaryMetadata.Instance.Text(summary.MemoTemplate);
+        string memo = template
             .Replace("{DYNAMIC 2}",summary.Nature.Name,StringComparison.Ordinal)
             .Replace("{DYNAMIC 3}",origin.MetLevel.ToString(),StringComparison.Ordinal)
             .Replace("{DYNAMIC 4}",summary.MetLocation??"",StringComparison.Ordinal)
