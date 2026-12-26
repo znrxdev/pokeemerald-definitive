@@ -1,5 +1,5 @@
 {
-  "Schema": 1,
+  "Schema": 2,
   "SourceRevision": "e3ecd96adac04644015918cc891cd3261617b74e",
   "SourceHashes": {
     "include/config/pokemon.h": "e476277d082276ac078452c44482cf9b3b6fb076159fe4745f0774bc276b85ba",
@@ -7,6 +7,8 @@
     "include/constants/pokemon.h": "9718b67e727a1ff1882f2ffb0239fe57705aa9d11adf9c8769440cb503b6eb2f",
     "include/constants/daycare.h": "6591c50025005d5556564d00f58235a6988f55c531299efd250acabefcca07dd",
     "src/daycare.c": "713692590b2b7474196895f0e987e553f25308fddc702a39d4daaa5d711a7db8",
+    "include/constants/moves.h": "d86e4d5d5b94b838625a9d1c5c5bbce2e57556a171d66028eab1993f4fa44200",
+    "src/data/pokemon/egg_moves.h": "cbda94368f83ee85a6c839f2b57e096f8d5f2a9df8b73bd6b890eba243bdffc1",
     "src/data/pokemon/species_info/gen_1_families.h": "17a6eaa188036905ecb88b2aeb69d27a46dd035bb33ed4de8b81a02bcc411f1e",
     "src/data/pokemon/species_info/gen_2_families.h": "96a6ca09868a7e63f581fc85582af44b4cdf4e1dbbfc96f911f2f0ba8aa0fc9c",
     "src/data/pokemon/species_info/gen_3_families.h": "d170eba0c1aa2ed8d4c613868b4734b05fb85bd0288c7539c98968f7637bcd7e",
@@ -25,6 +27,23 @@
         4
       ],
       "HatchCycles": 15,
+      "Offspring": 41,
+      "EggMoves": [
+        98,
+        228,
+        185,
+        16,
+        18,
+        174,
+        417,
+        95,
+        428,
+        413,
+        202,
+        211,
+        432,
+        599
+      ],
       "Source": "src/data/pokemon/species_info/gen_1_families.h"
     },
     {
@@ -34,6 +53,24 @@
         8
       ],
       "HatchCycles": 20,
+      "Offspring": 66,
+      "EggMoves": [
+        96,
+        27,
+        227,
+        265,
+        68,
+        370,
+        7,
+        9,
+        8,
+        418,
+        379,
+        484,
+        282,
+        321,
+        501
+      ],
       "Source": "src/data/pokemon/species_info/gen_1_families.h"
     },
     {
@@ -43,6 +80,20 @@
         9
       ],
       "HatchCycles": 20,
+      "Offspring": 72,
+      "EggMoves": [
+        62,
+        243,
+        229,
+        114,
+        109,
+        282,
+        367,
+        330,
+        145,
+        392,
+        321
+      ],
       "Source": "src/data/pokemon/species_info/gen_1_families.h"
     },
     {
@@ -52,6 +103,8 @@
         10
       ],
       "HatchCycles": 20,
+      "Offspring": 81,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_1_families.h"
     },
     {
@@ -61,6 +114,8 @@
         10
       ],
       "HatchCycles": 20,
+      "Offspring": 100,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_1_families.h"
     },
     {
@@ -70,6 +125,20 @@
         12
       ],
       "HatchCycles": 20,
+      "Offspring": 118,
+      "EggMoves": [
+        60,
+        114,
+        56,
+        214,
+        300,
+        189,
+        401,
+        34,
+        341,
+        130,
+        324
+      ],
       "Source": "src/data/pokemon/species_info/gen_1_families.h"
     },
     {
@@ -80,6 +149,8 @@
         14
       ],
       "HatchCycles": 5,
+      "Offspring": 129,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_1_families.h"
     },
     {
@@ -90,6 +161,8 @@
         14
       ],
       "HatchCycles": 5,
+      "Offspring": 129,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_1_families.h"
     },
     {
@@ -100,6 +173,22 @@
         6
       ],
       "HatchCycles": 10,
+      "Offspring": null,
+      "EggMoves": [
+        217,
+        133,
+        248,
+        187,
+        195,
+        48,
+        453,
+        276,
+        287,
+        34,
+        346,
+        330,
+        293
+      ],
       "Source": "src/data/pokemon/species_info/gen_2_families.h"
     },
     {
@@ -109,6 +198,21 @@
         11
       ],
       "HatchCycles": 20,
+      "Offspring": 218,
+      "EggMoves": [
+        151,
+        257,
+        174,
+        108,
+        262,
+        254,
+        255,
+        256,
+        205,
+        517,
+        414,
+        385
+      ],
       "Source": "src/data/pokemon/species_info/gen_2_families.h"
     },
     {
@@ -119,6 +223,25 @@
         14
       ],
       "HatchCycles": 20,
+      "Offspring": 252,
+      "EggMoves": [
+        242,
+        300,
+        283,
+        73,
+        225,
+        306,
+        388,
+        24,
+        320,
+        235,
+        345,
+        437,
+        13,
+        331,
+        363,
+        580
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -129,6 +252,8 @@
         14
       ],
       "HatchCycles": 20,
+      "Offspring": 252,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -139,6 +264,8 @@
         14
       ],
       "HatchCycles": 20,
+      "Offspring": 252,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -148,6 +275,23 @@
         5
       ],
       "HatchCycles": 20,
+      "Offspring": 255,
+      "EggMoves": [
+        68,
+        179,
+        203,
+        265,
+        306,
+        226,
+        97,
+        400,
+        387,
+        364,
+        297,
+        174,
+        481,
+        67
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -157,6 +301,8 @@
         5
       ],
       "HatchCycles": 20,
+      "Offspring": 255,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -166,6 +312,8 @@
         5
       ],
       "HatchCycles": 20,
+      "Offspring": 255,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -176,6 +324,26 @@
         2
       ],
       "HatchCycles": 20,
+      "Offspring": 258,
+      "EggMoves": [
+        287,
+        253,
+        174,
+        23,
+        301,
+        243,
+        68,
+        246,
+        250,
+        44,
+        38,
+        426,
+        281,
+        124,
+        419,
+        469,
+        112
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -186,6 +354,8 @@
         2
       ],
       "HatchCycles": 20,
+      "Offspring": 258,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -196,6 +366,8 @@
         2
       ],
       "HatchCycles": 20,
+      "Offspring": 258,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -205,6 +377,22 @@
         5
       ],
       "HatchCycles": 15,
+      "Offspring": 261,
+      "EggMoves": [
+        310,
+        305,
+        343,
+        43,
+        281,
+        389,
+        423,
+        424,
+        422,
+        382,
+        289,
+        214,
+        583
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -214,6 +402,8 @@
         5
       ],
       "HatchCycles": 15,
+      "Offspring": 261,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -223,6 +413,19 @@
         5
       ],
       "HatchCycles": 15,
+      "Offspring": 263,
+      "EggMoves": [
+        204,
+        228,
+        321,
+        271,
+        270,
+        189,
+        214,
+        431,
+        493,
+        245
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -232,6 +435,8 @@
         5
       ],
       "HatchCycles": 15,
+      "Offspring": 263,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -241,6 +446,8 @@
         3
       ],
       "HatchCycles": 15,
+      "Offspring": 265,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -250,6 +457,8 @@
         3
       ],
       "HatchCycles": 15,
+      "Offspring": 265,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -259,6 +468,8 @@
         3
       ],
       "HatchCycles": 15,
+      "Offspring": 265,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -268,6 +479,8 @@
         3
       ],
       "HatchCycles": 15,
+      "Offspring": 265,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -277,6 +490,8 @@
         3
       ],
       "HatchCycles": 15,
+      "Offspring": 265,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -287,6 +502,19 @@
         7
       ],
       "HatchCycles": 15,
+      "Offspring": 270,
+      "EggMoves": [
+        235,
+        75,
+        230,
+        73,
+        175,
+        55,
+        321,
+        68,
+        202,
+        298
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -297,6 +525,8 @@
         7
       ],
       "HatchCycles": 15,
+      "Offspring": 270,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -307,6 +537,22 @@
         7
       ],
       "HatchCycles": 15,
+      "Offspring": 273,
+      "EggMoves": [
+        73,
+        133,
+        98,
+        13,
+        36,
+        388,
+        417,
+        384,
+        432,
+        492,
+        251,
+        331,
+        580
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -317,6 +563,8 @@
         7
       ],
       "HatchCycles": 15,
+      "Offspring": 273,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -326,6 +574,22 @@
         4
       ],
       "HatchCycles": 15,
+      "Offspring": 276,
+      "EggMoves": [
+        228,
+        48,
+        287,
+        119,
+        99,
+        143,
+        18,
+        413,
+        355,
+        211,
+        432,
+        586,
+        542
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -336,6 +600,20 @@
         4
       ],
       "HatchCycles": 20,
+      "Offspring": 278,
+      "EggMoves": [
+        54,
+        239,
+        97,
+        16,
+        346,
+        392,
+        282,
+        362,
+        355,
+        487,
+        469
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -346,6 +624,8 @@
         4
       ],
       "HatchCycles": 20,
+      "Offspring": 278,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -356,6 +636,21 @@
         11
       ],
       "HatchCycles": 20,
+      "Offspring": 280,
+      "EggMoves": [
+        50,
+        212,
+        262,
+        194,
+        288,
+        425,
+        109,
+        227,
+        485,
+        285,
+        581,
+        502
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -366,6 +661,8 @@
         11
       ],
       "HatchCycles": 20,
+      "Offspring": 280,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -376,6 +673,8 @@
         11
       ],
       "HatchCycles": 20,
+      "Offspring": 280,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -386,6 +685,19 @@
         7
       ],
       "HatchCycles": 15,
+      "Offspring": 285,
+      "EggMoves": [
+        313,
+        204,
+        270,
+        388,
+        358,
+        402,
+        331,
+        264,
+        363,
+        409
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -395,6 +707,20 @@
         5
       ],
       "HatchCycles": 15,
+      "Offspring": 287,
+      "EggMoves": [
+        228,
+        163,
+        34,
+        173,
+        306,
+        174,
+        214,
+        359,
+        400,
+        495,
+        321
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -404,6 +730,8 @@
         5
       ],
       "HatchCycles": 15,
+      "Offspring": 287,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -413,6 +741,8 @@
         5
       ],
       "HatchCycles": 15,
+      "Offspring": 287,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -422,6 +752,17 @@
         3
       ],
       "HatchCycles": 15,
+      "Offspring": 290,
+      "EggMoves": [
+        203,
+        185,
+        16,
+        318,
+        405,
+        400,
+        450,
+        515
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -431,6 +772,8 @@
         3
       ],
       "HatchCycles": 15,
+      "Offspring": 290,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -440,6 +783,23 @@
         8
       ],
       "HatchCycles": 20,
+      "Offspring": 296,
+      "EggMoves": [
+        185,
+        197,
+        193,
+        270,
+        238,
+        279,
+        223,
+        68,
+        358,
+        418,
+        364,
+        469,
+        264,
+        498
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -449,6 +809,16 @@
         10
       ],
       "HatchCycles": 20,
+      "Offspring": 299,
+      "EggMoves": [
+        222,
+        205,
+        38,
+        335,
+        446,
+        203,
+        469
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -458,6 +828,23 @@
         8
       ],
       "HatchCycles": 20,
+      "Offspring": 307,
+      "EggMoves": [
+        7,
+        9,
+        8,
+        193,
+        252,
+        226,
+        223,
+        384,
+        385,
+        427,
+        418,
+        409,
+        290,
+        501
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -467,6 +854,23 @@
         5
       ],
       "HatchCycles": 20,
+      "Offspring": 309,
+      "EggMoves": [
+        242,
+        29,
+        253,
+        174,
+        129,
+        435,
+        423,
+        424,
+        422,
+        415,
+        486,
+        351,
+        481,
+        598
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -476,6 +880,8 @@
         5
       ],
       "HatchCycles": 20,
+      "Offspring": 309,
+      "EggMoves": [],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -486,6 +892,17 @@
         8
       ],
       "HatchCycles": 15,
+      "Offspring": 313,
+      "EggMoves": [
+        226,
+        318,
+        271,
+        227,
+        405,
+        146,
+        69,
+        642
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -496,6 +913,18 @@
         8
       ],
       "HatchCycles": 15,
+      "Offspring": 314,
+      "EggMoves": [
+        226,
+        318,
+        74,
+        227,
+        405,
+        445,
+        313,
+        109,
+        312
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -505,6 +934,17 @@
         11
       ],
       "HatchCycles": 20,
+      "Offspring": 316,
+      "EggMoves": [
+        151,
+        123,
+        220,
+        174,
+        194,
+        189,
+        441,
+        599
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -514,6 +954,17 @@
         12
       ],
       "HatchCycles": 20,
+      "Offspring": 318,
+      "EggMoves": [
+        56,
+        38,
+        37,
+        246,
+        129,
+        362,
+        194,
+        660
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     },
     {
@@ -523,6 +974,19 @@
         11
       ],
       "HatchCycles": 25,
+      "Offspring": 355,
+      "EggMoves": [
+        286,
+        194,
+        220,
+        288,
+        262,
+        185,
+        466,
+        399,
+        285,
+        114
+      ],
       "Source": "src/data/pokemon/species_info/gen_3_families.h"
     }
   ]

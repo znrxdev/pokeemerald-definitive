@@ -1,4 +1,4 @@
-"""Project breeding groups and hatch cycles from the authorized local historical revision."""
+"""Project breeding groups, descendants, inherited moves and cycles from the local revision."""
 
 import hashlib
 import json
@@ -48,6 +48,21 @@ def project():
     if dict(scores) != {"INCOMPATIBLE": "0", "LOW_COMPATIBILITY": "20", "MED_COMPATIBILITY": "50", "MAX_COMPATIBILITY": "70"}:
         raise ValueError("Review the compatibility scores")
     source("src/daycare.c")
+    for setting in ("P_MOVE_INHERITANCE", "P_EGG_CYCLE_LENGTH", "P_EGG_HATCH_LEVEL", "P_INCENSE_BREEDING"):
+        if not re.search(rf"(?m)^#define {setting}\s+GEN_LATEST\b", settings):
+            raise ValueError(f"Review {setting}")
+
+    moves = {}
+    previous = -1
+    for symbol, value in re.findall(r"(?m)^\s*(MOVE_\w+|MOVES_COUNT_GEN\d+)(?:\s*=\s*(\w+))?,",
+                                    source("include/constants/moves.h").split("FIRST_Z_MOVE")[0]):
+        if value and not value.isdigit() and value not in moves:
+            raise ValueError(f"Unknown move alias {value}")
+        previous = previous + 1 if not value else int(value) if value.isdigit() else moves[value]
+        moves[symbol] = previous
+    move_sets = dict(re.findall(r"(?s)static const u16 (\w+)\[\] = \{(.*?)\};", source("src/data/pokemon/egg_moves.h")))
+    predecessors = {}
+    identities = {name: identity for identity, name in species.items()}
 
     expected = set(species.values())
     projected = {}
@@ -63,6 +78,9 @@ def project():
                           lambda match: match[1] + ralts[1] + ",", text)
         blocks = re.split(r"(?m)^\s*\[SPECIES_(\w+)\]\s*=\s*\n\s*\{", text)
         for identifier, block in zip(blocks[1::2], blocks[2::2]):
+            for target in re.findall(r"\{EVO_\w+,\s*\w+,\s*SPECIES_(\w+)", block):
+                if target in expected and predecessors.setdefault(target, identifier) != identifier:
+                    raise ValueError(f"Ambiguous ancestry for {target}")
             if identifier not in expected:
                 continue
             egg_groups = re.findall(r"(?m)^\s*\.eggGroups\s*=\s*MON_EGG_GROUPS\(([^\n]+)\),\s*$", block)
@@ -72,15 +90,30 @@ def project():
             group_ids = [groups.index(group.strip()) for group in egg_groups[0].split(",")]
             if not 1 <= len(group_ids) <= 2 or 0 in group_ids or not 1 <= int(cycles[0]) <= 255:
                 raise ValueError(f"Invalid breeding data for {identifier}")
-            projected[identifier] = (group_ids, int(cycles[0]), path)
+            egg_moves = re.findall(r"(?m)^\s*\.eggMoveLearnset\s*=\s*(\w+),", block)
+            if len(egg_moves) > 1:
+                raise ValueError(f"Review egg moves for {identifier}")
+            body = move_sets[egg_moves[0]] if egg_moves else ""
+            if "#" in body:
+                raise ValueError(f"Review conditional moves for {identifier}")
+            inherited = [moves[name] for name in re.findall(r"\bMOVE_\w+", body) if name != "MOVE_UNAVAILABLE"]
+            projected[identifier] = (group_ids, int(cycles[0]), path, inherited)
     if set(projected) != expected:
         raise ValueError(f"Missing breeding data: {expected - set(projected)}")
 
     rows = []
     for identity, identifier in sorted(species.items()):
-        group_ids, cycles, path = projected[identifier]
-        rows.append(dict(Id=identity, Identifier=identifier, Groups=group_ids, HatchCycles=cycles, Source=path))
-    return dict(Schema=1, SourceRevision=REVISION, SourceHashes=hashes, Species=rows)
+        group_ids, cycles, path, inherited = projected[identifier]
+        base = identifier
+        for _ in range(5):
+            if base not in predecessors:
+                break
+            base = predecessors[base]
+        if base in predecessors or (base not in identities and base != "AZURILL"):
+            raise ValueError(f"Review offspring of {identifier}")
+        rows.append(dict(Id=identity, Identifier=identifier, Groups=group_ids, HatchCycles=cycles,
+                         Offspring=identities.get(base), EggMoves=inherited, Source=path))
+    return dict(Schema=2, SourceRevision=REVISION, SourceHashes=hashes, Species=rows)
 
 
 if __name__ == "__main__":
