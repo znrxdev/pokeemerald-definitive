@@ -15,6 +15,7 @@ public sealed partial class TraversalSession
         LedgeJump,
         AcroSideHop,
         AcroTurnJump,
+        AcroStandingHop,
         SurfMount,
         SurfDismount
     }
@@ -52,6 +53,7 @@ public sealed partial class TraversalSession
         if (acroJump && direction == TerrainRules.Opposite(_world.Facing))
         {
             ResetBikeMomentum();
+            BeginAcroJump();
             _movementPhase = MovementPhase.AcroTurnJump;
             _duration = _remaining = SourceMovementRules.NormalJumpTicks;
             _outcome = "AcroTurnJump";
@@ -61,9 +63,19 @@ public sealed partial class TraversalSession
         if (direction != _world.Facing && !sideHop)
         {
             if (MountedBike == Emerald.Content.NativeBikeKind.Acro && EffectiveCell(position.X, position.Y) is { } rail &&
-                !BikeTravelRules.CanFaceOnRail(rail.Behavior, direction)) return false;
+                !BikeTravelRules.CanFaceOnRail(rail.Behavior, direction))
+            {
+                if (AcroHopping)
+                    HopInPlace();
+                return AcroHopping;
+            }
             ResetBikeMomentum();
             _world.Face(direction);
+            if (AcroHopping)
+            {
+                HopInPlace();
+                return true;
+            }
             _movementPhase = MovementPhase.Turning;
             _duration = TurnTicks;
             _remaining = _duration;
@@ -95,9 +107,11 @@ public sealed partial class TraversalSession
         if (result == WorldMovementResult.BlockedByBoundary)
         {
             ResetBikeMomentum();
+            if (AcroHopping)
+                PlayAcroHop();
             _outcome = _world.LastMovementBlockReason.ToString();
             _movementPhase = MovementPhase.Blocked;
-            _duration = TurnTicks;
+            _duration = AcroHopping ? SourceMovementRules.NormalJumpTicks : TurnTicks;
             _remaining = _duration;
             _signals.Add(new(_tick, _step, "Blocked", position.Map, position.X, position.Y, _outcome));
 
@@ -151,7 +165,11 @@ public sealed partial class TraversalSession
 
         if (_followerPersonality.HasValue)
             StartFollowerStep();
-        if (result == WorldMovementResult.JumpedLedge)
+        if (sideHop)
+            BeginAcroJump();
+        else if (AcroHopping || result == WorldMovementResult.JumpedLedge && AcroWheelie)
+            PlayAcroHop();
+        else if (result == WorldMovementResult.JumpedLedge)
             Events?.Sounds?.Play("ledge-" + _step, "SE_LEDGE");
         _signals.Add(new(_tick, _step, "StepStarted", _to.Map, _to.X, _to.Y, _outcome));
         if (result == WorldMovementResult.Warped)

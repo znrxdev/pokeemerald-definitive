@@ -21,6 +21,14 @@ public partial class TraversalHost
         try
         {
             await WaitForge(() => _session.SaveBlockedReason is null, "settle package spawn");
+            if (mode is "acro-terrain" or "acro-terrain-reload")
+            {
+                await ProveAcroTerrain(mode == "acro-terrain-reload");
+                GD.Print($"FORGE_PLAYTEST PASS {mode}");
+                _sourceSounds?.PrepareProcessShutdown();
+                GetTree().Quit();
+                return;
+            }
             if (mode is "dynamo-gym-switches" or "dynamo-gym-switches-reload")
             {
                 await ProveDynamoGymSwitches(mode.EndsWith("-reload", StringComparison.Ordinal));

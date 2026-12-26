@@ -4,19 +4,28 @@ using Emerald.World;
 
 namespace Emerald.Application;
 
+public enum AcroWheeliePhase { Grounded, Rising, Raised, Lowering, Hopping }
+
 public sealed partial class TraversalSession
 {
     public NativeBikeKind? MountedBike { get; private set; }
     public int BikeSpeed { get; private set; }
     private bool _bikeStep, _bikeBraking;
-    private int _acroTrickTicks;
+    private int _acroButtonTicks;
+    private int _acroStationaryTicks;
+    private long _acroPhaseStart;
+    private AcroWheeliePhase _acroPhase;
     private Facing? _acroDirection, _acroPendingTurn;
     private int _acroDirectionTicks, _acroPendingTurnTicks;
     private const int AcroGestureTicks = 4;
     private const int AcroTurnWaitTicks = 6;
-    public bool AcroWheelie => MountedBike == NativeBikeKind.Acro &&
-        (_acroTrickTicks > 0 || EffectiveCell(_world.Position.X, _world.Position.Y)?.Behavior == BikeTravelRules.BumpySlope);
-    public bool AcroHopping => _acroTrickTicks >= AcroHopDelay;
+    private bool OnBumpySlope => MountedBike == NativeBikeKind.Acro &&
+        EffectiveCell(_world.Position.X, _world.Position.Y)?.Behavior == BikeTravelRules.BumpySlope;
+    public AcroWheeliePhase AcroPhase => _acroPhase == AcroWheeliePhase.Grounded && OnBumpySlope
+        ? AcroWheeliePhase.Raised : _acroPhase;
+    public int AcroPhaseTicks => (int)Math.Min(_tick - _acroPhaseStart, int.MaxValue);
+    public bool AcroWheelie => AcroPhase != AcroWheeliePhase.Grounded;
+    public bool AcroHopping => AcroPhase == AcroWheeliePhase.Hopping;
     public const int AcroHopDelay = 40;
     private WorldTravelMode BikeMode => MountedBike == NativeBikeKind.Acro
         ? AcroHopping ? WorldTravelMode.AcroHop : WorldTravelMode.Acro
@@ -79,7 +88,9 @@ public sealed partial class TraversalSession
 
     private void ResetAcroInput()
     {
-        _acroTrickTicks = 0;
+        _acroButtonTicks = 0;
+        _acroStationaryTicks = 0;
+        SetWheeliePhase(AcroWheeliePhase.Grounded);
         _acroDirection = _acroPendingTurn = null;
         _acroDirectionTicks = _acroPendingTurnTicks = 0;
     }
@@ -98,19 +109,67 @@ public sealed partial class TraversalSession
         }
         else if (_acroDirectionTicks <= AcroGestureTicks)
             _acroDirectionTicks++;
+        _acroButtonTicks = held ? Math.Min(_acroButtonTicks + 1, AcroGestureTicks + 1) : 0;
+
+        // La entrada se recuerda en marcha, pero la maniobra iniciada termina antes
+        // de levantar o bajar la rueda. Solo se carga el salto estando parado.
+        if (_remaining > 0)
+            return;
+        if (_acroPhase == AcroWheeliePhase.Lowering && AcroPhaseTicks >= RunTicks)
+            SetWheeliePhase(AcroWheeliePhase.Grounded);
         if (!held)
-            _acroTrickTicks = 0;
-        else if (_acroTrickTicks < AcroHopDelay)
-            _acroTrickTicks++;
+        {
+            _acroStationaryTicks = 0;
+            if (OnBumpySlope)
+                SetWheeliePhase(AcroWheeliePhase.Raised);
+            else if (_acroPhase is AcroWheeliePhase.Raised or AcroWheeliePhase.Rising or AcroWheeliePhase.Hopping)
+                SetWheeliePhase(AcroWheeliePhase.Lowering);
+            return;
+        }
+        if (AcroHopping)
+            return;
+        if (AcroPhase is AcroWheeliePhase.Grounded or AcroWheeliePhase.Lowering)
+            SetWheeliePhase(AcroWheeliePhase.Rising);
+        else if (_acroPhase == AcroWheeliePhase.Rising && AcroPhaseTicks >= RunTicks)
+            SetWheeliePhase(AcroWheeliePhase.Raised);
+        _acroStationaryTicks = direction is null ? _acroStationaryTicks + 1 : 0;
+        if (_acroStationaryTicks >= AcroHopDelay)
+            SetWheeliePhase(AcroWheeliePhase.Hopping);
+    }
+
+    private void SetWheeliePhase(AcroWheeliePhase phase)
+    {
+        if (_acroPhase == phase)
+            return;
+        _acroPhase = phase;
+        _acroPhaseStart = _tick;
+    }
+
+    private void BeginAcroJump()
+    {
+        _acroStationaryTicks = 0;
+        SetWheeliePhase(AcroWheeliePhase.Grounded);
+        PlayAcroHop();
+    }
+
+    private void PlayAcroHop() => Events?.Sounds?.Play("acro-hop-" + _tick, "SE_BIKE_HOP");
+
+    private void HopInPlace()
+    {
+        _from = _to = _world.Position;
+        _movementPhase = MovementPhase.AcroStandingHop;
+        _duration = _remaining = SourceMovementRules.NormalJumpTicks;
+        _outcome = "AcroStandingHop";
+        PlayAcroHop();
     }
 
     private bool IsAcroJump(Facing direction, bool held) => MountedBike == NativeBikeKind.Acro && held &&
-        _acroTrickTicks is > 0 and <= AcroGestureTicks && _acroDirection == direction &&
+        !OnBumpySlope && _acroButtonTicks is > 0 and <= AcroGestureTicks && _acroDirection == direction &&
         _acroDirectionTicks <= AcroGestureTicks && direction != _world.Facing;
 
     private Facing? AcroTurnInput(Facing? held, bool runHeld)
     {
-        if (MountedBike != NativeBikeKind.Acro || held == _world.Facing)
+        if (MountedBike != NativeBikeKind.Acro || held == _world.Facing || AcroHopping)
         {
             _acroPendingTurn = null;
             return held;
@@ -135,7 +194,7 @@ public sealed partial class TraversalSession
         if (MountedBike == NativeBikeKind.Acro)
         {
             BikeSpeed = 1;
-            return RunTicks;
+            return AcroHopping ? SourceMovementRules.NormalJumpTicks : RunTicks;
         }
         if (!_bikeBraking) BikeSpeed = Math.Min(3, BikeSpeed + 1);
         return BikeSpeed switch { 3 => 4, 2 => RunTicks, _ => WalkTicks };
@@ -143,6 +202,12 @@ public sealed partial class TraversalSession
 
     private bool TryBrakeBike()
     {
+        if (AcroHopping)
+        {
+            ResetBikeMomentum();
+            HopInPlace();
+            return true;
+        }
         if (MountedBike != NativeBikeKind.Mach || BikeSpeed <= 1)
         {
             ResetBikeMomentum();

@@ -47,11 +47,14 @@ public static class BikeTravelRules
         {
             if (!AllowsCell(source, elevation, mode) || !AllowsCell(destination, elevation, mode))
                 return WorldMovementBlockReason.UnsupportedMode;
-            if (!AllowsDirection(origin, direction, mode) || !AllowsDirection(arrival, direction, mode))
+            if (!AllowsDirection(origin, direction, mode, entering: false) ||
+                !AllowsDirection(arrival, direction, mode, entering: true))
                 return WorldMovementBlockReason.Directional;
 
-            // The vehicle-specific terrain check owns the special behaviors.
-            // Collision and elevation still use the ordinary movement predicate.
+            // El pie de la pendiente enlaza dos alturas mediante una casilla de
+            // transición (0). Una pendiente de altura fija no permite ese cambio.
+            if (origin == NativeTerrain.BumpySlope && source.Elevation == 0)
+                elevation = 0;
             if (origin is not null) source = source with { Behavior = 0 };
             if (arrival is not null) destination = destination with { Behavior = 0 };
         }
@@ -61,7 +64,7 @@ public static class BikeTravelRules
             ? WorldMovementBlockReason.UnsupportedMode : ordinary;
     }
 
-    private static bool AllowsDirection(NativeTerrain? terrain, Facing direction, WorldTravelMode mode)
+    private static bool AllowsDirection(NativeTerrain? terrain, Facing direction, WorldTravelMode mode, bool entering)
     {
         bool vertical = IsVertical(direction);
         if (mode == WorldTravelMode.AcroSideHop)
@@ -78,7 +81,7 @@ public static class BikeTravelRules
         }
         return terrain switch
         {
-            NativeTerrain.BumpySlope => mode == WorldTravelMode.AcroHop && vertical,
+            NativeTerrain.BumpySlope => vertical && (!entering || mode == WorldTravelMode.AcroHop),
             NativeTerrain.VerticalBikeRail => vertical,
             NativeTerrain.HorizontalBikeRail => !vertical,
             NativeTerrain.IsolatedVerticalBikeRail => mode == WorldTravelMode.AcroHop && vertical,

@@ -84,6 +84,7 @@ public partial class OriginalCampaignSound : Node
         AddCue("SE_FAILURE", _se1);
         AddCue("SE_SHOP", _se1);
         AddCue("SE_REPEL", _se1, "FieldItemsOriginal002");
+        AddCue("SE_BIKE_HOP", _se1, "OpeningAudio012");
         AddCue("SE_FLEE", _se1, "EscapeOriginal101");
         AddCue("SE_SHINY", _se1, "ShinyOriginal002");
         AddCue("SE_FAINT", _se1, "BattleCriesOriginal002");

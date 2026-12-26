@@ -5,6 +5,9 @@ using Godot;
 
 public partial class TraversalHost
 {
+    // Arco bajo de la animación de campo aportada (sJumpY_Low).
+    private static ReadOnlySpan<int> AcroHopOffsets => [0, -2, -3, -4, -5, -6, -6, -6, -5, -5, -4, -3, -2, 0, 0, 0];
+
     private bool PresentBicycle(TraversalSnapshot world, Facing facing, bool walking)
     {
         if (_session.MountedBike is not { } bike)
@@ -38,11 +41,30 @@ public partial class TraversalHost
         int elapsed = _campaignActorClocks[_avatar].Sample(world.Tick, facing, pedaling);
         if (bike == NativeBikeKind.Acro && _session.AcroWheelie)
         {
-            animation = _session.AcroHopping ? "ANIM_BUNNY_HOP_BACK_WHEEL_" :
-                pedaling ? "ANIM_MOVING_WHEELIE_" : "ANIM_STANDING_WHEELIE_BACK_WHEEL_";
-            elapsed = (int)(world.Tick % 16);
-            if (_session.AcroHopping)
-                _avatar.Position += new Vector2(0, Math.Abs((elapsed % 16) - 8) - 8);
+            // Las secuencias de levantar y bajar la rueda se reproducen una vez.
+            // Solo el pedaleo con la rueda levantada repite la animación.
+            switch (_session.AcroPhase)
+            {
+                case AcroWheeliePhase.Rising:
+                    animation = "ANIM_BUNNY_HOP_BACK_WHEEL_";
+                    elapsed = Math.Min(7, _session.AcroPhaseTicks);
+                    break;
+                case AcroWheeliePhase.Lowering:
+                    animation = "ANIM_STANDING_WHEELIE_BACK_WHEEL_";
+                    elapsed = Math.Min(7, _session.AcroPhaseTicks);
+                    break;
+                case AcroWheeliePhase.Raised when pedaling:
+                    animation = "ANIM_MOVING_WHEELIE_";
+                    break;
+                default:
+                    animation = "ANIM_BUNNY_HOP_BACK_WHEEL_";
+                    elapsed = 7;
+                    int frameIndex = world.DurationTicks - world.RemainingTicks - 1;
+                    if (_session.AcroHopping && world.RemainingTicks > 0 && world.Phase != "LedgeJump" &&
+                        frameIndex >= 0 && frameIndex < AcroHopOffsets.Length)
+                        _avatar.Position += new Vector2(0, AcroHopOffsets[frameIndex]);
+                    break;
+            }
         }
         var frame = SourceActorCatalog.PoseAnimation(actor, animation + direction, elapsed);
         _avatar.RegionRect = new(frame.Frame * actor.Width, 0, actor.Width, actor.Height);

@@ -57,6 +57,7 @@ internal sealed record ForgeLaunch(NativePackage Package, GameLaunchStorage Stor
                 "oldale-tour" or "oldale-tour-reload" or
                 "woods-left" or "woods-right" or "woods-reload" or "drain-trainer" or "drain-wild" or "route104-sight" or
                 "route104-music-woods" or "route104-music-house" or "route104-music-flowers" or "route104-music-reload" or
+                "acro-terrain" or "acro-terrain-reload" or
                 "route104-bridge" or "route104-bridge-reload" or "route104-ambient" or "bike-shop" or "bike-shop-reload" or "dynamo-gym-switches" or "dynamo-gym-switches-reload") || root is null ||
             !root.Name.StartsWith("EmeraldTesting-", StringComparison.Ordinal) ||
             ReadOption(arguments, "--save-dir") != Path.Combine(root.FullName, "saves") ||
