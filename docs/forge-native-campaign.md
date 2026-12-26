@@ -1,6 +1,6 @@
 # Campaña nativa en Emerald Forge
 
-Los campos de este incremento son opcionales en `schemaVersion: 1`. Los proyectos existentes se pueden abrir sin migración. Usa la misma revisión de Emerald.Content en Forge CLI, Studio y el juego para compilar y ejecutar proyectos que usen los campos nuevos. Conserva el ID del paquete, los mapas, los actores, los entrenadores, las banderas y las variables cuando haya guardados que los utilicen.
+Los campos de este incremento son opcionales en `schemaVersion: 1`. Los proyectos existentes se pueden abrir sin migración. Usa la misma revisión de Emerald.Content en Forge CLI, Studio y el juego para compilar y ejecutar proyectos que usen los campos nuevos. Conserva por defecto los IDs de paquete, mapas, actores, entrenadores, banderas y variables según la [política de identidad de contenido](../AGENTS.md#identificadores-de-contenido).
 
 ## Escenas y presencia de actores
 
@@ -31,13 +31,13 @@ Los campos de este incremento son opcionales en `schemaVersion: 1`. Los proyecto
 
 `setActorVisible` modifica la presencia del NPC durante el evento. Al terminar se vuelve a evaluar `visibleWhen`. Al mostrar un actor se requiere una casilla de inicio libre. Si ocultas temporalmente a un actor que reaparecerá al cerrar, deja libre su casilla inicial.
 
-`move` ejecuta entre 1 y 64 pasos de una casilla, en orden, con `up`, `down`, `left` o `right`. Acepta `PLAYER` o un actor visible del mismo mapa y espera el último paso antes de pasar a la acción siguiente. Respeta terreno, altura y ocupación. Los pasos de la escena siguen dentro del mapa y el evento conserva el control de las transiciones. Un paso bloqueado aborta la escena, restaura las posiciones de movimiento registradas y devuelve el control después de soltar la dirección. Los efectos persistentes que ya se ejecutaron conservan su estado.
+`move` ejecuta entre 1 y 64 pasos de una casilla, en orden, con `up`, `down`, `left` o `right`. En autoría nueva usa `path` con una dirección cardinal y una distancia positiva por tramo. El lector admite `steps` para proyectos anteriores. Usa un solo formato por acción. `move` acepta `PLAYER` o un actor visible del mismo mapa y espera el último paso antes de pasar a la acción siguiente. Respeta terreno, altura y ocupación. Los pasos de la escena siguen dentro del mapa y el evento conserva el control de las transiciones. Un paso bloqueado aborta la escena, restaura las posiciones de movimiento registradas y devuelve el control después de soltar la dirección. Los efectos persistentes que ya se ejecutaron conservan su estado.
 
 ```json
 [
   { "action": "setActorVisible", "actor": "ranger", "visible": true },
-  { "action": "move", "actor": "ranger", "steps": ["left", "down"] },
-  { "action": "move", "actor": "PLAYER", "steps": ["up"] },
+  { "action": "move", "actor": "ranger", "path": [{ "direction": "left", "tiles": 1 }, { "direction": "down", "tiles": 1 }] },
+  { "action": "move", "actor": "PLAYER", "path": [{ "direction": "up", "tiles": 1 }] },
   { "action": "face", "actor": "ranger", "direction": "left" },
   { "action": "say", "text": "Let's test your team." }
 ]

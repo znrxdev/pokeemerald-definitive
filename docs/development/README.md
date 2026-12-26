@@ -1,5 +1,7 @@
 # Guía de desarrollo de Emerald
 
+Para recuperar el proyecto en otro equipo o continuar desde un chat nuevo, empieza por [Recuperación y punto de reanudación](recovery.md). Allí están la revisión jugable, la rama de trabajo en curso y las rutas de los recursos que requiere una reconstrucción.
+
 Abre [PokemonEmeraldDefinitive.slnx](../../PokemonEmeraldDefinitive.slnx) en Visual Studio. Elige el proyecto según la pregunta que quieras investigar.
 
 | Qué quieres entender | Proyecto |

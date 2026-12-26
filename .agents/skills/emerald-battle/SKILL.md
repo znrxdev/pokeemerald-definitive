@@ -5,6 +5,8 @@ description: Implementa y verifica reglas de combate del motor en C#. Úsala par
 
 # Combate
 
+Mientras Battle esté congelado, usa esta skill para diagnóstico y verificación. Los cambios de reglas requieren que el propietario autorice retomar Battle, aunque el cambio se plantee en datos o en otro ensamblado. Registra los bloqueos de campaña en el [backlog de dependencias](../../../docs/development/campaign-battle-backlog.md).
+
 - Sigue la entrada de turno y las transiciones de `BattleState` en [Emerald.Battle](../../../src/Emerald.Battle). Localiza cuándo se resuelve el efecto y comprueba su interacción con precisión, daño, reacciones, cambios de combatiente y final de turno. Identifica el comportamiento de la versión existente y la configuración registrada de `pokeemerald-expansion` al evaluar diferencias.
 - Reutiliza los resolutores del motor para efectos de la misma familia. Añade datos declarativos cuando describan variaciones de una regla común. Separa el estado temporal de batalla del estado persistente del equipo. Devuelve resultados para que Application y Godot los presenten.
 - Usa el flujo de `Sfc32Random` de la sesión y termina el turno con un estado reproducible. Mantén la aleatoriedad visual separada. Si el orden de resolución modifica el consumo, verifica el resultado y la posición del flujo antes de cerrar el cambio.

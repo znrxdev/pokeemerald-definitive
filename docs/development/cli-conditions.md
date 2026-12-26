@@ -77,12 +77,12 @@ $entry.onTransition | ConvertTo-Json -Depth 20 | Set-Content .artifacts/entry.js
 
 ## Cobertura de autoría
 
-Todas las filas admiten JSON directo. La validación compartida controla el documento antes de escribir. El montaje y la ejecución comprueban también los recursos y el estado real.
+Todas las filas admiten JSON directo. La columna **Studio** indica los controles de autoría disponibles y la columna **CLI** muestra los comandos de inspección o escritura. `map put-event` acepta el evento en JSON. El alcance de la edición visual figura en su propia columna. La validación compartida controla el documento antes de escribir. El montaje y la ejecución comprueban también los recursos y el estado real.
 
 | Contrato | Motor | Studio | CLI | Validación y límites |
 | --- | --- | --- | --- | --- |
 | Diálogo, cierre, fin, música, orientación, visibilidad y expresión | Sí | Events | map put-event, map set-dialogue | Actor y texto, solo exclamación |
-| Caminata, grupo, giro, espera, salto y conexión | Sí | Events | map put-event | Trayecto y tiempos, terreno y ocupación en juego |
+| Caminata, grupo, giro, espera, salto y conexión | Sí | Events | map put-event | `path` para nuevas caminatas y lectura de `steps` por compatibilidad. Trayecto, tiempos, terreno y ocupación en juego |
 | if, all, any, not, inventario, medallas, bandera, variable y entrenador derrotado | Sí | Events | map put-event | 8 niveles, 64 nodos por condición, grupos no vacíos |
 | ifFlag, ifVariable, ifTrainerDefeated, setFlag, setVariable | Sí | Events | map put-event | Se conservan los formatos anteriores |
 | giveItem, removeItem | Sí | Events | map put-event | Cantidad positiva. La rama de insuficiencia termina el evento |
