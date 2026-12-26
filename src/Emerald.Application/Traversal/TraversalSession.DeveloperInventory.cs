@@ -5,7 +5,7 @@ namespace Emerald.Application;
 public sealed partial class TraversalSession
 {
     private static readonly ItemId[] DeveloperKeyItems =
-        [ItemId.MegaRing, ItemId.WailmerPail, ItemId.EscapeRope, ItemCatalog.MachBike, ItemCatalog.AcroBike];
+        [ItemId.MegaRing, ItemId.WailmerPail, ItemId.EscapeRope, ItemId.DowsingMachine, ItemCatalog.MachBike, ItemCatalog.AcroBike];
 
     public IReadOnlyList<CampaignItemDefinition> DeveloperBagItems() => ItemCatalog.DefinedItems
         .Where(IsDeveloperBagItem).Select(CampaignItemServices.Describe)

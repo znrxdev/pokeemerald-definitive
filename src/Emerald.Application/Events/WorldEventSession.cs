@@ -222,7 +222,7 @@ public sealed partial class WorldEventSession
         }
     }
 
-    private bool UsesEventClock(string? id) => _content.MovementEnabled || _content.IsAuthoredProgram(id);
+    private bool UsesEventClock(string? id) => _content.MovementEnabled || _content.IsAuthoredProgram(id) || id == ItemfinderEvent;
 
     private static bool WaitsForClock(WorldEventPhase phase) => phase is
         WorldEventPhase.SuspendedForMovement or

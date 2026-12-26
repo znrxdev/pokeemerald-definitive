@@ -1,5 +1,6 @@
 using Emerald.Core;
 using Emerald.World;
+using System.Text.Json;
 
 namespace Emerald.Application;
 
@@ -14,6 +15,7 @@ public sealed partial class WorldEventSession
     private const string PailEvent = "BerryTree_EventScript_ItemUseWailmerPail";
     private const string NoRegisteredItemEvent = "EventScript_SelectWithoutRegisteredItem";
     private const string DadsAdviceEvent = "ItemUseOnField_DadsAdvice003";
+    private const string ItemfinderEvent = "Field_Itemfinder";
     private ApplicationGameState? _keyItemState;
     private (SourceObjectEvent Object, int Plot, BerryTreeState Before, BerryTreeState Watered)? _preparedPail;
 
@@ -103,7 +105,7 @@ public sealed partial class WorldEventSession
 
     private EventCommandResult UseItemfinder()
     {
-        const string id = "Field_Itemfinder";
+        const string id = ItemfinderEvent;
         var origin = _world.Position;
         var target = _world.FindNearbyHiddenItem();
         var steps = new List<EventOperation> { new(EventOpCode.LockAll) };
@@ -111,7 +113,20 @@ public sealed partial class WorldEventSession
         if (target is { } found)
         {
             int dx = found.X - origin.X, dy = found.Y - origin.Y;
-            if (dx == 0 && dy == 0) text = "The Itemfinder is reacting right beneath you!";
+            if (dx == 0 && dy == 0)
+            {
+                // La reacción sobre el objeto gira al jugador en el sitio sin recogerlo.
+                Facing[] clockwise = [Facing.Up, Facing.Right, Facing.Down, Facing.Left];
+                int start = Array.IndexOf(clockwise, _world.Facing);
+                var instructions = Enumerable.Range(1, clockwise.Length)
+                    .Select(turn => clockwise[(start + turn) % clockwise.Length])
+                    .Select(facing => NativeSourceMovementCompiler.DecodeTimed("walk_in_place_fast_" + facing.ToString().ToLowerInvariant()))
+                    .ToArray();
+                var movement = new TimedMovementProgram(id, "campaign://itemfinder", new string('0', 64), instructions);
+                steps.Add(new(EventOpCode.ApplyMovement, Target: "PLAYER", Argument2: JsonSerializer.Serialize(movement)));
+                steps.Add(new(EventOpCode.WaitMovement, Target: "PLAYER"));
+                text = "The Itemfinder is reacting right beneath you!";
+            }
             else
             {
                 Facing direction = Math.Abs(dx) > Math.Abs(dy)

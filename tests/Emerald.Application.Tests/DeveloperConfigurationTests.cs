@@ -80,6 +80,10 @@ public sealed class DeveloperConfigurationTests
         Assert.Throws<InvalidOperationException>(() => session.AddDeveloperBagItem(ItemId.MegaRing, 1));
         session.RemoveDeveloperBagItem(ItemId.MegaRing, 1);
         Assert.Equal(0, session.GameState.Inventory.Count(ItemId.MegaRing));
+        Assert.Contains(session.DeveloperBagItems(), item => item.Item == ItemId.DowsingMachine);
+        session.AddDeveloperBagItem(ItemId.DowsingMachine, 1);
+        Assert.Throws<InvalidOperationException>(() => session.AddDeveloperBagItem(ItemId.DowsingMachine, 1));
+        session.RemoveDeveloperBagItem(ItemId.DowsingMachine, 1);
         session.SetDeveloperMoney(12);
         Assert.Equal(12u, session.GameState.Wallet.Money);
 

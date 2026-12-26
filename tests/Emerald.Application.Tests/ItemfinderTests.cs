@@ -7,8 +7,10 @@ namespace Emerald.Application.Tests;
 
 public sealed class ItemfinderTests
 {
-    [Fact]
-    public void RegisteredDetectorIgnoresSignsAndCollectedItemsAndReleasesInput()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RegisteredDetectorIgnoresSignsAndCollectedItemsAndReleasesInput(bool standingOnItem)
     {
         var map = new NativeMap("MAP_SEARCH", "Search", 12, 8, "test", new(2, 3),
             new NativeTerrain[96], [new("ground", false, Enumerable.Repeat("tile", 96).ToArray())])
@@ -23,11 +25,30 @@ public sealed class ItemfinderTests
         var state = ApplicationGameState.Empty(1);
         Assert.True(state.Inventory.TryAdd(ItemId.DowsingMachine, 1));
         state.ToggleRegisteredKeyItem(ItemId.DowsingMachine);
-        var game = new TraversalSession(content.Maps, map.Id, 2, 3, Facing.Up, eventContent: content.Events, gameState: state);
+        ushort startX = standingOnItem ? (ushort)5 : (ushort)2;
+        var game = new TraversalSession(content.Maps, map.Id, startX, 3, Facing.Up, eventContent: content.Events, gameState: state);
         var events = game.Events!;
-        Assert.True(game.UseRegisteredKeyItem().Accepted);
-        Assert.Equal(Facing.Right, game.Snapshot.Facing);
-        Assert.Contains("detected", events.Snapshot.Dialogue!.Text);
+        var result = game.UseRegisteredKeyItem();
+        Assert.True(result.Accepted, result.Reason);
+        if (standingOnItem)
+        {
+            var observed = new List<Facing>();
+            for (int tick = 0; tick < 90 && events.Snapshot.Dialogue is null; tick++)
+            {
+                game.Tick(null);
+                Facing facing = game.Snapshot.Facing;
+                if (observed.Count == 0 || observed[^1] != facing) observed.Add(facing);
+                Assert.Equal(startX, game.Snapshot.X);
+                Assert.Equal(3, game.Snapshot.Y);
+            }
+            Assert.Equal(new[] { Facing.Right, Facing.Down, Facing.Left, Facing.Up }, observed);
+            Assert.Contains("beneath", events.Snapshot.Dialogue!.Text);
+        }
+        else
+        {
+            Assert.Equal(Facing.Right, game.Snapshot.Facing);
+            Assert.Contains("detected", events.Snapshot.Dialogue!.Text);
+        }
         Assert.True(events.Confirm(events.Snapshot.ExecutionId!, events.Snapshot.Dialogue.Revision).Accepted);
         for (int tick = 0; tick < 8; tick++) game.Tick(null);
         Assert.False(events.IsActive);
