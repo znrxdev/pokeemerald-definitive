@@ -2,14 +2,22 @@
 
 Usa un SDK estable de .NET 10 y el runtime x64 de .NET 8. `global.json` selecciona el SDK 10.0 más reciente instalado a partir de 10.0.100. El proyecto mantiene `net8.0` como destino y C# 14 como versión del lenguaje. El editor y las plantillas para el host son Godot 4.7.2 **.NET**. La restauración utiliza NuGet.org. [Selección del SDK](https://learn.microsoft.com/dotnet/core/tools/global-json) · [Godot .NET 4.7.2](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable)
 
-Desde la raíz del repositorio, la compilación restaura sus dependencias.
+### Alcance de la validación
+
+Elige la comprobación por el comportamiento afectado. Para documentación, revisa el diff, los enlaces y los ejemplos modificados. Para C#, compila el proyecto afectado y acota xUnit con `--filter` cuando baste. Amplía a sus consumidores si cambia un contrato compartido. Para contenido nativo, valida y recompila el paquete afectado y prueba el recorrido con el juego vigente si puede cargar ese contrato. Usa headless para importación y arranque, y el [lanzador privado](#pruebas-gráficas-automatizadas) para interacción y presentación. Exporta una candidata cuando cambie un producto distribuido o cuando la comprobación dependa del ejecutable, el PCK o la instalación. Reutiliza verificaciones cuyas entradas relevantes sigan siendo las mismas.
+
+Para una comprobación de toda la solución, ejecuta desde la raíz estos comandos después de revisar los corpus. La compilación restaura sus dependencias.
 
 ```powershell
 dotnet build PokemonEmeraldDefinitive.slnx -c Release
 dotnet test PokemonEmeraldDefinitive.slnx -c Release --no-build
 ```
 
-Para comprobar un solo cambio, apunta `dotnet test` a su proyecto xUnit y usa `--filter` si el alcance es menor. `Core`, `Battle` y `Application` tienen proyectos xUnit. Los arneses de consola conservan sus entradas e instrucciones históricas. Una extracción selectiva necesita también los datos que los `.csproj` enlazan desde `data/generated`, `src/Emerald.Godot` y los corpus de pruebas.
+`Core`, `Battle` y `Application` tienen proyectos xUnit. Antes de compilarlos en un checkout selectivo o ejecutar la solución completa, verifica las entradas de sus `.csproj`.
+
+- **Battle.** El proyecto copia `battle-damage-vectors.jsonl`, `battle-accuracy-vectors.jsonl` y `active-capture-067.json` desde `tests/Emerald.Battle.Tests/fixtures/`. También usa casos de `Corpus/` y los catálogos embebidos del motor en `data/generated/`.
+- **Application.** El proyecto copia mapas, eventos y fixtures desde `src/Emerald.Godot`, además de `tests/fixtures/forge/survey-garden/` y sus propios `Corpus/` y `Fixtures/GameSave/`. Revisa las entradas del caso si falta un recurso local.
+- **Arneses de consola.** Se ejecutan mediante `dotnet run` con las entradas que indique cada recorrido. Por ejemplo, [MapImport.Tests](docs/development/map-import-audit.md#herramientas) recibe una raíz de fuentes locales y una ruta de salida nueva. Usa entradas sintéticas para aislar el formato y contenido integrado cuando la prueba dependa de navegación o progresión.
 
 ## Godot y distribución local
 
@@ -39,16 +47,18 @@ Para jugar desde el editor, copia los directorios locales `campaign-actors` y `c
 
 El gimnasio de Rustboro requiere el atlas local de 11 × 20 casillas. Para recuperarlo en otro checkout, compila primero `tools/Emerald.MapImport.Cli` y `tools/Emerald.Forge.Cli`. Ejecuta `python -B tools/forge/materialize_stone_gym.py` desde la raíz con Python 3.12 y la revisión histórica disponible localmente. El script comprueba la huella del atlas existente o lo genera sin descargar fuentes. El PNG permanece fuera de Git.
 
-Prepara la [campaña de Hoenn](docs/development/data-driven.md) antes de importar y exportar. El primer comando regenera los atlas locales que falten, valida las referencias históricas y deja la campaña compilada en `src/Emerald.Godot/NativeCampaign`. Repite ese paso después de modificar el contenido que vas a distribuir. Si falla, la salida válida anterior sigue en su sitio.
+Prepara la [campaña de Hoenn](docs/development/data-driven.md) antes de importar y exportar. Cuando cambien sus fuentes o falte el paquete, el primer comando regenera los atlas locales que falten, valida las referencias históricas y deja la campaña compilada en `src/Emerald.Godot/NativeCampaign`. Si falla, la salida válida anterior sigue en su sitio. Exporta en un directorio privado nuevo y reúne allí el ejecutable, el PCK, los ensamblados y los catálogos auxiliares que requiera la revisión. Conserva la instalación vigente hasta comprobar la candidata.
 
 ```powershell
 dotnet run --project tools/Emerald.Forge.Cli -- campaign build --project content/authored/hoenn.json --legacy . --output src/Emerald.Godot/NativeCampaign
 if ($LASTEXITCODE) { throw 'Revisa los diagnósticos de Forge antes de exportar.' }
 & $env:EMERALD_GODOT_EXE --headless --editor --import --path src/Emerald.Godot
-$buildDirectory = Join-Path (Get-Location).Path 'build/windows-x64'
+if ($LASTEXITCODE) { throw 'Revisa la importación de Godot antes de exportar.' }
+$buildDirectory = Join-Path $env:LOCALAPPDATA ('EmeraldDev/candidates/game-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Force -Path $buildDirectory | Out-Null
 $buildExe = Join-Path $buildDirectory 'PokemonEmeraldDefinitive.exe'
 & $env:EMERALD_GODOT_EXE --headless --path src/Emerald.Godot --export-release 'Windows x64' $buildExe
+if ($LASTEXITCODE -or -not (Test-Path -LiteralPath $buildExe)) { throw 'Revisa la exportación de Windows.' }
 Copy-Item -LiteralPath 'tools/windows/Jugar-desarrollo.cmd' -Destination $buildDirectory
 Copy-Item -LiteralPath 'tools/windows/Jugar-Forge.cmd' -Destination $buildDirectory
 ```
@@ -61,7 +71,9 @@ Usa `.artifacts/` para herramientas, logs y pruebas de componentes. Revisa el pe
 
 ### Cierre de entregas
 
-Los instaladores locales dejan la distribución desplazada en `.artifacts/pending-distributions/game` o `studio`. Studio incluye `cli`. Una entrega pendiente bloquea la siguiente. Conserva la versión anterior hasta validar los ejecutables instalados. Si falla la prueba, recupera la distribución desplazada y guarda el diagnóstico.
+Integra en `main` después de validar el cambio y sus consumidores afectados. Cuando cambie un producto distribuido, valida la candidata antes de instalarla en `build/windows-x64` o `build/forge-studio/windows-x64`. Studio se valida y despliega con `cli`. La instalación local y un eventual push son pasos distintos del commit de integración.
+
+Los instaladores locales dejan la distribución desplazada en `.artifacts/pending-distributions/game` o `studio`. Una entrega pendiente bloquea la siguiente. Conserva la versión anterior hasta validar los ejecutables instalados. Si falla la prueba, recupera la distribución desplazada y guarda el diagnóstico.
 
 Después de validar y cerrar todos los procesos, ejecuta `./tools/windows/Complete-ValidatedDeployment.ps1 -WhatIf` y después `./tools/windows/Complete-ValidatedDeployment.ps1`. Solo rota los productos presentes hacia `.artifacts/rollback`. Verifica la huella del respaldo anterior y se detiene si encuentra cambios, enlaces, partidas o proyectos. Elimina al cerrar la tarea los directorios de exportación y compilaciones privadas que creaste y ya no se usan. Comprueba el presupuesto de 2 GiB en reposo.
 
@@ -106,7 +118,7 @@ Windows resuelve `user://` en `%APPDATA%\Godot\app_userdata\Pokémon Esmeralda �
 
 ## Emerald Forge Studio y CLI
 
-Abre `build/forge-studio/windows-x64/EmeraldForgeStudio.exe`. Para compilarlo desde el código, abre `src/Emerald.Forge.Studio/project.godot` con Godot .NET 4.7.2. El preset **Windows x64** genera un ejecutable, un PCK y un directorio de ensamblados que deben ir juntos.
+Abre `build/forge-studio/windows-x64/EmeraldForgeStudio.exe`. Para compilarlo desde el código, abre `src/Emerald.Forge.Studio/project.godot` con Godot .NET 4.7.2. Al exportar con el preset **Windows x64**, elige una carpeta privada nueva. Reúne el ejecutable, el PCK, el directorio de ensamblados y la CLI para comprobar la candidata antes del despliegue.
 
 En Studio, **Open legacy…** recibe la raíz del repositorio. Abre Ruta 101, Petalburg u otro mapa integrado para inspeccionar BG1–BG3, colisión, elevación y entidades. Haz clic sobre una celda para tomar su metatile o búscalo en la paleta. **New project using this tileset…** crea un proyecto local en la carpeta vacía que elijas y conserva la selección. La paleta conserva el atlas de origen y sus IDs de metatile.
 
