@@ -11,6 +11,9 @@ public sealed partial class StudioMain
     private ConfirmationDialog _trainerDialog = null!, _encounterDialog = null!;
     private ItemList _trainerList = null!, _trainerPartyList = null!, _encounterSlotList = null!;
     private LineEdit _trainerId = null!, _trainerName = null!, _trainerClass = null!;
+    private CheckBox _matchCall = null!;
+    private LineEdit _contactLocation = null!, _contactFlag = null!;
+    private TextEdit _contactPages = null!;
     private LineEdit _partyMoves = null!;
     private SpinBox _trainerReward = null!, _partyLevel = null!, _encounterRate = null!,
         _partyHeldItem = null!, _partyAbility = null!, _encounterMinLevel = null!, _encounterMaxLevel = null!, _encounterWeight = null!;
@@ -48,7 +51,7 @@ public sealed partial class StudioMain
         _trainerDialog.Confirmed += ApplyTrainerDraft;
         var columns = Row(12);
         var navigation = Column(6);
-        navigation.CustomMinimumSize = new Vector2(220, 0);
+        navigation.CustomMinimumSize = new Vector2(330, 0);
         _trainerList = new ItemList { CustomMinimumSize = new Vector2(205, 200), SizeFlagsVertical = SizeFlags.ExpandFill };
         _trainerList.ItemSelected += SelectTrainer;
         navigation.AddChild(_trainerList);
@@ -56,6 +59,21 @@ public sealed partial class StudioMain
         Command(trainerCommands, "New", BeginTrainer, "Create a trainer with a new stable ID.");
         Command(trainerCommands, "Remove", RemoveTrainer, "Remove the selected definition; references are checked on apply.");
         navigation.AddChild(trainerCommands);
+        _matchCall = new CheckBox { Text = Tr("Match Call after victory") };
+        navigation.AddChild(_matchCall);
+        var contact = Column(4);
+        contact.Visible = false;
+        _matchCall.Toggled += enabled => contact.Visible = enabled;
+        _contactLocation = new LineEdit { MaxLength = 48, PlaceholderText = Tr("Location") };
+        _contactFlag = new LineEdit { PlaceholderText = Tr("Optional FLAG_…"),
+            TooltipText = Tr("Require this extra story flag to register the trainer.") };
+        _contactPages = new TextEdit { CustomMinimumSize = new Vector2(0, 124),
+            WrapMode = TextEdit.LineWrappingMode.Boundary };
+        contact.AddChild(_contactLocation);
+        contact.AddChild(_contactFlag);
+        contact.AddChild(TextLabel("One page per line · max 84", 12, StudioTheme.Muted));
+        contact.AddChild(_contactPages);
+        navigation.AddChild(contact);
         columns.AddChild(Panel(navigation, StudioTheme.Panel));
 
         var form = Column(6);
@@ -94,7 +112,9 @@ public sealed partial class StudioMain
         form.AddChild(TextLabel("Move IDs are optional; leave blank to use the species' level-up set.", 11, StudioTheme.Muted));
         _trainerNotice = FormError(form);
         _trainerNotice.CustomMinimumSize = new Vector2(0, 42);
-        columns.AddChild(Panel(form, StudioTheme.Page));
+        var trainerPanel = Panel(form, StudioTheme.Page);
+        trainerPanel.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        columns.AddChild(trainerPanel);
         _trainerDialog.AddChild(columns);
         _trainerDialog.AddButton(Tr("Remove trainer"), true, "remove");
         _trainerDialog.CustomAction += action => { if (action == "remove") RemoveTrainer(); };
@@ -180,8 +200,11 @@ public sealed partial class StudioMain
         {
             int item = _trainerList.AddItem($"{trainer.ClassName} {trainer.Name} · {trainer.Id}");
             _trainerList.SetItemMetadata(item, trainer.Id);
-            if (trainer.Id == _trainerOriginalId) _trainerList.Select(item);
+            if (trainer.Id == _trainerOriginalId)
+                _trainerList.Select(item);
         }
+        if (_trainerList.IsAnythingSelected())
+            _trainerList.EnsureCurrentIsVisible();
         _refreshingTrainerList = false;
     }
 
@@ -216,12 +239,21 @@ public sealed partial class StudioMain
         _trainerName.Text = trainer.Name;
         _trainerClass.Text = trainer.ClassName;
         _trainerReward.Value = trainer.RewardMoney;
+        LoadMatchCall(trainer.MatchCall);
         _trainerPartyDraft = trainer.Party.ToList();
         _trainerNotice.Text = "";
         RefreshTrainerPartyList();
         if (_trainerPartyDraft.Count > 0) SelectPartyMember(0);
         else _partyLevel.Value = 5;
         RefreshTrainerList();
+    }
+
+    private void LoadMatchCall(NativeTrainerContact? contact)
+    {
+        _matchCall.ButtonPressed = contact is not null;
+        _contactLocation.Text = contact?.Location ?? "";
+        _contactFlag.Text = contact?.RegistrationFlag ?? "";
+        _contactPages.Text = contact is null ? "" : string.Join('\n', contact.Pages);
     }
 
     private void BeginTrainer()
@@ -235,6 +267,7 @@ public sealed partial class StudioMain
         _trainerName.Text = "";
         _trainerClass.Text = "";
         _trainerReward.Value = 0;
+        LoadMatchCall(null);
         _trainerPartyDraft = [new NativeTrainerMember((ushort)SpeciesId.Treecko, 5)];
         _trainerNotice.Text = "";
         SelectSpecies(_partySpecies, (ushort)SpeciesId.Treecko);
@@ -267,6 +300,12 @@ public sealed partial class StudioMain
         var trainer = existing >= 0
             ? _trainerDraft[existing] with { Name = name, ClassName = trainerClass, RewardMoney = (uint)_trainerReward.Value, Party = _trainerPartyDraft.ToArray() }
             : new NativeTrainerDefinition(id, name, trainerClass, _trainerPartyDraft.ToArray(), (uint)_trainerReward.Value);
+        string flag = _contactFlag.Text.Trim();
+        trainer = trainer with
+        {
+            MatchCall = _matchCall.ButtonPressed ? new NativeTrainerContact(_contactLocation.Text.Trim(),
+                _contactPages.Text.Split('\n'), flag.Length == 0 ? null : flag) : null
+        };
         if (existing >= 0) _trainerDraft[existing] = trainer;
         else _trainerDraft.Add(trainer);
         _trainerOriginalId = id;
@@ -316,6 +355,7 @@ public sealed partial class StudioMain
         _trainerOriginalId = null;
         _trainerHasDraft = false;
         _trainerId.Text = _trainerName.Text = _trainerClass.Text = "";
+        LoadMatchCall(null);
         _trainerId.Editable = true;
         _trainerReward.Value = 0;
         _trainerPartyDraft = [];

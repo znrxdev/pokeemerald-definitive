@@ -61,6 +61,8 @@ public sealed partial class StudioMain : Control
             Callable.From(() => StartServicesProof(servicesProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-day-care-proof=") is { } dayCareProof)
             Callable.From(() => StartDayCareProof(dayCareProof, args)).CallDeferred();
+        else if (Argument(args, "--forge-studio-contact-proof=") is { } contactProof)
+            Callable.From(() => StartContactProof(contactProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-dialogue-proof=") is { } dialogueProof)
             Callable.From(() => StartDialogueProof(dialogueProof, args)).CallDeferred();
         else if (Argument(args, "--forge-studio-authoring-proof=") is { } authoringProof)
