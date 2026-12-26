@@ -1,6 +1,7 @@
 using Emerald.Battle;
 using Emerald.Content;
 using Emerald.Core;
+using Emerald.Forge.Core;
 using Emerald.World;
 using Xunit;
 using MapPosition = Emerald.World.MapPosition;
@@ -11,6 +12,114 @@ public sealed class ForgeNativeTrainerSightTests
 {
     private const string Map = "MAP_FORGE_TRAINER_SIGHT";
     private const string DefeatFlag = "FLAG_FORGE_TRAINER_native-sight:lookout";
+
+    [Fact]
+    public void MatchCallSurvivesAFullRewardPocketAndDoesNotRepeatOnCollection()
+    {
+        const string registered = "FLAG_REGISTER_LOOKOUT";
+        const string delivered = "FLAG_RECEIVED_REWARD";
+        const ItemId reward = ItemId.ShockWaveTm;
+        var source = CreateProject();
+        var trainer = Assert.Single(source.Trainers!) with
+        {
+            MatchCall = new("Hilltop", ["How is your team?", "See you soon!"], registered)
+        };
+        var project = ForgeWorkspace.PutTrainer(source, trainer);
+        var map = project.Maps[0];
+        var actor = map.Actors[0];
+        map.Actors[0] = actor with { TrainerSight = actor.TrainerSight! with { RunInteractionAfterVictory = true } };
+        map.Events[0] = new("talk", [
+            new IfFlagAction(delivered, false, [
+                new GiveItemAction((ushort)reward, 1, [
+                    new SetFlagAction(registered), new EndEventAction()
+                ]),
+                new SetFlagAction(delivered), new SetFlagAction(registered)
+            ])
+        ]) { Story = new([registered, delivered]) };
+        var game = Start(NativeContentFiles.Parse<NativeProject>(NativeContentFiles.Encode(project)));
+        var menu = game.Events!.Menus!;
+        foreach (string flag in new[] { "FLAG_SYS_POKENAV_GET", "FLAG_HAS_MATCH_CALL", "FLAG_ENABLE_MR_STONE_POKENAV" })
+            menu.SetPokenavFlag!(flag);
+        Assert.Single(menu.MatchCallTrainers);
+        OpenContacts();
+        Assert.DoesNotContain("LOOKOUT", menu.Snapshot.Entries);
+        CloseMenu();
+        var bag = game.GameState.Inventory;
+        ushort full = checked((ushort)bag.FreeSpaceForItem(reward));
+        Assert.True(bag.TryAdd(reward, full));
+        Wait(game, () => game.Events.TrainerBattles?.Phase == TrainerCampaignPhase.Intro, Facing.Up);
+        FinishMessage(game);
+        Win(game);
+        FinishMessage(game);
+        Wait(game, () => game.SaveBlockedReason is null);
+        Assert.Contains(registered, game.WorldSnapshot.Flags);
+        Assert.DoesNotContain(delivered, game.WorldSnapshot.Flags);
+        Assert.Equal(full, bag.Count(reward));
+        Assert.True(bag.TryRemove(reward, full));
+
+        var restored = game.CreateGameSaveCandidate(GameSaveSerializer.Decode(GameSaveSerializer.Encode(game)));
+        menu = restored.Events!.Menus!;
+        OpenContacts();
+        Assert.Single(menu.Snapshot.Entries, entry => entry == "LOOKOUT");
+        Choose("LOOKOUT");
+        Assert.Contains("Hilltop", menu.Snapshot.Details);
+        Choose("CALL");
+        Assert.Contains("How is your team?", menu.Snapshot.Details);
+        long revision = menu.Snapshot.Revision;
+        Press(CampaignMenuCommand.Confirm);
+        Assert.False(menu.Handle(revision, CampaignMenuCommand.Confirm));
+        Assert.Contains("See you soon!", menu.Snapshot.Details);
+        Press(CampaignMenuCommand.Cancel);
+        Assert.Equal("LOOKOUT", menu.Snapshot.Entries[menu.Snapshot.Selection]);
+        CloseMenu();
+        for (int i = 0; i < 2; i++)
+        {
+            restored.Tick(null);
+            Assert.True(restored.Interact().Accepted);
+            Wait(restored, () => restored.SaveBlockedReason is null);
+            Assert.Contains(delivered, restored.WorldSnapshot.Flags);
+            Assert.Equal(1, restored.GameState.Inventory.Count(reward));
+        }
+        OpenContacts();
+        Assert.Single(menu.Snapshot.Entries, entry => entry == "LOOKOUT");
+        CloseMenu();
+
+        void OpenContacts()
+        {
+            menu.OpenField();
+            Choose("POKéNAV");
+            Choose("MATCH CALL");
+        }
+
+        void Choose(string label)
+        {
+            var entries = menu.Snapshot.Entries;
+            Assert.Contains(label, entries);
+            for (int i = 0; i < entries.Count && entries[menu.Snapshot.Selection] != label; i++)
+                Press(CampaignMenuCommand.Down);
+            Press(CampaignMenuCommand.Confirm);
+        }
+
+        void CloseMenu()
+        {
+            for (int i = 0; menu.IsOpen && i < 4; i++)
+                Press(CampaignMenuCommand.Cancel);
+            Assert.False(menu.IsOpen);
+        }
+
+        void Press(CampaignMenuCommand command) => Assert.True(menu.Handle(menu.Snapshot.Revision, command));
+    }
+
+    [Fact]
+    public void MatchCallRejectsMissingLocationInvalidPagesAndNonStoryFlags()
+    {
+        var project = CreateProject();
+        var trainer = Assert.Single(project.Trainers!) with { MatchCall = new("", ["One", ""], "local-flag") };
+        var errors = NativeContentValidation.Validate(ForgeWorkspace.PutTrainer(project, trainer), ReadArt);
+        Assert.Contains(errors, error => error.Code == "trainer-contact-location");
+        Assert.Contains(errors, error => error.Code == "trainer-contact-pages");
+        Assert.Contains(errors, error => error.Code == "trainer-contact-flag");
+    }
 
     [Fact]
     public void SightUsesTheCampaignApproachAndPersistsOrdinaryBattleRewards()

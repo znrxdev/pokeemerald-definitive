@@ -11,10 +11,12 @@ public sealed partial class CampaignMenuSession
     private const string TutorialPage = "PokenavTutorial";
     private const string CallPage = "MatchCallMessage";
 
-    private sealed record MatchContact(string Name, string Location, string Message);
+    private sealed record MatchContact(string Name, string Location, params string[] Pages);
     private int _contactIndex;
+    private int _callPageIndex;
     private MatchContact? _callingContact;
 
+    internal IReadOnlyList<WorldAuthoredTrainer> MatchCallTrainers { get; set; } = [];
     internal Action<string>? SetPokenavFlag { get; init; }
     internal Func<string?>? PokenavRegion { get; init; }
     internal FieldRegionMapSession? PokenavMap { get; private set; }
@@ -54,6 +56,12 @@ public sealed partial class CampaignMenuSession
         if (Flag("FLAG_ENABLE_BRAWLY_MATCH_CALL") || CoastFlag("registered-brawly-pokenav"))
             contacts.Add(new("BRAWLY", "Dewford Town", "Stay on your feet and keep training. It takes practice to find your rhythm."));
         AddTrainerContacts(contacts);
+        foreach (var trainer in MatchCallTrainers)
+        {
+            if (trainer.Definition.MatchCall is { } call && Flag(trainer.DefeatFlag) &&
+                (call.RegistrationFlag is null || Flag(call.RegistrationFlag)))
+                contacts.Add(new(trainer.Definition.Name.ToUpperInvariant(), call.Location, call.Pages));
+        }
         return contacts.ToArray();
     }
 
@@ -83,7 +91,7 @@ public sealed partial class CampaignMenuSession
         "MatchCall" => PokenavContacts().ElementAtOrDefault(_selected) is { } contact ? [contact.Location] : [],
         "MatchCallAction" when _callingContact is { } contact => [contact.Location],
         TutorialPage => ["Select MR. STONE, then CALL.", "Try your first call with Devon."],
-        CallPage when _callingContact is { } contact => [contact.Message],
+        CallPage when _callingContact is { } contact => [contact.Pages[_callPageIndex]],
         _ => []
     };
 
@@ -114,6 +122,7 @@ public sealed partial class CampaignMenuSession
                     SetPokenavFlag?.Invoke(StoneRegistered);
                 }
                 SourceSounds?.Play("pokenav", "SE_SELECT");
+                _callPageIndex = 0;
                 Set(CallPage);
                 break;
         }
@@ -134,6 +143,12 @@ public sealed partial class CampaignMenuSession
                 Set("Pokenav");
                 _selected = 1;
             }
+        }
+        else if (command == CampaignMenuCommand.Confirm && _callingContact is { } contact &&
+            _callPageIndex + 1 < contact.Pages.Length)
+        {
+            _callPageIndex++;
+            _revision++;
         }
         else if (EventOwned)
             Close();

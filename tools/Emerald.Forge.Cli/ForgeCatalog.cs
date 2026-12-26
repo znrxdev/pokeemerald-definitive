@@ -81,6 +81,7 @@ internal static class ForgeCatalog
             story = Fields(typeof(StoryBindings)),
             storyStep = Fields(typeof(StoryStep)),
             trainer = Fields(typeof(NativeTrainerDefinition)),
+            trainerContact = Fields(typeof(NativeTrainerContact)),
             partyMember = Fields(typeof(NativeTrainerMember)),
             trainerSight = Fields(typeof(NativeTrainerSight)),
             actor = Fields(typeof(NativeActor)),

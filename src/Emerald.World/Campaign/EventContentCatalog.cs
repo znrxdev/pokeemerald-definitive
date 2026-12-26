@@ -90,6 +90,8 @@ public sealed class EventContentCatalog
 
     public bool IsAuthoredProgram(string? id) => id is not null && _authored.ContainsKey(id);
     public WorldAuthoredTrainer? AuthoredTrainer(string key) => _trainers.GetValueOrDefault(key);
+    public IEnumerable<WorldAuthoredTrainer> MatchCallTrainers =>
+        _trainers.Values.Where(trainer => trainer.Definition.MatchCall is not null);
 
     public static EventContentCatalog Read(string json) =>
         new(JsonSerializer.Deserialize<SourceEventBundle>(json, JsonOptions) ?? throw new InvalidDataException("Empty event bundle."));

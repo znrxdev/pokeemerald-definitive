@@ -36,6 +36,15 @@ public static partial class NativeContentValidation
                 error("trainer-battle-type", at, "Only ordinary singles are supported.");
             if (trainer.RewardMoney > 999_999)
                 error("trainer-reward", at, "Use a reward from 0 to 999999.");
+            if (trainer.MatchCall is { } contact)
+            {
+                if (!IsText(contact.Location, 48))
+                    error("trainer-contact-location", $"{at}/matchCall/location", "Enter a location of up to 48 characters.");
+                if (contact.Pages is not { Length: >= 1 and <= 16 } || contact.Pages.Any(page => !IsText(page, 84)))
+                    error("trainer-contact-pages", $"{at}/matchCall/pages", "Enter 1 to 16 pages of up to 84 characters each.");
+                if (contact.RegistrationFlag is { } flag && !IsCatalogId(flag, "FLAG_"))
+                    error("trainer-contact-flag", $"{at}/matchCall/registrationFlag", "Use a FLAG_ story flag or omit it to register on victory.");
+            }
             if (trainer.Party is not { Length: >= 1 and <= 6 })
             {
                 error("trainer-party", at, "Provide 1 to 6 party members.");

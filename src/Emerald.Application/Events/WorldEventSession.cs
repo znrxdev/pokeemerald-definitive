@@ -120,6 +120,7 @@ public sealed partial class WorldEventSession
             };
             _specials = new(world, Clock, ClockState, StarterBattle, state, Sounds!, Fanfare!, options, _movement, _dialogue,
                 _pokemonNaming);
+            _specials.Menus.MatchCallTrainers = content.MatchCallTrainers.ToArray();
         }
 
         _services = new(_dialogue, _host, _movement, new SourceWorldStateService(world), objects,
