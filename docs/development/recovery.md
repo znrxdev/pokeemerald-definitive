@@ -3,7 +3,7 @@
 ## Código y estado de campaña
 
 1. Clona `https://github.com/znrxdev/pokeemerald-definitive.git` y lee [AGENTS.md](../../AGENTS.md), [BUILD-AND-RUN.md](../../BUILD-AND-RUN.md) y [ROADMAP.md](../../ROADMAP.md). Las skills se versionan bajo `.agents/skills`.
-2. La revisión jugable local es `eb9e7080e7` en `main`. Incluye la Medalla Dinamo, el Centro Pokémon de Malvalona, pesca y Surf en Ruta 110 y Ciudad Portual, Alyssa y Joseph y el entrenamiento de Guardería de Ruta 117. Consulta la [continuidad de Milestone 03](milestone-dynamo-badge.md) para las comprobaciones y el contenido pendiente.
+2. El paquete jugable local de 37 mapas se integró en `main` con `eb9e7080e7`. La distribución de Windows añade sobre ese paquete la reacción del Buscaobjetos, la consulta de compatibilidad en la Guardería y los dos saltos de Acro Bike hasta `3a6d88b090`. Consulta la [continuidad de Milestone 03](milestone-dynamo-badge.md) para las comprobaciones y el contenido pendiente.
 3. El respaldo `a667336f50571c41f47c1617c4add55190419a48` se retomó en `resume/milestone03` junto con la documentación refinada de `main`. El proyecto inicial ya compilaba y la receta de integración tenía pendiente la recompensa de Alyssa. Consulta la continuidad actual antes de retomar el trabajo desde ese respaldo.
 4. `feature/options-tabs` y `feature/audio-volume-controls` conservan sus commits locales. `experiment/visual-lab`, `content/route104-petalburg-woods` y `feature/forge-content-tooling` conservan su historial publicado. Las ramas `codex/backup-post-format-desktop-checkout`, `codex/backup-post-format-options-tabs-worktree` y `codex/backup-post-format-volume-controls-worktree` guardan también los ajustes locales de Godot de esos worktrees.
 
