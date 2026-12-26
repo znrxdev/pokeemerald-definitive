@@ -97,6 +97,7 @@ public enum EventOpCode : byte
     AuthoredPayMoney = 92,
     AuthoredExchangeItem = 91,
     AuthoredDayCare = 93,
+    AuthoredTradePokemon = 94,
 }
 
 public enum SourceComparisonOperator : byte
@@ -137,4 +138,7 @@ public readonly record struct EventOperation(EventOpCode Code, string Argument =
 
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EventItemExchange? ItemExchange { get; init; }
+
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Emerald.Content.NativeTradeOffer? TradeOffer { get; init; }
 }

@@ -618,6 +618,13 @@ public static partial class NativeContentValidation
                     if (test.Otherwise is { } alternate)
                         ValidateActions(alternate, location + "/otherwise", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
                     break;
+                case TradePokemonAction trade:
+                    ValidateTrade(trade, location, error);
+                    if (trade.IfUnavailable is { } rejected)
+                        ValidateActions(rejected, location + "/ifUnavailable", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
+                    if (trade.IfCancelled is { } declined)
+                        ValidateActions(declined, location + "/ifCancelled", actors, trainers, error, depth + 1, ref budget, story, starterContext, map, maps);
+                    break;
                 case GivePokemonAction pokemon:
                     if (!CanCreatePokemon(pokemon.Species, pokemon.Level))
                         error("give-pokemon", location, "Choose a species with supported acquisition data and a level from 1 to 100.");

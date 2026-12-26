@@ -145,6 +145,11 @@ public static partial class ForgeWorkspace
             GiveItemAction { IfFull: { } other } gift => gift with { IfFull = RenameActorReferences(other, previous, replacement) },
             ExchangeItemAction { IfUnavailable: { } other } exchange => exchange with { IfUnavailable = RenameActorReferences(other, previous, replacement) },
             GivePokemonAction { IfUnavailable: { } other } gift => gift with { IfUnavailable = RenameActorReferences(other, previous, replacement) },
+            TradePokemonAction trade => trade with
+            {
+                IfCancelled = RenameBranch(trade.IfCancelled),
+                IfUnavailable = RenameBranch(trade.IfUnavailable)
+            },
             NicknamePokemonAction { IfUnavailable: { } other } nickname => nickname with { IfUnavailable = RenameActorReferences(other, previous, replacement) },
             _ => action
         }).ToArray();

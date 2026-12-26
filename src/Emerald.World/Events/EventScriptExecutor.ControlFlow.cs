@@ -2,6 +2,28 @@ namespace Emerald.World;
 
 public sealed partial class EventScriptExecutor
 {
+    private void TradePokemon(EventOperation op, NativeEventServices? services, Func<string, int?>? choiceProvider)
+    {
+        var party = services?.Authored ?? throw new NotSupportedException("Authored party unavailable.");
+        var offer = op.TradeOffer ?? throw new InvalidDataException("Missing NPC trade offer.");
+        int success = NativeTarget(op.Target);
+        int cancel = NativeTarget(op.Argument2);
+        var result = party.TradePokemon(ExecutionId, op.Argument, offer, choiceProvider?.Invoke("tradePokemon"));
+        Context.PendingChoiceMenu = result.Menu;
+        if (result.Status == EventTradeStatus.Waiting && result.Menu is not null)
+        {
+            Context.Phase = WorldEventPhase.SuspendedForChoice;
+            return;
+        }
+        _pc = result.Status switch
+        {
+            EventTradeStatus.Complete => success,
+            EventTradeStatus.Cancelled => cancel,
+            EventTradeStatus.Unavailable => _pc + 1,
+            _ => throw new InvalidDataException("Invalid NPC trade result.")
+        };
+    }
+
     private void OpenDayCare(NativeEventServices? services, Func<string, int?>? choiceProvider)
     {
         var dayCare = services?.DayCare ?? throw new InvalidOperationException("The Day Care needs a campaign party.");

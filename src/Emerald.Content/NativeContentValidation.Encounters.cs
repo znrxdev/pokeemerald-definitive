@@ -66,7 +66,8 @@ public static partial class NativeContentValidation
             bool validLevels = slot.MinLevel is >= 1 and <= 100 && slot.MaxLevel >= slot.MinLevel && slot.MaxLevel <= 100;
             if (!validLevels)
                 error("encounter-level", location, "Use an ordered level range from 1 to 100.");
-            if (validSpecies && validLevels) ValidateEncounterProgression(slot, location, error);
+            if (validSpecies && validLevels)
+                ValidateAcquisition((SpeciesId)slot.Species, slot.MinLevel, slot.MaxLevel, location, "encounter-runtime-data", error);
             if (slot.Weight is < 1 or > 100)
                 error("encounter-weight", location, "Use a slot weight from 1 to 100.");
             total += slot.Weight;
@@ -75,17 +76,17 @@ public static partial class NativeContentValidation
             error("encounter-weight-total", path, "The slot weights must total 100.");
     }
 
-    private static void ValidateEncounterProgression(NativeWildEncounterSlot slot, string at, Action<string, string, string> error)
+    private static void ValidateAcquisition(SpeciesId species, byte minimum, byte maximum, string at,
+        string code, Action<string, string, string> error)
     {
-        var species = (SpeciesId)slot.Species;
         try
         {
             _ = SourceProgressionRules.Yield(species);
             // Recheck when the initial moves can change within the specified level range.
             var changes = SourceProgressionRules.Learnset(species).Select(move => move.Level)
-                .Where(level => level > slot.MinLevel && level <= slot.MaxLevel).Distinct();
+                .Where(level => level > minimum && level <= maximum).Distinct();
             var seed = new Sfc32Random(1);
-            foreach (byte level in changes.Prepend(slot.MinLevel))
+            foreach (byte level in changes.Prepend(minimum))
             {
                 var wild = SourceProgressionRules.CreateOrdinaryWild(species, level, ref seed);
                 foreach (var move in wild.Moves)
@@ -95,7 +96,7 @@ public static partial class NativeContentValidation
         }
         catch (Exception ex) when (ex is KeyNotFoundException or ArgumentException or NotSupportedException)
         {
-            error("encounter-runtime-data", at, $"The species and level range need executable battle and progression data. {ex.Message}");
+            error(code, at, $"The species and level range need executable battle and progression data. {ex.Message}");
         }
     }
 }

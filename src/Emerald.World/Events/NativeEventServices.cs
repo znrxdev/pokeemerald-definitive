@@ -88,6 +88,8 @@ public interface IEventEmotes
 }
 
 public enum EventPokemonNamingStatus { Unavailable, Waiting, Complete }
+public enum EventTradeStatus { Unavailable, Waiting, Cancelled, Complete }
+public readonly record struct EventTradeResult(EventTradeStatus Status, EventChoiceMenu? Menu = null);
 
 public sealed record EventSpeciesBinding(string Receipt, bool RecoverSoleMember);
 
@@ -100,6 +102,8 @@ public interface IAuthoredPartyEvents
     uint? ReceivedPokemon(string receipt);
     void BufferSpecies(EventSpeciesBinding binding);
     bool TryGivePokemon(ushort species, byte level, string receipt);
+    EventTradeResult TradePokemon(string execution, string receipt, Emerald.Content.NativeTradeOffer offer, int? selection);
+    void CancelTrade(string execution);
     EventPokemonNamingStatus NamePokemon(string execution, string receipt);
     void CancelNaming(string execution);
     bool TryRemoveItem(ushort item, ushort quantity);

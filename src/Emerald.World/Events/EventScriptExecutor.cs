@@ -94,6 +94,9 @@ public sealed partial class EventScriptExecutor
     {
         switch (op.Code)
         {
+            case EventOpCode.AuthoredTradePokemon:
+                TradePokemon(op, services, choiceProvider);
+                break;
             case EventOpCode.AuthoredDayCare:
                 OpenDayCare(services, choiceProvider);
                 break;
@@ -423,6 +426,7 @@ public sealed partial class EventScriptExecutor
         _callStack.Clear();
         services?.Camera?.Restore(ExecutionId);
         services?.Authored?.CancelNaming(ExecutionId);
+        services?.Authored?.CancelTrade(ExecutionId);
         services?.WildBattles?.Cancel(ExecutionId);
         services?.PokemonSelection?.Close(ExecutionId);
         services?.DayCare?.Cancel(ExecutionId);

@@ -307,6 +307,10 @@ public static partial class NativeWorldAdapter
                 case IfAction test:
                     Branch(new(EventOpCode.BranchUnless) { Condition = Bind(test.Condition) }, test.Then, test.Otherwise);
                     break;
+                case TradePokemonAction trade when NativeContentValidation.IsId(trade.Receipt):
+                    LowerActionWithUnavailableBranch(new EventOperation(EventOpCode.AuthoredTradePokemon,
+                        PokemonGiftKey(package, trade.Receipt)) { TradeOffer = trade.Offer }, trade.IfUnavailable, trade.IfCancelled);
+                    break;
                 case GivePokemonAction pokemon when NativeContentValidation.IsId(pokemon.Receipt):
                     LowerActionWithUnavailableBranch(new(EventOpCode.AuthoredGivePokemon, PokemonGiftKey(package, pokemon.Receipt),
                         pokemon.Species, Value2: pokemon.Level), pokemon.IfUnavailable);
@@ -547,7 +551,7 @@ public static partial class NativeWorldAdapter
             }
         }
 
-        void LowerActionWithUnavailableBranch(EventOperation operation, NativeAction[]? unavailable)
+        void LowerActionWithUnavailableBranch(EventOperation operation, NativeAction[]? unavailable, NativeAction[]? cancelled = null)
         {
             int attempt = operations.Count;
             operations.Add(operation);
@@ -555,7 +559,15 @@ public static partial class NativeWorldAdapter
                 fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
             operations.Add(new(EventOpCode.ReleaseAll));
             operations.Add(new(EventOpCode.End));
-            operations[attempt] = operations[attempt] with { Target = Address(operations.Count) };
+            if (operation.Code == EventOpCode.AuthoredTradePokemon)
+            {
+                operation = operation with { Argument2 = Address(operations.Count) };
+                Lower(cancelled ?? [], operations, dialogues, package, eventKey, origin + "/ifCancelled",
+                    fingerprint, map, formatDialogue, progressPrefix, sources, story: story, revisions: revisions, projectMaps: projectMaps);
+                operations.Add(new(EventOpCode.ReleaseAll));
+                operations.Add(new(EventOpCode.End));
+            }
+            operations[attempt] = operation with { Target = Address(operations.Count) };
         }
 
         NativeCondition Bind(NativeCondition condition) => condition switch

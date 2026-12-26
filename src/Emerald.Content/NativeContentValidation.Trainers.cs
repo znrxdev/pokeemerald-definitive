@@ -59,6 +59,11 @@ public static partial class NativeContentValidation
     private static bool IsHealingBerry(ItemId item) =>
         item is ItemId.OranBerry or ItemId.SitrusBerry && BerryItemCatalog.TryGet(item, out _);
 
+    public static bool SupportsHeldItem(ItemId item) =>
+        IsHealingBerry(item) || Enum.IsDefined(item) && ItemCatalog.TryGet((ushort)item, out var held) &&
+        held.OrdinaryTransferReviewed && held.Pocket is "POCKET_ITEMS" or "POCKET_BERRIES" &&
+        item != ItemId.OrangeMail && !SourceEntryRules.HasUnsupportedReactionItem(item);
+
     private static void ValidateMember(NativeTrainerMember? member, string at, Action<string, string, string> error)
     {
         if (member is null || member.Level is < 1 or > 100)
@@ -79,9 +84,7 @@ public static partial class NativeContentValidation
         }
         if (member.Ability is { } ability && (ability == 0 || !data.Abilities.Contains((int)ability)))
             error("trainer-ability", at, "Choose one of this species' abilities.");
-        if (member.HeldItem is { } item && !IsHealingBerry((ItemId)item) && (!Enum.IsDefined((ItemId)item) || !ItemCatalog.TryGet(item, out var held) ||
-            !held.OrdinaryTransferReviewed || held.Pocket is not ("POCKET_ITEMS" or "POCKET_BERRIES") ||
-            (ItemId)item == ItemId.OrangeMail || SourceEntryRules.HasUnsupportedReactionItem((ItemId)item)))
+        if (member.HeldItem is { } item && !SupportsHeldItem((ItemId)item))
             error("trainer-held-item", at, "Choose a supported holdable item.");
         if (member.Moves is { } moves && (moves.Length is < 1 or > 4 || moves.Distinct().Count() != moves.Length))
         {
